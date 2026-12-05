@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>HuckleberryHam Games</title>
+<meta name="theme-color" content="#16131c">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; min-height: 100vh; font-family: Georgia, "Iowan Old Style", serif;
+    background: radial-gradient(ellipse at top, #2a2236 0%, #16131c 60%); color: #ece4d6;
+    display: flex; flex-direction: column; align-items: center;
+    padding: max(32px, env(safe-area-inset-top)) 20px 40px;
+  }
+  h1 { font-weight: normal; letter-spacing: .04em; margin: 8px 0 4px; font-size: 2rem; }
+  p.sub { margin: 0 0 28px; color: #a99f8f; font-style: italic; }
+  .grid { display: grid; gap: 16px; width: 100%; max-width: 720px; }
+  @media (min-width: 640px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+  a.card {
+    display: block; text-decoration: none; color: inherit; padding: 22px 18px;
+    border-radius: 14px; background: #221c2b; border: 1px solid #3a3045;
+    transition: transform .15s, border-color .15s;
+  }
+  a.card:hover, a.card:focus { transform: translateY(-2px); border-color: #c9a35c; }
+  .card .glyph { font-size: 2rem; }
+  .card h2 { font-weight: normal; margin: 10px 0 6px; font-size: 1.25rem; color: #f3d99b; }
+  .card p { margin: 0; font-size: .92rem; line-height: 1.4; color: #c8bfb0; }
+  footer { margin-top: 36px; font-size: .8rem; color: #776e62; }
+</style>
+</head>
+<body>
+  <h1>HuckleberryHam</h1>
+  <p class="sub">small games, made by hand</p>
+  <div class="grid">
+    <a class="card" href="/hex-and-hearth/">
+      <div class="glyph">🕯️</div>
+      <h2>Hex &amp; Hearth</h2>
+      <p>Gather herbs, brew by the fire, and hold the cottage through the night.</p>
+    </a>
+    <a class="card" href="/SomethingWicked/">
+      <div class="glyph">🌘</div>
+      <h2>SomethingWicked</h2>
+      <p>Build a home, raise an heir, and hold the valley.</p>
+    </a>
+    <a class="card" href="/orbital-guardian/">
+      <div class="glyph">🛰️</div>
+      <h2>Orbital Guardian</h2>
+      <p>Keep watch from orbit.</p>
+    </a>
+  </div>
+  <footer>Add any game to your home screen from its page.</footer>
+</body>
+</html>
