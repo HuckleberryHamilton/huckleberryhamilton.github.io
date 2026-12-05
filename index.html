@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>HuckleberryHam Games</title>
-<meta name="description" content="Small games made by hand: Hex & Hearth, SomethingWicked and Orbital Guardian.">
+<meta name="description" content="Small games made by hand: Hex & Hearth, SomethingWicked, Orbital Guardian and Summon Murb the Destroyer.">
 <meta name="theme-color" content="#16131c">
 <style>
   :root { color-scheme: dark; }
@@ -19,7 +19,7 @@
   h1 { font-weight: normal; letter-spacing: .04em; margin: 8px 0 4px; font-size: 2rem; }
   p.sub { margin: 0 0 28px; color: #a99f8f; font-style: italic; }
   .grid { display: grid; gap: 16px; width: 100%; max-width: 760px; }
-  @media (min-width: 640px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+  @media (min-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } }
   .card {
     display: flex; flex-direction: column; padding: 22px 18px 16px;
     border-radius: 14px; background: #221c2b; border: 1px solid #3a3045;
@@ -80,6 +80,12 @@
       <h2>Orbital Guardian</h2>
       <p>Keep watch from orbit.</p>
       <div class="acts"><a class="btn play" href="/orbital-guardian/">Play</a><a class="btn more" href="#orbital-guardian">About</a></div>
+    </div>
+    <div class="card">
+      <div class="glyph">🔮</div>
+      <h2>Summon Murb the <s>Destroyer</s></h2>
+      <p>A short tower defence. You're trying to summon a destroyer of worlds. You're not very good at it.</p>
+      <div class="acts"><a class="btn play" href="/murb/">Play</a><a class="btn more" href="#murb">About</a></div>
     </div>
   </div>
 
@@ -169,6 +175,34 @@
         <figure class="half"><img src="shots/og-council.jpg" alt="Year four: the council asks for a crisis directive"><figcaption>Year 4: the council needs a decision</figcaption></figure>
       </div>
       <a class="go" href="/orbital-guardian/">Play Orbital Guardian</a>
+    </article>
+
+    <article class="game" id="murb" style="--a:#e0473b">
+      <p class="kick">Ten levels of tower defence, one terrible god</p>
+      <h3>Summon Murb the <s>Destroyer</s></h3>
+      <p class="tag">Nobody dies. You just get a worse Murb.</p>
+      <p class="pitch">You are a wizard of modest ability, trying to summon Murb the Destroyer from a chalk circle in your back garden. The village keeps interrupting. Every distraction that reaches the circle smudges it, and however smudged it is at the end decides which Murb shows up. Do badly and you get Murb the Unpleasant, who lives under your bed. Do well and the jokes stop.</p>
+      <div class="cols">
+        <div><h4>How it plays</h4><ul>
+          <li><b>Ten short levels</b> on an open 16×16 garden. Distractions take the shortest path, and the minions you build lengthen it.</li>
+          <li><b>Clarity is your score.</b> Each level scores what's left of it. The Summoning, level X, counts three times and you only get one try.</li>
+          <li><b>Fresh Chalk</b>: three redos per run, spent on any level before the Summoning.</li>
+          <li><b>Grudges</b>: named troublemakers who got through come back to the Summoning, angrier.</li>
+          <li><b>One thumb, portrait.</b> Tap a tile, tap a minion. Focus spells and a risky Push the Ritual are a tab away.</li>
+        </ul></div>
+        <div><h4>What is in it</h4><ul>
+          <li><b>Five minions</b>: a Skeleton Pile, an Imp on a Stick, a Candle Ward, a Bureaucratic Demon who serves forms, and a Cursed Cauldron.</li>
+          <li><b>Eight distractions</b>, from torch-carrying villagers and pigeons to a bake sale, a landlord, holy knights and a rival wizard.</li>
+          <li><b>Smudged circles make minions weird.</b> Skeletons throw their own skulls. It mostly helps.</li>
+          <li><b>Eight Murbs to collect</b> in the Codex, from Unpleasant to Destroyer. Each leaves a gift that changes your next run.</li>
+          <li>A single page, no downloads, about 85 KB.</li>
+        </ul></div>
+      </div>
+      <div class="shots">
+        <figure class="tall"><img src="shots/murb-title.jpg" alt="The title screen: Summon Murb the Destroyer, with Destroyer crossed out"><figcaption>The title corrects itself</figcaption></figure>
+        <figure class="tall"><img src="shots/murb-play.jpg" alt="Level five, the Bake Sale, with minions round the chalk circle"><figcaption>V · The Bake Sale</figcaption></figure>
+      </div>
+      <a class="go" href="/murb/">Play Summon Murb</a>
     </article>
     <a class="top" href="#top">Back to the top</a>
   </section>
