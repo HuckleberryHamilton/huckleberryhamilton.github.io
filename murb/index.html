@@ -441,6 +441,7 @@ function passable(i,block){return i!==block&&G.grid[i]!==1&&!G.tw[i]}
 function computeField(f,block=-1){f.fill(-1);const q=new Int16Array(N*N);let h=0,t=0;for(let i=0;i<N*N;i++)if(G.grid[i]===2){f[i]=0;q[t++]=i}
   while(h<t){const i=q[h++],x=i%N,y=(i/N)|0;for(const[dx,dy]of W4){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=N||ny>=N)continue;const j=ny*N+nx;if(f[j]!==-1||!passable(j,block))continue;f[j]=f[i]+1;q[t++]=j}}}
 function nextCell(i){const f=G.field,x=i%N,y=(i/N)|0;let best=-1,bv=f[i]<0?1e9:f[i];for(const[dx,dy]of W4){const nx=x+dx,ny=y+dy;if(nx<0||ny<0||nx>=N||ny>=N)continue;const j=ny*N+nx;if(f[j]>=0&&f[j]<bv){bv=f[j];best=j}}return best}
+function walkField(f){return G.spawns.map(s=>{const pts=[];let i=idx(s.x,s.y),g=0;const nx=i=>{const x=i%N,y=(i/N)|0;let best=-1,bv=f[i]<0?1e9:f[i];for(const[dx,dy]of W4){const X=x+dx,Y=y+dy;if(X<0||Y<0||X>=N||Y>=N)continue;const j=Y*N+X;if(f[j]>=0&&f[j]<bv){bv=f[j];best=j}}return best};while(i>=0&&G.grid[i]!==2&&g++<300){pts.push(i);i=nx(i)}if(i>=0)pts.push(i);return pts})}
 function computePaths(){G.paths=G.spawns.map(s=>{const pts=[];let i=idx(s.x,s.y),g=0;while(i>=0&&G.grid[i]!==2&&g++<300){pts.push(i);i=nextCell(i)}if(i>=0)pts.push(i);return pts})}
 function buildQueue(){
   const L=G.L,li=G.li,r=G.rng;let budget=(12+Math.min(li,8)*7.5)*(L.mob||1)*(li===9?.9:1);const list=[];
@@ -645,7 +646,9 @@ function selReason(i){
   for(const e of G.enemies)if(!e.fly&&tmp[e.cell]<0)return'it would trap someone';
   return null;
 }
-function select(i){G.sel=i;G.info='';G.selReason=selReason(i);if(i>=0&&G.tw[i])tab='build';if(i>=0&&!G.tw[i]&&tab!=='build')tab='build';renderPanel(true)}
+function ghostFor(i){G.ghost=null;if(i<0||G.tw[i]||G.selReason||G.grid[i])return;if(!G.paths.some(p=>p.includes(i)))return;const tmp=new Int16Array(N*N);computeField(tmp,i);const gp=walkField(tmp);
+  const d=gp.reduce((m,p,k)=>Math.max(m,p.length-G.paths[k].length),-99);G.ghost={i,paths:gp,d}}
+function select(i){G.sel=i;G.info='';G.selReason=selReason(i);ghostFor(i);if(i>=0&&G.tw[i])tab='build';if(i>=0&&!G.tw[i]&&tab!=='build')tab='build';renderPanel(true)}
 function build(tp){
   const i=G.sel,c=tcost(tp);if(i<0||G.tw[i])return;const r=selReason(i);if(r){G.selReason=r;return}if(G.coin<c){G.info=`Need ${c-G.coin} more coin for the ${TOWERS[tp].name}.`;return}
   G.coin-=c;const t={tp,lv:1,x:i%N+.5,y:((i/N)|0)+.5,i,cd:.3,spent:c,built:G.t,anim:0,pop:0};G.tw[i]=t;G.towers.push(t);
@@ -673,7 +676,8 @@ function renderPanel(force){
       <div class="row">${t.lv<3?`<button class="big ${G.coin<uc?'off':'gold'}" data-act="up">Upgrade<small>🪙 ${uc}</small></button>`:`<button class="big off">Max level<small>${b.up||b.desc.split('.')[0]+'.'}</small></button>`}
       <button class="big" data-act="sell">Sell<small>+${refund(t)}${G.t-t.built<3&&t.lv===1?' · full refund':''}</small></button></div>`}
     else{const has=G.sel>=0,r=has?G.selReason:null;
-      const head=has?(r?`<span class="bad">Can't build here: ${r}.</span>`:'Pick a minion for this tile.'):(G.info||'Tap a tile on the board, then pick a minion. Tap a card to read about it.');
+      const gh=G.ghost&&G.ghost.i===G.sel?G.ghost:null,gl=gh?(gh.d>0?` <b style="color:#ffcf6a">Their walk: +${gh.d} tile${gh.d===1?'':'s'}.</b>`:gh.d===0?' <b style="color:#ffcf6a">Same length, new route.</b>':''):'';
+      const head=has?(r?`<span class="bad">Can't build here: ${r}.</span>`:'Pick a minion for this tile.'+gl):(G.info||'Tap a tile on the board, then pick a minion. Tap a card to read about it.');
       let cards='';for(const tp of TORDER){const b=TOWERS[tp];if(b.unlock>G.li){cards+=`<div class="tc lock"><img src="${ICON[tp]}" alt="" style="filter:brightness(0)"><b>?</b><span>Lv ${b.unlock+1}</span></div>`;continue}
         const c=tcost(tp),off=!has||r||G.coin<c;cards+=`<button class="tc ${off?'off':''}" data-act="card" data-t="${tp}"><img src="${ICON[tp]}" alt=""><b>${b.short}</b><span>🪙${c}</span></button>`}
       h=`<div class="ph">${head}${has?'<button class="x" data-act="desel" aria-label="Close">✕</button>':''}</div><div class="cards">${cards}</div>`}
@@ -960,6 +964,14 @@ function drawDeco(c,tm){for(const d of G.deco){if(G.tw[d.i]||G.grid[d.i])continu
   else if(d.k===1){for(let j=0;j<3;j++)ell(c,p.x+(j-1)*s*.07,p.y-s*.03*(j%2),s*.022,s*.022,d.c)}
   else{c.fillStyle='#d8cfc0';c.fillRect(p.x-s*.012,p.y-s*.07,s*.024,s*.07);ell(c,p.x,p.y-s*.07,s*.05,s*.028,'#b8463a');ell(c,p.x-s*.015,p.y-s*.08,s*.008,s*.006,'#fff')}}}
 function drawMist(c){for(const m of G.mist){const p=P(m.x,m.y,.15);c.save();c.translate(p.x,p.y);c.scale(1,sinP*.6);glow(c,0,0,p.s*m.r,'rgba(170,160,200,1)',.07);c.restore()}}
+/* ---- the walk: smoothed chalk line with dashes that flow toward the circle ---- */
+function drawPath(c,pth,rgb,a,tm,ghost){if(pth.length<2)return;const pts=pth.map(i=>P(i%N+.5,((i/N)|0)+.5));const s=Sc,lw=Math.max(2,s*(ghost?.07:.075));
+  c.beginPath();c.moveTo(pts[0].x,pts[0].y);for(let k=1;k<pts.length-1;k++){const m={x:(pts[k].x+pts[k+1].x)/2,y:(pts[k].y+pts[k+1].y)/2};c.quadraticCurveTo(pts[k].x,pts[k].y,m.x,m.y)}c.lineTo(pts[pts.length-1].x,pts[pts.length-1].y);
+  c.lineCap='round';c.lineJoin='round';
+  c.strokeStyle=`rgba(${rgb},${.16*a})`;c.lineWidth=lw*3.2;c.stroke();
+  c.strokeStyle=`rgba(${rgb},${(ghost?.5:.35)*a})`;c.lineWidth=lw;c.stroke();
+  c.setLineDash([s*.32,s*.26]);c.lineDashOffset=-tm*s*(ghost?1.4:.9);c.strokeStyle=`rgba(${ghost?'255,240,200':'255,252,240'},${.95*a})`;c.lineWidth=lw*.55;c.stroke();c.setLineDash([]);c.lineDashOffset=0;
+  const e=pts[0];ell(c,e.x,e.y,lw*1.3,lw*1.3*sinP,`rgba(${rgb},${.9*a})`)}
 /* ---- ground marks: scuffs, slop, craters. They fade. ---- */
 function drawDecals(c){for(const d of G.decals){const a=Math.min(1,d.t*8)*clamp((d.T-d.t)/3,0,1);if(a<=0)continue;const p=P(d.x,d.y),s=p.s,r=d.r*s;
   if(d.k==='scuff'){c.globalAlpha=a*.32;for(let j=0;j<3;j++){const an=d.a+j*2.1,o=r*.35;ell(c,p.x+Math.cos(an)*o,p.y+Math.sin(an)*o*sinP,r*(.62-j*.12),r*(.62-j*.12)*sinP,d.c)}}
@@ -986,6 +998,8 @@ function drawLight(c){
   if(!fin)for(const f of G.amb)lightAt(f.x,f.y,f.z,.55,.35);
   let n=0;for(const q of G.parts){if(q.k!=='glow')continue;lightAt(q.x,q.y,q.z,.45,.4);if(++n>28)break}
   if(G.sel>=0)lightAt(G.sel%N+.5,((G.sel/N)|0)+.5,0,1,.6);
+  for(const pth of G.paths)for(let k=0;k<pth.length;k+=2){const i=pth[k];lightAt(i%N+.5,((i/N)|0)+.5,0,.8,.32)}
+  if(G.ghost&&G.ghost.i===G.sel)for(const pth of G.ghost.paths)for(let k=0;k<pth.length;k+=2){const i=pth[k];lightAt(i%N+.5,((i/N)|0)+.5,0,.8,.3)}
   LTX.globalCompositeOperation='source-over';LTX.globalAlpha=1;
   c.drawImage(LCV,0,0,VW,VH)}
 /* ---- particles ---- */
@@ -1019,7 +1033,9 @@ function draw(){
   c.setTransform(dpr,0,0,dpr,dpr*sx,dpr*sy);
   drawSky(c);drawGround(c);drawDeco(c,tm);drawDecals(c);
   // paths: little chalk dots marching to the circle
-  for(const pth of G.paths)for(let k2=0;k2<pth.length;k2++){const i=pth[k2];if(G.grid[i]===2)continue;const a=.12+.22*Math.max(0,Math.sin(k2*.9-tm*4)),p=P(i%N+.5,((i/N)|0)+.5);ell(c,p.x,p.y,p.s*.08,p.s*.06*sinP,`rgba(232,217,176,${a})`)}
+  {const gh=G.ghost&&G.ghost.i===G.sel&&!G.tw[G.sel]?G.ghost:null;
+   for(const pth of G.paths)drawPath(c,pth,gh?'255,236,200':'255,236,200',gh?.35:1,tm,false);
+   if(gh)for(const pth of gh.paths)drawPath(c,pth,'255,200,90',.6+.4*Math.sin(tm*5),tm,true)}
   drawCircle(c);
   // selection & range
   if(G.sel>=0){const x=G.sel%N,y=(G.sel/N)|0,t=G.tw[G.sel],q=[P(x,y),P(x+1,y),P(x+1,y+1),P(x,y+1)];c.lineWidth=2;c.strokeStyle=(!t&&G.selReason)?'#ff6a5a':`rgba(226,180,92,${.6+.4*Math.sin(tm*6)})`;poly(c,q);c.stroke();c.fillStyle=(!t&&G.selReason)?'rgba(255,106,90,.1)':'rgba(226,180,92,.1)';c.fill();
