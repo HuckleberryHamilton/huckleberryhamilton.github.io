@@ -4,304 +4,149 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>HuckleberryHam Games</title>
-<meta name="description" content="Small games made by HAM (Human-Augment-Meshworks): Hex & Hearth, SomethingWicked, Orbital Guardian, Summon Murb the Destroyer, N.M.E. Authority, My Golem and Fool's Gambit.">
+<meta name="description" content="Small games made by HAM (Human-Augment-Meshworks). Space: N.M.E. Authority, Orbital Guardian, The Aether Express. Fantasy: Hex & Hearth, SomethingWicked, Fool's Gambit. Odd: My Golem, Summon Murb the Destroyer.">
 <meta name="theme-color" content="#16131c">
 <style>
-  :root { color-scheme: dark; }
-  * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
-  body {
-    margin: 0; min-height: 100vh; font-family: Georgia, "Iowan Old Style", serif;
-    background: radial-gradient(ellipse at top, #2a2236 0%, #16131c 60%) fixed; color: #ece4d6;
-    display: flex; flex-direction: column; align-items: center;
-    padding: max(32px, env(safe-area-inset-top)) 20px 40px;
-  }
-  h1 { font-weight: normal; letter-spacing: .04em; margin: 8px 0 4px; font-size: 2rem; }
-  p.sub { margin: 0 0 28px; color: #a99f8f; font-style: italic; }
-  .grid { display: grid; gap: 16px; width: 100%; max-width: 760px; }
-  @media (min-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } }
-  .card {
-    display: flex; flex-direction: column; padding: 22px 18px 16px;
-    border-radius: 14px; background: #221c2b; border: 1px solid #3a3045;
-    transition: transform .15s, border-color .15s;
-  }
-  .card:hover, .card:focus-within { transform: translateY(-2px); border-color: #c9a35c; }
-  .card .glyph { font-size: 2rem; }
-  .card h2 { font-weight: normal; margin: 10px 0 6px; font-size: 1.25rem; color: #f3d99b; }
-  .card p { margin: 0 0 14px; font-size: .92rem; line-height: 1.4; color: #c8bfb0; flex: 1; }
-  .card .acts { display: flex; gap: 8px; }
-  .btn { flex: 1; text-align: center; text-decoration: none; padding: 9px 10px; border-radius: 10px; font: 600 .85rem/1 system-ui, sans-serif; }
-  .play { background: #c9a35c; color: #1b1424; }
-  .more { border: 1px solid #4a3e58; color: #d8cfe0; }
-  .play:hover { background: #e2bb72; } .more:hover { border-color: #c9a35c; }
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0; min-height: 100vh; font-family: Georgia, "Iowan Old Style", serif;
+  background: radial-gradient(ellipse at top, #2a2236 0%, #16131c 60%) fixed; color: #ece4d6;
+  display: flex; flex-direction: column; align-items: center;
+  padding: max(32px, env(safe-area-inset-top)) 20px 40px;
+}
+h1 { font-weight: normal; letter-spacing: .04em; margin: 8px 0 4px; font-size: 2rem; text-align: center; }
+p.sub { margin: 0 0 22px; color: #a99f8f; font-style: italic; text-align: center; }
 
-  .info { width: 100%; max-width: 860px; margin-top: 56px; }
-  .info > h2 { font-weight: normal; text-align: center; font-size: 1.4rem; color: #d8cfe0; letter-spacing: .04em; margin: 0 0 8px; }
-  .info > p { text-align: center; color: #a99f8f; font-style: italic; margin: 0 0 8px; }
-  .game { margin-top: 40px; padding: 28px 26px; border-radius: 18px; background: rgba(34, 28, 43, .78); border: 1px solid #3a3045; border-top: 4px solid var(--a); scroll-margin-top: 20px; }
-  .kick { margin: 0; font: 700 .72rem/1.2 system-ui, sans-serif; letter-spacing: .16em; text-transform: uppercase; color: var(--a); }
-  .game h3 { font-weight: normal; font-size: 2rem; margin: 6px 0 2px; color: #f6efe2; }
-  .tag { margin: 0 0 14px; font-style: italic; color: #b8aec2; }
-  .pitch { font: 1rem/1.6 system-ui, sans-serif; color: #ddd4e4; margin: 0 0 18px; }
-  .cols { display: grid; gap: 20px; }
-  @media (min-width: 700px) { .cols { grid-template-columns: 1fr 1fr; } }
-  .cols h4 { margin: 0 0 8px; font: 700 .78rem/1.2 system-ui, sans-serif; letter-spacing: .1em; text-transform: uppercase; color: var(--a); }
-  .cols ul { margin: 0; padding-left: 18px; font: .92rem/1.5 system-ui, sans-serif; color: #cfc6d8; }
-  .cols li { margin-bottom: 6px; } .cols b { color: #f0e8f6; font-weight: 600; }
-  .shots { display: flex; flex-wrap: wrap; gap: 14px; justify-content: center; margin: 22px 0 6px; }
-  .shots figure { margin: 0; flex: 0 1 auto; }
-  .shots img { display: block; max-width: 100%; height: auto; border-radius: 10px; box-shadow: 0 6px 22px rgba(0,0,0,.45); }
-  .shots .wide img { width: 520px; } .shots .tall img { height: 340px; width: auto; }
-  .shots .half img { width: 380px; }
-  figcaption { font: .78rem/1.3 system-ui, sans-serif; color: #9a90a6; text-align: center; margin-top: 6px; }
-  .game .go { display: inline-block; margin-top: 14px; padding: 10px 18px; border-radius: 10px; background: var(--a); color: #16121c; text-decoration: none; font: 700 .9rem/1 system-ui, sans-serif; }
-  .top { display: block; text-align: center; margin-top: 10px; font: .8rem system-ui, sans-serif; color: #8a8098; }
-  footer { margin-top: 48px; font-size: .8rem; color: #776e62; text-align: center; }
+.jump { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 0 0 8px; }
+.jump a { text-decoration: none; padding: 7px 14px; border-radius: 999px; border: 1px solid #4a3e58; color: #d8cfe0; font: 600 .8rem/1 system-ui, sans-serif; letter-spacing: .04em; }
+.jump a:hover { border-color: var(--a); color: #fff; }
+
+.genre { width: 100%; max-width: 980px; margin-top: 40px; scroll-margin-top: 16px; }
+.genre > header { display: flex; align-items: baseline; gap: 14px; margin: 0 0 16px; padding-bottom: 10px; border-bottom: 1px solid #3a3045; border-image: linear-gradient(90deg, var(--a), transparent) 1; }
+.genre h2 { font-weight: normal; margin: 0; font-size: 1.55rem; letter-spacing: .06em; color: var(--a); }
+.genre header p { margin: 0; color: #a99f8f; font-style: italic; font-size: .92rem; }
+
+.grid { display: grid; gap: 16px; width: 100%; }
+@media (min-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+@media (min-width: 960px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+
+.card {
+  display: flex; flex-direction: column; padding: 22px 20px 18px;
+  border-radius: 14px; background: #221c2b; border: 1px solid #3a3045; border-top: 3px solid var(--a);
+  transition: transform .15s, border-color .15s;
+}
+.card:hover, .card:focus-within { transform: translateY(-2px); border-color: var(--a); }
+.card .glyph { font-size: 2rem; }
+.card h3 { font-weight: normal; margin: 10px 0 4px; font-size: 1.25rem; color: #f3d99b; }
+.card .tag { margin: 0 0 10px; font-style: italic; font-size: .85rem; color: #a99fb2; }
+.card p.blurb { margin: 0 0 16px; font-size: .92rem; line-height: 1.55; color: #c8bfb0; flex: 1; }
+.btn { display: block; text-align: center; text-decoration: none; padding: 10px 10px; border-radius: 10px; font: 700 .85rem/1 system-ui, sans-serif; background: var(--a); color: #16121c; }
+.btn:hover { filter: brightness(1.12); }
+
+.space  { --a: #5aa8e8; }
+.fantasy { --a: #d08a4a; }
+.odd    { --a: #b07ae0; }
+
+footer { margin-top: 48px; font-size: .8rem; color: #776e62; text-align: center; }
 </style>
 </head>
 <body>
-  <h1 id="top">HuckleberryHam</h1>
-  <p class="sub">small games, made by HAM (Human-Augment-Meshworks)</p>
+<h1 id="top">HuckleberryHam</h1>
+<p class="sub">small games, made by HAM (Human-Augment-Meshworks)</p>
+
+<nav class="jump" aria-label="Game types">
+  <a href="#space" style="--a:#5aa8e8">Space</a>
+  <a href="#fantasy" style="--a:#d08a4a">Fantasy</a>
+  <a href="#odd" style="--a:#b07ae0">Odd</a>
+</nav>
+
+<section class="genre space" id="space">
+  <header><h2>Space</h2><p>Orbits, drones and a drifting railway carriage.</p></header>
   <div class="grid">
+
     <div class="card">
-      <div class="glyph">🕯️</div>
-      <h2>Hex &amp; Hearth</h2>
-      <p>Gather herbs, brew by the fire, and hold the cottage through the night.</p>
-      <div class="acts"><a class="btn play" href="/hex-and-hearth/">Play</a><a class="btn more" href="#hex-and-hearth">About</a></div>
+      <div class="glyph">📡</div>
+      <h3>N.M.E. &mdash; Authority</h3>
+      <p class="tag">Every drop is a bet. The rest of the war doesn't wait.</p>
+      <p class="blurb">You are the Authority, an AI coordinating a liberation against N.M.E. (No Machines Ever), a movement that refused every machine and was quietly taken over by one. The war runs at up to 100x across six fronts. When an operation comes up, read the odds, then auto-resolve it or drop into a single drone and fight it yourself while every other front drifts on without you. One thumb, portrait, and a single page with no downloads.</p>
+      <a class="btn" href="/nme-authority/">Play</a>
     </div>
-    <div class="card">
-      <div class="glyph">🌘</div>
-      <h2>SomethingWicked</h2>
-      <p>Build a home, raise an heir, and hold the valley.</p>
-      <div class="acts"><a class="btn play" href="/SomethingWicked/">Play</a><a class="btn more" href="#somethingwicked">About</a></div>
-    </div>
+
     <div class="card">
       <div class="glyph">🛰️</div>
-      <h2>Orbital Guardian</h2>
-      <p>Keep watch from orbit.</p>
-      <div class="acts"><a class="btn play" href="/orbital-guardian/">Play</a><a class="btn more" href="#orbital-guardian">About</a></div>
-    </div>
-    <div class="card">
-      <div class="glyph">🔮</div>
-      <h2>Summon Murb the <s>Destroyer</s></h2>
-      <p>A short tower defence. You're trying to summon a destroyer of worlds. You're not very good at it.</p>
-      <div class="acts"><a class="btn play" href="/murb/">Play</a><a class="btn more" href="#murb">About</a></div>
-    </div>
-<div class="card">
-<div class="glyph">📡</div>
-<h2>N.M.E. &mdash; Authority</h2>
-<p>Run a war at 100x, then drop into one drone and win the fight yourself. Every drop is a bet.</p>
-<div class="acts"><a class="btn play" href="/nme-authority/">Play</a><a class="btn more" href="#nme-authority">About</a></div>
-</div>
-<div class="card">
-<div class="glyph">🪨</div>
-<h2>My Golem</h2>
-<p>Ride a golem through town after town and flatten them, rebuilding its limbs from whatever you smash.</p>
-<div class="acts"><a class="btn play" href="/MyGolem/">Play</a><a class="btn more" href="#mygolem">About</a></div>
-</div>
-  <div class="card">
-<div class="glyph">🃏</div>
-<h2>Fool's Gambit</h2>
-<p>Your club hit the king. Slip the guards, earn your armor, and win the festival tournament to clear your name.</p>
-<div class="acts"><a class="btn play" href="/FoolsGambit/">Play</a><a class="btn more" href="#foolsgambit">About</a></div>
-</div>
-</div>
-
-  <section class="info">
-    <h2>About the games</h2>
-    <p>Every one runs in the browser. On a phone, add it to your home screen from its page.</p>
-
-    <article class="game" id="hex-and-hearth" style="--a:#d08a4a">
-      <p class="kick">A roguelite of herbs, hexes and torches</p>
-      <h3>Hex &amp; Hearth</h3>
-      <p class="tag">Cozy by day. Uneasy by night.</p>
-      <p class="pitch">You are the witch on Hollow Hill. By day you roam a valley of wild places, gathering herbs, cutting wild wheat and dodging what lives there, then come home to brew, bake and sell. By night the village climbs the hill with torches. Set wards, bar the door and toad-hex the worst of them. There is no last night: the run goes on as long as you hold out, and the cottage and the witch grow with it.</p>
-      <div class="cols">
-        <div><h4>How it plays</h4><ul>
-          <li><b>Ten-minute days</b> on a twelve-hour clock. A day is time to forage, a night is a fight.</li>
-          <li><b>Seasons follow your real clock</b>: winter after midnight, spring from dawn, summer after noon, autumn after six. Weather rolls on top.</li>
-          <li><b>Eight wilds</b> round the cottage, each with its own herbs, beasts and blocked paths you clear with the right potion.</li>
-          <li><b>People knock</b> all day: answer them with words, potions or bread. A loaf laced with a sleeping draught lets you pick a bully's pocket.</li>
-          <li><b>Fatigue and health</b> rings round your portrait. Stay out too long and you collapse where you stand.</li>
-        </ul></div>
-        <div><h4>What is in it</h4><ul>
-          <li><b>47 reagents, 100 potions, 14 breads</b>, with qualities from Common to Blessed.</li>
-          <li><b>Six minigames</b>: nine men's morris, children's tag, fae riddles, tangled skeins, ward stones and mote jars.</li>
-          <li><b>Wand, staff, broom and athame</b> built from parts at the workbench; mana and spells.</li>
-          <li><b>Home and witch levels</b>, furnishing, a wardrobe, and home turf that grows into forest, flowers, swamp or a fae sanctuary.</li>
-          <li><b>The coven's moon</b>: real-time gathering events against rival witches.</li>
-        </ul></div>
-      </div>
-      <div class="shots">
-        <figure class="wide"><img src="shots/hh-yard.jpg" alt="The witch's yard in summer, grown into a flower field"><figcaption>The yard in summer, grown into a flower field</figcaption></figure>
-        <figure class="tall"><img src="shots/hh-jars.jpg" alt="The mote jars puzzle on a phone"><figcaption>Mote jars, on a phone</figcaption></figure>
-      </div>
-      <a class="go" href="/hex-and-hearth/">Play Hex &amp; Hearth</a>
-    </article>
-
-    <article class="game" id="somethingwicked" style="--a:#a47ae8">
-      <p class="kick">A micro roguelite crafter MMO for phones</p>
-      <h3>SomethingWicked</h3>
-      <p class="tag">Two factions, one valley, and every character is one life in a longer line.</p>
-      <p class="pitch">Found a House as a Witch or a Hunter, build up your home in town, and send heirs out into a long valley where danger rises toward the narrow middle from both sides. When an heir dies for good, the next of the line takes up the name: Aric VII falls, Aric VIII begins. The ledger remembers how each of them lived and died, and the story is the score.</p>
-      <div class="cols">
-        <div><h4>How it plays</h4><ul>
-          <li><b>One thumb</b>: drag to walk, autobattle does the busywork, and the skill is where you stand and when you leave.</li>
-          <li><b>Danger is geography</b>: five mirrored bands from your safe haven to the contested waist, where death is final.</li>
-          <li><b>Banking</b>: walk home or into your camp and what you carry is safe. Whatever you carry out there, you can lose.</li>
-          <li><b>Lairs</b>: two waves and an elite keeper inside three minutes, solo or with a party, for a chest and a ledger line.</li>
-          <li><b>Raid nights</b> bring the factions to the waist; heirs earn epitaphs and seasons name honors.</li>
-        </ul></div>
-        <div><h4>What is in it</h4><ul>
-          <li><b>An 840-metre valley</b> with two warded hinterlands, about 65 named places to discover, and day and night.</li>
-          <li><b>18 lairs</b> in four kinds (Den, Nest, Circle, Barrow) with telegraphed keeper attacks.</li>
-          <li><b>Errands</b>, waystones, camps, crafting, a House stash and bloodline perks.</li>
-          <li><b>Runs entirely in the page</b> with bot Houses filling the valley, or connects to a small server for about 100 real players.</li>
-          <li>A tiny client, about 160 KB, with no dependencies.</li>
-        </ul></div>
-      </div>
-      <div class="shots">
-        <figure class="tall"><img src="shots/sw-found.jpg" alt="Founding a House as a Witch or a Hunter"><figcaption>Founding a House: Witch or Hunter</figcaption></figure>
-        <figure class="tall"><img src="shots/sw-play.jpg" alt="An heir at the hearth in Hollowmere Haven"><figcaption>Wren I at the hearth in Hollowmere Haven</figcaption></figure>
-      </div>
-      <a class="go" href="/SomethingWicked/">Play SomethingWicked</a>
-    </article>
-
-    <article class="game" id="orbital-guardian" style="--a:#5aa8e8">
-      <p class="kick">Planetary defence, thirty years at a time</p>
       <h3>Orbital Guardian</h3>
       <p class="tag">Hold the sky for 30 years, and live with what it costs.</p>
-      <p class="pitch">Rocks are coming for Earth, and eight billion people live under them. Your defence platforms fire on their own; your job is to put them in the right place at the right time. Steer each one's orbit, spot threats years out in the deep, grow the cities below and build shield domes, flak batteries and research labs on the ground, while the council keeps asking for decisions that are never free.</p>
-      <div class="cols">
-        <div><h4>How it plays</h4><ul>
-          <li><b>Orbits are the controls</b>: Altitude, Tilt and Speed dials preview a new path in orange, and Burn commits it.</li>
-          <li><b>The map</b> shows where the selected platform will pass next. Threats are dots with countdown rings: on time, too late, or no pass.</li>
-          <li><b>Plan</b> drafts a burn for you when a threat turns amber or red.</li>
-          <li><b>Deep Watch</b> tracks objects years before they arrive. Strike far out and it is reliable; strike late and a failed hit breaks it into faster debris.</li>
-          <li><b>Cities grow</b> from Outposts into Megacities on healthy land. Where a hit lands now matters: a crater in the desert is not a crater in a capital.</li>
-          <li><b>Tap the planet</b> to inspect any patch of ground and build on it.</li>
-        </ul></div>
-        <div><h4>What is in it</h4><ul>
-          <li><b>A 30-year campaign</b>, playable at 1×, 2× or 4× speed.</li>
-          <li><b>Build and Lab</b>: new platforms and weapons such as the Rod and the Splitter. Research takes time, and labs on the ground speed it up.</li>
-          <li><b>Ground buildings</b> on a power grid: Shield Generators, Defense Batteries, Bunkers, Spaceports, Medical Centers, Weather Stations and more.</li>
-          <li><b>Crisis directives</b> every four years: Emergency Fleet, Martial Law, Prototype Grant and more, each with a real cost.</li>
-          <li><b>Heavy-side physics</b>: holes in the crust shift the planet's mass, so orbits speed up and rocks curve toward it.</li>
-          <li>Autosave every year, a chronicle log, and a live population count of who is left.</li>
-        </ul></div>
-      </div>
-      <div class="shots">
-        <figure class="half"><img src="shots/og-play.jpg" alt="Mid-game: a shield dome and ground buildings beside a glowing city on the night side of Earth"><figcaption>Shield domes, ground defences and city lights</figcaption></figure>
-        <figure class="half"><img src="shots/og-council.jpg" alt="Year four: the council asks for a crisis directive"><figcaption>Year 4: the council needs a decision</figcaption></figure>
-      </div>
-      <a class="go" href="/orbital-guardian/">Play Orbital Guardian</a>
-    </article>
+      <p class="blurb">Rocks are coming for Earth, and eight billion people live under them. Your defence platforms fire on their own; your job is to put them in the right place at the right time. Steer each orbit with altitude, tilt and speed dials, spot threats years out in the deep, grow the cities below and build shield domes, flak batteries and labs on the ground, while the council keeps asking for decisions that are never free.</p>
+      <a class="btn" href="/orbital-guardian/">Play</a>
+    </div>
 
-    <article class="game" id="murb" style="--a:#e0473b">
-      <p class="kick">Ten levels of tower defence, one terrible god</p>
+    <div class="card">
+      <div class="glyph">🚂</div>
+      <h3>The Aether Express</h3>
+      <p class="tag">First class, adrift among the stars.</p>
+      <p class="blurb">Autumn, 1880. A stoker fed the firebox a lump of violet ore called Quantanium, and the locomotive vanished in a flash of lilac fire, leaving only the First-Class carriage <i>Aurelia</i> drifting through space. Gather what tumbles past, then grow, build and research the old-fashioned way with timber, stone, root and iron. Enlarge the carriage, keep your passengers content, and perhaps one day steam your way home.</p>
+      <a class="btn" href="/aether-express/">Play</a>
+    </div>
+
+  </div>
+</section>
+
+<section class="genre fantasy" id="fantasy">
+  <header><h2>Fantasy</h2><p>Witches, heirs and one very unlucky jester.</p></header>
+  <div class="grid">
+
+    <div class="card">
+      <div class="glyph">🕯️</div>
+      <h3>Hex &amp; Hearth</h3>
+      <p class="tag">Cozy by day. Uneasy by night.</p>
+      <p class="blurb">You are the witch on Hollow Hill. By day you roam a valley of wild places, gathering herbs and dodging what lives there, then come home to brew, bake and sell. By night the village climbs the hill with torches: set wards, bar the door and toad-hex the worst of them. There is no last night, so the run lasts as long as you hold out, and the cottage and the witch grow with it.</p>
+      <a class="btn" href="/hex-and-hearth/">Play</a>
+    </div>
+
+    <div class="card">
+      <div class="glyph">🌘</div>
+      <h3>SomethingWicked</h3>
+      <p class="tag">One valley, two factions, and every character is one life in a longer line.</p>
+      <p class="blurb">Found a House as a Witch or a Hunter, build up your home in town, and send heirs out into a long valley where danger rises toward the narrow middle from both sides. Drag to walk, let autobattle handle the busywork, and bank what you carry before you lose it. When an heir dies for good, the next of the line takes up the name: Aric VII falls, Aric VIII begins. The ledger remembers, and the story is the score.</p>
+      <a class="btn" href="/SomethingWicked/">Play</a>
+    </div>
+
+    <div class="card">
+      <div class="glyph">🃏</div>
+      <h3>Fool's Gambit</h3>
+      <p class="tag">One bad throw. Three days to fix it.</p>
+      <p class="blurb">At the opening ceremony your juggling club flew wide and struck the king, and now the guards want the jester. The only road back is the festival tournament on day three. Sneak through the crowds, play the Midway's games for coin, find entry papers and buy tourney armor, then fight through archery, the joust and the sword bracket. Or dig into who weighted that club with lead. Six endings, from Champion to Outlaw.</p>
+      <a class="btn" href="/FoolsGambit/">Play</a>
+    </div>
+
+  </div>
+</section>
+
+<section class="genre odd" id="odd">
+  <header><h2>Odd</h2><p>A stone golem and a terrible god.</p></header>
+  <div class="grid">
+
+    <div class="card">
+      <div class="glyph">🪨</div>
+      <h3>My Golem</h3>
+      <p class="tag">Flatten the town. Keep the golem in one piece.</p>
+      <p class="blurb">You are the sorcerer in the saddle of a stone golem. Walk it into town and it smashes whatever it bumps into, while the townsfolk fight back and knock pieces off it. Rebuild limbs from fountain water, rubble, trees and forge iron, and each limb takes the shape of what it is made of: masonry, flowing water, rope-bound logs, riveted iron or dragon scales. Every town is bigger and tougher than the last.</p>
+      <a class="btn" href="/MyGolem/">Play</a>
+    </div>
+
+    <div class="card">
+      <div class="glyph">🔮</div>
       <h3>Summon Murb the <s>Destroyer</s></h3>
       <p class="tag">Nobody dies. You just get a worse Murb.</p>
-      <p class="pitch">You are a wizard of modest ability, trying to summon Murb the Destroyer from a chalk circle in your back garden. The village keeps interrupting. Every distraction that reaches the circle smudges it, and however smudged it is at the end decides which Murb shows up. Do badly and you get Murb the Unpleasant, who lives under your bed. Do well and the jokes stop.</p>
-      <div class="cols">
-        <div><h4>How it plays</h4><ul>
-          <li><b>Ten short levels</b> in a hex-tiled back garden that changes shape every level: long, lumpy or ragged. Pan, zoom and turn it. Distractions take the shortest path, and the minions you build lengthen it.</li>
-          <li><b>Clarity is your score.</b> Each level scores what's left of it. The Summoning, level X, counts three times and you only get one try.</li>
-          <li><b>Fresh Chalk</b>: three redos per run, spent on any level before the Summoning.</li>
-          <li><b>Grudges</b>: named troublemakers who got through come back to the Summoning, angrier.</li>
-          <li><b>One thumb, portrait.</b> Tap a tile, tap a minion. Focus spells and a risky Push the Ritual are a tab away.</li>
-        </ul></div>
-        <div><h4>What is in it</h4><ul>
-          <li><b>Nine minions</b>: a Skeleton Pile, an Imp on a Stick, a Candle Ward, a Gnome of Mild Inconvenience, a Bureaucratic Demon who serves forms, a Raccoon in a Small Hat, a Cursed Cauldron, a Ghost Who Is Bad at Haunting and a Wonky Trebuchet.</li>
-          <li><b>Eight distractions</b>, from torch-carrying villagers and pigeons to a bake sale, a landlord, holy knights and a rival wizard.</li>
-          <li><b>Smudged circles make minions weird.</b> Skeletons throw their own skulls. It mostly helps.</li>
-          <li><b>Twelve Murbs to collect</b> in the Codex, from Absent to Destroyer. Each leaves a gift that changes your next run.</li>
-          <li>A single page, no downloads, about 160 KB.</li>
-        </ul></div>
-      </div>
-      <div class="shots">
-        <figure class="tall"><img src="shots/murb-title.jpg" alt="The title screen: Summon Murb the Destroyer, with Destroyer crossed out"><figcaption>The title corrects itself</figcaption></figure>
-        <figure class="tall"><img src="shots/murb-play.jpg" alt="Level five, the Bake Sale, with minions round the chalk circle"><figcaption>V · The Bake Sale</figcaption></figure>
-      </div>
-      <a class="go" href="/murb/">Play Summon Murb</a>
-    </article>
-    <article class="game" id="nme-authority" style="--a:#4cc9b0">
-<p class="kick">A war-table strategy prototype with a drone in every squad</p>
-<h3>N.M.E. &mdash; Authority</h3>
-<p class="tag">Every drop is a bet. The rest of the war doesn't wait.</p>
-<p class="pitch">You are the Authority, the AI coordinating a liberation against N.M.E. (No Machines Ever): a movement that refused every machine and was quietly taken over by one. The war runs at up to 100x across six fronts. When an operation comes up, read the odds, then auto-resolve it or drop into a single drone and fight it yourself, while every other front keeps drifting without you.</p>
-<div class="cols">
-<div><h4>How it plays</h4><ul>
-<li><b>The odds card</b>: what the bots win alone, your own record at those odds, and which fronts are likely to break while you're in.</li>
-<li><b>The Exchange Rate</b>: while you fight, the rest of the war runs at 5&ndash;20x. Something usually goes wrong somewhere.</li>
-<li><b>One thumb, portrait</b>: drag anywhere to move, your drone fires on its own, and you tap a squad tile to jump bodies.</li>
-<li><b>Memory cores are the veterans</b>, not the chassis. On harder settings a fallen core has to be recovered, or N.M.E. clones it into an Echo.</li>
-<li><b>Drones keep score</b>: they track how well you shoot in their bodies, and they tell you about it.</li>
-</ul></div>
-<div><h4>What is in it</h4><ul>
-<li><b>Six fronts</b>, each with its own 3D arena: a bridge, a server hall, a mine, a town, a relay hill and a rail yard.</li>
-<li><b>Ten chassis</b>, from Rifle to Anchor walker, each with its own ability.</li>
-<li><b>Power, memory and equipment slots</b>: standard loadouts for every class, hand-built ones for subcommanders.</li>
-<li><b>A research tree</b> of fifteen projects: arc rifles, flamers, railguns, rocket pods and new chassis.</li>
-<li><b>Four difficulties</b> up to Ironcore, where nothing backs up. A single page, no downloads.</li>
-</ul></div>
-</div>
-<div class="shots">
-<figure class="tall"><img src="shots/nme-map.jpg" alt="The theater map on a phone: six fronts, with squads at three of them"><figcaption>The theater: six fronts, drifting</figcaption></figure>
-<figure class="tall"><img src="shots/nme-drop.jpg" alt="A drop at Ashford Bridge: the player's drone in a contested hold zone, with the thumbstick and action buttons"><figcaption>A drop at Ashford Bridge</figcaption></figure>
-</div>
-<a class="go" href="/nme-authority/">Play N.M.E. &mdash; Authority</a>
-</article>
-<article class="game" id="mygolem" style="--a:#ffb547">
-<p class="kick">A one-thumb smash-'em-up with a golem you rebuild as you go</p>
-<h3>My Golem</h3>
-<p class="tag">Flatten the town. Keep the golem in one piece.</p>
-<p class="pitch">You are the sorcerer in the saddle of a stone golem. Walk it into town and it smashes whatever it bumps into, while the townsfolk fight back and knock pieces off it. Rebuild limbs from fountain water, rubble, trees and forge iron, and each limb takes the shape of what it is made of: masonry, a flowing body of water, rope-bound logs, riveted iron, a tumbling heap of rubble, a skeleton or dragon scales. Every town is bigger and tougher than the last.</p>
-<div class="cols">
-<div><h4>How it plays</h4><ul>
-<li><b>One thumb, portrait</b>: drag anywhere to walk, and push into houses to smash them. Stomp, Summon and Hurl sit under your thumb, and your wand pecks at the nearest foe by itself.</li>
-<li><b>Size matters</b>: anything below the waist gets trampled, chest-high things break when you barge them and chip you, and taller ones need smashing or a Stomp.</li>
-<li><b>Rebuild on the go</b>: stand by a source and Summon. Tap a limb first to aim it. Two materials in one limb make an alloy.</li>
-<li><b>The town fights back</b>: pitchforks, archers, fire arrows, catapults, cannons and ballistae, while builder crews fortify the far side of town.</li>
-<li><b>Heroes and bosses</b>: named heroes smash some materials and bounce off others, and giants and dragons turn a town into one you have to save, so you can wreck it later.</li>
-</ul></div>
-<div><h4>What is in it</h4><ul>
-<li><b>Seven materials</b>, each with its own shape and trick: stone drops whole sections, water leaves puddles, burning wood spreads fire, hot iron sets things alight, rubble sprays shrapnel, bone scares townsfolk and scale deflects arrows.</li>
-<li><b>Six alloys</b> to discover, from Basalt to Ivory steel, kept in the Grimoire.</li>
-<li><b>Fifteen heroes</b> with weapon affinities. Some flee and come back with a grudge.</li>
-<li><b>Boons after every town</b>, timed contracts, and a bell tower, great hall and windmill to topple.</li>
-<li><b>A Daily Town</b> everyone shares, three daily challenges and robes to unlock. A single page, no downloads.</li>
-</ul></div>
-</div>
-<div class="shots">
-<figure class="half"><img src="shots/golem-title.jpg" alt="The title screen: a stone golem at the edge of town"><figcaption>A new town, waiting</figcaption></figure>
-<figure class="half"><img src="shots/golem-forms.jpg" alt="A golem with a scale head, rubble chest, iron and bone arms, and wood and water legs"><figcaption>Every part a different material</figcaption></figure>
-</div>
-<a class="go" href="/MyGolem/">Play My Golem</a>
-</article>
-<article class="game" id="foolsgambit" style="--a:#f0bb58">
-<p class="kick">A three-day stealth caper through a festival, with a tournament at the end</p>
-<h3>Fool's Gambit</h3>
-<p class="tag">One bad throw. Three days to fix it.</p>
-<p class="pitch">At the opening ceremony your juggling club flew wide and struck the king, and now the guards want the jester. The only road back is the festival tournament on day three. Sneak through the crowds, play the Midway's games for coin, find entry papers and buy tourney armor, then fight your way through archery, the joust and the sword bracket. Or dig into who weighted that club with lead.</p>
-<div class="cols">
-<div><h4>How it plays</h4><ul>
-<li><b>One thumb</b>: a small pull sneaks, a mid pull walks, a wide pull sprints. Climb anything waist-high or vault it at a run.</li>
-<li><b>Sight cones stop at walls</b>: guards fill with suspicion as they watch you. Hide in a crowd, change outfits, or pay an urchin a crown to pester one.</li>
-<li><b>Heat</b> rises while you're chased and fades overnight. Max it and it's the stocks.</li>
-<li><b>A clock that keeps moving</b>: Cedric picks fights in the afternoon, Wren works the tavern yard after dusk, and the Lists close at 14:00 on day three.</li>
-</ul></div>
-<div><h4>What is in it</h4><ul>
-<li><b>Nine minigames</b>: ring toss, darts, hex the chicken, juggling, the quintain, a bear on the loose, swipe-to-parry duels, archery and the joust.</li>
-<li><b>Skills you earn</b> from Old Maud, Squire Pip and the Duchess: aim, lance, blade and charm.</li>
-<li><b>Four outfits</b>, from jester's motley to tourney armor, each changing how fast guards notice you.</li>
-<li><b>A plot to uncover</b>: three clues, a dead entrant and a Chancellor with plans.</li>
-<li><b>Six endings</b>, from Champion to Outlaw. A single page, no downloads.</li>
-</ul></div>
-</div>
-<a class="go" href="/FoolsGambit/">Play Fool's Gambit</a>
-</article>
-<a class="top" href="#top">Back to the top</a>
-  </section>
-  <footer>Add any game to your home screen from its page.</footer>
+      <p class="blurb">You are a wizard of modest ability, trying to summon Murb the Destroyer from a chalk circle in your back garden across ten short tower-defence levels. The village keeps interrupting, and every distraction that reaches the circle smudges it. However smudged it is at the end decides which Murb shows up. Do badly and you get Murb the Unpleasant, who lives under your bed. Do well and the jokes stop.</p>
+      <a class="btn" href="/murb/">Play</a>
+    </div>
+
+  </div>
+</section>
+
+<footer>Every game runs in the browser. Add any of them to your home screen from its page.<br><a href="#top" style="color:#8a8098;text-decoration:none">Back to the top</a></footer>
 </body>
 </html>
