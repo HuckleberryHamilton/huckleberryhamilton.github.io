@@ -48,6 +48,8 @@ p.sub { margin: 0 0 22px; color: #a99f8f; font-style: italic; text-align: center
 .space  { --a: #5aa8e8; }
 .fantasy { --a: #d08a4a; }
 .odd    { --a: #b07ae0; }
+.pc     { --a: #e0645a; }
+.card .note { margin: 8px 0 0; text-align: center; font: .75rem/1.3 system-ui, sans-serif; color: #8a8098; }
 
 footer { margin-top: 48px; font-size: .8rem; color: #776e62; text-align: center; }
 </style>
@@ -60,6 +62,7 @@ footer { margin-top: 48px; font-size: .8rem; color: #776e62; text-align: center;
   <a href="#space" style="--a:#5aa8e8">Space</a>
   <a href="#fantasy" style="--a:#d08a4a">Fantasy</a>
   <a href="#odd" style="--a:#b07ae0">Odd</a>
+  <a href="#pc" style="--a:#e0645a">PC Games</a>
 </nav>
 
 <section class="genre space" id="space">
@@ -142,6 +145,22 @@ footer { margin-top: 48px; font-size: .8rem; color: #776e62; text-align: center;
       <p class="tag">Nobody dies. You just get a worse Murb.</p>
       <p class="blurb">You are a wizard of modest ability, trying to summon Murb the Destroyer from a chalk circle in your back garden across ten short tower-defence levels. The village keeps interrupting, and every distraction that reaches the circle smudges it. However smudged it is at the end decides which Murb shows up. Do badly and you get Murb the Unpleasant, who lives under your bed. Do well and the jokes stop.</p>
       <a class="btn" href="/murb/">Play</a>
+    </div>
+
+  </div>
+</section>
+
+<section class="genre pc" id="pc">
+  <header><h2>PC Games</h2><p>Bigger games to download and play on Windows.</p></header>
+  <div class="grid">
+
+    <div class="card">
+      <div class="glyph">🏰</div>
+      <h3>The Last Tower</h3>
+      <p class="tag">Every tower defense game ends when the enemy takes the castle. This one starts there.</p>
+      <p class="blurb">Aldmere fell in a single night, and its capital still burns on the skyline. Five miles out, one forgotten signal tower, Hollowmark Watch, did not fall, and for a thousand years the Ashen Host keeps coming back to fix that. Take the walls yourself with sword, bow or staff: parry, slide, throw a grapnel up the keep's face and ride the Host's own beasts against it. Your heroes die for good and their heirs take up the watch, while the tower scars, grows and remembers, and every battle is written into the chronicle, the banners and the Hall of Records.</p>
+      <a class="btn" href="https://github.com/HuckleberryHamilton/last-tower/releases/latest">Download for Windows</a>
+      <p class="note">Offline tester build · about 150 MB zip</p>
     </div>
 
   </div>
