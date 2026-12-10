@@ -7,57 +7,67 @@
 <meta name="description" content="Small games made by HAM (Human-Augment-Meshworks). Space: N.M.E. Authority, Orbital Guardian, The Aether Express. Fantasy: Hex & Hearth, SomethingWicked, Fool's Gambit. Odd: My Golem, Summon Murb the Destroyer.">
 <meta name="theme-color" content="#16131c">
 <style>
-:root { color-scheme: dark; }
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body {
-  margin: 0; min-height: 100vh; font-family: Georgia, "Iowan Old Style", serif;
-  background: radial-gradient(ellipse at top, #2a2236 0%, #16131c 60%) fixed; color: #ece4d6;
-  display: flex; flex-direction: column; align-items: center;
-  padding: max(32px, env(safe-area-inset-top)) 20px 40px;
-}
-h1 { font-weight: normal; letter-spacing: .04em; margin: 8px 0 4px; font-size: 2rem; text-align: center; }
-p.sub { margin: 0 0 22px; color: #a99f8f; font-style: italic; text-align: center; }
-
-.jump { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 0 0 8px; }
-.jump a { text-decoration: none; padding: 7px 14px; border-radius: 999px; border: 1px solid #4a3e58; color: #d8cfe0; font: 600 .8rem/1 system-ui, sans-serif; letter-spacing: .04em; }
-.jump a:hover { border-color: var(--a); color: #fff; }
-
-.genre { width: 100%; max-width: 980px; margin-top: 40px; scroll-margin-top: 16px; }
-.genre > header { display: flex; align-items: baseline; gap: 14px; margin: 0 0 16px; padding-bottom: 10px; border-bottom: 1px solid #3a3045; border-image: linear-gradient(90deg, var(--a), transparent) 1; }
-.genre h2 { font-weight: normal; margin: 0; font-size: 1.55rem; letter-spacing: .06em; color: var(--a); }
-.genre header p { margin: 0; color: #a99f8f; font-style: italic; font-size: .92rem; }
-
-.grid { display: grid; gap: 16px; width: 100%; }
-@media (min-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } }
-@media (min-width: 960px) { .grid { grid-template-columns: repeat(3, 1fr); } }
-
-.card {
-  display: flex; flex-direction: column; padding: 22px 20px 18px;
-  border-radius: 14px; background: #221c2b; border: 1px solid #3a3045; border-top: 3px solid var(--a);
-  transition: transform .15s, border-color .15s;
-}
-.card:hover, .card:focus-within { transform: translateY(-2px); border-color: var(--a); }
-.card .glyph { font-size: 2rem; }
-.card h3 { font-weight: normal; margin: 10px 0 4px; font-size: 1.25rem; color: #f3d99b; }
-.card .tag { margin: 0 0 10px; font-style: italic; font-size: .85rem; color: #a99fb2; }
-.card p.blurb { margin: 0 0 16px; font-size: .92rem; line-height: 1.55; color: #c8bfb0; flex: 1; }
-.btn { display: block; text-align: center; text-decoration: none; padding: 10px 10px; border-radius: 10px; font: 700 .85rem/1 system-ui, sans-serif; background: var(--a); color: #16121c; }
-.btn:hover { filter: brightness(1.12); }
-
-.space  { --a: #5aa8e8; }
-.fantasy { --a: #d08a4a; }
-.odd    { --a: #b07ae0; }
-.pc     { --a: #e0645a; }
-.card .note { margin: 8px 0 0; text-align: center; font: .75rem/1.3 system-ui, sans-serif; color: #8a8098; }
-
-footer { margin-top: 48px; font-size: .8rem; color: #776e62; text-align: center; }
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; min-height: 100vh;
+    font-family: Georgia, "Iowan Old Style", serif;
+    background: radial-gradient(ellipse at top, #2a2236 0%, #16131c 60%) fixed;
+    color: #ece4d6;
+    display: flex; flex-direction: column; align-items: center;
+    padding: max(32px, env(safe-area-inset-top)) 20px 40px;
+  }
+  h1 { font-weight: normal; letter-spacing: .04em; margin: 8px 0 4px; font-size: 2rem; text-align: center; }
+  p.sub { margin: 0 0 22px; color: #a99f8f; font-style: italic; text-align: center; }
+  .jump { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 0 0 8px; }
+  .jump a {
+    text-decoration: none; padding: 7px 14px; border-radius: 999px;
+    border: 1px solid #4a3e58; color: #d8cfe0;
+    font: 600 .8rem/1 system-ui, sans-serif; letter-spacing: .04em;
+  }
+  .jump a:hover { border-color: var(--a); color: #fff; }
+  .genre { width: 100%; max-width: 980px; margin-top: 36px; scroll-margin-top: 16px; }
+  .genre > header {
+    display: flex; align-items: baseline; gap: 14px;
+    margin: 0 0 14px; padding-bottom: 8px;
+    border-bottom: 1px solid #3a3045;
+    border-image: linear-gradient(90deg, var(--a), transparent) 1;
+  }
+  .genre h2 { font-weight: normal; margin: 0; font-size: 1.5rem; letter-spacing: .06em; color: var(--a); }
+  .genre header p { margin: 0; color: #a99f8f; font-style: italic; font-size: .9rem; }
+  .grid { display: grid; gap: 14px; width: 100%; }
+  @media (min-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (min-width: 960px) { .grid { grid-template-columns: repeat(3, 1fr); } }
+  .card {
+    display: flex; flex-direction: column;
+    padding: 16px 16px 14px; border-radius: 12px;
+    background: #221c2b; border: 1px solid #3a3045; border-top: 3px solid var(--a);
+    transition: transform .15s, border-color .15s;
+  }
+  .card:hover, .card:focus-within { transform: translateY(-2px); border-color: var(--a); }
+  .card .glyph { font-size: 1.6rem; line-height: 1; }
+  .card h3 { font-weight: normal; margin: 8px 0 3px; font-size: 1.15rem; color: #f3d99b; }
+  .card .tag { margin: 0 0 8px; font-style: italic; font-size: .82rem; color: #a99fb2; }
+  .card p.blurb { margin: 0 0 14px; font-size: .88rem; line-height: 1.45; color: #c8bfb0; flex: 1; }
+  .btn {
+    display: block; text-align: center; text-decoration: none;
+    padding: 9px 10px; border-radius: 8px;
+    font: 700 .82rem/1 system-ui, sans-serif;
+    background: var(--a); color: #16121c;
+  }
+  .btn:hover { filter: brightness(1.12); }
+  .space   { --a: #5aa8e8; }
+  .fantasy { --a: #d08a4a; }
+  .odd     { --a: #b07ae0; }
+  .pc      { --a: #e0645a; }
+  .card .note { margin: 6px 0 0; text-align: center; font: .72rem/1.3 system-ui, sans-serif; color: #8a8098; }
+  footer { margin-top: 44px; font-size: .8rem; color: #776e62; text-align: center; }
 </style>
 </head>
 <body>
 <h1 id="top">HuckleberryHam</h1>
 <p class="sub">small games, made by HAM (Human-Augment-Meshworks)</p>
-
 <nav class="jump" aria-label="Game types">
   <a href="#space" style="--a:#5aa8e8">Space</a>
   <a href="#fantasy" style="--a:#d08a4a">Fantasy</a>
@@ -68,101 +78,88 @@ footer { margin-top: 48px; font-size: .8rem; color: #776e62; text-align: center;
 <section class="genre space" id="space">
   <header><h2>Space</h2><p>Orbits, drones and a drifting railway carriage.</p></header>
   <div class="grid">
-
     <div class="card">
       <div class="glyph">📡</div>
       <h3>N.M.E. &mdash; Authority</h3>
       <p class="tag">Every drop is a bet. The rest of the war doesn't wait.</p>
-      <p class="blurb">You are the Authority, an AI coordinating a liberation against N.M.E. (No Machines Ever), a movement that refused every machine and was quietly taken over by one. The war runs at up to 100x across six fronts. When an operation comes up, read the odds, then auto-resolve it or drop into a single drone and fight it yourself while every other front drifts on without you. One thumb, portrait, and a single page with no downloads.</p>
+      <p class="blurb">Command an AI liberation across six fronts running at up to 100x speed. Read the odds on incoming ops, then auto-resolve or drop into a single drone to fight it yourself while the rest of the war drifts on without you. One-thumb portrait play.</p>
       <a class="btn" href="/nme-authority/">Play</a>
     </div>
-
     <div class="card">
       <div class="glyph">🛰️</div>
       <h3>Orbital Guardian</h3>
       <p class="tag">Hold the sky for 30 years, and live with what it costs.</p>
-      <p class="blurb">Rocks are coming for Earth, and eight billion people live under them. Your defence platforms fire on their own; your job is to put them in the right place at the right time. Steer each orbit with altitude, tilt and speed dials, spot threats years out in the deep, grow the cities below and build shield domes, flak batteries and labs on the ground, while the council keeps asking for decisions that are never free.</p>
+      <p class="blurb">Asteroids are falling on eight billion people, and your auto-firing platforms only work if you put them there. Dial in orbital altitude, tilt, and speed, build shields and flak below, and survive council choices that are never free.</p>
       <a class="btn" href="/orbital-guardian/">Play</a>
     </div>
-
     <div class="card">
       <div class="glyph">🚂</div>
       <h3>The Aether Express</h3>
       <p class="tag">Timber, stone, root and iron. And tea.</p>
-      <p class="blurb">Autumn, 1880. A stoker fed the firebox a lump of humming violet ore, and the express vanished in a flash of lilac fire, leaving only the First-Class carriage <i>Aurelia</i> adrift among the stars with a dozen bickering Victorians aboard. Scavenge the wreckage, pump ferns for air, bake bread, rivet new planks onto the carriage and study your way to paddlewheel propulsion. Fend off Aether Jellies with insults fired through a gramophone horn, beat back boarders with umbrellas and the good china, take jobs over the Wireless, and open the door to a cloud in a top hat. Twenty-one endings await, from steaming home to Paddington to turning pirate, and each one teaches a lesson for the next voyage.</p>
+      <p class="blurb">A lump of violet ore blasted the First-Class carriage <i>Aurelia</i> into deep space with a dozen bickering Victorians aboard. Pump ferns for air, blast Aether Jellies with gramophone insults, and chase 21 endings—from Paddington to piracy.</p>
       <a class="btn" href="/aether-express/">Play</a>
     </div>
-
   </div>
 </section>
 
 <section class="genre fantasy" id="fantasy">
   <header><h2>Fantasy</h2><p>Witches, heirs and one very unlucky jester.</p></header>
   <div class="grid">
-
     <div class="card">
       <div class="glyph">🕯️</div>
       <h3>Hex &amp; Hearth</h3>
       <p class="tag">Cozy by day. Uneasy by night.</p>
-      <p class="blurb">You are the witch on Hollow Hill. By day you roam a valley of wild places, gathering herbs and dodging what lives there, then come home to brew, bake and sell. By night the village climbs the hill with torches: set wards, bar the door and toad-hex the worst of them. There is no last night, so the run lasts as long as you hold out, and the cottage and the witch grow with it.</p>
+      <p class="blurb">Roam Hollow Hill by day to forage herbs and brew potions; bar the doors and toad-hex torch-bearing villagers by night. There is no final dawn—survive as many nights as you can while your cottage and craft grow.</p>
       <a class="btn" href="/hex-and-hearth/">Play</a>
     </div>
-
     <div class="card">
       <div class="glyph">🌘</div>
       <h3>SomethingWicked</h3>
       <p class="tag">One valley, two factions, and every character is one life in a longer line.</p>
-      <p class="blurb">Found a House as a Witch or a Hunter, build up your home in town, and send heirs out into a long valley where danger rises toward the narrow middle from both sides. Drag to walk, let autobattle handle the busywork, and bank what you carry before you lose it. When an heir dies for good, the next of the line takes up the name: Aric VII falls, Aric VIII begins. The ledger remembers, and the story is the score.</p>
+      <p class="blurb">Found a Witch or Hunter house and send heirs into a valley where danger spikes toward the center. Bank your loot before permadeath claims your champion and passes the family name to the next heir in line.</p>
       <a class="btn" href="/SomethingWicked/">Play</a>
     </div>
-
     <div class="card">
       <div class="glyph">🃏</div>
       <h3>Fool's Gambit</h3>
       <p class="tag">One bad throw. Three days to fix it.</p>
-      <p class="blurb">At the opening ceremony your juggling club flew wide and struck the king, and now the guards want the jester. The only road back is the festival tournament on day three. Sneak through the crowds, play the Midway's games for coin, find entry papers and buy tourney armor, then fight through archery, the joust and the sword bracket. Or dig into who weighted that club with lead. Six endings, from Champion to Outlaw.</p>
+      <p class="blurb">Your juggling club clocked the king at opening ceremony, and now the guards want your head. Hustle the Midway for coin, buy tourney armor, and fight your way into day three's brackets—or uncover who weighted the club. Six endings.</p>
       <a class="btn" href="/FoolsGambit/">Play</a>
     </div>
-
   </div>
 </section>
 
 <section class="genre odd" id="odd">
   <header><h2>Odd</h2><p>A stone golem and a terrible god.</p></header>
   <div class="grid">
-
     <div class="card">
       <div class="glyph">🪨</div>
       <h3>My Golem</h3>
       <p class="tag">Flatten the town. Keep the golem in one piece.</p>
-      <p class="blurb">You are the sorcerer in the saddle of a stone golem. Walk it into town and it smashes whatever it bumps into, while the townsfolk fight back and knock pieces off it. Rebuild limbs from fountain water, rubble, trees and forge iron, and each limb takes the shape of what it is made of: masonry, flowing water, rope-bound logs, riveted iron or dragon scales. Every town is bigger and tougher than the last.</p>
+      <p class="blurb">Ride a towering stone golem through towns that fight back and knock chunks off your rig. Patch lost limbs mid-rampage using whatever is nearby—fountain water, rubble, timber, forge iron, or dragon scales.</p>
       <a class="btn" href="/MyGolem/">Play</a>
     </div>
-
     <div class="card">
       <div class="glyph">🔮</div>
       <h3>Summon Murb the <s>Destroyer</s></h3>
       <p class="tag">Nobody dies. You just get a worse Murb.</p>
-      <p class="blurb">You are a wizard of modest ability, trying to summon Murb the Destroyer from a chalk circle in your back garden across ten short tower-defence levels. The village keeps interrupting, and every distraction that reaches the circle smudges it. However smudged it is at the end decides which Murb shows up. Do badly and you get Murb the Unpleasant, who lives under your bed. Do well and the jokes stop.</p>
+      <p class="blurb">Defend your backyard chalk circle across ten short tower-defense levels while meddling villagers try to smudge your ritual. The messier the circle gets, the worse the demon you summon—down to Murb the Unpleasant under your bed.</p>
       <a class="btn" href="/murb/">Play</a>
     </div>
-
   </div>
 </section>
 
 <section class="genre pc" id="pc">
   <header><h2>PC Games</h2><p>Bigger games to download and play on Windows.</p></header>
   <div class="grid">
-
     <div class="card">
       <div class="glyph">🏰</div>
       <h3>The Last Tower</h3>
       <p class="tag">Every tower defense game ends when the enemy takes the castle. This one starts there.</p>
-      <p class="blurb">Aldmere fell in a single night, and its capital still burns on the skyline. Five miles out, one forgotten signal tower, Hollowmark Watch, did not fall, and for a thousand years the Ashen Host keeps coming back to fix that. Take the walls yourself with sword, bow or staff: parry, slide, throw a grapnel up the keep's face and ride the Host's own beasts against it. Your heroes die for good and their heirs take up the watch, while the tower scars, grows and remembers, and every battle is written into the chronicle, the banners and the Hall of Records.</p>
+      <p class="blurb">Aldmere burned a thousand years ago, yet Hollowmark Watch still stands against the Ashen Host. Parry, grapple the walls, and ride enemy beasts into battle—every fallen hero passes the watch to an heir while the tower scars and remembers.</p>
       <a class="btn" href="https://github.com/HuckleberryHamilton/last-tower/releases/latest">Download for Windows</a>
       <p class="note">Offline tester build · about 150 MB zip</p>
     </div>
-
   </div>
 </section>
 
