@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#14121a"/>
+      <stop offset=".55" stop-color="#3a3242"/>
+      <stop offset="1" stop-color="#8a5a4a"/>
+    </linearGradient>
+    <radialGradient id="moon" cx=".72" cy=".24" r=".22">
+      <stop offset="0" stop-color="#f3e8d2" stop-opacity=".9"/>
+      <stop offset=".25" stop-color="#e8c9a0" stop-opacity=".35"/>
+      <stop offset="1" stop-color="#e8c9a0" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="lamp" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffcf6b" stop-opacity=".9"/>
+      <stop offset="1" stop-color="#ffcf6b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="480" height="360" fill="url(#sky)"/>
+  <rect width="480" height="360" fill="url(#moon)"/>
+  <circle cx="346" cy="86" r="22" fill="#efe2c8" opacity=".85"/>
+  <!-- distant host: campfires on the plain -->
+  <path fill="#221d28" d="M0 300 L0 262 C60 250 120 268 180 258 C260 246 330 262 400 252 C440 247 470 254 480 256 L480 300Z"/>
+  <g fill="#e0645a">
+    <circle cx="30" cy="270" r="1.8"/><circle cx="52" cy="266" r="1.4"/><circle cx="84" cy="272" r="1.8"/>
+    <circle cx="300" cy="266" r="1.6"/><circle cx="330" cy="270" r="1.9"/><circle cx="362" cy="264" r="1.4"/>
+    <circle cx="398" cy="268" r="1.8"/><circle cx="430" cy="262" r="1.5"/><circle cx="458" cy="268" r="1.7"/>
+  </g>
+  <!-- crag -->
+  <path fill="#0e0c12" d="M0 360 L0 318 C50 310 110 300 150 284 L190 250 L290 250 L330 280 C380 300 440 312 480 316 L480 360Z"/>
+  <!-- tower -->
+  <g fill="#0e0c12">
+    <path d="M206 252 L214 96 L266 96 L274 252Z"/>
+    <path d="M200 100 L200 80 L212 80 L212 90 L222 90 L222 80 L234 80 L234 90 L246 90 L246 80 L258 80 L258 90 L268 90 L268 80 L280 80 L280 100Z"/>
+    <path d="M238 80 L238 40 L240 40 L240 80Z"/>
+    <path d="M240 40 L262 47 L240 54Z" fill="#7a2a22"/>
+  </g>
+  <!-- scars / cracks -->
+  <path d="M222 150 L230 162 L226 176 L234 190" stroke="#3a3242" stroke-width="2" fill="none"/>
+  <path d="M258 200 L252 214 L258 226" stroke="#3a3242" stroke-width="2" fill="none"/>
+  <!-- lit windows -->
+  <circle cx="240" cy="122" r="26" fill="url(#lamp)"/>
+  <rect x="235" y="112" width="10" height="18" rx="5" fill="#ffcf6b"/>
+  <rect x="236" y="176" width="8" height="14" rx="4" fill="#d8953e" opacity=".8"/>
+  <!-- ash flakes -->
+  <g fill="#cfc4c0" opacity=".55">
+    <circle cx="40" cy="60" r="1.5"/><circle cx="96" cy="130" r="1.2"/><circle cx="150" cy="40" r="1.4"/>
+    <circle cx="180" cy="190" r="1.1"/><circle cx="300" cy="150" r="1.3"/><circle cx="410" cy="200" r="1.5"/>
+    <circle cx="440" cy="110" r="1.1"/><circle cx="120" cy="220" r="1.3"/><circle cx="380" cy="40" r="1"/>
+  </g>
+</svg>

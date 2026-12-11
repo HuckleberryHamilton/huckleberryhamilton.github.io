@@ -4,173 +4,324 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>HuckleberryHam Games</title>
-<meta name="description" content="Small games made by HAM (Human-Augment-Meshworks). Space: N.M.E. Authority, Orbital Guardian, The Aether Express. Fantasy: Hex & Hearth, SomethingWicked, Fool's Gambit, Fall of Caer Velyn. Odd: My Golem, Summon Murb the Destroyer.">
+<meta name="description" content="Small games made by HAM (Human-Augment-Meshworks). Space: N.M.E. Authority, Orbital Guardian, The Aether Express. Fantasy: Hex & Hearth, SomethingWicked, Fool's Gambit. Odd: My Golem, Summon Murb the Destroyer. Chronicles of Tyrillia: Fall of Caer Velyn, The Last Tower.">
 <meta name="theme-color" content="#16131c">
 <style>
-  :root { color-scheme: dark; }
+  :root { color-scheme: dark; --mobile: #3fbf6a; --pc: #e0524a; }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
+  html, body { height: 100%; }
   body {
-    margin: 0; min-height: 100vh;
+    margin: 0; min-height: 100vh; min-height: 100dvh;
     font-family: Georgia, "Iowan Old Style", serif;
     background: radial-gradient(ellipse at top, #2a2236 0%, #16131c 60%) fixed;
     color: #ece4d6;
     display: flex; flex-direction: column; align-items: center;
-    padding: max(32px, env(safe-area-inset-top)) 20px 40px;
+    padding: max(18px, env(safe-area-inset-top)) 14px max(12px, env(safe-area-inset-bottom));
   }
-  h1 { font-weight: normal; letter-spacing: .04em; margin: 8px 0 4px; font-size: 2rem; text-align: center; }
-  p.sub { margin: 0 0 22px; color: #a99f8f; font-style: italic; text-align: center; }
-  .jump { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin: 0 0 8px; }
-  .jump a {
-    text-decoration: none; padding: 7px 14px; border-radius: 999px;
-    border: 1px solid #4a3e58; color: #d8cfe0;
+  h1 { font-weight: normal; letter-spacing: .04em; margin: 0 0 2px; font-size: 1.8rem; text-align: center; }
+  p.sub { margin: 0 0 14px; color: #a99f8f; font-style: italic; text-align: center; font-size: .9rem; }
+
+  /* Tabs */
+  .tabs { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin: 0 0 14px; }
+  .tabs button {
+    cursor: pointer; padding: 8px 14px; border-radius: 999px;
+    background: transparent; border: 1px solid #4a3e58; color: #d8cfe0;
     font: 600 .8rem/1 system-ui, sans-serif; letter-spacing: .04em;
   }
-  .jump a:hover { border-color: var(--a); color: #fff; }
-  .genre { width: 100%; max-width: 980px; margin-top: 36px; scroll-margin-top: 16px; }
-  .genre > header {
-    display: flex; align-items: baseline; gap: 14px;
-    margin: 0 0 14px; padding-bottom: 8px;
-    border-bottom: 1px solid #3a3045;
-    border-image: linear-gradient(90deg, var(--a), transparent) 1;
+  .tabs button:hover { border-color: var(--a); color: #fff; }
+  .tabs button[aria-selected="true"] { background: var(--a); border-color: var(--a); color: #16121c; }
+  .tabs button:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+  .space    { --a: #5aa8e8; }
+  .fantasy  { --a: #d08a4a; }
+  .odd      { --a: #b07ae0; }
+  .tyrillia { --a: #e3c26a; }
+
+  /* One genre per tab */
+  .genre { width: 100%; max-width: 860px; flex: 0 0 auto; }
+  .genre[hidden] { display: none; }
+  .genre > header { text-align: center; margin: 0 0 12px; }
+  .genre h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+  .genre header p { margin: 0; color: #a99f8f; font-style: italic; font-size: .88rem; }
+
+  .grid {
+    display: grid; gap: 14px; justify-content: center;
+    grid-template-columns: repeat(auto-fit, 190px);
   }
-  .genre h2 { font-weight: normal; margin: 0; font-size: 1.5rem; letter-spacing: .06em; color: var(--a); }
-  .genre header p { margin: 0; color: #a99f8f; font-style: italic; font-size: .9rem; }
-  .grid { display: grid; gap: 14px; width: 100%; }
-  @media (min-width: 640px) { .grid { grid-template-columns: repeat(2, 1fr); } }
-  @media (min-width: 960px) { .grid { grid-template-columns: repeat(3, 1fr); } }
   .card {
-    display: flex; flex-direction: column;
-    padding: 16px 16px 14px; border-radius: 12px;
-    background: #221c2b; border: 1px solid #3a3045;
-    border-top: 3px solid var(--a);
-    transition: transform .15s, border-color .15s;
+    position: relative; display: flex; flex-direction: column;
+    border-radius: 10px; overflow: hidden;
+    background: #221c2b; border: 1px solid #3a3045; border-top: 3px solid var(--a);
+    transition: transform .15s, border-color .15s, box-shadow .15s;
   }
-  .card:hover, .card:focus-within { transform: translateY(-2px); border-color: var(--a); }
-  .card .glyph { font-size: 1.6rem; line-height: 1; }
-  .card h3 { font-weight: normal; margin: 8px 0 3px; font-size: 1.15rem; color: #f3d99b; }
-  .card .tag { margin: 0 0 8px; font-style: italic; font-size: .82rem; color: #a99fb2; }
-  .card p.blurb { margin: 0 0 14px; font-size: .88rem; line-height: 1.45; color: #c8bfb0; flex: 1; }
+  .card:hover, .card:focus-within, .card.on {
+    transform: translateY(-2px); border-color: var(--a);
+    box-shadow: 0 6px 18px rgba(0,0,0,.35);
+  }
+  .card .pic {
+    display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover;
+    background: #16131c; cursor: pointer;
+  }
+  .card h3 {
+    font-weight: normal; margin: 7px 8px 7px; font-size: .95rem; line-height: 1.2;
+    color: #f3d99b; text-align: center;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .card .tag, .card .blurb, .card .note { display: none; }
   .btn {
-    display: block; text-align: center; text-decoration: none;
-    padding: 9px 10px; border-radius: 8px;
-    font: 700 .82rem/1 system-ui, sans-serif;
+    display: block; margin: 0 8px 8px; text-align: center; text-decoration: none;
+    padding: 7px 8px; border-radius: 7px;
+    font: 700 .78rem/1 system-ui, sans-serif;
     background: var(--a); color: #16121c;
   }
   .btn:hover { filter: brightness(1.12); }
-  .space   { --a: #5aa8e8; }
-  .fantasy { --a: #d08a4a; }
-  .odd     { --a: #b07ae0; }
-  .pc      { --a: #e0645a; }
-  .card .note { margin: 6px 0 0; text-align: center; font: .72rem/1.3 system-ui, sans-serif; color: #8a8098; }
-  footer { margin-top: 44px; font-size: .8rem; color: #776e62; text-align: center; }
+  .btn:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+
+  /* Platform badge: green = mobile, red = PC */
+  .badge {
+    position: absolute; top: 6px; right: 6px;
+    padding: 3px 6px 3px 5px; border-radius: 999px;
+    font: 700 .62rem/1 system-ui, sans-serif; letter-spacing: .05em; text-transform: uppercase;
+    color: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.5);
+    pointer-events: none;
+  }
+  .badge::before { content: ""; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: #fff; margin-right: 4px; vertical-align: 1px; }
+  .badge.mobile { background: var(--mobile); }
+  .badge.pc { background: var(--pc); }
+
+  /* About strip under the panels: fills in from the hovered or tapped game */
+  .about {
+    margin: 14px auto 0; max-width: 760px; min-height: 5.6em;
+    padding: 10px 14px; border-radius: 10px;
+    background: rgba(34,28,43,.7); border: 1px solid #3a3045; border-left: 3px solid var(--a);
+  }
+  .about .t { margin: 0 0 4px; font-size: .95rem; color: #f3d99b; }
+  .about .t i { color: #a99fb2; font-size: .85rem; }
+  .about .b {
+    margin: 0; font-size: .88rem; line-height: 1.45; color: #c8bfb0;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .about .n { margin: 4px 0 0; font: .72rem/1.3 system-ui, sans-serif; color: #8a8098; }
+  .about .n:empty { display: none; }
+
+  footer { margin-top: auto; padding-top: 14px; font-size: .75rem; color: #776e62; text-align: center; }
+  footer .k { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin: 0 3px 0 8px; vertical-align: 0; }
+
+  /* Phones: three small panels across, full blurb under them */
+  @media (max-width: 640px) {
+    h1 { font-size: 1.45rem; }
+    p.sub { font-size: .8rem; margin-bottom: 10px; }
+    .tabs { gap: 5px; margin-bottom: 10px; }
+    .tabs button { padding: 7px 10px; font-size: .74rem; }
+    .grid { gap: 8px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .card h3 { font-size: .76rem; margin: 5px 4px; }
+    .btn { margin: 0 5px 6px; padding: 6px 4px; font-size: .7rem; }
+    .badge { top: 4px; right: 4px; padding: 3px 4px; font-size: .52rem; }
+    .badge::before { width: 5px; height: 5px; margin-right: 3px; }
+    .about { margin-top: 10px; padding: 9px 11px; }
+    .about .b { font-size: .8rem; -webkit-line-clamp: 6; }
+  }
+  @media (max-height: 620px) and (min-width: 641px) {
+    body { padding-top: 10px; }
+    p.sub { margin-bottom: 8px; }
+    .tabs { margin-bottom: 8px; }
+  }
 </style>
 </head>
 <body>
 <h1 id="top">HuckleberryHam</h1>
 <p class="sub">small games, made by HAM (Human-Augment-Meshworks)</p>
-<nav class="jump" aria-label="Game types">
-  <a href="#space" style="--a:#5aa8e8">Space</a>
-  <a href="#fantasy" style="--a:#d08a4a">Fantasy</a>
-  <a href="#odd" style="--a:#b07ae0">Odd</a>
-  <a href="#pc" style="--a:#e0645a">PC Games</a>
+
+<nav class="tabs" role="tablist" aria-label="Game types">
+  <button role="tab" class="space"    id="tab-space"    aria-controls="space"    aria-selected="true">Space</button>
+  <button role="tab" class="fantasy"  id="tab-fantasy"  aria-controls="fantasy"  aria-selected="false">Fantasy</button>
+  <button role="tab" class="odd"      id="tab-odd"      aria-controls="odd"      aria-selected="false">Odd</button>
+  <button role="tab" class="tyrillia" id="tab-tyrillia" aria-controls="tyrillia" aria-selected="false">Chronicles of Tyrillia</button>
 </nav>
 
-<section class="genre space" id="space">
+<section class="genre space" id="space" role="tabpanel" aria-labelledby="tab-space">
   <header><h2>Space</h2><p>Orbits, drones and a drifting railway carriage.</p></header>
   <div class="grid">
     <div class="card">
-      <div class="glyph">📡</div>
+      <img class="pic" src="thumbs/nme.jpg" alt="" loading="lazy" width="480" height="360">
+      <span class="badge mobile">Mobile</span>
       <h3>N.M.E. &mdash; Authority</h3>
       <p class="tag">Every drop is a bet. The rest of the war doesn't wait.</p>
       <p class="blurb">Command an AI liberation across six fronts running at up to 100x speed. Read the odds on incoming ops, then auto-resolve or drop into a single drone to fight it yourself while the rest of the war drifts on without you. One-thumb portrait play.</p>
       <a class="btn" href="/nme-authority/">Play</a>
     </div>
     <div class="card">
-      <div class="glyph">🛰️</div>
+      <img class="pic" src="thumbs/og.jpg" alt="" loading="lazy" width="480" height="360">
+      <span class="badge mobile">Mobile</span>
       <h3>Orbital Guardian</h3>
       <p class="tag">Hold the sky for 30 years, and live with what it costs.</p>
       <p class="blurb">Asteroids are falling on eight billion people, and your auto-firing platforms only work if you put them there. Dial in orbital altitude, tilt, and speed, build shields and flak below, and survive council choices that are never free.</p>
       <a class="btn" href="/orbital-guardian/">Play</a>
     </div>
     <div class="card">
-      <div class="glyph">🚂</div>
+      <img class="pic" src="thumbs/ae.jpg" alt="" loading="lazy" width="480" height="360">
+      <span class="badge mobile">Mobile</span>
       <h3>The Aether Express</h3>
       <p class="tag">Timber, stone, root and iron. And tea.</p>
-      <p class="blurb">A lump of violet ore blasted the First-Class carriage <i>Aurelia</i> into deep space with a dozen bickering Victorians aboard. Pump ferns for air, blast Aether Jellies with gramophone insults, and chase 21 endings—from Paddington to piracy.</p>
+      <p class="blurb">A lump of violet ore blasted the First-Class carriage <i>Aurelia</i> into deep space with a dozen bickering Victorians aboard. Pump ferns for air, blast Aether Jellies with gramophone insults, and chase 21 endings&mdash;from Paddington to piracy.</p>
       <a class="btn" href="/aether-express/">Play</a>
     </div>
   </div>
 </section>
 
-<section class="genre fantasy" id="fantasy">
-  <header><h2>Fantasy</h2><p>Witches, heirs, a doomed rearguard and one very unlucky jester.</p></header>
+<section class="genre fantasy" id="fantasy" role="tabpanel" aria-labelledby="tab-fantasy">
+  <header><h2>Fantasy</h2><p>Witches, heirs and one very unlucky jester.</p></header>
   <div class="grid">
     <div class="card">
-      <div class="glyph">🕯️</div>
+      <img class="pic" src="thumbs/hh.jpg" alt="" loading="lazy" width="480" height="360">
+      <span class="badge mobile">Mobile</span>
       <h3>Hex &amp; Hearth</h3>
       <p class="tag">Cozy by day. Uneasy by night.</p>
-      <p class="blurb">Roam Hollow Hill by day to forage herbs and brew potions; bar the doors and toad-hex torch-bearing villagers by night. There is no final dawn—survive as many nights as you can while your cottage and craft grow.</p>
+      <p class="blurb">Roam Hollow Hill by day to forage herbs and brew potions; bar the doors and toad-hex torch-bearing villagers by night. There is no final dawn&mdash;survive as many nights as you can while your cottage and craft grow.</p>
       <a class="btn" href="/hex-and-hearth/">Play</a>
     </div>
     <div class="card">
-      <div class="glyph">🌘</div>
+      <img class="pic" src="thumbs/sw.jpg" alt="" loading="lazy" width="480" height="360">
+      <span class="badge mobile">Mobile</span>
       <h3>SomethingWicked</h3>
       <p class="tag">One valley, two factions, and every character is one life in a longer line.</p>
       <p class="blurb">Found a Witch or Hunter house and send heirs into a valley where danger spikes toward the center. Bank your loot before permadeath claims your champion and passes the family name to the next heir in line.</p>
       <a class="btn" href="/SomethingWicked/">Play</a>
     </div>
     <div class="card">
-      <div class="glyph">🃏</div>
+      <img class="pic" src="thumbs/fg.jpg" alt="" loading="lazy" width="480" height="360">
+      <span class="badge mobile">Mobile</span>
       <h3>Fool's Gambit</h3>
       <p class="tag">One bad throw. Three days to fix it.</p>
-      <p class="blurb">Your juggling club clocked the king at opening ceremony, and now the guards want your head. Hustle the Midway for coin, buy tourney armor, and fight your way into day three's brackets—or uncover who weighted the club. Six endings.</p>
+      <p class="blurb">Your juggling club clocked the king at opening ceremony, and now the guards want your head. Hustle the Midway for coin, buy tourney armor, and fight your way into day three's brackets&mdash;or uncover who weighted the club. Six endings.</p>
       <a class="btn" href="/FoolsGambit/">Play</a>
-    </div>
-    <div class="card">
-      <div class="glyph">⚔️</div>
-      <h3>Fall of Caer Velyn</h3>
-      <p class="tag">There is no victory—only the retreat.</p>
-      <p class="blurb">The northern walls have shattered, and the horde is pouring through the burning capital. Fall back street by street toward the South Gate, cleave through goblins and siege giants, and escort fleeing townsfolk to safety across four endings written in ash. One-thumb portrait play.</p>
-      <a class="btn" href="/fall-of-caer-velyn/">Play</a>
     </div>
   </div>
 </section>
 
-<section class="genre odd" id="odd">
+<section class="genre odd" id="odd" role="tabpanel" aria-labelledby="tab-odd">
   <header><h2>Odd</h2><p>A stone golem and a terrible god.</p></header>
   <div class="grid">
     <div class="card">
-      <div class="glyph">🪨</div>
+      <img class="pic" src="thumbs/golem.jpg" alt="" loading="lazy" width="480" height="360">
+      <span class="badge mobile">Mobile</span>
       <h3>My Golem</h3>
       <p class="tag">Flatten the town. Keep the golem in one piece.</p>
-      <p class="blurb">Ride a towering stone golem through towns that fight back and knock chunks off your rig. Patch lost limbs mid-rampage using whatever is nearby—fountain water, rubble, timber, forge iron, or dragon scales.</p>
+      <p class="blurb">Ride a towering stone golem through towns that fight back and knock chunks off your rig. Patch lost limbs mid-rampage using whatever is nearby&mdash;fountain water, rubble, timber, forge iron, or dragon scales.</p>
       <a class="btn" href="/MyGolem/">Play</a>
     </div>
     <div class="card">
-      <div class="glyph">🔮</div>
+      <img class="pic" src="thumbs/murb.jpg" alt="" loading="lazy" width="480" height="360">
+      <span class="badge mobile">Mobile</span>
       <h3>Summon Murb the <s>Destroyer</s></h3>
       <p class="tag">Nobody dies. You just get a worse Murb.</p>
-      <p class="blurb">Defend your backyard chalk circle across ten short tower-defense levels while meddling villagers try to smudge your ritual. The messier the circle gets, the worse the demon you summon—down to Murb the Unpleasant under your bed.</p>
+      <p class="blurb">Defend your backyard chalk circle across ten short tower-defense levels while meddling villagers try to smudge your ritual. The messier the circle gets, the worse the demon you summon&mdash;down to Murb the Unpleasant under your bed.</p>
       <a class="btn" href="/murb/">Play</a>
     </div>
   </div>
 </section>
 
-<section class="genre pc" id="pc">
-  <header><h2>PC Games</h2><p>Bigger games to download and play on Windows.</p></header>
+<section class="genre tyrillia" id="tyrillia" role="tabpanel" aria-labelledby="tab-tyrillia">
+  <header><h2>Chronicles of Tyrillia</h2><p>A burning capital, and the last tower still standing a thousand years on.</p></header>
   <div class="grid">
     <div class="card">
-      <div class="glyph">🏰</div>
+      <img class="pic" src="thumbs/caer-velyn.svg" alt="" loading="lazy" width="480" height="360">
+      <span class="badge mobile">Mobile</span>
+      <h3>Fall of Caer Velyn</h3>
+      <p class="tag">There is no victory&mdash;only the retreat.</p>
+      <p class="blurb">The northern walls have shattered, and the horde is pouring through the burning capital. Fall back street by street toward the South Gate, cleave through goblins and siege giants, and escort fleeing townsfolk to safety across four endings written in ash. One-thumb portrait play.</p>
+      <a class="btn" href="/fall-of-caer-velyn/">Play</a>
+    </div>
+    <div class="card">
+      <img class="pic" src="thumbs/last-tower.svg" alt="" loading="lazy" width="480" height="360">
+      <span class="badge pc">PC</span>
       <h3>The Last Tower</h3>
       <p class="tag">Every tower defense game ends when the enemy takes the castle. This one starts there.</p>
-      <p class="blurb">Aldmere burned a thousand years ago, yet Hollowmark Watch still stands against the Ashen Host. Parry, grapple the walls, and ride enemy beasts into battle—every fallen hero passes the watch to an heir while the tower scars and remembers.</p>
-      <a class="btn" href="https://github.com/HuckleberryHamilton/last-tower/releases/latest">Download for Windows</a>
-      <p class="note">Offline tester build · about 150 MB zip</p>
+      <p class="blurb">Aldmere burned a thousand years ago, yet Hollowmark Watch still stands against the Ashen Host. Parry, grapple the walls, and ride enemy beasts into battle&mdash;every fallen hero passes the watch to an heir while the tower scars and remembers.</p>
+      <p class="note">Windows download &middot; offline tester build &middot; about 150 MB zip</p>
+      <a class="btn" href="https://github.com/HuckleberryHamilton/last-tower/releases/latest">Download</a>
     </div>
   </div>
 </section>
 
-<footer>Every non-PC game runs in the browser. Add any of them to your home screen from its page.<br><a href="#top" style="color:#8a8098;text-decoration:none">Back to the top</a></footer>
+<footer>
+  <span class="k" style="background:var(--mobile)"></span>Mobile: plays in your browser, add it to your home screen from its page
+  <span class="k" style="background:var(--pc)"></span>PC: Windows download
+</footer>
+
+<script>
+(function () {
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role=tab]'));
+  var panels = tabs.map(function (t) { return document.getElementById(t.getAttribute('aria-controls')); });
+  var canHover = window.matchMedia('(hover: hover)').matches;
+  var hint = canHover ? 'Hover over a game to read about it.' : 'Tap a picture to read about it.';
+
+  // Each tab gets an about strip at its bottom, filled from the game you hover or tap.
+  panels.forEach(function (panel) {
+    var about = document.createElement('div');
+    about.className = 'about';
+    about.setAttribute('aria-live', 'polite');
+    about.innerHTML = '<p class="t"></p><p class="b"></p><p class="n"></p>';
+    panel.appendChild(about);
+    var intro = panel.querySelector('header p').textContent;
+    function reset() {
+      panel.querySelectorAll('.card.on').forEach(function (c) { c.classList.remove('on'); });
+      about.querySelector('.t').textContent = panel.querySelector('h2').textContent;
+      about.querySelector('.b').textContent = intro + ' ' + hint;
+      about.querySelector('.n').textContent = '';
+    }
+    function show(card) {
+      panel.querySelectorAll('.card.on').forEach(function (c) { if (c !== card) c.classList.remove('on'); });
+      card.classList.add('on');
+      var t = about.querySelector('.t');
+      t.textContent = card.querySelector('h3').textContent + '  ';
+      var i = document.createElement('i');
+      i.textContent = card.querySelector('.tag').textContent;
+      t.appendChild(i);
+      about.querySelector('.b').innerHTML = card.querySelector('.blurb').innerHTML;
+      var note = card.querySelector('.note');
+      about.querySelector('.n').textContent = note ? note.textContent : '';
+    }
+    panel.querySelectorAll('.card').forEach(function (card) {
+      card.addEventListener('mouseenter', function () { if (canHover) show(card); });
+      card.addEventListener('focusin', function () { show(card); });
+      card.querySelector('.pic').addEventListener('click', function () { show(card); });
+    });
+    panel.querySelector('.grid').addEventListener('mouseleave', function () { if (canHover) reset(); });
+    panel._reset = reset;
+    reset();
+  });
+
+  function select(i, focus, quiet) {
+    tabs.forEach(function (t, j) {
+      var on = i === j;
+      t.setAttribute('aria-selected', on);
+      t.tabIndex = on ? 0 : -1;
+      panels[j].hidden = !on;
+    });
+    panels[i]._reset();
+    if (focus) tabs[i].focus();
+    if (!quiet) history.replaceState(null, '', '#' + panels[i].id);
+  }
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () { select(i); });
+    t.addEventListener('keydown', function (e) {
+      var k = e.key, n = tabs.length;
+      if (k === 'ArrowRight') select((i + 1) % n, true);
+      else if (k === 'ArrowLeft') select((i - 1 + n) % n, true);
+      else if (k === 'Home') select(0, true);
+      else if (k === 'End') select(n - 1, true);
+      else return;
+      e.preventDefault();
+    });
+  });
+
+  // Old links: #pc now lives under Chronicles of Tyrillia.
+  var h = location.hash.slice(1);
+  if (h === 'pc') h = 'tyrillia';
+  var start = panels.findIndex(function (p) { return p.id === h; });
+  select(start < 0 ? 0 : start, false, true);
+})();
+</script>
 </body>
 </html>
