@@ -59,7 +59,7 @@
     box-shadow: 0 6px 18px rgba(0,0,0,.35);
   }
   .card .pic {
-    display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover;
+    display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; object-fit: cover;
     background: #16131c; cursor: pointer;
   }
   .card h3 {
@@ -95,6 +95,7 @@
     padding: 10px 14px; border-radius: 10px;
     background: rgba(34,28,43,.7); border: 1px solid #3a3045; border-left: 3px solid var(--a);
   }
+  .about .t:empty { display: none; }
   .about .t { margin: 0 0 4px; font-size: .95rem; color: #f3d99b; }
   .about .t i { color: #a99fb2; font-size: .85rem; }
   .about .b {
@@ -263,11 +264,10 @@
     about.setAttribute('aria-live', 'polite');
     about.innerHTML = '<p class="t"></p><p class="b"></p><p class="n"></p>';
     panel.appendChild(about);
-    var intro = panel.querySelector('header p').textContent;
     function reset() {
       panel.querySelectorAll('.card.on').forEach(function (c) { c.classList.remove('on'); });
-      about.querySelector('.t').textContent = panel.querySelector('h2').textContent;
-      about.querySelector('.b').textContent = intro + ' ' + hint;
+      about.querySelector('.t').textContent = '';
+      about.querySelector('.b').textContent = hint;
       about.querySelector('.n').textContent = '';
     }
     function show(card) {
@@ -287,7 +287,6 @@
       card.addEventListener('focusin', function () { show(card); });
       card.querySelector('.pic').addEventListener('click', function () { show(card); });
     });
-    panel.querySelector('.grid').addEventListener('mouseleave', function () { if (canHover) reset(); });
     panel._reset = reset;
     reset();
   });
