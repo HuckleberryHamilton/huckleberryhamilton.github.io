@@ -912,7 +912,7 @@ function drawUnicorn(){frames();const sg=D.seg,spf=Math.min(1,D.spd/(mvSpeed()*.
 /* ================= WORLD ================= */
 function addBld(k,x,z,w,d,h,rot){const B=BK[k],M=bModel(k,PAINT[k]?RI(0,2):0),hp=B.hp*LM()*(w*h)/(B.w*B.h);const grp=new T3.Group();grp.position.set(x,0,z);grp.rotation.y=rot;grp.scale.set(w,h,d);
  const body=new T3.Mesh(M.b,MAT.vc);grp.add(body);let win=null;if(M.w){win=new T3.Mesh(M.w,MAT.win);grp.add(win)}
- let blade=null,crystal=null;if(k==='windmill'){blade=new T3.Mesh(BLADES,MAT.vc);blade.position.set(0,.8,.42);blade.scale.set(1.4,1.4*w/h,1);grp.add(blade)}
+ let blade=null,crystal=null;if(k==='windmill'){blade=new T3.Mesh(BLADES,MAT.vc);blade.scale.set(1.4,1.4,1);const hub=new T3.Group();hub.position.set(0,.8,.42);hub.scale.set(1,w/h,1);hub.add(blade);grp.add(hub)}
  if(k==='lance'){crystal=new T3.Mesh(GEO.oct,MAT.glowC);crystal.position.set(0,1.05,0);crystal.scale.set(.6,.12,.6);grp.add(crystal)}
  scene.add(grp);const b={k,x,z,w,d,h,rot,hp,max:hp,burn:0,cd:R(2,5),pop:B.pop+(level>5?2:0),tele:0,grp,body,win,blade,crystal,rad:Math.max(w,d)*.55,dead:0,seed:Math.random()};blds.push(b);return b}
 function removeBld(b){scene.remove(b.grp);treeDirty=true}
