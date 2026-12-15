@@ -108,7 +108,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div id="banner"></div>
 <div id="toast"></div>
 <!-- Build tag: bump the number (rev2, rev3, ...) every time an update to Greatdrake is pushed live -->
-<div id="rev" style="position:absolute;left:max(6px,env(safe-area-inset-left));bottom:max(4px,env(safe-area-inset-bottom));z-index:10;font:600 9px/1 system-ui,sans-serif;letter-spacing:.05em;color:#fff;opacity:.35;pointer-events:none;user-select:none">rev2</div>
+<div id="rev" style="position:absolute;left:max(6px,env(safe-area-inset-left));bottom:max(4px,env(safe-area-inset-bottom));z-index:10;font:600 9px/1 system-ui,sans-serif;letter-spacing:.05em;color:#fff;opacity:.35;pointer-events:none;user-select:none">rev3</div>
 <div id="zoneHint"></div>
 <div id="stick"><div id="knob"></div></div>
 <button id="fireBtn" class="R" aria-label="Breathe fire"><div id="fireRing"></div><div id="fireCore">FLAME</div><span id="autoChip">AUTO</span></button>
@@ -869,9 +869,10 @@ function drawDragon(){
  if(D.ground){th=1.1;sx=.5}else if(D.glide)th=.1+.05*Math.sin(T*3);else th=.2+.75*Math.sin(D.flap);
  for(const w of DR.wings){w.p.scale.set(w.s*wk*sx,wk,wk);w.p.position.x=w.s*f2.r*.35;w.p.rotation.z=w.s*th}
  // legs
- const spf=Math.min(1,D.spd/(mvSpeed()*.4));
+ const spf=Math.min(1,D.spd/(mvSpeed()*.4)),ak=D.airK||0;
  for(const h of DR.hips){const f=FR[h.si];h.hip.position.copy(sg[h.si]);orientTo(h.hip,f);for(const L of h.legs){L.lg.position.set(L.s*f.r*.62,-f.r*.3,0);L.lg.scale.setScalar(G*(h.si===8?1.08:1));
-  if(D.ground){const ph=D.walk+(L.s>0?0:Math.PI)+(h.si===8?Math.PI:0);L.th.rotation.x=Math.sin(ph)*.65*spf;L.kn.rotation.x=-.25-Math.max(0,Math.cos(ph))*.7*spf}else{L.th.rotation.x=1.1;L.kn.rotation.x=-.4}}}
+  const ph=D.walk*1.3+(L.s>0?0:Math.PI)+(h.si===8?Math.PI:0),sw=Math.sin(ph),fo=Math.max(0,Math.cos(ph)),pd=D.glide?.5:1;
+  L.th.rotation.x=LR(sw*.65*spf,1.05+sw*.22*pd,ak);L.kn.rotation.x=LR(-.25-fo*.7*spf,-.4-fo*.35*pd,ak)}}
  // spines
  const spK=(.3+Math.min(level,6)*.05)*(path.fortress>=2?1.3:1);
  for(let i=0;i<DR.spines.length;i++){const f=FR[i+1],m=DR.spines[i],L=f.r*spK*(level===0&&i>3?.55:1)*1.15*(1-i/22);m.position.copy(sg[i+1]).addScaledVector(f.n,f.r*.85+L*.4);_v.copy(f.n).addScaledVector(f.t,-.55).normalize();m.quaternion.setFromUnitVectors(UP,_v);m.scale.set(f.r*.34,L,f.r*.22)}
@@ -931,8 +932,8 @@ function uniPal(){if(!UN.g)return;const base=hx('#f6f1fb'),PC={inferno:hx('#ffb4
 function placeUniScar(S,idx){const k=idx%20,side=k%2?1:-1,pr=k>>1,z=[3.6,-1.8,.9,-4.4,6,2.2,-2.8,4.6,-.4,-5][pr],a=pr<5?.8:1.45;let i=1;while(UBODY[i+1][1]<z)i++;const A=UBODY[i],B=UBODY[i+1],t=(z-A[1])/(B[1]-A[1]),rx=LR(A[2],B[2],t),ry=LR(A[3],B[3],t),x=side*Math.sin(a)*rx,y=LR(A[0],B[0],t)+Math.cos(a)*ry;
  const n=new V3(side*Math.sin(a)/rx,Math.cos(a)/ry,0).normalize(),f=new V3(0,0,1),xa=new V3().crossVectors(n,f);
  S.m.position.set(x,y,z).addScaledVector(n,.1);S.m.quaternion.setFromRotationMatrix(new T3.Matrix4().makeBasis(xa,n,f));S.b=[2.2,2.7,3.2][S.s.r||0]}
-function drawUnicorn(){frames();const sg=D.seg,spf=Math.min(1,D.spd/(mvSpeed()*.4)),air=UN.air=LR(UN.air||0,D.ground?0:1,.12),gait=D.walk*1.15,run=D.ground?spf:0;
- UN.body.position.copy(sg[4]).addScaledVector(UP,(ULEG-7.6+Math.abs(Math.sin(gait))*.9*run)*G);orientTo(UN.body,FR[4]);UN.body.rotateX(Math.sin(gait)*.045*run);UN.body.scale.setScalar(G);
+function drawUnicorn(){frames();const sg=D.seg,spf=Math.min(1,D.spd/(mvSpeed()*.4)),air=UN.air=D.airK||0,gait=D.walk,run=D.ground?spf:0,rock=run+air*.7;
+ UN.body.position.copy(sg[4]).addScaledVector(UP,(ULEG-7.6+Math.abs(Math.sin(gait))*.9*run)*G);orientTo(UN.body,FR[4]);UN.body.rotateX(Math.sin(gait)*.045*rock);UN.body.scale.setScalar(G);
  UHP.copy(sg[0]).addScaledVector(UP,(UHEAD+Math.sin(gait+.6)*.7*run)*G).addScaledVector(D.fwd,-1.5*G);UN.head.position.copy(UHP);UN.head.up.set(0,1,0);_v2.copy(UHP).add(D.hd);UN.head.lookAt(_v2);UN.head.scale.setScalar(G*headK());UN.horn.scale.setScalar(1+level*.06+(path.predator>=4?.15:0));
  UN.body.updateMatrixWorld(true);const H=UN.body.worldToLocal(UHV.copy(UHP).addScaledVector(D.hd,-.6*G)),hx0=H.x,hy=H.y-.2,hz0=H.z;
  const nk=(t,o)=>{const u=1-t;o.set(2*u*t*hx0*.35+t*t*hx0,u*u*1.6+2*u*t*(hy*.62+1.4)+t*t*hy,u*u*6.4+2*u*t*Math.min(10,hz0-2.2)+t*t*hz0);return o};
@@ -944,9 +945,11 @@ function drawUnicorn(){frames();const sg=D.seg,spf=Math.min(1,D.spd/(mvSpeed()*.
  UN.tail.forEach(M=>{const gk=CL(UN.hg-M.st+1,0,1);M.F.m.visible=gk>.02;if(!M.F.m.visible)return;const f=lenK*gk,th=thK*(.5+.5*gk),rx=M.x,ry=3.4-M.y,L=M.l*pw;poseTube(M.F,(t,o)=>{const w=Math.sin(T*3.6+M.w*.5-t*3.6)*t*(1.1+wd);o.set(M.x*(1-t*.3)+M.s*2.6*Math.sin(t*2.2)+w+sway*t*4,3.4-M.y+Math.sin(Math.min(1,t*2.4)*Math.PI*.6)*2.3-L*Math.pow(t,1.7)*(.82-wd*.5)+Math.sin(T*4.4+M.w-t*4)*t*wd,-11.6-L*t*(.36+wd*.5));o.x=rx+(o.x-rx)*f;o.y=ry+(o.y-ry)*f;o.z=-11.6+(o.z+11.6)*f;return o},t=>{const q=Math.sin(Math.min(1,t*.95+.12)*Math.PI*.96);return[(.95*q+.04)*th,(1.25*q+.05)*th]})});
  const fr=PAL.breath==='frost';UN.glow.material.color.set(fr?'#c8d4ff':D.flame?'hsl('+((T*240)%360|0)+',100%,65%)':'#fff4d0');UN.glow.material.opacity=D.flame?.85+.15*Math.random():.22+.08*Math.sin(T*3);UN.glow.scale.setScalar(D.flame?3.6:2.4);
  const kick=D.tailT>0?Math.sin((1-D.tailT/.5)*Math.PI):0;
- UN.legs.forEach((L,i)=>{const ph=gait+[0,.7,Math.PI,Math.PI+.7][i],e=(k,v)=>k*(1-air)+v*air;
-  if(L.front){L.hip.rotation.x=e(Math.sin(ph)*.68*spf,-1.05+i*.35+Math.sin(T*5+i)*.12);L.kn.rotation.x=e(Math.max(0,-Math.cos(ph))*1.15*spf,1.5-i*.5)}
-  else if(kick>0){L.hip.rotation.x=1.7*kick;L.kn.rotation.x=-.2*kick}else{L.hip.rotation.x=e(Math.sin(ph)*.6*spf,.75+(i-2)*.25);L.kn.rotation.x=e(Math.max(0,-Math.cos(ph))*.75*spf,.45)}});
+ UN.ga=LR(UN.ga==null?1:UN.ga,D.glide?.45:1,.06);const ga=UN.ga;
+ UN.legs.forEach((L,i)=>{const ph=gait+[0,.7,Math.PI,Math.PI+.7][i],e=(k,v)=>k*(1-air)+v*air,sw=Math.sin(ph),fo=Math.max(0,-Math.cos(ph));
+  // air gallop: front legs reach forward while the hind legs stretch back, then both gather under; gliding shrinks it to a tucked paddle
+  if(L.front){L.hip.rotation.x=e(sw*.68*spf,-.55+i*.12+sw*.72*ga);L.kn.rotation.x=e(fo*1.15*spf,.3+fo*1.25*ga+(1-ga)*.7)}
+  else if(kick>0){L.hip.rotation.x=1.7*kick;L.kn.rotation.x=-.2*kick}else{L.hip.rotation.x=e(sw*.6*spf,.5+(i-2)*.1+sw*.66*ga);L.kn.rotation.x=e(fo*.75*spf,.3+fo*.8*ga+(1-ga)*.25)}});
  if(!D.ground&&state!=='title'&&Math.random()<.7){const L=UN.legs[RI(0,3)];L.hf.getWorldPosition(UHV);part(UHV.x,UHV.y,UHV.z,R(-10,10)*SC,R(-5,10)*SC,R(-10,10)*SC,R(.5,.9),R(2,4)*G,'rb'+RI(0,5),G)}
  const Ln=SCV.length;SCV.forEach((S,idx)=>{S.m.visible=idx>=Ln-20;if(!S.m.visible)return;const f=Math.max(0,1-(T-S.s.born)/1.6),b=S.b*(1+f*.7);S.m.scale.set(b*.75,b*.6,b);scarGlow(S,f)});
  const alt=Math.max(0,D.p.y-8*G);DR.shadow.position.set(sg[4].x,.3*SC,sg[4].z);DR.shadow.rotation.y=D.yaw;const ss=1+alt/(300*SC);DR.shadow.scale.set(8*G*ss,1,22*G*ss);MAT.shadow.opacity=CL(.26-alt/(900*SC),.05,.26)}
@@ -1027,7 +1030,7 @@ function updDragon(dt){
  if(D.p.y>ceilY()){D.p.y=ceilY();if(D.pitch>0)D.pitch*=.9}
  if(level<3&&act)for(const b of blds){if(b.dead)continue;const dx=D.p.x-b.x,dz=D.p.z-b.z,d=Math.hypot(dx,dz),rr=b.rad*.85+4*G;if(d<rr&&D.p.y-6*G<b.h){const k=(rr-d)/(d||1);D.p.x+=dx*k;D.p.z+=dz*k;D.spd*=.96;const df=angD(D.yaw,Math.atan2(-dx,-dz));if(Math.abs(df)<1.4)D.yaw-=(df>=0?1:-1)*dt*3.2;if(T>(D.bump||0)){D.bump=T+.4;shake=Math.max(shake,.15);sfx('crunch');b.hp-=b.max*.3}}}
  if(D.p.y<=legH){if(!D.ground){D.ground=true;if(-vy>base*.8&&level>=2&&act)diveImpact(-vy/base);D.vy=0;D.pitch=0}D.p.y=legH}else if(D.p.y>legH+.5)D.ground=false;
- D.tailT=Math.max(0,(D.tailT||0)-dt);D.walk+=dt*D.spd/(2.6*G);D.inv=Math.max(0,D.inv-dt);D.bite=Math.max(0,D.bite-dt);
+ D.tailT=Math.max(0,(D.tailT||0)-dt);D.airK=LR(D.airK||0,D.ground?0:1,Math.min(1,dt*7));D.walk+=dt*LR(D.spd/(5.8*G),(D.glide?5:8.5)*Math.pow(G,-.25),D.airK);D.inv=Math.max(0,D.inv-dt);D.bite=Math.max(0,D.bite-dt);
  D.fwd.set(Math.sin(D.yaw)*Math.cos(D.pitch),Math.sin(D.pitch),Math.cos(D.yaw)*Math.cos(D.pitch));
  // aim
  const m=mouthPos();aimTgt=findTarget(m,0);autoTgt=findTarget(m,D.ground?1:0);eatTgt=findEat();const tg=input.fire?aimTgt:autoTgt;let ta=_v.copy(D.fwd);ta.y-=D.ground?.18:.12;
