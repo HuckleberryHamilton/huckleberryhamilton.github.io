@@ -108,7 +108,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div id="banner"></div>
 <div id="toast"></div>
 <!-- Build tag: bump the number (rev2, rev3, ...) every time an update to Greatdrake is pushed live -->
-<div id="rev" style="position:absolute;left:max(6px,env(safe-area-inset-left));bottom:max(4px,env(safe-area-inset-bottom));z-index:10;font:600 9px/1 system-ui,sans-serif;letter-spacing:.05em;color:#fff;opacity:.35;pointer-events:none;user-select:none">rev1</div>
+<div id="rev" style="position:absolute;left:max(6px,env(safe-area-inset-left));bottom:max(4px,env(safe-area-inset-bottom));z-index:10;font:600 9px/1 system-ui,sans-serif;letter-spacing:.05em;color:#fff;opacity:.35;pointer-events:none;user-select:none">rev2</div>
 <div id="zoneHint"></div>
 <div id="stick"><div id="knob"></div></div>
 <button id="fireBtn" class="R" aria-label="Breathe fire"><div id="fireRing"></div><div id="fireCore">FLAME</div><span id="autoChip">AUTO</span></button>
@@ -499,6 +499,21 @@ const CLOUDT=cloudTex(),clouds=[];for(let i=0;i<16;i++){const sp=new T3.Sprite(n
 const FLG=new T3.ConeGeometry(1,1,20,1,true).translate(0,-.5,0).rotateX(-Math.PI/2);
 const FLC=new T3.Mesh(FLG,new T3.MeshBasicMaterial({color:0xff8a30,transparent:true,opacity:.18,blending:T3.AdditiveBlending,depthWrite:false,side:T3.DoubleSide}));FLC.visible=false;FLC.renderOrder=3;scene.add(FLC);
 const FLC2=new T3.Mesh(FLG,FLC.material.clone());FLC2.visible=false;FLC2.renderOrder=3;scene.add(FLC2);
+/* unicorn prism beam: a round tube of light with rainbow bands across it, a white-hot core and ripples running outward.
+   Brightness follows how much of the tube the eye looks through (bright middle, soft edges), so it reads as light with depth, not a flat strip. */
+const PBG=new T3.CylinderGeometry(1,.14,1,18,1,true).translate(0,.5,0).rotateX(Math.PI/2);
+const PBVS=`varying float vZ;varying vec3 vN;varying vec3 vV;varying vec3 vA;void main(){vZ=position.z;vec4 mv=modelViewMatrix*vec4(position,1.0);vN=normalMatrix*normal;vV=-mv.xyz;vA=(modelViewMatrix*vec4(0.0,0.0,1.0,0.0)).xyz;gl_Position=projectionMatrix*mv;}`;
+const PBFS=`uniform float uT;uniform float uOp;uniform float uRB;uniform float uCore;uniform float uSoft;uniform vec3 uCol;varying float vZ;varying vec3 vN;varying vec3 vV;varying vec3 vA;
+vec3 hue6(float h){return clamp(abs(mod(h*6.0+vec3(0.0,4.0,2.0),6.0)-3.0)-1.0,0.0,1.0);}
+void main(){vec3 n=normalize(vN),v=normalize(vV),c=cross(normalize(vA),v);float s=clamp(dot(n,c)/max(length(c),1e-3),-1.0,1.0),d=sqrt(max(0.0,1.0-s*s));
+ float rip=.78+.22*sin(vZ*22.0-uT*26.0);
+ vec3 rb=mix(vec3(1.0),hue6(clamp(s*.5+.5+.04*sin(vZ*9.0-uT*7.0),0.0,1.0)*.8),.85);
+ vec3 col=mix(mix(uCol,rb,uRB),vec3(1.0),pow(d,12.0)*uCore);
+ gl_FragColor=vec4(col,uOp*pow(d,uSoft)*rip*smoothstep(0.0,.05,vZ)*(1.0-smoothstep(.72,1.0,vZ)));}`;
+const pbmat=(soft,core)=>new T3.ShaderMaterial({uniforms:{uT:{value:0},uOp:{value:0},uRB:{value:1},uCore:{value:core},uSoft:{value:soft},uCol:{value:new T3.Color(1,1,1)}},vertexShader:PBVS,fragmentShader:PBFS,transparent:true,depthWrite:false,blending:T3.AdditiveBlending});
+/* PBM[0] soft outer glow over the whole hit area, PBM[1] the bright beam itself */
+const PBM=[pbmat(2.2,0),pbmat(1.2,1)].map(mt=>{const b=new T3.Mesh(PBG,mt);b.visible=false;b.renderOrder=3;scene.add(b);return b});
+const PBF=new T3.Sprite(new T3.SpriteMaterial({map:GLOW,blending:T3.AdditiveBlending,depthWrite:false,transparent:true,opacity:.9}));PBF.visible=false;PBF.renderOrder=4;scene.add(PBF);
 const stars=(()=>{const sp=[];for(let i=0;i<900;i++){const a=R(0,TAU),y=Math.pow(Math.random(),.7)*.95+.03,r=Math.sqrt(1-y*y)*.97;sp.push(Math.cos(a)*r,y,Math.sin(a)*r)}const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(sp,3));const p=new T3.Points(g,new T3.PointsMaterial({color:0xffffff,size:1.6,sizeAttenuation:false,fog:false,transparent:true,opacity:.85,depthWrite:false}));p.renderOrder=-1;sky.add(p);return p})();
 const fireL=new T3.PointLight(0xff7a2a,0,200,1.4);scene.add(fireL);const burnL=[0,1].map(()=>{const l=new T3.PointLight(0xff6a20,0,100,1.4);scene.add(l);return l});
 let mtn=null;
@@ -1159,13 +1174,17 @@ function updFlame(dt){
  const drain=has('apoc')?0:.3/(1+.25*has('lungs'));
  if(want&&!D.over){D.breath-=drain*dt;D.rd=.45;if(D.breath<=0){D.breath=0;D.over=true}}
  else{D.rd-=dt;if(D.rd<=0)D.breath=Math.min(1,D.breath+dt*.36*(1+.15*has('lungs')));if(D.over&&D.breath>.3)D.over=false}
- D.flame=want&&!D.over;fireSound(D.flame);if(!D.flame){FLC.visible=FLC2.visible=false;return}
+ D.flame=want&&!D.over;fireSound(D.flame);if(!D.flame){FLC.visible=FLC2.visible=PBM[0].visible=PBM[1].visible=PBF.visible=false;return}
  const RB=C().fx==='rainbow',hue='hsl('+((T*240)%360|0)+',100%,62%)',frost=PAL.breath==='frost',apoc=has('apoc'),m=mouthPos(),rng=flameRange(),dir=D.aim,half=.3,dps=fireDps(),hatch=level===0,dv=D.fwd.clone().multiplyScalar(D.spd);
- _v.set(m.x+dir.x,m.y+dir.y,m.z+dir.z);for(const [C,ls,rs,op,col] of[[FLC,1,.85,.13,RB?(frost?'#c8d4ff':hue):frost?'#8fd0ff':apoc?'#ffd8a0':'#ff7a24'],[FLC2,.7,.38,.2,RB?'#ffffff':frost?'#e8f8ff':apoc?'#d8ecff':'#ffd27a']]){C.visible=!hatch||C===FLC2;C.position.set(m.x,m.y,m.z);C.lookAt(_v);const L=rng*ls*R(.9,1),rr=L*Math.tan(half)*rs;C.scale.set(rr,rr,L);C.material.opacity=op*R(.75,1.15);C.material.color.set(col)}
+ _v.set(m.x+dir.x,m.y+dir.y,m.z+dir.z);
+ if(RB){FLC.visible=FLC2.visible=false;const tn=Math.tan(half),pl=1+.06*Math.sin(T*37);
+  for(const [B,ls,rs,op] of[[PBM[0],1,.9,hatch?0:.32],[PBM[1],hatch?.7:1,hatch?.26:.42,hatch?.8:.95]]){B.visible=op>0;B.position.set(m.x,m.y,m.z);B.lookAt(_v);const L=rng*ls*R(.97,1),rr=L*tn*rs*pl;B.scale.set(rr,rr,L);const u=B.material.uniforms;u.uT.value=T;u.uOp.value=op*R(.9,1.05);u.uRB.value=frost?0:1;u.uCol.value.set(frost?'#c8d4ff':'#ffffff')}
+  PBF.visible=true;PBF.position.set(m.x,m.y,m.z);PBF.scale.setScalar((hatch?7:11)*G*R(.9,1.1));PBF.material.color.set(frost?'#dde6ff':hue)}
+ else{PBM[0].visible=PBM[1].visible=PBF.visible=false;for(const [C,ls,rs,op,col] of[[FLC,1,.85,.13,RB?(frost?'#c8d4ff':hue):frost?'#8fd0ff':apoc?'#ffd8a0':'#ff7a24'],[FLC2,.7,.38,.2,RB?'#ffffff':frost?'#e8f8ff':apoc?'#d8ecff':'#ffd27a']]){C.visible=!hatch||C===FLC2;C.position.set(m.x,m.y,m.z);C.lookAt(_v);const L=rng*ls*R(.9,1),rr=L*Math.tan(half)*rs;C.scale.set(rr,rr,L);C.material.opacity=op*R(.75,1.15);C.material.color.set(col)}}
  const n=Math.min(14,(hatch?3:6+Math.min(level,6))*dt*60);
- for(let i=0;i<n;i++){const sp=rng*R(2,2.6),j=half*.75;_v.set(dir.x+R(-j,j),dir.y+R(-j,j)*.7,dir.z+R(-j,j)).normalize();
+ for(let i=0;i<n;i++){const sp=rng*R(2,2.6),j=half*(RB&&!frost?.45:.75);_v.set(dir.x+R(-j,j),dir.y+R(-j,j)*.7,dir.z+R(-j,j)).normalize();
   const k=RB?(frost?(i%4===0?'mist':'moon'):i%4===0?'core':'rb'+((i+(T*24|0))%6)):frost?(i%4===0?'mist':'frost'):hatch?(Math.random()<.5?'ember':'fire'):i%3===0?(apoc?'hot':'core'):'fire';
-  part(m.x,m.y,m.z,_v.x*sp+dv.x*.6,_v.y*sp+dv.y*.6,_v.z*sp+dv.z*.6,R(.32,.45),(hatch?2.4:k==='core'||k==='hot'?1.8:3.4)*G,k,(hatch?14:k==='core'?7:22)*G,frost?-10*SC:20*SC,1.1)}
+  part(m.x,m.y,m.z,_v.x*sp+dv.x*.6,_v.y*sp+dv.y*.6,_v.z*sp+dv.z*.6,R(.32,.45),(RB&&!frost?(k==='core'?1.4:1.7):hatch?2.4:k==='core'||k==='hot'?1.8:3.4)*G,k,(RB&&!frost?4:hatch?14:k==='core'?7:22)*G,frost?-10*SC:20*SC,1.1)}
  if(!frost&&!hatch&&Math.random()<dt*30){const t=R(.4,1)*rng;part(m.x+dir.x*t,m.y+dir.y*t,m.z+dir.z*t,R(-1,1)*80*SC+dir.x*60*SC,R(20,110)*SC,R(-1,1)*80*SC+dir.z*60*SC,R(.5,1),R(.8,1.6)*G,RB?'rb'+RI(0,5):'ember',0,-260*SC)}
  if(Math.random()<dt*14)part(m.x+dir.x*rng*.9,m.y+dir.y*rng*.9+5*G,m.z+dir.z*rng*.9,dir.x*20,(frost?5:30)*SC,dir.z*20,R(.7,1.1),10*G,frost?'mist':RB?'mote':'smoke',24*G,frost?0:10*SC);
  const inC=(x,y,z,r)=>{const vx=x-m.x,vy=y-m.y,vz=z-m.z,d=Math.hypot(vx,vy,vz);if(d>rng+r)return false;if(d<r)return true;return Math.acos(CL((vx*dir.x+vy*dir.y+vz*dir.z)/d,-1,1))<half+Math.atan(r/d)};
