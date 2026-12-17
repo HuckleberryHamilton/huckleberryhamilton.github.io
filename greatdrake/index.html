@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b0907">
 <title>Greatdrake</title>
-<meta name="claude:search" content="Greatdrake is a mobile-first 3D monster evolution game played from a chase camera behind a dragon or a unicorn, chosen on the title screen. The dragon runs and flies forward on its own while one thumb steers and a flame button sits beside that thumb, so it plays one-handed. You grow across ten stages from hatchling to Greatdrake, burning villages and cities, devouring creatures and beating a unique boss each stage. Surviving wounds earns Scalescar mutation cards along Inferno, Predator, Storm and Fortress paths.">
+<meta name="claude:search" content="Greatdrake is a mobile-first 3D monster evolution game played from a chase camera behind a dragon, a unicorn or a thunderbird, chosen on the title screen. The dragon runs and flies forward on its own while one thumb steers and a flame button sits beside that thumb, so it plays one-handed. You grow across ten stages from hatchling to Greatdrake, burning villages and cities, devouring creatures and beating a unique boss each stage. Surviving wounds earns Scalescar mutation cards along Inferno, Predator, Storm and Fortress paths.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&family=Inter:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
@@ -78,6 +78,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #fireCore{position:relative;will-change:transform;width:78px;height:78px;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 28%,#ffc070,#b23a1c 72%);border:2px solid #ffd28c;box-shadow:0 6px 22px #000a;font:900 12px Cinzel,serif;letter-spacing:.08em;color:#fff3dc;text-shadow:0 2px 3px #5b1d0e;transition:transform .08s;pointer-events:none}
 #fireBtn.held #fireCore{transform:scale(.9);filter:brightness(1.3)}
 #fireBtn.dry #fireCore{filter:grayscale(.8) brightness(.7)}
+#fireBtn.storm #fireCore{background:radial-gradient(circle at 35% 28%,#e6f4ff,#2a46a8 72%);border-color:#a8d4ff}
 #fireBtn.frost #fireCore{background:radial-gradient(circle at 35% 28%,#effaff,#3a7ab8 72%);border-color:#cdeeff;color:#06223a;text-shadow:none}
 #tailBtn{position:absolute;z-index:4;bottom:calc(env(safe-area-inset-bottom,0px) + 160px);width:64px;height:64px;border-radius:50%;display:none;place-items:center;border:0;padding:0;background:none;touch-action:none}
 #tailBtn.R{right:calc(env(safe-area-inset-right,0px) + 34px)}#tailBtn.L{left:calc(env(safe-area-inset-left,0px) + 34px)}
@@ -108,7 +109,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div id="banner"></div>
 <div id="toast"></div>
 <!-- Build tag: bump the number (rev2, rev3, ...) every time an update to Greatdrake is pushed live -->
-<div id="rev" style="position:absolute;left:max(6px,env(safe-area-inset-left));bottom:max(4px,env(safe-area-inset-bottom));z-index:10;font:600 9px/1 system-ui,sans-serif;letter-spacing:.05em;color:#fff;opacity:.35;pointer-events:none;user-select:none">rev3</div>
+<div id="rev" style="position:absolute;left:max(6px,env(safe-area-inset-left));bottom:max(4px,env(safe-area-inset-bottom));z-index:10;font:600 9px/1 system-ui,sans-serif;letter-spacing:.05em;color:#fff;opacity:.35;pointer-events:none;user-select:none">rev4</div>
 <div id="zoneHint"></div>
 <div id="stick"><div id="knob"></div></div>
 <button id="fireBtn" class="R" aria-label="Breathe fire"><div id="fireRing"></div><div id="fireCore">FLAME</div><span id="autoChip">AUTO</span></button>
@@ -134,7 +135,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 .opt{min-height:48px;border-radius:12px;border:1px solid #ffffff22;background:#0007;font-size:12px;font-weight:700;color:#e8d6b0;padding:6px}
 .opt b{display:block;color:var(--gold);font-size:13px}
 .best{margin-top:12px;font-size:12px;color:#a8977a}
-.crs{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin:12px 0 2px}.cr{min-height:58px;border-radius:12px;border:1.5px solid #ffffff22;background:#0008;padding:8px 10px;text-align:left;color:#d8c6a0;font-size:11.5px;line-height:1.3}.cr b{display:block;font:900 16px Cinzel,serif;color:#ffd58a;margin-bottom:2px}.cr.sel{border-color:#f3bb63;background:linear-gradient(135deg,#3a2410dd,#1a100add);box-shadow:0 0 18px -6px #f3bb63}
+.crs{display:grid;grid-template-columns:repeat(2,1fr);gap:8px;margin:12px 0 2px}.crs .cr:last-child:nth-child(odd){grid-column:1/-1}.cr{min-height:58px;border-radius:12px;border:1.5px solid #ffffff22;background:#0008;padding:8px 10px;text-align:left;color:#d8c6a0;font-size:11.5px;line-height:1.3}.cr b{display:block;font:900 16px Cinzel,serif;color:#ffd58a;margin-bottom:2px}.cr.sel{border-color:#f3bb63;background:linear-gradient(135deg,#3a2410dd,#1a100add);box-shadow:0 0 18px -6px #f3bb63}
 .flight{display:flex;align-items:center;gap:4px;margin-top:14px}.flight div{flex:1;min-width:0;background:#0008;border:1px solid #f3bb6333;border-radius:10px;padding:7px 2px}.flight b{display:block;font:900 12.5px Cinzel,serif;color:#ffd58a}.flight span{font-size:9.5px;color:#b9a684}.flight i{font-style:normal;color:#f3bb63;font-weight:900}
 .cp.sm{font-size:12.5px;color:#c3b08e;margin-top:8px}
 .cards{display:grid;gap:10px;margin-top:16px}
@@ -338,11 +339,12 @@ const GRADE=['rgba(255,170,100,.28)','rgba(255,210,140,.22)','rgba(150,200,255,.
  Every creature shares ALL mechanics (physics, cards, combat, balance). A creature only changes:
    words (w), stage names/feats, flight names, card names/descriptions, path names/forms/scar-mark names,
    tips, unlock toasts, sounds (snd), breath visuals (fx) and the 3D model (model).
- To add one: copy the unicorn entry, change the text, then either reuse a model ('dragon'|'unicorn')
+ To add one: copy the unicorn or thunderbird entry, change the text, then either reuse a model ('dragon'|'unicorn'|'thunderbird')
  or add build<Name>()/draw<Name>() following the unicorn's contract (see CREATURES notes):
    - root group shown/hidden by drawCreature(); pose it every frame from D.seg / FR spine frames
    - mouthPos()/biteC() branches decide where breath starts and where the jaws/absorb point is
    - scars: parent them to a rigid body part and place with a slot function (see placeUniScar)
+   - breath visuals branch on fx in updFlame: 'fire' cones, 'rainbow' beam, 'storm' chain lightning (BOLTS ribbons)
  Any key left out falls back to the dragon's version via WD()/stN()/stF()/flyN()/cardTxt()/pathI(). */
 const CR={
  dragon:{id:'dragon',name:'Dragon',tag:'Fire breath · tail swipe',model:'dragon',fx:'fire',start:'HATCH',title:'GREAT<br>DRAKE',
@@ -357,7 +359,7 @@ const CR={
    hint:'let go to eat',hint2:' and blaze',autoN:'Auto-blaze',autoOn:'Burns ahead while you fly, or when you let go',autoOff:'Flame only on the button',hand:'Flame button side'},
   unlocks:{1:'UNLOCKED · GLIDING · FLICK UP AND YOUR WINGS HOLD IT',2:'UNLOCKED · BURST FLIGHT · WATCH YOUR WINGS',3:'UNLOCKED · TRUE FLIGHT',5:'UNLOCKED · SHOCKWAVE LANDINGS'},
   snd:{}},
- unicorn:{id:'unicorn',name:'Unicorn',tag:'Rainbow horn · back kick',model:'unicorn',fx:'rainbow',start:'AWAKEN',title:'GREAT<br>UNICORN',
+ unicorn:{id:'unicorn',name:'Unicorn',tag:'Rainbow horn · back kick',model:'unicorn',fx:'rainbow',start:'AWAKEN',title:'GREAT<br>UNICORN',flc:'MOVEMENT',
   desc:"Foaled hunted and small. Blast the farms with rainbows, absorb what runs, outlive every hunter humanity sends, and grow until the sky itself is your road.",
   ctl:[['Steer','Your unicorn charges forward on its own. Press anywhere and drag left or right to turn. Flick up to leap: young magic holds the bound until it tires.'],['Absorb','On the ground, let go of the stick and your aura pulls in prey just ahead. Auto-beam holds fire while there\'s something to absorb. In the air it fires on its own, so you can just fly.'],['Prism','Hold PRISM to fire a rainbow from your horn. It aims itself, or slide your thumb on the button to aim the horn.'],['Kick','Tap KICK above the prism to buck chasers and bat arrows back.'],['Starscars','Survive enough wounds and the scar tissue mutates you. Each path leaves its own mark on your coat.']],
   stages:['Foal','Yearling','Young Unicorn','Lesser Unicorn','Unicorn','Elder Unicorn','Ancient Unicorn','Cataclysm Unicorn','Worldstrider','Great Unicorn'],
@@ -374,7 +376,25 @@ const CR={
   snd:{roar:'whinny',swipe:'kick'},
   cards:{iron:['Crystal Hide','+20% maximum vitality.'],hide:['Thick Coat','Take 10% less damage.'],lungs:['Deep Prism','+25% beam reach and duration.'],kindle:['Brilliant Horn','+25% beam damage.'],instinct:['Herd Instinct','+15% growth from everything.'],maw:['Radiant Absorption','Each absorb heals 3% more vitality.'],jaw:['Wide Aura','+25% absorb size. Take in bigger prey sooner.'],wing:['Swift Hooves','+15% speed and sharper turns.'],
    molten:['Prism Blood','When struck, blinding light erupts and scorches everything nearby.'],reflex:['Blink Step','Automatically dodge one hit every 20 seconds.'],tyrant:['Dazzling Presence','Soldiers near you break ranks and flee.'],volcanic:['Rainbow Trail','Your beam leaves burning pools of light where it touches the ground.'],regrow:['Healing Light','Regenerate 1.5% vitality every second.'],spines:['Crystal Mane','Anything that touches you is cut.'],frenzy:['Stampede','Rapid absorbs stack bonus growth and healing.'],static:['Static Mane','While airborne, lightning strikes enemies around you.'],
-   apoc:['Endless Spectrum','Your beam never fades. +50% beam damage.'],meteor:['Comet Stomp','Diving into the ground blasts a crater and a massive shockwave.'],furnace:['Living Sun','Everything near you ignites on its own.'],sky:['Gale Gallop','Fast sky-running spins off hurricanes that shred armies.'],endless:['Event Horizon','Absorb size doubles. Prey is pulled toward your horn.'],mountain:['Diamond Hide','Take 25% less damage. Projectiles glance off and fly back.']}}
+   apoc:['Endless Spectrum','Your beam never fades. +50% beam damage.'],meteor:['Comet Stomp','Diving into the ground blasts a crater and a massive shockwave.'],furnace:['Living Sun','Everything near you ignites on its own.'],sky:['Gale Gallop','Fast sky-running spins off hurricanes that shred armies.'],endless:['Event Horizon','Absorb size doubles. Prey is pulled toward your horn.'],mountain:['Diamond Hide','Take 25% less damage. Projectiles glance off and fly back.']}},
+ thunderbird:{id:'thunderbird',name:'Thunderbird',tag:'Chain lightning · wing gust',model:'thunderbird',fx:'storm',start:'RISE',title:'THUNDER<br>BIRD',flc:'FLIGHT',
+  desc:"Hatched hunted and small. Strike the farms with lightning, seize what runs, outlive every hunter humanity sends, and grow until your wings blot out the sun.",
+  ctl:[['Steer','Your thunderbird charges forward on its own. Press anywhere and drag left or right to turn. Flick up to leap: young wings hold the glide until they tire.'],['Seize','On the ground, let go of the stick and your talons strike at prey just ahead. Auto-bolt holds fire while there\'s something to seize. In the air it fires on its own, so you can just fly.'],['Lightning','Hold BOLT to loose lightning from your beak. It leaps from soldier to soldier, farther and more often as you grow. It aims itself, or slide your thumb on the button to aim your head.'],['Gust','Tap GUST above the bolt to blast chasers away with your wings and bat arrows back.'],['Stormscars','Survive enough wounds and the scar tissue mutates you. Each path leaves its own mark on your feathers.']],
+  stages:['Stormchick','Fledgling','Young Thunderbird','Lesser Thunderbird','Thunderbird','Elder Thunderbird','Ancient Thunderbird','Cataclysm Thunderbird','Skyrender','Great Thunderbird'],
+  feats:['Flutters on stubby wings · crackling sparks','Leaps into long glides · true chain lightning','Gust flight on tiring wings · dive strikes · seizes soldiers','Takes truly to the sky · smashes straight through forts'],
+  fly:['Flutter','Glide','Gust flight','True flight'],flyShort:['Flutter','Glide','Gusts','Soar'],
+  flyBlurb:"Young thunderbirds can't hold the sky. Stormchicks only flutter. Fledglings leap into long glides. Young Thunderbirds fly in hard gusts until their wings give out and they must glide down to rest. Only a Lesser Thunderbird truly takes the sky.",
+  paths:{inferno:{n:'Voltaic',form:'Living Storm',fd:'You are not inside the storm. You are the storm.',mark:'voltaic scorch'},predator:{n:'Raptor',form:'The Sky Hunger',fd:'Armies look up before they run. It never helps.',mark:'talon rake'},storm:{n:'Gale',form:'Hurricane Eagle',fd:'One wingbeat and the weather changes for a season.',mark:'lightning brand'},fortress:{n:'Ironfeather',form:'Thunderhead Colossus',fd:'Your shadow is a thundercloud a city wide.',mark:'iron plume'}},
+  w:{ate:'seized',EAT:'SEIZE',B:'BOLT',F:'HAIL',back:'GUST',stam:'WINGS',scar:'Stormscar',toF:'YOUR LIGHTNING TURNS TO HAIL',fromF:'YOUR LIGHTNING RETURNS',
+   fHint:'Your lightning is hail: it freezes instead of burning. Frozen foes stop attacking and take 50% more damage.',fTease:'Gale 3+ and leading Voltaic turns your lightning to hail.',
+   un0:'UNLOCKED · TRUE CHAIN LIGHTNING',win:'The Titan-King is seized',asc:'Great Thunderbird Ascendant',ascD:'No single storm shaped you. All of them did.',
+   hint:'let go to seize',hint2:' and strike',autoN:'Auto-bolt',autoOn:'Strikes ahead while you fly, or when you let go',autoOff:'Lightning only on the button',hand:'Bolt button side'},
+  unlocks:{1:'UNLOCKED · GLIDING · FLICK UP AND YOUR WINGS HOLD IT',2:'UNLOCKED · GUST FLIGHT · WATCH YOUR WINGS',3:'UNLOCKED · TRUE FLIGHT',5:'UNLOCKED · THUNDERCLAP LANDINGS'},
+  tips:[[7,'LET GO TO SEIZE PREY AHEAD'],[13,'FLICK UP TO FLUTTER'],[20,'AUTO-BOLT WAITS WHILE THERE’S PREY TO SEIZE'],[27,'LIGHTNING BURNS ARROWS OUT OF THE AIR'],[31,'TAP GUST TO BLAST WHAT’S BEHIND YOU'],[34,'SLIDE ON BOLT TO AIM YOUR BEAK'],[38,'BOLTS LEAP BETWEEN SOLDIERS STANDING CLOSE'],[42,'FILL GROWTH AND THE HUNT WILL FIND YOU'],[52,'SURVIVE WOUNDS TO FORGE STORMSCARS']],
+  snd:{roar:'screech',swipe:'gust'},
+  cards:{iron:['Ironfeather Hide','+20% maximum vitality.'],hide:['Dense Plumage','Take 10% less damage.'],lungs:['Long Arc','+25% lightning reach and duration. Bolts leap farther.'],kindle:['Charged Beak','+25% lightning damage.'],instinct:['Raptor Instinct','+15% growth from everything.'],maw:['Ravenous Talons','Each seize heals 3% more vitality.'],jaw:['Great Talons','+25% seize size. Take bigger prey sooner.'],wing:['Wind Wings','+15% speed and sharper turns.'],
+   molten:['Thunder Blood','When struck, lightning erupts and scorches everything nearby.'],reflex:['Lightning Reflexes','Automatically dodge one hit every 20 seconds.'],tyrant:['Raptor\'s Shadow','Soldiers near you break ranks and flee.'],volcanic:['Scorching Strikes','Lightning that touches the ground leaves burning scorch pools.'],regrow:['Regrowth','Regenerate 1.5% vitality every second.'],spines:['Bladed Plumes','Anything that touches your body is cut.'],frenzy:['Hunting Frenzy','Rapid seizes stack bonus growth and healing.'],static:['Static Wings','While airborne, lightning strikes enemies around you.'],
+   apoc:['Endless Storm','Your lightning never runs dry. +50% lightning damage.'],meteor:['Thunderdive','Diving into the ground blasts a crater and a massive shockwave.'],furnace:['Storm Aura','Everything near your body ignites on its own.'],sky:['Hurricane Wings','Fast flight spins off hurricanes that shred armies.'],endless:['Sky Hunger','Seize size doubles. Prey is dragged into your talons.'],mountain:['Thunderhead Hide','Take 25% less damage. Projectiles glance off and fly back.']}}
 };
 const C=()=>CR[SET.creature]||CR.dragon;
 const WD=k=>{const w=C().w||{};return w[k]!==undefined?w[k]:CR.dragon.w[k]};
@@ -736,7 +756,7 @@ function initAudio(){if(AU.c){if(AU.c.state==='suspended')AU.c.resume();return}t
  const s=c.createBufferSource();s.buffer=b;s.loop=true;const f=c.createBiquadFilter();f.type='lowpass';f.frequency.value=700;const g=c.createGain();g.gain.value=0;s.connect(f);f.connect(g);g.connect(AU.m);s.start();AU.fg=g;AU.ff=f}catch(e){AU.c=null}}
 function tone(type,f0,f1,dur,vol,dl0=0){const c=AU.c,t=c.currentTime+dl0,o=c.createOscillator(),g=c.createGain();o.type=type;o.frequency.setValueAtTime(f0,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,f1),t+dur);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(vol,t+.015);g.gain.exponentialRampToValueAtTime(.0001,t+dur);o.connect(g);g.connect(AU.m);o.start(t);o.stop(t+dur+.05)}
 function noise(dur,vol,fr,ft='lowpass',dl0=0){const c=AU.c,t=c.currentTime+dl0,s=c.createBufferSource();s.buffer=AU.nb;const f=c.createBiquadFilter();f.type=ft;f.frequency.value=fr;const g=c.createGain();g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.0001,t+dur);s.connect(f);f.connect(g);g.connect(AU.m);s.start(t,Math.random()*1.5);s.stop(t+dur+.05)}
-function sfx(k){if(!AU.c||!SET.snd)return;const now=performance.now(),gap={chomp:60,hit:90,boom:70,twang:60,crunch:120,zap:80}[k]||0;if(now-(AU.last[k]||0)<gap)return;AU.last[k]=now;try{
+function sfx(k){if(!AU.c||!SET.snd)return;const now=performance.now(),gap={chomp:60,hit:90,boom:70,twang:60,crunch:120,zap:80,crack:70}[k]||0;if(now-(AU.last[k]||0)<gap)return;AU.last[k]=now;try{
  if(k==='chomp'){noise(.07,.5,1400,'bandpass');tone('sine',190,55,.12,.45)}
  else if(k==='hit'){tone('sine',130,38,.2,.55);noise(.12,.35,600)}
  else if(k==='boom'){noise(.6,.55,380);tone('sine',90,30,.5,.4)}
@@ -754,8 +774,11 @@ function sfx(k){if(!AU.c||!SET.snd)return;const now=performance.now(),gap={chomp
  else if(k==='whinny'){tone('triangle',520,980,.22,.13);tone('triangle',980,620,.5,.11,.2);tone('sine',760,440,.5,.06,.4);noise(.4,.12,2400,'bandpass',.1)}
  else if(k==='kick'){noise(.2,.55,320);tone('sine',150,45,.28,.45);noise(.12,.25,1800,'bandpass')}
  else if(k==='swipe'){noise(.28,.4,1100,'bandpass');tone('sine',240,70,.28,.25)}
+ else if(k==='screech'){const r=G>3?.75:1;tone('triangle',2300*r,1500*r,.55,.12);tone('sawtooth',1900*r,1250*r,.5,.04,.02);tone('triangle',1700*r,2100*r,.18,.08,.5);tone('triangle',2100*r,1300*r,.5,.09,.66);noise(.7,.1,3200,'bandpass')}
+ else if(k==='gust'){noise(.45,.5,520,'bandpass');noise(.3,.25,1500,'bandpass',.05);tone('sine',160,55,.35,.3);noise(.14,.3,4200,'highpass',.04)}
+ else if(k==='crack'){noise(.09,.45,3800,'highpass');tone('square',1700,90,.08,.05);noise(.35,.14,260,'lowpass',.03)}
 }catch(e){}}
-function fireSound(on){if(!AU.c)return;const t=AU.c.currentTime;AU.fg.gain.setTargetAtTime(on&&SET.snd?.32:0,t,.05);AU.ff.frequency.setTargetAtTime(on?900+Math.random()*300:500,t,.1)}
+function fireSound(on){if(!AU.c)return;const t=AU.c.currentTime,st=C().fx==='storm';if(AU.ff.type!==(st?'bandpass':'lowpass'))AU.ff.type=st?'bandpass':'lowpass';AU.fg.gain.setTargetAtTime(on&&SET.snd?(st?.2+Math.random()*.16:.32):0,t,st?.02:.05);AU.ff.frequency.setTargetAtTime(on?(st?1900+Math.random()*1800:900+Math.random()*300):500,t,st?.03:.1)}
 const vib=n=>{try{navigator.vibrate&&navigator.vibrate(n)}catch(e){}};
 
 /* ================= STATE ================= */
@@ -800,7 +823,7 @@ function calcPal(){const base=hx('#5f7d4c'),PC={inferno:hx('#9a3518'),predator:h
  const br=path.storm>=3&&path.storm>path.inferno?'frost':'fire';if(PAL&&PAL.breath!==br&&state==='cards')setTimeout(()=>toast(br==='frost'?WD('toF'):WD('fromF')),700);
  PAL={breath:br,body,dark:shade(body,.6),belly:mixc(hx('#d8c084'),body,.25),spine:shade(body,.5),horn:path.fortress>=2?hx('#cfc6b0'):hx('#ecdcaa'),wing:mixc(shade(body,.75),hx('#7a4a2a'),.35),bone:shade(body,.42),
   eye:{inferno:'#ffb040',predator:'#ff3048',storm:'#9ff4ff',fortress:'#ffeaa8'}[dom]||'#ffd45a',dom};
- if(DR.body)applyPal();uniPal()}
+ if(DR.body)applyPal();uniPal();tbPal()}
 function buildDragon(){
  const g=new T3.Group();scene.add(g);DR.g=g;
  const nv=NSEG*RS+1,pos=new Float32Array(nv*3),col=new Float32Array(nv*3),idx=[];
@@ -843,8 +866,8 @@ function scarGeo(p){if(SCG[p])return SCG[p];const ch=(pts,w,h,c,y=0)=>{const o=[
  else q=[['cyl6','#a8a090',[0,0,0],[.9,.12,1]],['cyl6','#ffffff',[0,.045,0],[.62,.12,.72]],['box','#80786a',[0,.1,0],[.06,.04,.5]]];
  return SCG[p]=merge(q)}
 const DSLOT=[];{const sg=[4,6,8,5,7,3,9,10,2,11];for(let k=0;k<20;k++){const pr=k>>1;DSLOT.push([sg[pr],k%2?1:-1,pr<5?.95:pr<8?1.45:.95])}}
-function addScarMesh(s){const uni=C().model==='unicorn',mat=s.p==='fortress'?new T3.MeshLambertMaterial({vertexColors:true,color:s.c,emissive:new T3.Color(s.c).multiplyScalar(.22)}):new T3.MeshBasicMaterial({vertexColors:true,color:s.c});
- const m=new T3.Mesh(scarGeo(s.p),mat);(uni?UN.body:DR.g).add(m);const S={m,s};SCV.push(S);if(uni)placeUniScar(S,SCV.length-1)}
+function addScarMesh(s){const md=C().model,uni=md==='unicorn'||md==='thunderbird',mat=s.p==='fortress'?new T3.MeshLambertMaterial({vertexColors:true,color:s.c,emissive:new T3.Color(s.c).multiplyScalar(.22)}):new T3.MeshBasicMaterial({vertexColors:true,color:s.c});
+ const m=new T3.Mesh(scarGeo(s.p),mat);(uni?(md==='unicorn'?UN.body:TB.body):DR.g).add(m);const S={m,s};SCV.push(S);if(uni)placeUniScar(S,SCV.length-1,md==='unicorn'?UBODY:TBODY,md==='unicorn'?null:TBZ)}
 function clearScars(){for(const S of SCV){if(S.m.parent)S.m.parent.remove(S.m);S.m.material.dispose()}SCV=[]}
 function scarGlow(S,fr){const leg=S.s.r===2;if(leg||fr>0){S.m.material.color.set(S.s.c).multiplyScalar(1+fr*1.3+(leg?.35*Math.sin(T*4):0));S.gl=1}else if(S.gl){S.m.material.color.set(S.s.c);S.gl=0}}
 function placeScars(){const sg=D.seg,L=SCV.length;SCV.forEach((S,idx)=>{const vis=idx>=L-20;S.m.visible=vis;if(!vis)return;const sl=DSLOT[idx%20],f=FR[sl[0]],a=Math.PI/2+sl[1]*sl[2],ca=Math.cos(a),sa=Math.sin(a);
@@ -929,7 +952,7 @@ function buildUnicorn(){const g=new T3.Group();g.visible=false;scene.add(g);UN.g
  uniPal()}
 function uniPal(){if(!UN.g)return;const base=hx('#f6f1fb'),PC={inferno:hx('#ffb48a'),predator:hx('#8a5ab0'),storm:hx('#86c4ff'),fortress:hx('#b8d0e4')};let tot=0;for(const q in path)tot+=path[q];let b=base;
  if(tot){let acc=[0,0,0];for(const q in path){const w=path[q]/tot;acc=acc.map((v,i)=>v+PC[q][i]*w)}b=mixc(base,acc,Math.min(1,tot/6)*.6)}UN.mat.color.set(toHex(b));UN.hmat.color.set(path.fortress>=2?'#d8f0ff':'#e8c060')}
-function placeUniScar(S,idx){const k=idx%20,side=k%2?1:-1,pr=k>>1,z=[3.6,-1.8,.9,-4.4,6,2.2,-2.8,4.6,-.4,-5][pr],a=pr<5?.8:1.45;let i=1;while(UBODY[i+1][1]<z)i++;const A=UBODY[i],B=UBODY[i+1],t=(z-A[1])/(B[1]-A[1]),rx=LR(A[2],B[2],t),ry=LR(A[3],B[3],t),x=side*Math.sin(a)*rx,y=LR(A[0],B[0],t)+Math.cos(a)*ry;
+function placeUniScar(S,idx,RG=UBODY,ZS){const k=idx%20,side=k%2?1:-1,pr=k>>1,z=(ZS||[3.6,-1.8,.9,-4.4,6,2.2,-2.8,4.6,-.4,-5])[pr],a=pr<5?.8:1.45;let i=1;while(RG[i+1][1]<z)i++;const A=RG[i],B=RG[i+1],t=(z-A[1])/(B[1]-A[1]),rx=LR(A[2],B[2],t),ry=LR(A[3],B[3],t),x=side*Math.sin(a)*rx,y=LR(A[0],B[0],t)+Math.cos(a)*ry;
  const n=new V3(side*Math.sin(a)/rx,Math.cos(a)/ry,0).normalize(),f=new V3(0,0,1),xa=new V3().crossVectors(n,f);
  S.m.position.set(x,y,z).addScaledVector(n,.1);S.m.quaternion.setFromRotationMatrix(new T3.Matrix4().makeBasis(xa,n,f));S.b=[2.2,2.7,3.2][S.s.r||0]}
 function drawUnicorn(){frames();const sg=D.seg,spf=Math.min(1,D.spd/(mvSpeed()*.4)),air=UN.air=D.airK||0,gait=D.walk,run=D.ground?spf:0,rock=run+air*.7;
@@ -953,6 +976,136 @@ function drawUnicorn(){frames();const sg=D.seg,spf=Math.min(1,D.spd/(mvSpeed()*.
  if(!D.ground&&state!=='title'&&Math.random()<.7){const L=UN.legs[RI(0,3)];L.hf.getWorldPosition(UHV);part(UHV.x,UHV.y,UHV.z,R(-10,10)*SC,R(-5,10)*SC,R(-10,10)*SC,R(.5,.9),R(2,4)*G,'rb'+RI(0,5),G)}
  const Ln=SCV.length;SCV.forEach((S,idx)=>{S.m.visible=idx>=Ln-20;if(!S.m.visible)return;const f=Math.max(0,1-(T-S.s.born)/1.6),b=S.b*(1+f*.7);S.m.scale.set(b*.75,b*.6,b);scarGlow(S,f)});
  const alt=Math.max(0,D.p.y-8*G);DR.shadow.position.set(sg[4].x,.3*SC,sg[4].z);DR.shadow.rotation.y=D.yaw;const ss=1+alt/(300*SC);DR.shadow.scale.set(8*G*ss,1,22*G*ss);MAT.shadow.opacity=CL(.26-alt/(900*SC),.05,.26)}
+
+/* ================= THUNDERBIRD MODEL =================
+ Same contract as the unicorn: TB.g is toggled by drawCreature(), posed every frame from D.seg/FR, scars ride TB.body,
+ mouthPos() returns the beak tip. A storm eagle: body loft, a flexing neck, a raptor head with a hooked beak and a crest
+ that grows with rank, two taloned legs, a fanned tail, and two wings built bone by bone (shoulder, elbow, wrist) with
+ every flight feather on its own pivot so they fold along the flank on the ground and spread into a full hand in the air.
+ Wingspan grows with each rank (TB.hg). Feather tips carry a glow band that brightens while lightning is flowing. */
+const TB={},TBODY=[[1.1,-11,.02,.02,0],[1.2,-10.4,1.4,1,0],[.8,-8,2.8,2.3,0],[.3,-5,3.9,3.6,0],[0,-1.5,4.5,4.3,0],[.2,2,4.5,4.6,0],[.9,5,3.9,4.3,0],[1.8,7.4,2.8,3.1,0],[2.4,8.8,2,2.2,0],[2.6,9.3,.02,.02,0]],
+ TBZ=[2,-2,4.5,-5,0,-3.5,5.5,1,-6.5,3],TBP=new V3(),TBM=new V3(),_ta=new V3(),_tb=new V3();
+/* one flight feather: flat vane from its root (origin) to its tip at z=-1, unit width; fg = 0 at the root to 1 in the tip band */
+function featherGeo(){const v=[],c=[],f=[],ix=[],N=8;for(let i=0;i<=N;i++){const t=i/N,w=.5*(t>.82?Math.max(.08,(1-t)/.18):.42+.58*Math.sin(Math.min(1,t*1.25+.1)*Math.PI*.5)),q=colr(t>.8?'#cfeeff':t>.62?'#5a6f9e':t<.15?'#1c2238':'#2c3658'),g=t>.72?(t-.72)/.28:0;
+  for(const [x,y] of[[-w,0],[0,.035],[w*.86,0]]){v.push(x,y,-t);c.push(q.r*(x>0?.85:1),q.g*(x>0?.85:1),q.b*(x>0?.9:1));f.push(g)}if(i<N){const a=i*3;ix.push(a,a+3,a+1,a+1,a+3,a+4,a+1,a+4,a+2,a+2,a+4,a+5)}}
+ const g=new T3.BufferGeometry();g.setAttribute('position',new T3.Float32BufferAttribute(v,3));g.setAttribute('color',new T3.Float32BufferAttribute(c,3));g.setAttribute('fg',new T3.Float32BufferAttribute(f,1));g.setIndex(ix);g.computeVertexNormals();return g}
+function buildThunderbird(){const g=new T3.Group();g.visible=false;scene.add(g);TB.g=g;TB.glow={value:.3};TB.bc=[.5,.75,1];
+ const sheen=s=>{s.fragmentShader=s.fragmentShader.replace('#include <dithering_fragment>','float rim=pow(1.0-abs(dot(normalize(normal),normalize(vViewPosition))),2.4);gl_FragColor.rgb+=rim*vec3(.18,.34,.62);\n#include <dithering_fragment>')};
+ TB.mat=new T3.MeshPhongMaterial({vertexColors:true,shininess:34,specular:0x2a3450});TB.mat.onBeforeCompile=sheen;
+ TB.fmat=new T3.MeshPhongMaterial({vertexColors:true,shininess:60,specular:0x333344});TB.arm=new T3.MeshPhongMaterial({color:0x2c3658,shininess:34,specular:0x2a3450});TB.arm.onBeforeCompile=sheen;
+ TB.beak=new T3.MeshPhongMaterial({color:0xe8b23a,shininess:110,specular:0xffeeaa,emissive:0x2a1a00});
+ TB.eye=new T3.MeshBasicMaterial({color:0x7fe0ff});
+ TB.feat=new T3.MeshPhongMaterial({vertexColors:true,shininess:40,specular:0x283048,side:T3.DoubleSide});
+ TB.feat.onBeforeCompile=s=>{s.uniforms.uGlow=TB.glow;s.uniforms.uBC={value:TB.bcV=new V3(.5,.75,1)};
+  s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute float fg;varying float vFg;').replace('#include <begin_vertex>','#include <begin_vertex>\nvFg=fg;');
+  s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying float vFg;uniform float uGlow;uniform vec3 uBC;').replace('#include <dithering_fragment>','gl_FragColor.rgb+=vFg*uGlow*uBC*1.3;\n#include <dithering_fragment>')};
+ const body=TB.body=new T3.Group();g.add(body);
+ body.add(new T3.Mesh(loft(TBODY,18,4,(x,y,z,t,s)=>s>.25?'#273050':s>-.35?(Math.sin(z*1.7+x)>.6?'#3a4a76':'#323d62'):(Math.sin(z*2.3)>.35?'#8d97b0':'#d6dbe6')),TB.mat));
+ // storm markings: cyan zigzags down the back that brighten with the glow
+ const zz=[];for(const s of[1,-1])for(let k=0;k<5;k++)zz.push(['box','#7fdcff',[s*(1.6+k*.18),3.4-k*.25,4-k*2.3],[.28,.18,1.9],[0,s*(k%2?.6:-.6),0]]);TB.marks=new T3.Mesh(merge(zz),new T3.MeshBasicMaterial({vertexColors:true,transparent:true,opacity:.55}));body.add(TB.marks);
+ TB.neck=flexTube(10,14,TB.mat,(t,s)=>s<-.3?'#c9cfdc':t>.6?'#e4e8f0':'#3a4668');body.add(TB.neck.m);
+ // head: pale storm-silver skull, dark brows, glowing eyes, hooked gold beak, swept crest
+ const H=TB.head=new T3.Object3D();g.add(H);
+ H.add(new T3.Mesh(loft([[0,-3.4,.02,.02,0],[.1,-3,1.6,1.8,0],[.2,-1.6,2.4,2.5,0],[.2,0,2.5,2.5,0],[0,1.6,2.1,2,0],[-.2,2.8,1.4,1.4,0],[-.3,3.2,.02,.02,0]],16,3,(x,y,z,t,s)=>s<-.5?'#c3cad8':'#eef1f6'),TB.mat));
+ const hf=[];for(const s of[1,-1])hf.push(['ball','#10131c',[s*1.72,.55,1.25],[.62,.72,.72]],['box','#1c2236',[s*1.55,1.25,1.3],[.55,.32,2.6],[-.18,s*.25,s*.2]],['box','#5fd0ff',[s*1.5,-.35,.4],[.12,.14,2.2],[.3,s*.35,0]],['box','#5fd0ff',[s*1.62,-.75,-.9],[.12,.14,1.4],[-.5,s*.4,0]]);
+ H.add(new T3.Mesh(merge(hf),TB.fmat));
+ TB.eyes=[1,-1].map(s=>{const m=new T3.Mesh(GEO.sph,TB.eye);m.position.set(s*1.95,.62,1.45);m.scale.set(.3,.42,.42);H.add(m);return m});
+ const bk=new T3.Group();bk.position.set(0,-.3,2.6);H.add(bk);TB.bk=bk;
+ const up=new T3.Mesh(loft([[.2,-.4,1.05,.9,0],[.2,.6,.95,.85,0],[.1,1.6,.72,.72,0],[-.1,2.4,.45,.55,0],[-.6,2.95,.24,.36,-.6],[-1.25,3.05,.1,.18,-1.3],[-1.5,2.85,.02,.02,-1.6]],10,3,(x,y,z,t)=>t<.12?'#c99a30':'#f2c04a'),TB.beak);bk.add(up);
+ const lo=new T3.Mesh(loft([[-.55,-.2,.85,.4,0],[-.6,1,.62,.32,0],[-.65,1.9,.3,.18,0],[-.65,2.2,.02,.02,0]],8,2,()=>'#d9a83a'),TB.beak);bk.add(lo);TB.jaw=lo;
+ // crest: feathers that sweep back from the crown, more and longer with rank
+ TB.crest=[];const fg=featherGeo();for(let k=0;k<7;k++){const p=new T3.Object3D();p.position.set((k-3)*.42,1.9+Math.cos((k-3)*.45)*.35,-1.1);p.rotation.set(.35-Math.abs(k-3)*.05,(k-3)*.12,Math.PI/2*.8);const m=new T3.Mesh(fg,TB.feat);p.add(m);H.add(p);TB.crest.push({p,m,l:3.4+(3-Math.abs(k-3))*.9,st:[2,1,0,0,0,1,2][k]})}
+ // legs: feathered thighs, yellow scaled tarsi, black talons
+ const thigh=loft([[.6,0,.6,.6,0],[0,0,1.8,1.9,0],[-1.6,.1,1.85,1.9,0],[-3.1,.2,1.3,1.4,0],[-3.9,.3,.8,.85,0],[-4.2,.3,.02,.02,0]].map(r=>[r[0],r[1],r[2],r[3],Math.PI/2]),12,3,(x,y)=>y<-2.6?'#9aa3ba':'#c9cfdc'),
+  tars=new T3.CylinderGeometry(.42,.5,4.2,8).translate(0,-2.1,0),foot=merge([[0,1],[-.55,.85],[.55,.85],[3.14,.7]].flatMap(([a,l])=>{const dx=Math.sin(a)*l*1.1,dz=Math.cos(a)*l*1.1;return[['cyl','#e8b23a',[dx*.5,-.1,dz*.5],[.36,l*2.2,.36],[Math.PI/2*Math.cos(a),0,-Math.PI/2*Math.sin(a)]],['cone','#14141a',[dx*1.05,-.35,dz*1.05],[.32,.95,.32],[Math.PI/2*Math.cos(a)+.6,0,-Math.PI/2*Math.sin(a)]]]}));
+ TB.legs=[];for(const s of[1,-1]){const hip=new T3.Object3D();hip.position.set(s*2.2,-2.6,1.4);body.add(hip);hip.add(new T3.Mesh(thigh,TB.mat));const kn=new T3.Object3D();kn.position.set(0,-3.7,.4);hip.add(kn);
+  const ta=new T3.Mesh(tars,TB.beak);kn.add(ta);const ft=new T3.Mesh(foot,TB.fmat);ft.position.set(0,-4.3,0);kn.add(ft);TB.legs.push({hip,kn,ft,s})}
+ // tail fan
+ TB.tail=[];for(let k=0;k<7;k++){const p=new T3.Object3D();p.position.set((k-3)*.32,1.1,-10.2);p.rotation.order='YXZ';const m=new T3.Mesh(fg,TB.feat);m.scale.set(1.9,1,9.5-Math.abs(k-3)*.45);p.add(m);body.add(p);TB.tail.push({p,o:k-3})}
+ // wings: right wing built along +x, the left is its mirror
+ TB.wings=[];for(const s of[1,-1]){const W=new T3.Group();W.position.set(s*4.1,2.7,3.2);W.scale.x=s;body.add(W);
+  const sh=new T3.Object3D();sh.rotation.order='ZYX';W.add(sh);const el=new T3.Object3D();el.position.x=4.6;sh.add(el);const wr=new T3.Object3D();wr.position.x=6.2;el.add(wr);
+  const bone=(par,len,r0,r1)=>{const m=new T3.Mesh(new T3.CylinderGeometry(r1,r0,len,8).rotateZ(-Math.PI/2).translate(len/2,0,0).scale(1,.7,1),TB.arm);par.add(m)};
+  bone(sh,4.8,1.25,.9);bone(el,6.4,.85,.55);bone(wr,4.4,.55,.28);
+  // covert patch over the arm so the feathers don't show a gap at the bone
+  const cov=new T3.Mesh(loft([[0,-.2,.02,.02,0],[0,.6,1.3,.5,0],[0,5,1.1,.42,0],[0,10.6,.8,.32,0],[0,11.2,.02,.02,0]].map(r=>[r[0],r[1],r[3],r[2],0]),10,3,()=>'#2c3658'),TB.mat);cov.rotation.set(0,Math.PI/2,0);cov.position.set(0,.25,-.9);sh.add(cov);
+  const F=(par,x,l,w)=>{const p=new T3.Object3D();p.position.set(x,0,-.2);p.rotation.order='XYZ';const m=new T3.Mesh(fg,TB.feat);m.scale.set(w,1,l);p.add(m);par.add(p);return{p,m,l}};
+  const ter=[0,1,2,3,4].map(i=>F(sh,.6+i*.9,4.6+i*.35,1.5)),sec=[0,1,2,3,4,5,6,7].map(i=>F(el,.3+i*.78,6.2+i*.15,1.7)),pri=[0,1,2,3,4,5,6,7,8].map(i=>F(wr,.2+i*.48,7+Math.sin(i/8*2.4)*3,1.45));
+  TB.wings.push({W,sh,el,wr,ter,sec,pri,s})}
+ tbPal()}
+function tbPal(){if(!TB.g)return;const PC={inferno:hx('#c8a4ff'),predator:hx('#ff9a8a'),storm:hx('#9ed8ff'),fortress:hx('#c4ccd6')};let tot=0;for(const q in path)tot+=path[q];let b=[255,255,255];
+ if(tot){let acc=[0,0,0];for(const q in path){const w=path[q]/tot;acc=acc.map((v,i)=>v+PC[q][i]*w)}b=mixc(b,acc,Math.min(1,tot/6)*.45)}TB.mat.color.set(toHex(b));TB.arm.color.set(toHex(mixc(hx('#2c3658'),b.map(v=>v*.2),.25)));TB.feat.color.set(toHex(mixc(b,[255,255,255],.3)));
+ TB.beak.color.set(path.fortress>=2?'#c8d4e0':'#e8b23a');const fr=PAL.breath==='frost',vt=path.inferno>=3&&path.inferno>=path.storm;
+ TB.bc=fr?[.72,.94,1]:vt?[.78,.58,1]:[.5,.75,1];if(TB.bcV)TB.bcV.set(...TB.bc);TB.eye.color.setRGB(...TB.bc.map(v=>Math.min(1,v*1.25)));TB.marks.material.color.setRGB(...TB.bc)}
+/* where the head sits: on the ground the neck stands tall over the chest, in the air it stretches forward level with the body */
+function tbHead(o){const a=D.airK||0,s0=D.seg[0]||D.p,s1=D.seg[1]||s0;return o.copy(s1).lerp(s0,LR(.3,1,a)).addScaledVector(UP,LR(11.2,2.6,a)*G).addScaledVector(D.fwd,3*a*G)}
+function drawThunderbird(){frames();const sg=D.seg,spf=Math.min(1,D.spd/(mvSpeed()*.4)),air=D.airK||0,gait=D.walk,run=D.ground?spf:0,title=state==='title',fl=D.flame,fr=PAL.breath==='frost';
+ TB.hg=TB.hg==null||level<TB.hg?level:LR(TB.hg,level,.03);const hk=TB.hg/9;
+ // body: leans up on the ground like a perched eagle, levels out in flight, rolls into turns
+ const lean=LR(-.42,0,air)+(D.ground?0:-D.pitch*.25),hop=Math.abs(Math.sin(gait))*.7*run;
+ TB.body.position.copy(sg[3]).addScaledVector(UP,(LR(2.2,.6,air)+hop)*G);orientTo(TB.body,FR[3]);TB.body.rotateX(lean);TB.body.rotateZ(-(D.bank||0)*.9*air);TB.body.scale.setScalar(G);
+ // head
+ const bob=D.ground?Math.max(0,Math.sin(gait*2))*.5*run:0;tbHead(TBP).addScaledVector(UP,bob*G);TB.head.position.copy(TBP);TB.head.up.set(0,1,0);_v2.copy(TBP).add(D.hd);TB.head.lookAt(_v2);TB.head.scale.setScalar(G*headK());
+ TB.jaw.rotation.x=fl?.22+.08*Math.random():D.bite>0?.35:0;
+ TB.crest.forEach(c=>{const gk=CL(TB.hg-c.st*2+1,0,1);c.p.visible=gk>.02;c.m.scale.set(1.1,1,c.l*(.35+.65*hk)*(.4+.6*gk)*(path.predator>=4?1.25:1));c.p.rotation.x=.35+(air*.25)+Math.sin(T*6+c.l)*.03*air});
+ TB.body.updateMatrixWorld(true);const Hd=TB.body.worldToLocal(_ta.copy(TBP).addScaledVector(D.hd,-1.6*G*headK())),hx0=Hd.x,hy=Hd.y,hz0=Hd.z;
+ const nk=(t,o)=>{const u=1-t;return o.set(t*t*hx0+2*u*t*hx0*.3,u*u*2.6+2*u*t*(hy*.8+1)+t*t*hy,u*u*7.8+2*u*t*Math.min(hz0,(7.8+hz0)*.5+1)+t*t*hz0)};
+ poseTube(TB.neck,nk,t=>[LR(3,1.7,Math.pow(t,.7)),LR(3.3,1.9,Math.pow(t,.7))]);
+ // wings: how far they spread (sp 0 folded .. 1 open), how high they are raised, and their span by rank
+ const kick=D.tailT>0?Math.sin((1-D.tailT/.5)*Math.PI):0,flap=D.flap,gl=D.glide;
+ let spread=air,raise=gl?.12+.04*Math.sin(T*2.5):.15+.8*Math.sin(flap),up=gl?0:Math.max(0,Math.cos(flap))*.55,sweep=0;
+ if(D.ground){spread=Math.max(spread,fl?.38:0);raise=LR(.25,raise,air)}
+ if(title){spread=.62;raise=.42+.08*Math.sin(T*1.6);up=0}
+ if(kick>0){spread=Math.max(spread,kick);raise=LR(raise,.9-1.5*kick,kick);sweep=-.5*kick;up=0}
+ const span=(.62+.05*TB.hg)*(path.storm>=2?1.14:1),fk=1-spread;
+ for(const w of TB.wings){w.W.scale.set(w.s*span,span,span);
+  w.sh.rotation.set(0,LR(.12+sweep+up*.3,1.42,fk),LR(raise,-1.15,fk));w.el.rotation.y=LR(-.06-up*.5,-2.86,fk);w.wr.rotation.y=LR(.18+up*.7,2.8,fk);
+  // folded, the wing rolls on edge against the flank and its feathers fan down over the side like a perched eagle's
+  w.ter.forEach((f,i)=>{f.p.rotation.y=LR(.05,-1.5-i*.07,fk)});
+  w.sec.forEach((f,i)=>{f.p.rotation.y=LR(-.02*i,1.45-i*.06,fk)});
+  w.pri.forEach((f,i)=>{f.p.rotation.y=LR(-.25-i/8*1.25*(1-up*.5),-1.5-i*.035,fk)})}
+ // tail fans open in the air and when turning, folds on the ground, flares on a gust
+ const fan=CL(LR(.1,.75,air)+Math.abs(D.yawV||0)*.25+kick,0,1.1);TB.tail.forEach(f=>{f.p.rotation.y=f.o*LR(.06,.26,fan);f.p.rotation.x=LR(-.25,.05,air)-(D.pitch||0)*.4*air+(D.yawV||0)*.06*f.o});
+ // legs: walk on the ground, tuck back in flight, reach forward to seize
+ TB.legs.forEach((L,i)=>{const ph=gait*1.2+(i?Math.PI:0),sw=Math.sin(ph),lift=Math.max(0,Math.cos(ph));let hx=-lean+sw*.55*run,kx=-lift*.6*run;
+  const tuck=D.bite>0?0:air;hx=LR(hx,1.25,tuck);kx=LR(kx,.3,tuck);if(D.bite>0){hx=-.9;kx=.35}L.hip.rotation.x=hx;L.kn.rotation.x=kx;L.ft.rotation.x=LR(0,1.2,tuck)});
+ // glow and crackle: feather tips and markings brighten with rank and while the lightning flows
+ TB.glow.value=(.22+.25*hk+(fl?.75:0)+(kick>0?.6:0))*(.85+.15*Math.random());TB.marks.material.opacity=CL(.35+.3*hk+(fl?.4:0),0,1);
+ TB.eye.color.setRGB(...TB.bc.map(v=>Math.min(1,v*(fl?1.6:1.25))));
+ if(state!=='dying'){const rate=(.6+level*.35)*(air>.5?1.8:1)*(fl?3:1)*(title?.6:1)*(spread>.3?1:.4);let n=rate*(1/60);while(n>0){if(Math.random()<n){const w=TB.wings[RI(0,1)],f=w.pri[RI(3,8)];f.m.updateWorldMatrix(true,false);_tb.set(0,0,-1).applyMatrix4(f.m.matrixWorld);
+   const a=[_tb.x,_tb.y,_tb.z],r=(3+level*.6)*G,b=[a[0]+R(-r,r),a[1]+R(-r*.6,r*.4),a[2]+R(-r,r)];boltT(a,b,(.5+level*.06)*G,TB.bc,R(.08,.16),level>3?1:0);part(a[0],a[1],a[2],0,0,0,R(.15,.28),R(2,4)*G,'zap',0)}n-=1}}
+ // scars
+ const Ln=SCV.length;SCV.forEach((S,idx)=>{S.m.visible=idx>=Ln-20;if(!S.m.visible)return;const f=Math.max(0,1-(T-S.s.born)/1.6),b=S.b*(1+f*.7);S.m.scale.set(b*.75,b*.6,b);scarGlow(S,f)});
+ // shadow widens under spread wings
+ const alt=Math.max(0,D.p.y-8*G),ss=1+alt/(300*SC);DR.shadow.position.set(sg[3].x,.3*SC,sg[3].z);DR.shadow.rotation.y=D.yaw;DR.shadow.scale.set(LR(8,34*span,spread)*G*ss,1,LR(16,13,spread)*G*ss);MAT.shadow.opacity=CL(.26-alt/(900*SC),.05,.26)}
+/* thunderbird lightning: every bolt is a jagged camera-facing ribbon with a white-hot core and a coloured glow.
+   Bolts are queued for one frame (BOLTS.f, rebuilt by the breath) or live a moment (BOLTS.t: wing crackles, gust arcs);
+   drawBolts() turns them all into one additive mesh after the camera moves. BOLTS.sd re-rolls every shape ~15 times a second,
+   and between re-rolls a bolt keeps its shape while its ends follow what it is hitting. */
+const BOLTS={f:[],t:[],sd:1,sT:0},BLN=9000,BLP=new Float32Array(BLN*3),BLU=new Float32Array(BLN*2),BLC=new Float32Array(BLN*4),BLI=new Uint16Array(BLN*3),BLG=new T3.BufferGeometry();
+BLG.setAttribute('position',new T3.BufferAttribute(BLP,3).setUsage(T3.DynamicDrawUsage));BLG.setAttribute('bu',new T3.BufferAttribute(BLU,2).setUsage(T3.DynamicDrawUsage));BLG.setAttribute('bc',new T3.BufferAttribute(BLC,4).setUsage(T3.DynamicDrawUsage));BLG.setIndex(new T3.BufferAttribute(BLI,1).setUsage(T3.DynamicDrawUsage));
+const BLM=new T3.Mesh(BLG,new T3.ShaderMaterial({vertexShader:`attribute vec2 bu;attribute vec4 bc;varying vec2 vU;varying vec4 vC;void main(){vU=bu;vC=bc;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}`,
+ fragmentShader:`varying vec2 vU;varying vec4 vC;void main(){float d=abs(vU.x*2.0-1.0),core=1.0-smoothstep(.06,.24,d),glow=pow(1.0-d,2.3);gl_FragColor=vec4(vC.rgb*glow+vec3(core),vC.a*max(glow,core));}`,
+ transparent:true,depthWrite:false,blending:T3.AdditiveBlending}));BLM.frustumCulled=false;BLM.renderOrder=4;BLM.visible=false;scene.add(BLM);
+const srng=s=>()=>{s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296};
+/* jagged path from a to b by midpoint displacement */
+function jag(a,b,rough,depth,rnd){let P=[a,b],off=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])*rough;
+ for(let d=0;d<depth;d++){const N=[P[0]];for(let i=0;i<P.length-1;i++){const p=P[i],q=P[i+1];N.push([(p[0]+q[0])/2+(rnd()-.5)*2*off,(p[1]+q[1])/2+(rnd()-.5)*2*off,(p[2]+q[2])/2+(rnd()-.5)*2*off],q)}P=N;off*=.5}return P}
+/* queue a bolt: w ribbon width (the bright core is about a fifth of it), c [r,g,b], al brightness, sd shape seed, fk side forks */
+function boltF(a,b,w,c,al,sd,fk,out=BOLTS.f){const rnd=srng(sd|0),L=Math.hypot(b[0]-a[0],b[1]-a[1],b[2]-a[2])||1,P=jag(a,b,.13,L>60*G?5:L>14*G?4:3,rnd);out.push({P,w,c,a:al,tp:.2});
+ for(let k=0;k<fk;k++){const s=P[1+Math.floor(rnd()*(P.length*.7))],r=L*(.12+rnd()*.2),e=[0,1,2].map(j=>s[j]+((b[j]-a[j])/L+(rnd()-.5)*1.5)*r);out.push({P:jag(s,e,.2,3,rnd),w:w*.45,c,a:al*.8,tp:.9})}}
+/* a bolt that lives for a moment, with its own fixed shape */
+function boltT(a,b,w,c,life,fk=0){const o=[];boltF(a,b,w,c,1,RI(1,1e9),fk,o);for(const q of o){q.life=q.max=life;BOLTS.t.push(q)}if(BOLTS.t.length>140)BOLTS.t.splice(0,BOLTS.t.length-140)}
+function updBolts(dt){for(const o of BOLTS.t)o.life-=dt;BOLTS.t=BOLTS.t.filter(o=>o.life>0);if(T>BOLTS.sT){BOLTS.sT=T+R(.05,.085);BOLTS.sd++}}
+function drawBolts(){const cx=cam.position.x,cy=cam.position.y,cz=cam.position.z;let v=0,ix=0;
+ const put=(o,al)=>{const P=o.P,n=P.length;if(v+n*2>BLN)return;
+  for(let i=0;i<n;i++){const p=P[i],q=P[i<n-1?i+1:i],r=P[i?i-1:0],dx=q[0]-r[0],dy=q[1]-r[1],dz=q[2]-r[2],vx=cx-p[0],vy=cy-p[1],vz=cz-p[2];let sx=dy*vz-dz*vy,sy=dz*vx-dx*vz,sz=dx*vy-dy*vx;
+   const k=o.w*(1-o.tp*i/(n-1))*.5/(Math.hypot(sx,sy,sz)||1),j=v*3,u=v*2,c=v*4,t=i/(n-1);sx*=k;sy*=k;sz*=k;
+   BLP[j]=p[0]-sx;BLP[j+1]=p[1]-sy;BLP[j+2]=p[2]-sz;BLP[j+3]=p[0]+sx;BLP[j+4]=p[1]+sy;BLP[j+5]=p[2]+sz;BLU[u]=0;BLU[u+1]=t;BLU[u+2]=1;BLU[u+3]=t;
+   for(let m=0;m<8;m+=4){BLC[c+m]=o.c[0];BLC[c+m+1]=o.c[1];BLC[c+m+2]=o.c[2];BLC[c+m+3]=al}
+   if(i<n-1){BLI[ix]=v;BLI[ix+1]=v+1;BLI[ix+2]=v+2;BLI[ix+3]=v+1;BLI[ix+4]=v+3;BLI[ix+5]=v+2;ix+=6}v+=2}};
+ for(const o of BOLTS.f)put(o,o.a);for(const o of BOLTS.t)put(o,o.a*(o.life/o.max)*(.55+.45*Math.random()));
+ BLM.visible=ix>0;if(!ix)return;BLG.setDrawRange(0,ix);BLG.attributes.position.needsUpdate=BLG.attributes.bu.needsUpdate=BLG.attributes.bc.needsUpdate=BLG.index.needsUpdate=true}
 
 /* ================= WORLD ================= */
 function addBld(k,x,z,w,d,h,rot){const B=BK[k],M=bModel(k,PAINT[k]?RI(0,2):0),hp=B.hp*LM()*(w*h)/(B.w*B.h);const grp=new T3.Group();grp.position.set(x,0,z);grp.rotation.y=rot;grp.scale.set(w,h,d);
@@ -1046,7 +1199,7 @@ function updSegs(dt){const sg=D.seg,sp=3.6*G,k=CL(dt*(D.ground?5:2.6),0,1),fx=Ma
   q.x+=(tx-q.x)*f;q.y+=(ty-q.y)*f;q.z+=(tz-q.z)*f;_v.subVectors(q,p);const d=_v.length()||1;q.copy(p).addScaledVector(_v,sp/d);const lim=bodyR0()*PROF[i]*.8;if(q.y<lim)q.y=lim}
  const C=D.circ;C.length=0;const hk=headK(),h=sg[0];C.push({x:h.x+D.hd.x*8*G*hk,y:h.y+D.hd.y*8*G*hk,z:h.z+D.hd.z*8*G*hk,r:5*G*hk});
  for(let i=1;i<13;i++)C.push({x:sg[i].x,y:sg[i].y,z:sg[i].z,r:bodyR0()*PROF[i]*.95})}
-function mouthPos(){if(C().model==='unicorn'){/* horn tip */const s=D.seg[0]||D.p,k=8.6*G*headK(),h=D.hd,l=Math.sqrt(Math.max(.05,1-h.y*h.y)),u=-h.y/l;return{x:s.x-D.fwd.x*1.5*G+(h.x+h.x*u)*k,y:s.y+UHEAD*G+(h.y+l)*k,z:s.z-D.fwd.z*1.5*G+(h.z+h.z*u)*k}}const s=D.seg[0]||D.p,hk=headK();return{x:s.x+D.hd.x*14*G*hk,y:s.y+D.hd.y*14*G*hk-1*G,z:s.z+D.hd.z*14*G*hk}}
+function mouthPos(){if(C().model==='thunderbird'){/* beak tip */const h=tbHead(TBM),k=G*headK();return{x:h.x+D.hd.x*5.2*k,y:h.y+D.hd.y*5.2*k-.6*k,z:h.z+D.hd.z*5.2*k}}if(C().model==='unicorn'){/* horn tip */const s=D.seg[0]||D.p,k=8.6*G*headK(),h=D.hd,l=Math.sqrt(Math.max(.05,1-h.y*h.y)),u=-h.y/l;return{x:s.x-D.fwd.x*1.5*G+(h.x+h.x*u)*k,y:s.y+UHEAD*G+(h.y+l)*k,z:s.z-D.fwd.z*1.5*G+(h.z+h.z*u)*k}}const s=D.seg[0]||D.p,hk=headK();return{x:s.x+D.hd.x*14*G*hk,y:s.y+D.hd.y*14*G*hk-1*G,z:s.z+D.hd.z*14*G*hk}}
 function biteC(){const s=D.seg[0],hk=headK();return{x:s.x+D.hd.x*9*G*hk,y:s.y+D.hd.y*9*G*hk-1.5*G,z:s.z+D.hd.z*9*G*hk}}
 const edible=e=>(KD[e.k].civ||level>=2)&&e.sz<=biteCap();
 function findEat(){if(!D.ground)return null;const h=D.seg[0]||D.p,fx=Math.sin(D.yaw),fz=Math.cos(D.yaw),air=STAGES[level].mv>=2;let best=null,bs=1e9;for(const e of ents){if(e.dead||!edible(e))continue;if(KD[e.k].fly&&!air)continue;const dx=e.x-h.x,dz=e.z-h.z,d=Math.hypot(dx,dz);if(d>RENG*.28||d<1)continue;const cs=(dx*fx+dz*fz)/d;if(cs<.9)continue;if(level<3&&!KD[e.k].fly&&blds.some(b=>!b.dead&&Math.hypot(e.x-b.x,e.z-b.z)<b.rad*.85+4*G))continue;const sc=d*(1.7-cs);if(sc<bs){bs=sc;best=e}}return best}
@@ -1061,7 +1214,8 @@ function tailSwing(){if(state!=='play'||T<(D.tailCd||0))return;D.tailCd=T+2.4;D.
  let par=0;for(const p of projs){if(p.f||p.dead)continue;for(let i=7;i<NSEG;i+=2){const q=sg[i];if(Math.hypot(p.x-q.x,p.y-q.y,p.z-q.z)<R2*.75){p.f=1;p.vx=-p.vx;p.vz=-p.vz;p.vy=Math.abs(p.vy)*.5+40*SC;p.life=2;p.home=0;par++;break}}}if(par)txt(c.x,c.y+12*G,c.z,'PARRY ×'+par,'#ffe2a0');
  for(const b of blds){if(b.dead)continue;const q=sg[12];if(Math.hypot(b.x-q.x,b.z-q.z)<b.rad+R2*.7&&q.y-R2*.5<b.h)b.hp-=Math.max(dmg*1.2,b.max*(level>=3?.6:.35))}
  if(boss&&boss.st!=='down'){const cc=bossC(boss);if(Math.hypot(cc.x-c.x,cc.y-c.y,cc.z-c.z)<R2+boss.s*.5)dmgBoss(dmg*1.5)}
- ringFx(c.x,c.z,R2*.3,R2*1.15,.35,'#ffe0b0',Math.max(.6*SC,c.y*.35),{n:8,pk:C().model==='unicorn'?'rb'+RI(0,5):'ember'});shake=Math.max(shake,.35)}
+ const tbd=C().model==='thunderbird';ringFx(c.x,c.z,R2*.3,R2*1.15,.35,tbd?'#cfe8ff':'#ffe0b0',Math.max(.6*SC,c.y*.35),{n:8,pk:C().model==='unicorn'?'rb'+RI(0,5):tbd?'zap':'ember'});shake=Math.max(shake,.35);
+ if(tbd){const o=[D.p.x,D.p.y+2*G,D.p.z];for(let i=0;i<7;i++){const a=D.yaw+Math.PI+(i-3)*.5,r=R2*R(.8,1.15);boltT(o,[o[0]+Math.sin(a)*r,Math.max(.5*SC,o[1]+R(-.5,.3)*r),o[2]+Math.cos(a)*r],(1+level*.08)*G,TB.bc,R(.18,.3),1)}}}
 function boltFx(pts,sz){for(const q of pts)part(q[0],q[1],q[2],0,0,0,R(.18,.3),sz,'zap',0)}
 function diveImpact(f){const met=has('meteor'),r=24*G*(met?2.4:1)*CL(f,1,1.5),dmg=30*LM()*(met?3:1)*f,c=biteC();
  shake=Math.max(shake,met?1.4:.8);sfx(met?'big':'boom');vib(met?60:30);ringFx(c.x,c.z,r*.2,r,.45,'#ffd9a0',.6*SC,{wall:r*.45,n:14});
@@ -1171,27 +1325,31 @@ function updHz(dt){const lm=LM();TORT.offset.y=-T*.9;
  for(const h of hz)if(h.life<=0)hzDrop(h);hz=hz.filter(h=>h.life>0)}
 
 /* ---------- flame ---------- */
-function updFlame(dt){
+function updFlame(dt){BOLTS.f.length=0;updBolts(dt);
  const lane=eatTgt&&!eatTgt.dead&&Math.hypot(eatTgt.x-D.p.x,eatTgt.z-D.p.z)<flameRange()*1.7;D.autoF=SET.auto&&(!input.stick||!D.ground)&&!!autoTgt&&!lane&&state==='play'&&!D.over&&D.breath>.05;const autoOn=D.autoF;
  const want=(input.fire||autoOn)&&(state==='play'||state==='grow');
  const drain=has('apoc')?0:.3/(1+.25*has('lungs'));
  if(want&&!D.over){D.breath-=drain*dt;D.rd=.45;if(D.breath<=0){D.breath=0;D.over=true}}
  else{D.rd-=dt;if(D.rd<=0)D.breath=Math.min(1,D.breath+dt*.36*(1+.15*has('lungs')));if(D.over&&D.breath>.3)D.over=false}
  D.flame=want&&!D.over;fireSound(D.flame);if(!D.flame){FLC.visible=FLC2.visible=PBM[0].visible=PBM[1].visible=PBF.visible=false;return}
- const RB=C().fx==='rainbow',hue='hsl('+((T*240)%360|0)+',100%,62%)',frost=PAL.breath==='frost',apoc=has('apoc'),m=mouthPos(),rng=flameRange(),dir=D.aim,half=.3,dps=fireDps(),hatch=level===0,dv=D.fwd.clone().multiplyScalar(D.spd);
+ const ST=C().fx==='storm',RB=C().fx==='rainbow',hue='hsl('+((T*240)%360|0)+',100%,62%)',frost=PAL.breath==='frost',apoc=has('apoc'),m=mouthPos(),rng=flameRange(),dir=D.aim,half=.3,dps=fireDps(),hatch=level===0,dv=D.fwd.clone().multiplyScalar(D.spd);
  _v.set(m.x+dir.x,m.y+dir.y,m.z+dir.z);
  if(RB){FLC.visible=FLC2.visible=false;const tn=Math.tan(half),pl=1+.06*Math.sin(T*37);
   for(const [B,ls,rs,op] of[[PBM[0],1,.9,hatch?0:.32],[PBM[1],hatch?.7:1,hatch?.26:.42,hatch?.8:.95]]){B.visible=op>0;B.position.set(m.x,m.y,m.z);B.lookAt(_v);const L=rng*ls*R(.97,1),rr=L*tn*rs*pl;B.scale.set(rr,rr,L);const u=B.material.uniforms;u.uT.value=T;u.uOp.value=op*R(.9,1.05);u.uRB.value=frost?0:1;u.uCol.value.set(frost?'#c8d4ff':'#ffffff')}
   PBF.visible=true;PBF.position.set(m.x,m.y,m.z);PBF.scale.setScalar((hatch?7:11)*G*R(.9,1.1));PBF.material.color.set(frost?'#dde6ff':hue)}
+ else if(ST){FLC.visible=FLC2.visible=PBM[1].visible=false;const B=PBM[0],L=rng*R(.95,1),rr=L*Math.tan(half)*.75;B.visible=!hatch;B.position.set(m.x,m.y,m.z);B.lookAt(_v);B.scale.set(rr,rr,L);const u=B.material.uniforms;u.uT.value=T;u.uOp.value=R(.1,.2);u.uRB.value=0;u.uCol.value.setRGB(...TB.bc);
+  PBF.visible=true;PBF.position.set(m.x,m.y,m.z);PBF.scale.setScalar((hatch?6:9)*G*R(.7,1.15));PBF.material.color.setRGB(...TB.bc)}
  else{PBM[0].visible=PBM[1].visible=PBF.visible=false;for(const [C,ls,rs,op,col] of[[FLC,1,.85,.13,RB?(frost?'#c8d4ff':hue):frost?'#8fd0ff':apoc?'#ffd8a0':'#ff7a24'],[FLC2,.7,.38,.2,RB?'#ffffff':frost?'#e8f8ff':apoc?'#d8ecff':'#ffd27a']]){C.visible=!hatch||C===FLC2;C.position.set(m.x,m.y,m.z);C.lookAt(_v);const L=rng*ls*R(.9,1),rr=L*Math.tan(half)*rs;C.scale.set(rr,rr,L);C.material.opacity=op*R(.75,1.15);C.material.color.set(col)}}
- const n=Math.min(14,(hatch?3:6+Math.min(level,6))*dt*60);
- for(let i=0;i<n;i++){const sp=rng*R(2,2.6),j=half*(RB&&!frost?.45:.75);_v.set(dir.x+R(-j,j),dir.y+R(-j,j)*.7,dir.z+R(-j,j)).normalize();
+ const n=Math.min(14,(hatch?3:6+Math.min(level,6))*dt*60*(ST?.35:1));
+ for(let i=0;i<n;i++){if(ST){const sp=rng*R(1.2,2.4),j=half*.8;_v.set(dir.x+R(-j,j),dir.y+R(-j,j)*.7,dir.z+R(-j,j)).normalize();part(m.x,m.y,m.z,_v.x*sp+dv.x*.6,_v.y*sp+dv.y*.6,_v.z*sp+dv.z*.6,R(.15,.3),R(1.2,2.4)*G,frost&&i%2?'frost':'zap',0,0,2);continue}const sp=rng*R(2,2.6),j=half*(RB&&!frost?.45:.75);_v.set(dir.x+R(-j,j),dir.y+R(-j,j)*.7,dir.z+R(-j,j)).normalize();
   const k=RB?(frost?(i%4===0?'mist':'moon'):i%4===0?'core':'rb'+((i+(T*24|0))%6)):frost?(i%4===0?'mist':'frost'):hatch?(Math.random()<.5?'ember':'fire'):i%3===0?(apoc?'hot':'core'):'fire';
   part(m.x,m.y,m.z,_v.x*sp+dv.x*.6,_v.y*sp+dv.y*.6,_v.z*sp+dv.z*.6,R(.32,.45),(RB&&!frost?(k==='core'?1.4:1.7):hatch?2.4:k==='core'||k==='hot'?1.8:3.4)*G,k,(RB&&!frost?4:hatch?14:k==='core'?7:22)*G,frost?-10*SC:20*SC,1.1)}
- if(!frost&&!hatch&&Math.random()<dt*30){const t=R(.4,1)*rng;part(m.x+dir.x*t,m.y+dir.y*t,m.z+dir.z*t,R(-1,1)*80*SC+dir.x*60*SC,R(20,110)*SC,R(-1,1)*80*SC+dir.z*60*SC,R(.5,1),R(.8,1.6)*G,RB?'rb'+RI(0,5):'ember',0,-260*SC)}
- if(Math.random()<dt*14)part(m.x+dir.x*rng*.9,m.y+dir.y*rng*.9+5*G,m.z+dir.z*rng*.9,dir.x*20,(frost?5:30)*SC,dir.z*20,R(.7,1.1),10*G,frost?'mist':RB?'mote':'smoke',24*G,frost?0:10*SC);
+ if(!ST&&!frost&&!hatch&&Math.random()<dt*30){const t=R(.4,1)*rng;part(m.x+dir.x*t,m.y+dir.y*t,m.z+dir.z*t,R(-1,1)*80*SC+dir.x*60*SC,R(20,110)*SC,R(-1,1)*80*SC+dir.z*60*SC,R(.5,1),R(.8,1.6)*G,RB?'rb'+RI(0,5):'ember',0,-260*SC)}
+ if(!ST&&Math.random()<dt*14)part(m.x+dir.x*rng*.9,m.y+dir.y*rng*.9+5*G,m.z+dir.z*rng*.9,dir.x*20,(frost?5:30)*SC,dir.z*20,R(.7,1.1),10*G,frost?'mist':RB?'mote':'smoke',24*G,frost?0:10*SC);
  const inC=(x,y,z,r)=>{const vx=x-m.x,vy=y-m.y,vz=z-m.z,d=Math.hypot(vx,vy,vz);if(d>rng+r)return false;if(d<r)return true;return Math.acos(CL((vx*dir.x+vy*dir.y+vz*dir.z)/d,-1,1))<half+Math.atan(r/d)};
- for(const e of ents){if(!e.dead&&inC(e.x,e.y+(KD[e.k].fly?0:e.sz*.5),e.z,e.sz*.65)){if(frost){hitEnt(e,dps*dt*.9,0);e.frz=Math.max(e.frz||0,2.2)}else hitEnt(e,dps*dt,1)}}
+ const zap=(e,k,f=1)=>{if(frost){hitEnt(e,dps*dt*.9*k,0);e.frz=Math.max(e.frz||0,2.2)}else hitEnt(e,dps*dt*k,f)},ep=e=>[e.x,e.y+(KD[e.k].fly?0:e.sz*.5),e.z];
+ if(ST)stormChain(m,dir,rng,dps,dt,frost,hatch,inC,zap,ep);
+ else for(const e of ents){if(!e.dead&&inC(e.x,e.y+(KD[e.k].fly?0:e.sz*.5),e.z,e.sz*.65))zap(e,1)}
  for(const b of blds){if(!b.dead&&inC(b.x,b.h*.45,b.z,Math.max(b.rad,b.h*.5))){if(frost){b.hp-=dps*dt*.45;b.frost=Math.max(b.frost||0,3)}else{b.hp-=dps*dt*.5;b.burn=Math.max(b.burn,3.5)}}}
  for(const t of trees){if(!t.dead&&t.kind!=='r'&&!t.char&&!t.burn&&!t.frost&&inC(t.x,t.h*.5,t.z,t.h*.35)){if(frost)t.frost=1;else t.burn=2.2;treeDirty=true;gain(.6)}}
  if(!frost)for(const f of fields){if(!f.dead&&!f.char&&!f.burn&&inC(f.x,0,f.z,f.r)){f.burn=3;f.m.material=MAT.fieldB;gain(1)}}
@@ -1213,6 +1371,22 @@ function fireEnt(e,d){const k=d.proj,free=tokFree(k);if(free<=0)return false;
   part(mx,y0,mz,0,0,0,.14,e.sz*1.6,'core',e.sz*2);for(let i=0;i<5;i++)part(mx,y0,mz,(fx*R(20,60)+R(-10,10))*SC,R(10,30)*SC,(fz*R(20,60)+R(-10,10))*SC,R(.8,1.3),e.sz*R(.5,.8),'smoke',e.sz*.8,8*SC,2);if(k==='ball')sfx('boom')}
  for(let i=0;i<n;i++)shoot(e.x,y0,e.z,k,tx,c.y,tz,{spread:(level<2?.16:.07)+i*.04});
  if(k==='orb')for(let i=0;i<3;i++)part(e.x,y0,e.z,R(-20,20),R(-20,20),R(-20,20),.3,7*SC,'magic',5*SC);return true}
+/* thunderbird breath: everything inside the narrow cone takes 80% of a flame's damage, then the bolt leaps on.
+   The nearest soldier in the cone is struck directly (two from Elder on) and each strike jumps to the nearest
+   soldier it hasn't hit yet, up to 1, 2 or 3 times as the bird grows, at 45%, 35% and 25% strength.
+   Jumps shock but don't set soldiers alight (only the cone does), which keeps crowds near the dragon's numbers. Long Arc (lungs) stretches the reach of every jump. */
+function stormChain(m,dir,rng,dps,dt,frost,hatch,inC,zap,ep){const bc=TB.bc,mo=[m.x,m.y,m.z],sd=BOLTS.sd*7919,lk=1+.25*has('lungs'),w0=(hatch?1.1:1.6+level*.05)*G,cone=[],hit=new Set();
+ for(const e of ents){if(!e.dead){const p=ep(e);if(inC(p[0],p[1],p[2],e.sz*.65)){cone.push([e,Math.hypot(p[0]-m.x,p[1]-m.y,p[2]-m.z)]);zap(e,.8)}}}
+ cone.sort((a,b)=>a[1]-b[1]);const np=hatch||level<5?1:2,nh=hatch?1:level<4?2:3,cr=(hatch?15:22)*G*lk,HK=[.45,.35,.25];
+ let n=0;for(const [e] of cone){if(n>=np)break;if(KD[e.k].prey&&cone.some(c=>!KD[c[0].k].prey&&!hit.has(c[0])))continue;n++;hit.add(e);boltF(mo,ep(e),w0,bc,R(.8,1),sd+n*131,hatch?0:2);
+  let cur=e;for(let h=0;h<nh;h++){let bn=null,bd=cr;for(const o of ents){if(o.dead||hit.has(o)||KD[o.k].prey)continue;const d=Math.hypot(o.x-cur.x,o.y-cur.y,o.z-cur.z);if(d<bd){bd=d;bn=o}}if(!bn)break;
+   hit.add(bn);zap(bn,HK[h],0);boltF(ep(cur),ep(bn),w0*(.75-h*.12),bc,R(.65,.95),sd+n*131+h*17+1,1);if(Math.random()<dt*8)part(bn.x,bn.y+bn.sz*.5,bn.z,0,30*SC,0,R(.2,.35),R(3,6)*G,'zap',4*G);cur=bn}}
+ if(!n){let tg=null;if(boss&&boss.st!=='down'){const c=bossC(boss);if(inC(c.x,c.y,c.z,boss.s*.45))tg=[c.x,c.y,c.z]}
+  if(!tg)for(const b of blds){if(!b.dead&&inC(b.x,b.h*.45,b.z,Math.max(b.rad,b.h*.5))){tg=[b.x,b.h*R(.3,.8),b.z];break}}
+  const rnd=srng(sd);if(tg)boltF(mo,tg,w0,bc,R(.8,1),sd,2);
+  else for(let k=0;k<(hatch?1:2);k++){let t=rng*(.55+rnd()*.45);const j=.35,dx=dir.x+(rnd()-.5)*j,dy=dir.y+(rnd()-.5)*j*.6,dz=dir.z+(rnd()-.5)*j;if(dy<-.02)t=Math.min(t,-m.y/dy);boltF(mo,[m.x+dx*t,Math.max(0,m.y+dy*t),m.z+dz*t],w0*(k?.6:1),bc,R(.6,.9),sd+k*29,hatch?0:2)}}
+ if(Math.random()<dt*(hatch?4:7))sfx('crack')}
+
 function updEnts(dt){
  countTok();const lm=LM(),crowd=Math.max(1,Math.sqrt(hostN/8)),agg=AGG[level],tyr=has('tyrant'),fearR=RENG*.35,grav=600*SC,down=boss&&boss.st==='down',furn=has('furnace'),spin=has('spines'),dc=dCenter(),fr=40*G,title=state==='title',cap=biteCap();
  for(const e of ents){if(e.dead)continue;const d=KD[e.k];e.t+=dt;e.cd-=dt;e.fl=Math.max(0,e.fl-dt);e.hitcd-=dt;
@@ -1399,7 +1573,7 @@ function perks(dt){if(has('regrow')&&state==='play')D.hp=Math.min(D.max,D.hp+D.m
 
 /* ================= FLOW ================= */
 function toast(s){$('toast').innerHTML='<span></span>';$('toast').firstChild.textContent=s;$('toast').classList.add('on');toastT=2.4}
-function banner(){const S=STAGES[level];$('banner').innerHTML=`<div class="num">STAGE ${ROMAN[level]}</div><div class="nm">${stN(level)}</div><div class="sz">The size of ${S.sz}</div><div class="ft">${stF(level)}</div><div class="ad">${S.adapt}</div><div class="flc">${C().id==='dragon'?'FLIGHT':'MOVEMENT'} · ${flyN(S.mv).toUpperCase()}</div>`;$('banner').classList.add('on');bannerT=4.2}
+function banner(){const S=STAGES[level];$('banner').innerHTML=`<div class="num">STAGE ${ROMAN[level]}</div><div class="nm">${stN(level)}</div><div class="sz">The size of ${S.sz}</div><div class="ft">${stF(level)}</div><div class="ad">${S.adapt}</div><div class="flc">${C().flc||'FLIGHT'} · ${flyN(S.mv).toUpperCase()}</div>`;$('banner').classList.add('on');bannerT=4.2}
 function applyStage(){const S=STAGES[level];skyU.top.value.set(S.sky[0]);skyU.hor.value.set(S.sky[1]);scene.fog.color.set(S.sky[1]);ground.material.color.set(S.gr);hemi.color.set(S.hemi[0]);hemi.groundColor.set(S.hemi[1]);hemi.intensity=S.hemi[2];dl.color.set(S.dl[0]);dl.intensity=S.dl[1];
  const sc=S.sun||S.moon;sunS.visible=sunD.visible=!!sc;if(sc){sunS.material.color.set(sc);sunD.material.color.set(sc)}GSL.value=level===6?.2:level===3||level===7?.5:1;MAT.win.color.set(level<3?'#b8d8e4':level<4?'#e8d8a0':'#ffcf6a');buildMountains(S);setScale();const night=level===6||level===7,hell=level>=8;stars.visible=level===6||level===7;stars.material.opacity=level===7?.35:.85;$('grade').style.background=GRADE[level];const lk=hx('#2f5f80'),st=hx(S.sky[0]);MAT.lake.color.set(toHex(mixc(lk,st,night?.5:.25)));
  for(const c of clouds){const u=c.userData;u.x=D.p.x+R(-1,1)*FOGF*.9;u.z=D.p.z+R(-1,1)*FOGF*.9;c.material.color.set(night?'#4a4e66':hell?'#8a4434':level===3?'#c8ccd0':'#ffffff');c.material.opacity=night?.5:hell?.55:.8}}
@@ -1565,10 +1739,10 @@ function hud(){const S=STAGES[level];if(hc.lv!==level){hc.lv=level;$('rom').text
  if(S.mv<3){setW('wgF',100*D.stam);const td=!!D.tired;if(hc.td!==td){hc.td=td;$('wgF').classList.toggle('tired',td)}}
  const ac=(SET.auto?'on':'')+(D.flame&&!input.fire?' live':'');if(hc.ac!==ac){hc.ac=ac;$('autoChip').className=ac;$('autoChip').textContent=SET.auto?'AUTO':'MANUAL';fireBtn.classList.toggle('live',ac.includes('live'))}setW('wdF',100*wound/(D.max*.42));
  setT('score',devoured+' '+WD('ate'));setT('score2',burned+' razed');if(boss)setW('bossF',100*boss.hp/boss.max);
- const k=Math.round(D.breath*50)+''+D.over;const fr=PAL.breath==='frost';if(hc.br!==k+fr){hc.br=k+fr;$('fireRing').style.background=`conic-gradient(${D.over?'#7a5a4a':fr?'#9fdcff':'#ffb35a'} ${D.breath}turn,#0008 0)`}fireBtn.classList.toggle('dry',D.over);fireBtn.classList.toggle('frost',fr);setT('fireCore',fr?WD('F'):WD('B'));
+ const k=Math.round(D.breath*50)+''+D.over;const fr=PAL.breath==='frost';if(hc.br!==k+fr){hc.br=k+fr;$('fireRing').style.background=`conic-gradient(${D.over?'#7a5a4a':fr?'#9fdcff':C().fx==='storm'?'#8fc8ff':'#ffb35a'} ${D.breath}turn,#0008 0)`}fireBtn.classList.toggle('dry',D.over);fireBtn.classList.toggle('frost',fr);fireBtn.classList.toggle('storm',C().fx==='storm'&&!fr);setT('fireCore',fr?WD('F'):WD('B'));
  const tc=Math.max(0,(D.tailCd||0)-T)/2.4,tk=Math.round(tc*40);if(hc.tk!==tk){hc.tk=tk;$('tailRing').style.background=tc>0?`conic-gradient(#0009 ${tc}turn,#e8c890 0)`:'#e8c89055';tailBtn.classList.toggle('cd',tc>0)}
  fireBtn.classList.toggle('held',D.flame)}
-function updLights(){if(D.flame){const m=mouthPos(),r=flameRange();fireL.position.set(m.x+D.aim.x*r*.45,m.y+D.aim.y*r*.45+4*G,m.z+D.aim.z*r*.45);fireL.color.set(C().fx==='rainbow'?(PAL.breath==='frost'?'#c8d4ff':'hsl('+((T*240)%360|0)+',100%,60%)'):PAL.breath==='frost'?'#7fc8ff':'#ff7a2a');fireL.distance=r*2.6;fireL.intensity=LR(fireL.intensity,2.6+R(-.5,.5),.5)}else fireL.intensity=LR(fireL.intensity,0,.2);
+function updLights(){if(D.flame){const m=mouthPos(),r=flameRange();fireL.position.set(m.x+D.aim.x*r*.45,m.y+D.aim.y*r*.45+4*G,m.z+D.aim.z*r*.45);const st=C().fx==='storm';if(st)fireL.color.setRGB(...TB.bc);else fireL.color.set(C().fx==='rainbow'?(PAL.breath==='frost'?'#c8d4ff':'hsl('+((T*240)%360|0)+',100%,60%)'):PAL.breath==='frost'?'#7fc8ff':'#ff7a2a');fireL.distance=r*2.6;fireL.intensity=st?(Math.random()<.3?4.5:1.2+R(0,1)):LR(fireL.intensity,2.6+R(-.5,.5),.5)}else fireL.intensity=LR(fireL.intensity,0,.2);
  let a=null,b=null,da=1e18,db=1e18;for(const x of blds){if(x.dead||x.burn<=0)continue;const d=(x.x-D.p.x)**2+(x.z-D.p.z)**2;if(d<da){db=da;b=a;da=d;a=x}else if(d<db){db=d;b=x}}
  [a,b].forEach((x,i)=>{const l=burnL[i];if(x){l.position.set(x.x,x.h*.9,x.z);l.distance=x.rad*7+50*SC;l.intensity=LR(l.intensity,1.5+Math.random()*.6,.4)}else l.intensity=LR(l.intensity,0,.15)})}
 function ambient(dt){const S=STAGES[level],hot=S.ash||level>=6,n=dt*(hot?14:7);
@@ -1576,14 +1750,14 @@ function ambient(dt){const S=STAGES[level],hot=S.ash||level>=6,n=dt*(hot?14:7);
  for(const l of lakes){if(!l.lava||l.dead||Math.random()>dt*5)continue;if(Math.hypot(l.x-D.p.x,l.z-D.p.z)>RENG*1.5)continue;const a=R(0,TAU),rr=R(0,l.r*.8);part(l.x+Math.cos(a)*rr,2*SC,l.z+Math.sin(a)*rr,0,R(30,70)*SC,0,R(.8,1.5),R(6,12)*SC,'lava',6*SC,-20*SC)}
  if(D.tailT>0){const q=D.seg[NSEG-1];part(q.x,q.y,q.z,0,10*SC,0,.35,4*G,'gold',2*G)}for(let i=0;i<n;i++){const a=R(0,TAU),r=R(.1,.6)*RENG,x=cam.position.x+Math.sin(camYaw)*RENG*.5+Math.cos(a)*r,z=cam.position.z+Math.cos(camYaw)*RENG*.5+Math.sin(a)*r,y=R(2,70)*SC+D.p.y*.5;
  if(hot)part(x,y,z,R(-10,10)*SC,R(15,40)*SC,R(-10,10)*SC,R(2,3.5),R(1.4,2.4)*SC,'ember',0);else part(x,y,z,R(-6,6)*SC,R(-3,6)*SC,R(-6,6)*SC,R(2.5,4),R(1,1.8)*SC,'mote',0)}}
-function drawCreature(){const u=C().model==='unicorn';DR.g.visible=!u;if(UN.g)UN.g.visible=u;if(u)drawUnicorn();else drawDragon()}
-function render(dt){updCam(dt);drawCreature();drawEnts();drawBoss();updLights();if(state!=='paused'&&state!=='cards')ambient(dt);RN.render(scene,cam);draw2D();if(state==='play'||state==='grow'||state==='feast')hud()}
+function drawCreature(){const md=C().model;DR.g.visible=md==='dragon';if(UN.g)UN.g.visible=md==='unicorn';if(TB.g)TB.g.visible=md==='thunderbird';if(md==='unicorn')drawUnicorn();else if(md==='thunderbird')drawThunderbird();else drawDragon()}
+function render(dt){updCam(dt);drawCreature();drawEnts();drawBoss();updLights();drawBolts();if(state!=='paused'&&state!=='cards')ambient(dt);RN.render(scene,cam);draw2D();if(state==='play'||state==='grow'||state==='feast')hud()}
 
 /* ================= BOOT ================= */
 let last=0;
 let slowT=0,PXR=RN.getPixelRatio();
 function frame(ts){const raw=Math.min(.05,(ts-last)/1000||0);last=ts;if(state==='play'){slowT=raw>.027?slowT+raw:Math.max(0,slowT-raw*.6);if(slowT>2.5&&LOWQ<3){slowT=0;LOWQ++;PXR=Math.max(.8,PXR*.82);RN.setPixelRatio(PXR);resize();treeDirty=decoDirty=true}}try{step(raw);render(raw)}catch(err){console.error(err)}requestAnimationFrame(frame)}
-calcPal();buildDragon();buildUnicorn();applyStage();resize();placeDragon();updTiles();syncOpts();syncTitle();showBest();updPaths();camOrbit=.8;
+calcPal();buildDragon();buildUnicorn();buildThunderbird();applyStage();resize();placeDragon();updTiles();syncOpts();syncTitle();showBest();updPaths();camOrbit=.8;
 requestAnimationFrame(frame);
 })();
 </script>
