@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>HuckleberryHam Games</title>
-<meta name="description" content="Small games made by HAM (Human-Augment-Meshworks). Space: N.M.E. Authority, Orbital Guardian, The Aether Express. Fantasy: Hex & Hearth, SomethingWicked, Fool's Gambit. Odd: My Golem, Summon Murb the Destroyer, Ethyrvenge. Chronicles of Tyrillia: Fall of Caer Velyn, The Last Tower.">
+<meta name="description" content="Small games made by HAM (Human-Augment-Meshworks). Space: Orbital Guardian, The Aether Express. Fantasy: Hex & Hearth, SomethingWicked, Fool's Gambit. Odd: My Golem, Summon Murb the Destroyer, Ethyrvenge (formerly Greatdrake). Tactics: N.M.E. Authority. Chronicles of Tyrillia: Fall of Caer Velyn, The Last Tower.">
 <meta name="theme-color" content="#16131c">
 <style>
   :root { color-scheme: dark; --mobile: #3fbf6a; --pc: #e0524a; }
@@ -35,6 +35,7 @@
   .space    { --a: #5aa8e8; }
   .fantasy  { --a: #d08a4a; }
   .odd      { --a: #b07ae0; }
+  .tactics  { --a: #4fc9a8; }
   .tyrillia { --a: #e3c26a; }
 
   /* One genre per tab */
@@ -139,20 +140,13 @@
   <button role="tab" class="space"    id="tab-space"    aria-controls="space"    aria-selected="true">Space</button>
   <button role="tab" class="fantasy"  id="tab-fantasy"  aria-controls="fantasy"  aria-selected="false">Fantasy</button>
   <button role="tab" class="odd"      id="tab-odd"      aria-controls="odd"      aria-selected="false">Odd</button>
+  <button role="tab" class="tactics"  id="tab-tactics"  aria-controls="tactics"  aria-selected="false">Tactics</button>
   <button role="tab" class="tyrillia" id="tab-tyrillia" aria-controls="tyrillia" aria-selected="false">Chronicles of Tyrillia</button>
 </nav>
 
 <section class="genre space" id="space" role="tabpanel" aria-labelledby="tab-space">
-  <header><h2>Space</h2><p>Orbits, drones and a drifting railway carriage.</p></header>
+  <header><h2>Space</h2><p>Falling rocks, fragile orbits and a drifting railway carriage.</p></header>
   <div class="grid">
-    <div class="card">
-      <img class="pic" src="thumbs/nme.jpg" alt="" loading="lazy" width="480" height="360">
-      <span class="badge mobile">Mobile</span>
-      <h3>N.M.E. &mdash; Authority</h3>
-      <p class="tag">Every drop is a bet. The rest of the war doesn't wait.</p>
-      <p class="blurb">Command an AI liberation across six fronts running at up to 100x speed. Read the odds on incoming ops, then auto-resolve or drop into a single drone to fight it yourself while the rest of the war drifts on without you. One-thumb portrait play.</p>
-      <a class="btn" href="/nme-authority/">Play</a>
-    </div>
     <div class="card">
       <img class="pic" src="thumbs/og.jpg" alt="" loading="lazy" width="480" height="360">
       <span class="badge mobile">Mobile</span>
@@ -222,12 +216,27 @@
       <a class="btn" href="/murb/">Play</a>
     </div>
     <div class="card">
-      <img class="pic" src="thumbs/greatdrake.jpg" alt="" loading="lazy" width="480" height="360">
+      <img class="pic" src="thumbs/ethyrvenge.jpg" alt="" loading="lazy" width="480" height="360">
       <span class="badge mobile">Mobile</span>
       <h3>Ethyrvenge</h3>
       <p class="tag">Hatch small. Outgrow the map.</p>
       <p class="blurb">Grow from a dog-sized hatchling to a continent-sized terror across ten stages, eating, burning and flattening whatever humanity sends. Survive your wounds to forge Scalescar mutations, beat a boss at every stage, and find four final forms. Or do it all as a unicorn, a thunderbird, a nightmare or a phoenix that rises from its own ashes.</p>
+      <p class="note">Formerly Greatdrake</p>
       <a class="btn" href="/greatdrake/">Play</a>
+    </div>
+  </div>
+</section>
+
+<section class="genre tactics" id="tactics" role="tabpanel" aria-labelledby="tab-tactics">
+  <header><h2>Tactics</h2><p>Read the odds, pick your fights, and drop in when it counts.</p></header>
+  <div class="grid">
+    <div class="card">
+      <img class="pic" src="thumbs/nme.jpg" alt="" loading="lazy" width="480" height="360">
+      <span class="badge mobile">Mobile</span>
+      <h3>N.M.E. &mdash; Authority</h3>
+      <p class="tag">Every drop is a bet. The rest of the war doesn't wait.</p>
+      <p class="blurb">Command an AI liberation across six fronts running at up to 100x speed. Read the odds on incoming ops, then auto-resolve or drop into a single drone to fight it yourself while the rest of the war drifts on without you. One-thumb portrait play.</p>
+      <a class="btn" href="/nme-authority/">Play</a>
     </div>
   </div>
 </section>
