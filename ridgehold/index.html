@@ -152,6 +152,8 @@ h2{font-size:17px;margin:18px 0 8px;font-weight:600}
       <button data-m="2v2">Team 2v2<small>You + ally bot</small></button>
       <button data-m="ffa">Free for all<small>You vs 2 bots</small></button>
     </div>
+    <h2>Weight class</h2>
+    <div class="seg" id="classes"></div>
     <h2>Map</h2>
     <div id="maps"></div>
     <h2>Progress</h2>
@@ -160,6 +162,7 @@ h2{font-size:17px;margin:18px 0 8px;font-weight:600}
     <label class="sandbox"><input type="checkbox" id="sandbox"> Sandbox: every part open, wins don't count</label>
     <h2>Your squad</h2>
     <div class="supply" id="supply"></div>
+    <p class="prog" id="classNote" style="margin:4px 0 0"></p>
     <p class="notice" id="notice" hidden></p>
     <div id="squadList" style="margin-top:8px"></div>
     <div class="row2"><button id="addUnit">Add unit</button><button id="resetSquad">Default squad</button></div>
@@ -169,7 +172,8 @@ h2{font-size:17px;margin:18px 0 8px;font-weight:600}
       <li><b>Select:</b> tap a unit, tap a chip at the bottom, or long-press and drag for a box. Double-tap a unit to grab every unit of that design.</li>
       <li><b>Orders:</b> with units selected, tap the ground to move or tap an enemy to attack it. Attack and Patrol arm the next tap. Hold and Stop act at once.</li>
       <li><b>Camera:</b> drag to pan, pinch or use + and − to zoom, tap the minimap to jump.</li>
-      <li><b>Parts:</b> every unit has a chassis, drive, power plant and utility slots. Power caps how many utilities run, and each part's tier costs supply, except big chassis: Bastion costs 4, Monolith 8 and Juggernaut 9. A second pulse gun on one unit draws 3 power and a third draws 5, so even a Dynamo runs 2 at most. Your squad gets 60 supply.</li>
+      <li><b>Parts:</b> every unit has a chassis, drive, power plant and utility slots. Power caps how many utilities run, and each part's tier costs supply, except big chassis: Bastion costs 4, Monolith 8 and Juggernaut 9. A second pulse gun on one unit draws 3 power and a third draws 5, so even a Dynamo runs 2 at most. Your squad's supply cap comes from its weight class.</li>
+      <li><b>Weight classes:</b> Light allows up to 45 supply, Middle 60 and Heavy 100, and the bots build to the same cap. A lighter squad can enter a heavier class to punch up, but a heavy squad can't drop down.</li>
       <li><b>Vision:</b> you only see enemies near your units, and bots play by the same rule. Scanners and the hilltop extend sight, which long-range guns need. A faded outline marks where an enemy was last seen.</li>
       <li><b>Cover:</b> units standing in rubble patches take 40% less damage from direct fire. Walls and rocks block movement and direct shots. Mortars and missile salvos fire over both and ignore cover.</li>
       <li><b>Unlocks:</b> tier 1 and 2 parts are open from the start. Each win opens the next tier 3, 4 or 5 part, and bots draw from the same parts you have.</li>
@@ -267,6 +271,9 @@ const UTILS={
 const INDIRECT={mortar:1,missile:1};
 const UKEYS=Object.keys(UTILS);
 const BASE_SIGHT=170,HILL_SIGHT=80,SUPPLY=60,TARGET=100,LIMIT=360,RESPAWN=8;
+// weight classes: the squad supply cap for both sides. A lighter squad may enter a heavier class ("punch up").
+const CLASSES=[{id:'light',name:'Light',cap:45},{id:'middle',name:'Middle',cap:60},{id:'heavy',name:'Heavy',cap:100}];
+const classFor=cost=>CLASSES.find(c=>cost<=c.cap)||null;
 const PRESETS=[
   {name:'Trooper',chassis:1,drive:1,power:1,utils:['auto','pulse']},
   {name:'Guard',chassis:1,drive:0,power:1,utils:['shield','pulse']},
@@ -280,7 +287,9 @@ const PRESETS=[
   {name:'Bulwark',chassis:3,drive:0,power:3,utils:['auto','auto','shield',null]},
   {name:'Skitter',chassis:1,drive:4,power:1,utils:['auto','pulse']},
   {name:'Hellfire',chassis:2,drive:1,power:2,utils:['missile','pulse',null]},
-  {name:'Juggernaut',chassis:4,drive:0,power:4,utils:['auto','auto','missile','pulse',null]}];
+  {name:'Juggernaut',chassis:4,drive:0,power:4,utils:['auto','auto','missile','pulse',null]},
+  {name:'Titan',chassis:4,drive:2,power:4,utils:['arc','auto','auto',null,null]},
+  {name:'Warlord',chassis:4,drive:0,power:4,utils:['rail','rail','pulse','scan',null]}];
 const DEFAULT_SQUAD=['Trooper','Trooper','Guard','Mender','Scout'];
 // tier 1-2 parts are open from the start; each win opens the next part on this list
 const UNLOCKS=[['drive',2],['power',2],['util','rail'],['chassis',2],['util','mortar'],['util','arc'],['drive',3],['power',3],['chassis',3],['util','missile'],['drive',4],['power',4],['chassis',4]];
@@ -316,15 +325,16 @@ function stats(b){
 }
 function presetByName(n){return copyBuild(PRESETS.find(p=>p.name===n)||PRESETS[0])}
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
-function randomSquad(rand,n,pool){
-  pool=pool&&pool.length?pool:PRESETS;
-  const cheap=Math.min(...pool.map(p=>stats(p).cost));
-  const out=[];let left=SUPPLY;
+function randomSquad(rand,n,pool,budget){
+  pool=pool&&pool.length?pool:PRESETS;budget=budget||SUPPLY;
+  const cs=pool.map(p=>[p,stats(p).cost]),cheap=Math.min(...cs.map(c=>c[1]));
+  const out=[];let left=budget;
   for(let i=0;i<n;i++){
-    const need=(n-i-1)*cheap;
-    const ok=pool.filter(p=>stats(p).cost<=left-need);
-    const p=ok[Math.floor(rand()*ok.length)]||pool.reduce((a,b)=>stats(a).cost<=stats(b).cost?a:b);
-    out.push(copyBuild(p));left-=stats(p).cost;
+    const need=(n-i-1)*cheap,ok=cs.filter(c=>c[1]<=left-need);
+    let p;
+    if(!ok.length)p=cs.reduce((a,b)=>a[1]<=b[1]?a:b);
+    else{const tgt=left/(n-i);ok.sort((a,b)=>Math.abs(a[1]-tgt)-Math.abs(b[1]-tgt));p=ok[Math.floor(rand()*Math.min(4,ok.length))]}
+    out.push(copyBuild(p[0]));left-=p[1];
   }
   return out;
 }
@@ -336,23 +346,23 @@ function makeGame(cfg){
   const rand=cfg.rand||Math.random;
   const mode=cfg.mode||'duel';
   useMap(cfg.map);
-  const pool=cfg.pool;
+  const pool=cfg.pool,budget=cfg.supply||SUPPLY;
   const pBuilds=(cfg.playerBuilds&&cfg.playerBuilds.length?cfg.playerBuilds:DEFAULT_SQUAD.map(presetByName)).map(b=>fitUtils(copyBuild(b)));
   const botN=()=>pBuilds.length;
   const S=[];
   const sq=(team,skin,bx,by,ai,builds,name)=>S.push({idx:S.length,team,skin,base:{x:bx,y:by,r:80,cd:0},ai,builds,name,state:'gather',since:0,tick:rand()*.5,focus:null,hillPt:null,rePick:0});
   if(mode==='2v2'){
     sq(0,'blue',310,1490,!!cfg.playerAI,pBuilds,'You');
-    sq(0,'teal',690,1490,true,randomSquad(rand,botN(),pool),'Ally');
-    sq(1,'red',310,110,true,randomSquad(rand,botN(),pool),'Red A');
-    sq(1,'rose',690,110,true,randomSquad(rand,botN(),pool),'Red B');
+    sq(0,'teal',690,1490,true,randomSquad(rand,botN(),pool,budget),'Ally');
+    sq(1,'red',310,110,true,randomSquad(rand,botN(),pool,budget),'Red A');
+    sq(1,'rose',690,110,true,randomSquad(rand,botN(),pool,budget),'Red B');
   }else if(mode==='ffa'){
     sq(0,'blue',500,1490,!!cfg.playerAI,pBuilds,'You');
-    sq(1,'red',140,150,true,randomSquad(rand,botN(),pool),'Red');
-    sq(2,'gold',860,150,true,randomSquad(rand,botN(),pool),'Gold');
+    sq(1,'red',140,150,true,randomSquad(rand,botN(),pool,budget),'Red');
+    sq(2,'gold',860,150,true,randomSquad(rand,botN(),pool,budget),'Gold');
   }else{
     sq(0,'blue',500,1490,!!cfg.playerAI,pBuilds,'You');
-    sq(1,'red',500,110,true,randomSquad(rand,botN(),pool),'Red');
+    sq(1,'red',500,110,true,randomSquad(rand,botN(),pool,budget),'Red');
   }
   const nTeams=Math.max(...S.map(s=>s.team))+1;
   const G={t:0,mode,map:MAPDEF.id,units:[],shots:[],fx:[],squads:S,nTeams,teams:[],vision:[],holder:-1,contested:false,over:false,winner:-1,events:[],nid:1,rand};
@@ -732,13 +742,15 @@ const esc=s=>String(s).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;
 const store={get(k,d){try{const v=localStorage.getItem('ridgehold.'+k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem('ridgehold.'+k,JSON.stringify(v))}catch(e){}}};
 const validBuild=b=>b&&typeof b==='object'&&CHASSIS[b.chassis]&&DRIVES[b.drive]&&POWERS[b.power]&&Array.isArray(b.utils);
 const clean=b=>fitUtils({name:String(b.name||'Custom').slice(0,16),chassis:b.chassis,drive:b.drive,power:b.power,utils:b.utils.map(k=>UTILS[k]?k:null)});
-let MODE='duel',MAPID='ridge',SQUAD=DEFAULT_SQUAD.map(presetByName),ROSTER=[],PROG={wins:0},SANDBOX=false,NOTICE='';
+let WCLASS='middle',MODE='duel',MAPID='ridge',SQUAD=DEFAULT_SQUAD.map(presetByName),ROSTER=[],PROG={wins:0},SANDBOX=false,NOTICE='';
 const WINS=()=>SANDBOX?99:PROG.wins;
+const CLS=()=>CLASSES.find(c=>c.id===WCLASS)||CLASSES[1],CAP=()=>CLS().cap;
 const locks=b=>lockedParts(b,WINS());
-function persist(){store.set('squad',SQUAD);store.set('mode',MODE);store.set('map',MAPID);store.set('roster',ROSTER);store.set('progress',PROG);store.set('sandbox',SANDBOX)}
+function persist(){store.set('squad',SQUAD);store.set('mode',MODE);store.set('wclass',WCLASS);store.set('map',MAPID);store.set('roster',ROSTER);store.set('progress',PROG);store.set('sandbox',SANDBOX)}
 function boot(data){
   data=data||{};
   const sq=data.squad||store.get('squad',null);if(Array.isArray(sq)&&sq.length>=1&&sq.every(validBuild))SQUAD=sq.slice(0,6).map(clean);
+  const wc=data.wclass||store.get('wclass','middle');if(CLASSES.some(c=>c.id===wc))WCLASS=wc;
   const m=data.mode||store.get('mode','duel');if(['duel','2v2','ffa'].includes(m))MODE=m;
   const mp=data.map||store.get('map','ridge');if(MAPS.some(x=>x.id===mp))MAPID=mp;
   const r=data.roster||store.get('roster',[]);if(Array.isArray(r))ROSTER=r.filter(validBuild).slice(0,10).map(clean);
@@ -748,7 +760,7 @@ function boot(data){
   if(swapped)NOTICE='Some units used tier 3+ parts you haven\'t unlocked yet, so they were swapped for starter designs. Turn on Sandbox to use them anyway.';
   renderHangar();drawHero();
 }
-window.claude?.hot?.snapshot?.(()=>({squad:SQUAD,mode:MODE,map:MAPID,roster:ROSTER,prog:PROG,sandbox:SANDBOX}));
+window.claude?.hot?.snapshot?.(()=>({squad:SQUAD,wclass:WCLASS,mode:MODE,map:MAPID,roster:ROSTER,prog:PROG,sandbox:SANDBOX}));
 
 // ---------- hangar ----------
 const designs=()=>PRESETS.concat(ROSTER);
@@ -776,18 +788,22 @@ function renderHangar(){
   $('sandbox').checked=SANDBOX;
   $('notice').hidden=!NOTICE;$('notice').textContent=NOTICE;
   const cost=squadCost();
-  $('supply').className='supply'+(cost>SUPPLY?' over':'');
-  $('supply').innerHTML=`<span>${SQUAD.length} units · 4 to 6 allowed</span><span>Supply <b>${cost}</b> / ${SUPPLY}</span>`;
+  const cap=CAP(),fit=classFor(cost);
+  $('classes').innerHTML=CLASSES.map(c=>`<button data-c="${c.id}" class="${c.id===WCLASS?'on':''}">${c.name}<small>up to ${c.cap} supply</small></button>`).join('');
+  $('supply').className='supply'+(cost>cap?' over':'');
+  $('supply').innerHTML=`<span>${SQUAD.length} units · 4 to 6 allowed</span><span>Supply <b>${cost}</b> / ${cap}</span>`;
+  $('classNote').textContent=cost>cap?(fit?`This squad is ${fit.name} weight. Pick ${fit.name} or trim it to fit ${CLS().name}.`:'This squad is over every class.'):fit&&fit.cap<cap?`Punching up: a ${fit.name} squad in the ${CLS().name} class. Bots get the full ${cap} supply.`:`${CLS().name} class: bots get ${cap} supply too.`;
   $('squadList').innerHTML=SQUAD.map((b,i)=>{const s=stats(b);const w=s.weapons.map(k=>UTILS[k].name).join(', ')||'no weapon';
     const lk=locks(b);
     return `<div class="card${lk.length?' locked':''}"><canvas width="112" height="112" data-i="${i}"></canvas><div><div class="nm">${esc(b.name)} <span class="tier">${s.cost}</span></div><div class="st">${esc(CHASSIS[b.chassis].name)} · ${esc(DRIVES[b.drive].name)} · ${esc(POWERS[b.power].name)}</div><div class="st">${s.hp} hull · ${s.speed} speed · ${esc(w)}</div>${lk.length?`<div class="lk">Locked: ${esc(lk.join(', '))} (needs ${winsNeeded(b)} wins)</div>`:''}</div><div class="bt"><button data-a="cyc" data-i="${i}" aria-label="Next design">⇄</button><button data-a="edit" data-i="${i}" aria-label="Edit parts">✎</button><button data-a="del" data-i="${i}" aria-label="Remove" ${SQUAD.length<=4?'disabled':''}>×</button></div></div>`}).join('');
   $('squadList').querySelectorAll('canvas').forEach(cv=>iconize(cv,SQUAD[+cv.dataset.i]));
   $('addUnit').disabled=SQUAD.length>=6;
   const anyLock=SQUAD.some(b=>locks(b).length);
-  const ok=SQUAD.length>=4&&SQUAD.length<=6&&cost<=SUPPLY&&!anyLock;
-  $('deployBtn').disabled=!ok;$('deployBtn').textContent=ok?'Deploy':anyLock?'Swap out locked parts':(cost>SUPPLY?'Over supply by '+(cost-SUPPLY):'Need at least 4 units');
+  const ok=SQUAD.length>=4&&SQUAD.length<=6&&cost<=cap&&!anyLock;
+  $('deployBtn').disabled=!ok;$('deployBtn').textContent=ok?'Deploy · '+CLS().name:anyLock?'Swap out locked parts':(cost>cap?'Over supply by '+(cost-cap):'Need at least 4 units');
   persist();
 }
+$('classes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;WCLASS=b.dataset.c;renderHangar()});
 $('modes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;MODE=b.dataset.m;renderHangar()});
 $('maps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;MAPID=b.dataset.map;renderHangar()});
 $('sandbox').addEventListener('change',()=>{SANDBOX=$('sandbox').checked;NOTICE='';renderHangar()});
@@ -819,7 +835,7 @@ function openEditor(i){EDI=i;ED=copyBuild(SQUAD[i]);fitUtils(ED);$('edName').val
 function renderEditor(){
   const s=stats(ED);
   iconize($('edCv'),ED);
-  $('edStats').innerHTML=[['Hull',s.hp],['Shield',s.shield],['Speed',s.speed],['Sight',s.sight],['Range',s.range],['Damage/s',s.dps],['Power',s.draw+'/'+s.cap],['Supply',s.cost]].map(([k,v])=>`<div class="${k==='Supply'&&s.cost>SUPPLY-squadOthers()?'bad':''}"><b>${v}</b>${k}</div>`).join('');
+  $('edStats').innerHTML=[['Hull',s.hp],['Shield',s.shield],['Speed',s.speed],['Sight',s.sight],['Range',s.range],['Damage/s',s.dps],['Power',s.draw+'/'+s.cap],['Supply',s.cost]].map(([k,v])=>`<div class="${k==='Supply'&&s.cost>CAP()-squadOthers()?'bad':''}"><b>${v}</b>${k}</div>`).join('');
   const lockTxt=(t,k)=>isOpen(t,k,WINS())?null:`Locked: unlocks at ${unlockIndex(t,k)+1} wins`;
   const rows=[
     ['Chassis','chassis',CHASSIS[ED.chassis].name,CHASSIS[ED.chassis].tier,lockTxt('chassis',ED.chassis)||`${CHASSIS[ED.chassis].hp} hull · ${CHASSIS[ED.chassis].slots} slot${CHASSIS[ED.chassis].slots>1?'s':''}${CHASSIS[ED.chassis].cost?` · ${CHASSIS[ED.chassis].cost} supply`:''}`,!!lockTxt('chassis',ED.chassis)],
@@ -888,12 +904,12 @@ function unitGH(u){return hillH(u.x,u.y)+(u.s&&u.s.crawl?rockLift(u.x,u.y):0)}
 function uScr(u){return toS(u.x,u.y,unitGH(u)+bodyDims(u.b,G.t,u.id).top*.6)}
 
 function startMatch(){
-  G=makeGame({mode:MODE,map:MAPID,playerBuilds:SQUAD,pool:PRESETS.filter(p=>!locks(p).length)});buildMapArt();groundKey='';PARTS=[];DECALS=[];SHAKE=0;resize();
+  G=makeGame({mode:MODE,map:MAPID,supply:CAP(),playerBuilds:SQUAD,pool:PRESETS.filter(p=>!locks(p).length)});buildMapArt();groundKey='';PARTS=[];DECALS=[];SHAKE=0;resize();
   const b=G.squads[0].base;cam={x:b.x,y:b.y,z:Math.max(1.2,minZ())};camAt(b.x,b.y,W*.42,H*(b.y>800?.72:.3));clampCam();
   sel=new Set(G.units.filter(u=>u.sq===0).map(u=>u.id));armed='move';markers=[];lastEvent=0;
   $('hangar').classList.remove('show');$('end').classList.remove('show');$('menu').classList.remove('show');
   buildChips();buildScores();setArmed('move');paused=false;resize();
-  toast(MAPDEF.name+': take the hill. Your squad is selected.');
+  toast(MAPDEF.name+', '+CLS().name+' class: take the hill.');
 }
 $('deployBtn').onclick=startMatch;
 function toHangar(){paused=true;G=null;$('end').classList.remove('show');$('menu').classList.remove('show');$('hangar').classList.add('show');renderHangar();drawHero()}
