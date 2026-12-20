@@ -169,7 +169,7 @@ h2{font-size:17px;margin:18px 0 8px;font-weight:600}
       <li><b>Select:</b> tap a unit, tap a chip at the bottom, or long-press and drag for a box. Double-tap a unit to grab every unit of that design.</li>
       <li><b>Orders:</b> with units selected, tap the ground to move or tap an enemy to attack it. Attack and Patrol arm the next tap. Hold and Stop act at once.</li>
       <li><b>Camera:</b> drag to pan, pinch or use + and − to zoom, tap the minimap to jump.</li>
-      <li><b>Parts:</b> every unit has a chassis, drive, power plant and utility slots. Power caps how many utilities run, and each part's tier costs supply. Your squad gets 60 supply.</li>
+      <li><b>Parts:</b> every unit has a chassis, drive, power plant and utility slots. Power caps how many utilities run, and each part's tier costs supply. A second pulse gun on one unit draws 3 power and a third draws 5, so even a Dynamo runs 2 at most. Your squad gets 60 supply.</li>
       <li><b>Vision:</b> you only see enemies near your units, and bots play by the same rule. Scanners and the hilltop extend sight, which long-range guns need. A faded outline marks where an enemy was last seen.</li>
       <li><b>Cover:</b> units standing in rubble patches take 40% less damage from direct fire. Walls and rocks block movement and direct shots. Mortars and missile salvos fire over both and ignore cover.</li>
       <li><b>Unlocks:</b> tier 1 and 2 parts are open from the start. Each win opens the next tier 3, 4 or 5 part, and bots draw from the same parts you have.</li>
@@ -254,7 +254,7 @@ const DRIVES=[
   {name:'Crawler',tier:3,spd:68,armor:0,crawl:1,note:'legs, climbs rocks, no mud or grating'}];
 const POWERS=[{name:'Cell',tier:1,cap:2},{name:'Reactor',tier:2,cap:3},{name:'Fusion',tier:3,cap:4},{name:'Core',tier:4,cap:6},{name:'Dynamo',tier:5,cap:8}];
 const UTILS={
-  pulse:{name:'Pulse gun',tier:1,draw:1,kind:'gun',range:150,dmg:7,cd:.5,spd:380,col:'#fff3a0',note:'light gun'},
+  pulse:{name:'Pulse gun',tier:1,draw:1,stack:2,kind:'gun',range:150,dmg:7,cd:.5,spd:380,col:'#fff3a0',note:'light gun'},
   scan:{name:'Scanner',tier:1,draw:1,kind:'scan',sight:140,note:'+140 sight'},
   auto:{name:'Autocannon',tier:2,draw:2,kind:'gun',range:165,dmg:3.5,cd:.14,spd:520,col:'#ffcf6a',note:'rapid fire'},
   repair:{name:'Repair arm',tier:2,draw:2,kind:'repair',range:110,heal:8,note:'heals allies'},
@@ -299,18 +299,20 @@ function fitUtils(b){const n=CHASSIS[b.chassis].slots;const u=b.utils.slice(0,n)
 function stats(b){
   const c=CHASSIS[b.chassis],d=DRIVES[b.drive],p=POWERS[b.power];
   let draw=0,cost=c.tier+d.tier+p.tier,sight=BASE_SIGHT,heal=0,healR=0,shield=0,regen=0,dps=0,range=0,minR=0;
-  const online=[],weapons=[];
+  const online=[],weapons=[],needs=[],copies={};
   const utils=b.utils.slice(0,c.slots);
   utils.forEach(k=>{
-    if(!k||!UTILS[k]){online.push(false);return}
+    if(!k||!UTILS[k]){online.push(false);needs.push(0);return}
     const u=UTILS[k];cost+=u.tier;
-    const on=draw+u.draw<=p.cap;online.push(on);if(!on)return;draw+=u.draw;
+    // soft cap: each extra copy of a stacking utility (pulse gun) draws more power: 1, then 3, then 5
+    const need=u.draw+(u.stack||0)*(copies[k]||0);needs.push(need);
+    const on=draw+need<=p.cap;online.push(on);if(!on)return;draw+=need;copies[k]=(copies[k]||0)+1;
     if(u.kind==='scan')sight+=u.sight;
     else if(u.kind==='repair'){heal+=u.heal;healR=Math.max(healR,u.range)}
     else if(u.kind==='shield'){shield+=u.amt;regen+=u.regen}
     else{weapons.push(k);dps+=u.kind==='arc'?u.dmg*(1+.7*u.chain)/u.cd:u.dmg*(u.count||1)/u.cd;range=Math.max(range,u.range);if(u.min)minR=Math.max(minR,u.min)}
   });
-  return {crawl:!!d.crawl,hp:Math.round(c.hp*(1+d.armor)),speed:Math.round(d.spd*c.spd),sight,cap:p.cap,draw,online,cost,weapons,heal,healR,shield,regen,r:c.r,dps:Math.round(dps),range,minR,slots:c.slots};
+  return {crawl:!!d.crawl,hp:Math.round(c.hp*(1+d.armor)),speed:Math.round(d.spd*c.spd),sight,cap:p.cap,draw,online,needs,cost,weapons,heal,healR,shield,regen,r:c.r,dps:Math.round(dps),range,minR,slots:c.slots};
 }
 function presetByName(n){return copyBuild(PRESETS.find(p=>p.name===n)||PRESETS[0])}
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -823,7 +825,7 @@ function renderEditor(){
     ['Chassis','chassis',CHASSIS[ED.chassis].name,CHASSIS[ED.chassis].tier,lockTxt('chassis',ED.chassis)||`${CHASSIS[ED.chassis].hp} hull · ${CHASSIS[ED.chassis].slots} slot${CHASSIS[ED.chassis].slots>1?'s':''}`,!!lockTxt('chassis',ED.chassis)],
     ['Drive','drive',DRIVES[ED.drive].name,DRIVES[ED.drive].tier,lockTxt('drive',ED.drive)||`${DRIVES[ED.drive].spd} base speed · ${DRIVES[ED.drive].note}`,!!lockTxt('drive',ED.drive)],
     ['Power','power',POWERS[ED.power].name,POWERS[ED.power].tier,lockTxt('power',ED.power)||`${POWERS[ED.power].cap} power`,!!lockTxt('power',ED.power)]];
-  ED.utils.forEach((k,i)=>{const u=UTILS[k],lt=u&&lockTxt('util',k);rows.push(['Slot '+(i+1),'u'+i,u?u.name:'Empty',u?u.tier:0,lt||(u?(s.online[i]?`uses ${u.draw} power · ${u.note}`:`offline: needs ${u.draw} power`):'tap arrows to fit a utility'),!!lt||(u&&!s.online[i])])});
+  ED.utils.forEach((k,i)=>{const u=UTILS[k],lt=u&&lockTxt('util',k);rows.push(['Slot '+(i+1),'u'+i,u?u.name:'Empty',u?u.tier:0,lt||(u?(s.online[i]?`uses ${s.needs[i]} power · ${u.note}`:`offline: needs ${s.needs[i]} power`):'tap arrows to fit a utility'),!!lt||(u&&!s.online[i])])});
   $('edParts').innerHTML=rows.map(([lab,key,nm,t,sub,off])=>`<div class="part"><label>${lab}</label><button data-k="${key}" data-d="-1" aria-label="Previous ${lab}">‹</button><div class="val${off?' off':''}"><span>${esc(nm)}${t?`<span class="tier">T${t}</span>`:''}</span><small>${esc(sub)}</small></div><button data-k="${key}" data-d="1" aria-label="Next ${lab}">›</button></div>`).join('');
   const inRoster=ROSTER.some(r=>r.name===ED.name);
   $('edSave').textContent=inRoster?'Update roster design':'Save to roster';
