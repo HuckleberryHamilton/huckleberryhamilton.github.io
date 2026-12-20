@@ -179,7 +179,8 @@ h2{font-size:17px;margin:18px 0 8px;font-weight:600}
       <li><b>Unlocks:</b> tier 1 and 2 parts are open from the start. Each win opens the next tier 3, 4 or 5 part, and bots draw from the same parts you have.</li>
       <li><b>Flying:</b> Hover carries a load of 14 and Thrusters 12. Load is the chassis weight (Wisp 2, Strider 4, Bastion 7, Monolith 10) plus the tiers of its utilities. A Juggernaut can't fly at all.</li>
       <li><b>Mines:</b> a Minelayer drops 2 hidden mines in front of a unit that stays still, and rearms one every 20 seconds. Wheels and treads always set them off, Crawler legs half the time, and hover and thrusters fly over them. Scanners reveal enemy mines.</li>
-      <li><b>Crawler legs:</b> climb over rocks and turn fast, but can't cross mud (brown) or grating (metal grids). Other drives roll over both.</li>
+      <li><b>Crawler legs:</b> climb over rocks and turn fast, but can't cross mud (brown) or grating (metal grids). Mud slows wheels and treads by 40%.</li>
+      <li><b>Water:</b> on Saddle Pass and Riverbend, wheels and treads cross water only on grating bridges or mud fords, Crawler legs only over rocks, and hover and thrusters fly straight over.</li>
       <li>Destroyed units rebuild at your base after 8 seconds, and bases repair units standing on them.</li>
     </ul>
   </div>
@@ -227,11 +228,83 @@ const MAPS=[
    walls:[{x1:340,y1:240,x2:340,y2:620,r:12},{x1:660,y1:240,x2:660,y2:620,r:12},{x1:340,y1:980,x2:340,y2:1360,r:12},{x1:660,y1:980,x2:660,y2:1360,r:12}],
    cover:[{x:170,y:430,r:40},{x:830,y:430,r:40},{x:170,y:1170,r:40},{x:830,y:1170,r:40},{x:500,y:640,r:34},{x:500,y:960,r:34}],
    mud:[{x:500,y:300,r:40},{x:500,y:1300,r:40}],grates:[{x:170,y:760,w:100,h:60},{x:830,y:840,w:100,h:60}]}];
-let MAPDEF=MAPS[0],HILL,ROCKS,WALLS,COVER,MUD,GRATES,SOFT;
+// big maps: water blocks wheels, treads and legs; grating bridges and mud fords let wheels and treads across, rocks let legs across, fliers pass over
+{const mir=o=>{const r=Object.assign({},o);if('x' in o){r.x=1200-o.x;r.y=2400-o.y}if('x1' in o){r.x1=1200-o.x1;r.y1=2400-o.y1;r.x2=1200-o.x2;r.y2=2400-o.y2}return r},both=a=>a.concat(a.map(mir)),mp=a=>a.map(q=>[1200-q[0],2400-q[1]]);
+ const fastB=[[200,1740],[430,1330]],coverB=[[1110,1730],[920,1640],[640,1480]];
+ MAPS.push({id:'saddle',name:'Saddle Pass',note:'Gorges, a fast plain and a covered switchback',w:1200,h:2400,hill:{x:600,y:1200,r:130},
+   water:both([{x1:300,y1:1730,x2:980,y2:1730,r:40}]),
+   rocks:both([{x:470,y:1730,r:66},{x:170,y:2000,r:42},{x:1010,y:2040,r:46},{x:330,y:1290,r:30},{x:1080,y:1150,r:36}]),
+   walls:both([{x1:1200,y1:1580,x2:900,y2:1580,r:12},{x1:690,y1:1460,x2:1080,y2:1460,r:12}]),
+   cover:both([{x:1010,y:1650,r:36},{x:840,y:1530,r:34},{x:700,y:1290,r:32},{x:640,y:1360,r:30}]),
+   mud:both([{x:170,y:1560,r:46},{x:330,y:1430,r:40}]),grates:[],
+   spawns:{duel:[[600,2280],[600,120]],'2v2':[[420,2280],[780,2280],[780,120],[420,120]],ffa:[[600,2280],[150,170],[1050,170]]},
+   routes:{bottom:[{kind:'fast',pts:fastB},{kind:'cover',pts:coverB}],top:[{kind:'fast',pts:mp(fastB)},{kind:'cover',pts:mp(coverB)}]}});
+ MAPS.push({id:'river',name:'Riverbend',note:'Two rivers, bridges and fords, uneven sides',w:1200,h:2400,hill:{x:600,y:1200,r:125},
+   water:[{x1:-20,y1:1600,x2:500,y2:1690,r:42},{x1:500,y1:1690,x2:1220,y2:1620,r:42},{x1:-20,y1:610,x2:620,y2:720,r:45},{x1:620,y1:720,x2:1220,y2:900,r:45}],
+   grates:[{x:330,y:1662,w:90,h:150},{x:1060,y:860,w:84,h:190}],
+   mud:[{x:900,y:1650,r:80},{x:330,y:668,r:86}],
+   rocks:[{x:660,y:1675,r:68},{x:760,y:760,r:74},{x:180,y:2020,r:40},{x:1030,y:1980,r:44},{x:200,y:300,r:44},{x:980,y:360,r:40},{x:330,y:1180,r:34},{x:880,y:1260,r:30}],
+   walls:[{x1:560,y1:1950,x2:860,y2:1950,r:11},{x1:120,y1:1000,x2:300,y2:900,r:11},{x1:900,y1:520,x2:1100,y2:600,r:11}],
+   cover:[{x:500,y:1290,r:30},{x:710,y:1120,r:30},{x:880,y:1500,r:38},{x:250,y:1460,r:36},{x:420,y:880,r:38},{x:900,y:1000,r:36},{x:600,y:1830,r:36}],
+   spawns:{duel:[[600,2280],[600,150]],'2v2':[[400,2280],[800,2280],[400,150],[800,150]],ffa:[[600,2280],[150,170],[1050,170]]},
+   routes:{bottom:[{kind:'fast',pts:[[330,1662],[470,1340]]},{kind:'cover',pts:[[900,1650],[730,1330]]}],
+           top:[{kind:'fast',pts:[[1060,868],[740,1070]]},{kind:'cover',pts:[[330,668],[470,1060]]}]}});}
+const DEFAULT_SPAWNS={duel:[[500,1490],[500,110]],'2v2':[[310,1490],[690,1490],[310,110],[690,110]],ffa:[[500,1490],[140,150],[860,150]]};
+let MAPDEF=MAPS[0],HILL,ROCKS,WALLS,COVER,MUD,GRATES,SOFT,WATER;
 // Crawler legs can't cross mud or grating: SOFT holds both as circles for steering (grates by their corner radius)
-function useMap(id){MAPDEF=MAPS.find(m=>m.id===id)||MAPS[0];HILL=MAPDEF.hill;ROCKS=MAPDEF.rocks;WALLS=MAPDEF.walls;COVER=MAPDEF.cover;MUD=MAPDEF.mud||[];GRATES=MAPDEF.grates||[];
-  SOFT=MUD.map(m=>({x:m.x,y:m.y,r:m.r})).concat(GRATES.map(g=>({x:g.x,y:g.y,r:Math.hypot(g.w,g.h)/2,g})));return MAPDEF}
-useMap('ridge');
+function useMap(id){MAPDEF=MAPS.find(m=>m.id===id)||MAPS[0];HILL=MAPDEF.hill;ROCKS=MAPDEF.rocks;WALLS=MAPDEF.walls;COVER=MAPDEF.cover;MUD=MAPDEF.mud||[];GRATES=MAPDEF.grates||[];WATER=MAPDEF.water||[];
+  MAP.w=MAPDEF.w||1000;MAP.h=MAPDEF.h||1600;
+  SOFT=MUD.map(m=>({x:m.x,y:m.y,r:m.r})).concat(GRATES.map(g=>({x:g.x,y:g.y,r:Math.hypot(g.w,g.h)/2,g})));buildGrids();return MAPDEF}
+// ---------- terrain and grid pathfinding ----------
+// movement classes: 0 wheels and treads, 1 crawler legs, 2 hover and thrusters
+const CELL=25,PATH_M=14;let GW=0,GH=0,GRID=[];
+const mcls=s=>s.fly?2:s.crawl?1:0;
+const inCirc=(L,x,y,pad)=>L.some(k=>(k.x-x)**2+(k.y-y)**2<(k.r+pad)**2);
+const inGrate=(x,y,pad)=>GRATES.some(g=>Math.abs(x-g.x)<g.w/2+pad&&Math.abs(y-g.y)<g.h/2+pad);
+const inWater=(x,y,pad)=>WATER.some(w=>segPt(x,y,w)[0]<(w.r+pad)**2);
+// true where a unit of this class can't stand (pad widens obstacles for path clearance)
+function terrainBlocks(x,y,cls,pad){
+  // for planning (pad>0) water is wider and bridges, fords and stepping rocks count a little smaller, so routes stay well inside them
+  const sh=pad>0?-12:0;
+  if(cls!==2&&inWater(x,y,pad*.5)){if(cls===0&&!(inGrate(x,y,sh)||inCirc(MUD,x,y,sh)))return true;if(cls===1&&!inCirc(ROCKS,x,y,sh))return true}
+  return false;
+}
+const inMudSlow=(s,x,y)=>!s.fly&&!s.crawl&&MUD.length&&inCirc(MUD,x,y,0);
+function buildGrids(){
+  GW=Math.ceil(MAP.w/CELL);GH=Math.ceil(MAP.h/CELL);GRID=[0,1,2].map(cls=>{const g=new Uint8Array(GW*GH);
+    for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const x=(i+.5)*CELL,y=(j+.5)*CELL,M=PATH_M;let b=x<M||y<M||x>MAP.w-M||y>MAP.h-M;
+      if(!b)for(const w of WALLS)if(segPt(x,y,w)[0]<(w.r+M)**2){b=true;break}
+      if(!b&&cls!==1&&inCirc(ROCKS,x,y,M))b=true;
+      if(!b&&cls===1&&(inCirc(MUD,x,y,M*.6)||inGrate(x,y,M*.6)))b=true;
+      if(!b&&terrainBlocks(x,y,cls,M))b=true;
+      g[j*GW+i]=b?1:cls===0&&inCirc(MUD,x,y,0)?2:0}
+    return g});
+}
+const cellOf=(x,y)=>[Math.max(0,Math.min(GW-1,Math.floor(x/CELL))),Math.max(0,Math.min(GH-1,Math.floor(y/CELL)))];
+function nearestOpen(g,cx,cy){if(g[cy*GW+cx]!==1)return [cx,cy];for(let r=1;r<30;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const x=cx+dx,y=cy+dy;if(x>=0&&y>=0&&x<GW&&y<GH&&g[y*GW+x]!==1)return [x,y]}return [cx,cy]}
+// straight line stays on open cells (strict: mud counts as blocked so wheels and treads keep to the A* route)
+function losGrid(cls,ax,ay,bx,by,strict){const g=GRID[cls];if(!g)return true;const d=Math.hypot(bx-ax,by-ay),n=Math.ceil(d/(CELL*.4));
+  const wet=cls!==2&&WATER.length;
+  for(let k=0;k<=n;k++){const t=n?k/n:0,x=ax+(bx-ax)*t,y=ay+(by-ay)*t,c=cellOf(x,y),v=g[c[1]*GW+c[0]];if(v===1||(strict&&v===2))return false;if(wet&&k&&terrainBlocks(x,y,cls,8))return false}return true}
+function findPath(cls,sx,sy,gx,gy){
+  const g=GRID[cls];const a=nearestOpen(g,...cellOf(sx,sy)),b=nearestOpen(g,...cellOf(gx,gy));
+  const N=GW*GH,st=a[1]*GW+a[0],tg=b[1]*GW+b[0];if(st===tg)return [{x:gx,y:gy}];
+  const gs=new Float32Array(N).fill(1e9),from=new Int32Array(N).fill(-1),closed=new Uint8Array(N),hp=[],hk=[];
+  const push=(n,f)=>{hp.push(n);hk.push(f);let i=hp.length-1;while(i>0){const q=(i-1)>>1;if(hk[q]<=hk[i])break;[hp[q],hp[i]]=[hp[i],hp[q]];[hk[q],hk[i]]=[hk[i],hk[q]];i=q}};
+  const pop=()=>{const top=hp[0],ln=hp.pop(),lk=hk.pop();if(hp.length){hp[0]=ln;hk[0]=lk;let i=0;for(;;){const l=2*i+1,r=l+1;let m=i;if(l<hp.length&&hk[l]<hk[m])m=l;if(r<hp.length&&hk[r]<hk[m])m=r;if(m===i)break;[hp[m],hp[i]]=[hp[i],hp[m]];[hk[m],hk[i]]=[hk[i],hk[m]];i=m}}return top};
+  const h=n=>{const dx=Math.abs(n%GW-b[0]),dy=Math.abs(((n/GW)|0)-b[1]);return Math.max(dx,dy)+.414*Math.min(dx,dy)};
+  gs[st]=0;push(st,h(st));
+  while(hp.length){const c=pop();if(c===tg)break;if(closed[c])continue;closed[c]=1;const cx=c%GW,cy=(c/GW)|0;
+    for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++){if(!dx&&!dy)continue;const nx=cx+dx,ny=cy+dy;if(nx<0||ny<0||nx>=GW||ny>=GH)continue;const n=ny*GW+nx;if(g[n]===1||closed[n])continue;
+      if(dx&&dy&&(g[cy*GW+nx]===1||g[ny*GW+cx]===1))continue;const ng=gs[c]+(dx&&dy?1.414:1)*(g[n]===2?1.9:1);if(ng<gs[n]){gs[n]=ng;from[n]=c;push(n,ng+h(n))}}}
+  if(from[tg]<0)return [];
+  const cells=[];for(let c=tg;c!==st&&c>=0;c=from[c])cells.push({x:(c%GW+.5)*CELL,y:(((c/GW)|0)+.5)*CELL});cells.reverse();
+  if(g[cellOf(gx,gy)[1]*GW+cellOf(gx,gy)[0]]!==1)cells[cells.length-1]={x:gx,y:gy};
+  const out=[];let cur={x:sx,y:sy},i=0;
+  while(i<cells.length){let j=i;for(let k=cells.length-1;k>i;k--)if(losGrid(cls,cur.x,cur.y,cells[k].x,cells[k].y,true)){j=k;break}out.push(cells[j]);cur=cells[j];i=j+1}
+  return out;
+}
+const MAP_DEFAULT=1;useMap('ridge');
 function rockAt(x,y){for(let i=0;i<ROCKS.length;i++){const k=ROCKS[i];if((k.x-x)**2+(k.y-y)**2<k.r*k.r)return i}return -1}
 const COVER_CUT=.4;
 function segPt(px,py,w){const dx=w.x2-w.x1,dy=w.y2-w.y1,l=dx*dx+dy*dy;let t=l?((px-w.x1)*dx+(py-w.y1)*dy)/l:0;t=Math.max(0,Math.min(1,t));const cx=w.x1+dx*t,cy=w.y1+dy*t;return [(px-cx)*(px-cx)+(py-cy)*(py-cy),cx,cy]}
@@ -358,25 +431,26 @@ function makeGame(cfg){
   const botN=()=>pBuilds.length;
   const S=[];
   const sq=(team,skin,bx,by,ai,builds,name)=>S.push({idx:S.length,team,skin,base:{x:bx,y:by,r:80,cd:0},ai,builds,name,state:'gather',since:0,tick:rand()*.5,focus:null,hillPt:null,rePick:0});
+  const SP=(MAPDEF.spawns||DEFAULT_SPAWNS)[mode==='2v2'||mode==='ffa'?mode:'duel'];
   if(mode==='2v2'){
-    sq(0,'blue',310,1490,!!cfg.playerAI,pBuilds,'You');
-    sq(0,'teal',690,1490,true,randomSquad(rand,botN(),pool,budget),'Ally');
-    sq(1,'red',310,110,true,randomSquad(rand,botN(),pool,budget),'Red A');
-    sq(1,'rose',690,110,true,randomSquad(rand,botN(),pool,budget),'Red B');
+    sq(0,'blue',SP[0][0],SP[0][1],!!cfg.playerAI,pBuilds,'You');
+    sq(0,'teal',SP[1][0],SP[1][1],true,randomSquad(rand,botN(),pool,budget),'Ally');
+    sq(1,'red',SP[2][0],SP[2][1],true,randomSquad(rand,botN(),pool,budget),'Red A');
+    sq(1,'rose',SP[3][0],SP[3][1],true,randomSquad(rand,botN(),pool,budget),'Red B');
   }else if(mode==='ffa'){
-    sq(0,'blue',500,1490,!!cfg.playerAI,pBuilds,'You');
-    sq(1,'red',140,150,true,randomSquad(rand,botN(),pool,budget),'Red');
-    sq(2,'gold',860,150,true,randomSquad(rand,botN(),pool,budget),'Gold');
+    sq(0,'blue',SP[0][0],SP[0][1],!!cfg.playerAI,pBuilds,'You');
+    sq(1,'red',SP[1][0],SP[1][1],true,randomSquad(rand,botN(),pool,budget),'Red');
+    sq(2,'gold',SP[2][0],SP[2][1],true,randomSquad(rand,botN(),pool,budget),'Gold');
   }else{
-    sq(0,'blue',500,1490,!!cfg.playerAI,pBuilds,'You');
-    sq(1,'red',500,110,true,randomSquad(rand,botN(),pool,budget),'Red');
+    sq(0,'blue',SP[0][0],SP[0][1],!!cfg.playerAI,pBuilds,'You');
+    sq(1,'red',SP[1][0],SP[1][1],true,randomSquad(rand,botN(),pool,budget),'Red');
   }
   const nTeams=Math.max(...S.map(s=>s.team))+1;
   const G={t:0,mode,map:MAPDEF.id,units:[],shots:[],mines:[],fx:[],squads:S,nTeams,teams:[],vision:[],holder:-1,contested:false,over:false,winner:-1,events:[],nid:1,rand};
   for(let i=0;i<nTeams;i++)G.teams.push({score:0,kills:0,losses:0,hill:0});
 
-  function basePos(s,i){const f=formation(6)[i%6];const dir=s.base.y>800?-1:1;return {x:s.base.x+f[0],y:s.base.y+f[1]+dir*10}}
-  function resetUnit(u){const p=basePos(S[u.sq],u.slot);u.x=p.x;u.y=p.y;u.vx=0;u.vy=0;u.hp=u.s.hp;u.shield=u.s.shield;u.dead=false;u.respawn=0;u.order={type:'idle'};u.gx=p.x;u.gy=p.y;u.ang=S[u.sq].base.y>800?-Math.PI/2:Math.PI/2;u.aim=u.ang;u.wt=u.s.weapons.map(()=>null);u.cds=u.s.weapons.map(()=>rand()*.6);u.engage=null;u.healT=null;u.wp=null;u.dmgAcc=0;u.shieldHit=0;u.ammo=u.s.mines;u.rearm=0;u.still=0}
+  function basePos(s,i){const f=formation(6)[i%6];const dir=s.base.y>MAP.h/2?-1:1;return {x:s.base.x+f[0],y:s.base.y+f[1]+dir*10}}
+  function resetUnit(u){const p=basePos(S[u.sq],u.slot);u.x=p.x;u.y=p.y;u.vx=0;u.vy=0;u.hp=u.s.hp;u.shield=u.s.shield;u.dead=false;u.respawn=0;u.order={type:'idle'};u.gx=p.x;u.gy=p.y;u.ang=S[u.sq].base.y>MAP.h/2?-Math.PI/2:Math.PI/2;u.pth=null;u.aim=u.ang;u.wt=u.s.weapons.map(()=>null);u.cds=u.s.weapons.map(()=>rand()*.6);u.engage=null;u.healT=null;u.wp=null;u.dmgAcc=0;u.shieldHit=0;u.ammo=u.s.mines;u.rearm=0;u.still=0}
   S.forEach(s=>s.builds.forEach((b,i)=>{const u={id:G.nid++,team:s.team,sq:s.idx,slot:i,b,s:stats(b),lastHit:-9,flash:0,vis:[]};resetUnit(u);G.units.push(u)}));
   const byId=id=>G.units.find(u=>u.id===id);
 
@@ -426,6 +500,9 @@ function makeGame(cfg){
     const set=(st)=>{s.state=st;s.since=G.t};
     const base=s.base;
     const hillOrders=()=>{
+      if(s.via&&s.viaI<s.via.length){const p=s.via[s.viaI];
+        if((cx-p[0])**2+(cy-p[1])**2<110*110){s.viaI++;if(s.viaI>=s.via.length)s.issued=-1}
+        else{const f=formation(alive.length);alive.forEach((u,i)=>{if(s.viaKey!==s.viaI||u.order.type!=='amove')order(u,{type:'amove',x:p[0]+f[i][0],y:p[1]+f[i][1]})});s.viaKey=s.viaI;return}}
       if(!s.hillPt||G.t>s.rePick){const a=rand()*Math.PI*2,r=rand()*HILL.r*.45;s.hillPt={x:HILL.x+Math.cos(a)*r,y:HILL.y+Math.sin(a)*r};
         const cv=COVER.filter(c=>d2(c,HILL)<(HILL.r*.8)**2);if(cv.length&&rand()<.6){const c=cv[Math.floor(rand()*cv.length)];s.hillPt={x:c.x,y:c.y}}
         s.rePick=G.t+7+rand()*5;s.issued=0}
@@ -436,9 +513,12 @@ function makeGame(cfg){
     if(s.state==='gather'){
       alive.forEach(u=>{if(d2(u,base)>110*110&&u.order.type!=='move'){const p=basePos(s,u.slot);order(u,{type:'move',x:p.x,y:p.y})}});
       const healthy=alive.filter(u=>u.hp>u.s.hp*.75).length;
-      if((healthy>=Math.max(2,us.length-1))||(G.t-s.since>12&&alive.length>=2)){set('push');s.hillPt=null}
+      if((healthy>=Math.max(2,us.length-1))||(G.t-s.since>12&&alive.length>=2)){set('push');s.hillPt=null;
+        // big maps: pick a route; slow squads favour cover, fliers go straight
+        s.via=null;s.viaI=0;s.viaKey=-1;const RT=MAPDEF.routes&&MAPDEF.routes[s.base.y>MAP.h/2?'bottom':'top'];
+        if(RT&&alive.filter(u=>u.s.fly).length<=alive.length/2){const avg=alive.reduce((a,u)=>a+u.s.speed,0)/alive.length,want=avg<52?'cover':rand()<.5?'fast':'cover';s.via=(RT.find(r=>r.kind===want)||RT[0]).pts;s.route=want}}
     }else if(s.state==='push'||s.state==='hold'){
-      if(str<.33||alive.length<=1){set('retreat');alive.forEach(u=>{const p=basePos(s,u.slot);order(u,{type:'move',x:p.x,y:p.y})});return}
+      if(str<.33||alive.length<=1){set('retreat');s.via=null;alive.forEach(u=>{const p=basePos(s,u.slot);order(u,{type:'move',x:p.x,y:p.y})});return}
       hillOrders();
       const near=alive.filter(u=>d2(u,HILL)<(HILL.r+40)**2).length;
       if(s.state==='push'&&near>=Math.ceil(alive.length/2))set('hold');
@@ -466,6 +546,15 @@ function makeGame(cfg){
     return [nx/nl,ny/nl];
   }
 
+  // follow the grid route; re-plan when the goal moves or every 2.5 s
+  function pathWay(u,goal){
+    const cls=mcls(u.s);let P=u.pth;
+    if(!P||G.t>P.t+2.5||(goal.x-P.gx)**2+(goal.y-P.gy)**2>40*40){
+      P=u.pth={t:G.t,gx:goal.x,gy:goal.y,pts:losGrid(cls,u.x,u.y,goal.x,goal.y,true)?[]:findPath(cls,u.x,u.y,goal.x,goal.y)}}
+    // pass a waypoint when close to it, or a little earlier if the next leg is already clear
+    while(P.pts.length){const q=P.pts[0],dd=(q.x-u.x)**2+(q.y-u.y)**2;if(dd<10*10||(dd<26*26&&(P.pts.length===1||losGrid(cls,u.x,u.y,P.pts[1].x,P.pts[1].y,true))))P.pts.shift();else break}
+    return P.pts.length?P.pts[0]:goal;
+  }
   function wallWay(u,goal){
     let blk=null,bd=1e18;
     for(let i=0;i<WALLS.length;i++){const w=WALLS[i],cl=w.r+u.s.r+4;if(segSeg2(u.x,u.y,goal.x,goal.y,w)<cl*cl){const dd=segPt(u.x,u.y,w)[0];if(dd<bd){bd=dd;blk=i}}}
@@ -574,10 +663,10 @@ function makeGame(cfg){
       let mx=0,my=0;
       if(goal){
         const gd=Math.hypot(goal.x-u.x,goal.y-u.y);
-        if(gd>stopAt*.5){const wp=WALLS.length?wallWay(u,goal):goal;let dx=wp.x-u.x,dy=wp.y-u.y;const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;const a=avoid(u,dx,dy,d);mx=a[0]*s.speed;my=a[1]*s.speed}
+        if(gd>stopAt*.5){const wp=pathWay(u,goal);let dx=wp.x-u.x,dy=wp.y-u.y;const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;const a=avoid(u,dx,dy,d),sp=s.speed*(inMudSlow(s,u.x,u.y)?.6:1);mx=a[0]*sp;my=a[1]*sp}
       }
       const ac=s.crawl?13:8;u.vx+=(mx-u.vx)*Math.min(1,dt*ac);u.vy+=(my-u.vy)*Math.min(1,dt*ac);
-      u.x+=u.vx*dt;u.y+=u.vy*dt;
+      u.lx=u.x;u.ly=u.y;u.x+=u.vx*dt;u.y+=u.vy*dt;
       if(u.vx*u.vx+u.vy*u.vy>25){const ta=Math.atan2(u.vy,u.vx);let da=ta-u.ang;da=Math.atan2(Math.sin(da),Math.cos(da));u.ang+=da*Math.min(1,dt*(s.crawl?11:7))}
       // weapons
       let aimT=null;
@@ -617,6 +706,9 @@ function makeGame(cfg){
       else{for(const k of MUD){const dx=a.x-k.x,dy=a.y-k.y,rr=k.r+a.s.r*.6,dd=dx*dx+dy*dy;if(dd<rr*rr){const d=Math.sqrt(dd)||1;a.x=k.x+dx/d*rr;a.y=k.y+dy/d*rr}}
         for(const g of GRATES){const hw=g.w/2+a.s.r*.6,hh=g.h/2+a.s.r*.6,dx=a.x-g.x,dy=a.y-g.y;if(Math.abs(dx)<hw&&Math.abs(dy)<hh){if(hw-Math.abs(dx)<hh-Math.abs(dy))a.x=g.x+Math.sign(dx||1)*hw;else a.y=g.y+Math.sign(dy||1)*hh}}}
       for(const w of WALLS){const q=segPt(a.x,a.y,w),rr=w.r+a.s.r;if(q[0]<rr*rr){const d=Math.sqrt(q[0])||1;let nx=(a.x-q[1])/d,ny=(a.y-q[2])/d;if(!q[0]){nx=0;ny=1}a.x=q[1]+nx*rr;a.y=q[2]+ny*rr}}
+      // water: slide along the bank instead of entering it
+      if(!a.s.fly&&WATER.length&&a.lx!==undefined){const c=mcls(a.s),bl=(x,y)=>terrainBlocks(x,y,c,-8);
+        if(bl(a.x,a.y)&&!bl(a.lx,a.ly)){if(!bl(a.x,a.ly)){a.y=a.ly;a.vy=0}else if(!bl(a.lx,a.y)){a.x=a.lx;a.vx=0}else{a.x=a.lx;a.y=a.ly;a.vx*=.3;a.vy*=.3}if(a.pth)a.pth.t=-9}}
       a.x=Math.max(12,Math.min(MAP.w-12,a.x));a.y=Math.max(12,Math.min(MAP.h-12,a.y));
     }
     // shots
@@ -793,14 +885,15 @@ function iconize(cv,b,skin){const c=cv.getContext('2d'),w=cv.width,h=cv.height;c
   plane(c,P,0);c.fillStyle='rgba(120,170,150,.1)';c.beginPath();c.arc(0,0,r*1.9,0,7);c.fill();c.strokeStyle='rgba(120,170,150,.25)';c.lineWidth=.4;c.stroke();
   drawUnit3D(c,P,{x:0,y:0,ang:.5,aim:.05,b,s:stats(b),id:1},SKINS[skin||'blue'],0,0);c.setTransform(1,0,0,1,0,0)}
 function drawMapPreview(cv,m){
-  const c=cv.getContext('2d'),w=cv.width,h=cv.height,k=w/MAP.w;c.setTransform(1,0,0,1,0,0);c.fillStyle='#18231f';c.fillRect(0,0,w,h);c.setTransform(k,0,0,k,0,0);
+  const c=cv.getContext('2d'),w=cv.width,h=cv.height,mw=m.w||1000,mh=m.h||1600,k=Math.min(w/mw,h/mh);c.setTransform(1,0,0,1,0,0);c.fillStyle='#101816';c.fillRect(0,0,w,h);c.setTransform(k,0,0,k,(w-mw*k)/2,(h-mh*k)/2);c.fillStyle='#18231f';c.fillRect(0,0,mw,mh);
+  c.strokeStyle='#1d4a5c';c.lineCap='round';(m.water||[]).forEach(o=>{c.lineWidth=o.r*2;c.beginPath();c.moveTo(o.x1,o.y1);c.lineTo(o.x2,o.y2);c.stroke()});
   [[1.3,'#22312a'],[1,'#2f4337'],[.55,'#3b5243']].forEach(([f,col])=>{c.fillStyle=col;c.beginPath();c.arc(m.hill.x,m.hill.y,m.hill.r*f,0,7);c.fill()});
   c.fillStyle='rgba(190,170,120,.35)';m.cover.forEach(o=>{c.beginPath();c.arc(o.x,o.y,o.r,0,7);c.fill()});
   c.fillStyle='#5a4228';(m.mud||[]).forEach(o=>{c.beginPath();c.arc(o.x,o.y,o.r,0,7);c.fill()});
   c.fillStyle='#46514d';(m.grates||[]).forEach(g=>c.fillRect(g.x-g.w/2,g.y-g.h/2,g.w,g.h));
   c.fillStyle='#5a6460';m.rocks.forEach(o=>{c.beginPath();c.arc(o.x,o.y,o.r,0,7);c.fill()});
   c.strokeStyle='#aab3ae';c.lineCap='round';m.walls.forEach(o=>{c.lineWidth=o.r*2.4;c.beginPath();c.moveTo(o.x1,o.y1);c.lineTo(o.x2,o.y2);c.stroke()});
-  c.fillStyle='#6cc4ff';c.fillRect(470,1460,60,60);c.fillStyle='#ff7461';c.fillRect(470,80,60,60);
+  const sp=(m.spawns||DEFAULT_SPAWNS).duel;c.fillStyle='#6cc4ff';c.fillRect(sp[0][0]-30,sp[0][1]-30,60,60);c.fillStyle='#ff7461';c.fillRect(sp[1][0]-30,sp[1][1]-30,60,60);
 }
 function renderHangar(){
   document.querySelectorAll('#modes button').forEach(b=>b.classList.toggle('on',b.dataset.m===MODE));
@@ -896,12 +989,12 @@ $('editor').addEventListener('click',e=>{if(e.target===$('editor'))$('edDone').o
 const cv=$('cv'),ctx=cv.getContext('2d');
 let G=null,W=0,H=0,DPR=1,paused=true,armed='move',sel=new Set(),cam={x:500,y:1300,z:.8},markers=[],lastEvent=0,uiTick=0;
 let fogC=document.createElement('canvas'),fctx=fogC.getContext('2d');
-const SPECK=[];{const r=mulberry(7);for(let i=0;i<420;i++)SPECK.push([r()*MAP.w,r()*MAP.h,r()*2+.6,r()])}
+let SPECK=[];function makeSpeck(){SPECK=[];const r=mulberry(7),n=Math.round(420*MAP.w*MAP.h/1.6e6);for(let i=0;i<n;i++)SPECK.push([r()*MAP.w,r()*MAP.h,r()*2+.6,r()])}makeSpeck();
 let ROCKP=[],RUBBLE=[],WALLP=[];
 const HT=[[1.45,'#1d2a24',3],[1.2,'#22312a',6],[1,'#293a31',9],[.72,'#30443a',12],[.44,'#384f42',15]];
 const HRING=circ(48,1,0);
 function hillH(x,y){const d=Math.hypot(x-HILL.x,y-HILL.y);let h=0;for(const t of HT)if(d<HILL.r*t[0])h=t[2];return h}
-function buildMapArt(){
+function buildMapArt(){makeSpeck();
   ROCKP=ROCKS.map((k,i)=>{const r=mulberry(i+3),n=9;const p=[];for(let j=0;j<n;j++){const a=j/n*Math.PI*2,rr=k.r*(.85+r()*.25);p.push([k.x+Math.cos(a)*rr,k.y+Math.sin(a)*rr])}return {p,h:k.r*(.7+r()*.3),x:k.x,y:k.y,r:k.r}});
   RUBBLE=COVER.map((c,i)=>{const r=mulberry(i*7+11),out=[];for(let j=0;j<Math.round(c.r/3);j++){const a=r()*Math.PI*2,d=Math.sqrt(r())*c.r*.85;out.push([c.x+Math.cos(a)*d,c.y+Math.sin(a)*d,4+r()*7,r()*3])}return out});
   WALLP=[];
@@ -929,7 +1022,7 @@ function uScr(u){return toS(u.x,u.y,unitGH(u)+bodyDims(u.b,G.t,u.id).top*.6)}
 
 function startMatch(){
   G=makeGame({mode:MODE,map:MAPID,supply:CAP(),playerBuilds:SQUAD,pool:PRESETS.filter(p=>!locks(p).length&&!stats(p).tooHeavy)});buildMapArt();groundKey='';PARTS=[];DECALS=[];SHAKE=0;resize();
-  const b=G.squads[0].base;cam={x:b.x,y:b.y,z:Math.max(1.2,minZ())};camAt(b.x,b.y,W*.42,H*(b.y>800?.72:.3));clampCam();
+  const b=G.squads[0].base;cam={x:b.x,y:b.y,z:Math.max(1.2,minZ())};camAt(b.x,b.y,W*.42,H*(b.y>MAP.h/2?.72:.3));clampCam();
   sel=new Set(G.units.filter(u=>u.sq===0).map(u=>u.id));armed='move';markers=[];lastEvent=0;
   $('hangar').classList.remove('show');$('end').classList.remove('show');$('menu').classList.remove('show');
   buildChips();buildScores();setArmed('move');paused=false;resize();
@@ -1186,6 +1279,10 @@ function drawGround(c,P){
   c.strokeStyle='#3a4d45';c.lineWidth=3;c.strokeRect(1.5,1.5,MAP.w-3,MAP.h-3);
   // cover patches
   for(const k of COVER){plane(c,P,0);c.fillStyle='rgba(176,160,112,.12)';c.beginPath();c.arc(k.x,k.y,k.r,0,7);c.fill();c.strokeStyle='rgba(200,185,140,.35)';c.lineWidth=1.5;c.setLineDash([5,5]);c.stroke();c.setLineDash([])}
+  // water: banks first, then water, then a few ripples
+  if(WATER.length){plane(c,P,0);c.lineCap='round';
+    for(const [pad,col] of [[10,'#2a3a33'],[0,'#0f2a35'],[-12,'#123747']]){c.strokeStyle=col;for(const w of WATER){c.lineWidth=Math.max(2,(w.r+pad)*2);c.beginPath();c.moveTo(w.x1,w.y1);c.lineTo(w.x2,w.y2);c.stroke()}}
+    c.strokeStyle='rgba(150,210,230,.12)';c.lineWidth=2;for(const w of WATER){const L=Math.hypot(w.x2-w.x1,w.y2-w.y1)||1,ux=(w.x2-w.x1)/L,uy=(w.y2-w.y1)/L;c.beginPath();for(let t=20;t<L;t+=60){const o=((t*37)%23)-11;c.moveTo(w.x1+ux*t-uy*o,w.y1+uy*t+ux*o);c.lineTo(w.x1+ux*(t+22)-uy*o,w.y1+uy*(t+22)+ux*o)}c.stroke()}c.lineCap='butt'}
   // mud and grating (Crawler legs can't cross these)
   for(const m of MUD){plane(c,P,0);const r=mulberry(Math.round(m.x*7+m.y));c.fillStyle='#3a2c1c';c.beginPath();for(let j=0;j<14;j++){const a=j/14*Math.PI*2,rr=m.r*(.9+r()*.16);j?c.lineTo(m.x+Math.cos(a)*rr,m.y+Math.sin(a)*rr):c.moveTo(m.x+Math.cos(a)*rr,m.y+Math.sin(a)*rr)}c.closePath();c.fill();
     c.fillStyle='#4b3a25';c.beginPath();c.arc(m.x-m.r*.1,m.y+m.r*.05,m.r*.62,0,7);c.fill();c.fillStyle='rgba(170,190,200,.14)';for(let j=0;j<5;j++){c.beginPath();c.ellipse(m.x+(r()-.5)*m.r*1.1,m.y+(r()-.5)*m.r*1.1,3+r()*6,1.5+r()*2,r()*3,0,7);c.fill()}}
@@ -1297,6 +1394,7 @@ function render(dt){
   c.fillStyle='rgba(10,15,14,.85)';c.fillRect(m.x-2,m.y-2,m.w+4,m.h+4);c.fillStyle='#18231f';c.fillRect(m.x,m.y,m.w,m.h);
   c.fillStyle=G.contested?'#ffb020':G.holder>=0?TEAMS[G.holder].col:'#3a5244';c.globalAlpha=G.holder>=0||G.contested?.6:1;c.beginPath();c.arc(m.x+HILL.x*sx,m.y+HILL.y*sy,HILL.r*sx,0,7);c.fill();c.globalAlpha=1;
   c.fillStyle='rgba(190,170,120,.35)';for(const k of COVER){c.beginPath();c.arc(m.x+k.x*sx,m.y+k.y*sy,k.r*sx,0,7);c.fill()}
+  c.strokeStyle='#1d4a5c';c.lineCap='round';for(const w of WATER){c.lineWidth=Math.max(2,w.r*2*sx);c.beginPath();c.moveTo(m.x+w.x1*sx,m.y+w.y1*sy);c.lineTo(m.x+w.x2*sx,m.y+w.y2*sy);c.stroke()}c.lineCap='butt';
   c.fillStyle='#5a4228';for(const k of MUD){c.beginPath();c.arc(m.x+k.x*sx,m.y+k.y*sy,k.r*sx,0,7);c.fill()}
   c.fillStyle='#46514d';for(const g of GRATES)c.fillRect(m.x+(g.x-g.w/2)*sx,m.y+(g.y-g.h/2)*sy,g.w*sx,g.h*sy);
   c.fillStyle='#4a524f';for(const k of ROCKS){c.beginPath();c.arc(m.x+k.x*sx,m.y+k.y*sy,Math.max(1.5,k.r*sx),0,7);c.fill()}
