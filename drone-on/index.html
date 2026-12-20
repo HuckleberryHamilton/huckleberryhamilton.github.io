@@ -243,6 +243,24 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:6px 4px;bord
 .shopSticky{position:sticky;bottom:0;background:linear-gradient(transparent,rgba(10,13,18,.95) 30%);padding:14px 0 8px;margin-top:12px;z-index:2}
 .briefGrid{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}
 @media(max-width:720px){.briefGrid{grid-template-columns:1fr}}
+/* debrief: report beside rulings on wide screens, stacked on phones held upright */
+.dcols{grid-template-columns:minmax(0,1fr) minmax(0,2fr)}
+@media (max-width:720px){.dcols{grid-template-columns:minmax(0,1fr)}}
+/* phone held sideways: low, wide control cluster so the left status panels stay clear */
+@media (orientation:landscape) and (max-height:560px){
+  body.touch-on #actCluster{bottom:10px;grid-template-columns:auto auto;align-items:end}
+  body.touch-on #altCol{grid-template-rows:auto auto;grid-auto-flow:column;gap:8px}
+  body.touch-on #actCluster>div:nth-child(2){grid-auto-flow:column;align-items:end;gap:10px!important}
+  body.touch-on #actCluster>div:nth-child(2)>div{flex-direction:column}
+  body.touch-on #tl{transform:scale(.64);top:44px}
+  body.touch-on #tr{transform:scale(.68);top:44px}
+  body.touch-on #bl{left:50%;top:42px;bottom:auto;transform:translateX(-50%) scale(.82);transform-origin:top center}
+  body.touch-on #analyzeBar{top:104px}
+  body.touch-on #aimBanner{top:116px}
+  body.touch-on #confirm{top:104px}
+  body.touch-on #carry{top:150px}
+  body.touch-on #sub{top:196px}
+}
 .shelf .s{gap:8px}
 .s .actions{display:flex;gap:6px;flex-shrink:0}
 @media(max-width:600px){h1{font-size:52px}.screen{background:rgba(10,13,18,.94)}.tab{padding:7px 12px;font-size:12px}}
@@ -295,7 +313,7 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:6px 4px;bord
 
 <section class="screen" id="debrief"><div class="wrap">
   <p class="note" id="dSub"></p><h2 id="dTitle">Debrief</h2>
-  <div class="cols" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)">
+  <div class="cols dcols">
     <div class="card"><div class="hero-head"><div class="portrait" id="dPort"></div><div><b id="dHero"></b><div class="say" id="dVerdict" style="margin:6px 0 0;border:0;padding:0"></div></div></div>
       <h3>Ledger</h3><table id="dLedger"></table><h3 style="margin-top:16px">Mission stats</h3><table id="dStats"></table></div>
     <div class="card"><h3>He reviews your loadout</h3><div class="items" id="dItems"></div><div id="dGift"></div>
