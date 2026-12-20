@@ -177,6 +177,8 @@ h2{font-size:17px;margin:18px 0 8px;font-weight:600}
       <li><b>Vision:</b> you only see enemies near your units, and bots play by the same rule. Scanners and the hilltop extend sight, which long-range guns need. A faded outline marks where an enemy was last seen.</li>
       <li><b>Cover:</b> units standing in rubble patches take 40% less damage from direct fire. Walls and rocks block movement and direct shots. Mortars and missile salvos fire over both and ignore cover.</li>
       <li><b>Unlocks:</b> tier 1 and 2 parts are open from the start. Each win opens the next tier 3, 4 or 5 part, and bots draw from the same parts you have.</li>
+      <li><b>Flying:</b> Hover carries a load of 14 and Thrusters 12. Load is the chassis weight (Wisp 2, Strider 4, Bastion 7, Monolith 10) plus the tiers of its utilities. A Juggernaut can't fly at all.</li>
+      <li><b>Mines:</b> a Minelayer drops 2 hidden mines in front of a unit that stays still, and rearms one every 20 seconds. Wheels and treads always set them off, Crawler legs half the time, and hover and thrusters fly over them. Scanners reveal enemy mines.</li>
       <li><b>Crawler legs:</b> climb over rocks and turn fast, but can't cross mud (brown) or grating (metal grids). Other drives roll over both.</li>
       <li>Destroyed units rebuild at your base after 8 seconds, and bases repair units standing on them.</li>
     </ul>
@@ -245,16 +247,16 @@ function lineClear(ax,ay,bx,by){
   return true;
 }
 const CHASSIS=[
-  {name:'Wisp',tier:1,hp:70,slots:1,r:9,spd:1.15},
-  {name:'Strider',tier:2,hp:110,slots:2,r:11,spd:1},
-  {name:'Bastion',tier:3,cost:4,hp:170,slots:3,r:13,spd:.86},
-  {name:'Monolith',tier:4,cost:8,hp:260,slots:4,r:15,spd:.72},
-  {name:'Juggernaut',tier:5,cost:9,hp:360,slots:5,r:17,spd:.62}];
+  {name:'Wisp',tier:1,wt:2,hp:70,slots:1,r:9,spd:1.15},
+  {name:'Strider',tier:2,wt:4,hp:110,slots:2,r:11,spd:1},
+  {name:'Bastion',tier:3,wt:7,cost:4,hp:170,slots:3,r:13,spd:.86},
+  {name:'Monolith',tier:4,wt:10,cost:8,hp:260,slots:4,r:15,spd:.72},
+  {name:'Juggernaut',tier:5,wt:16,noFly:1,cost:9,hp:360,slots:5,r:17,spd:.62}];
 const DRIVES=[
   {name:'Treads',tier:1,spd:50,armor:.15,note:'+15% hull'},
   {name:'Wheels',tier:2,spd:60,armor:0,note:'balanced'},
-  {name:'Hover',tier:3,spd:72,armor:0,note:'fast'},
-  {name:'Thrusters',tier:4,spd:86,armor:0,note:'fastest'},
+  {name:'Hover',tier:3,spd:72,armor:0,fly:1,maxLoad:14,note:'fast, carries 14 load'},
+  {name:'Thrusters',tier:4,spd:86,armor:0,fly:1,maxLoad:12,note:'fastest, carries 12 load'},
   {name:'Crawler',tier:3,spd:68,armor:0,crawl:1,note:'legs, climbs rocks, no mud or grating'}];
 const POWERS=[{name:'Cell',tier:1,cap:2},{name:'Reactor',tier:2,cap:3},{name:'Fusion',tier:3,cap:4},{name:'Core',tier:4,cap:6},{name:'Dynamo',tier:5,cap:8}];
 const UTILS={
@@ -266,6 +268,7 @@ const UTILS={
   rail:{name:'Rail lance',tier:3,draw:3,kind:'rail',range:290,dmg:40,cd:2.4,note:'long range'},
   mortar:{name:'Mortar',tier:3,draw:3,kind:'mortar',range:320,min:70,dmg:24,splash:48,cd:2.8,note:'splash, slow shell'},
   arc:{name:'Arc caster',tier:4,draw:4,kind:'arc',range:170,dmg:16,cd:1.3,chain:2,hop:80,note:'chains to 3'},
+  mines:{name:'Minelayer',tier:2,draw:2,kind:'mine',count:2,dmg:30,rad:22,rearm:20,note:'2 hidden mines'},
   missile:{name:'Missile salvo',tier:3,draw:3,kind:'missile',range:300,dmg:5,count:4,splash:26,cd:1.9,note:'4 homing missiles, over walls'}};
 // mortar shells and missiles fly over walls and rocks and ignore cover
 const INDIRECT={mortar:1,missile:1};
@@ -285,10 +288,11 @@ const PRESETS=[
   {name:'Siege',chassis:2,drive:0,power:2,utils:['mortar','pulse',null]},
   {name:'Stormcaller',chassis:1,drive:2,power:3,utils:['arc','pulse']},
   {name:'Bulwark',chassis:3,drive:0,power:3,utils:['auto','auto','shield',null]},
+  {name:'Sapper',chassis:1,drive:0,power:1,utils:['mines','pulse']},
   {name:'Skitter',chassis:1,drive:4,power:1,utils:['auto','pulse']},
   {name:'Hellfire',chassis:2,drive:1,power:2,utils:['missile','pulse',null]},
   {name:'Juggernaut',chassis:4,drive:0,power:4,utils:['auto','auto','missile','pulse',null]},
-  {name:'Titan',chassis:4,drive:2,power:4,utils:['arc','auto','auto',null,null]},
+  {name:'Titan',chassis:4,drive:4,power:4,utils:['arc','auto','auto',null,null]},
   {name:'Warlord',chassis:4,drive:0,power:4,utils:['rail','rail','pulse','scan',null]}];
 const DEFAULT_SQUAD=['Trooper','Trooper','Guard','Mender','Scout'];
 // tier 1-2 parts are open from the start; each win opens the next part on this list
@@ -307,7 +311,7 @@ function copyBuild(b){return {name:b.name,chassis:b.chassis,drive:b.drive,power:
 function fitUtils(b){const n=CHASSIS[b.chassis].slots;const u=b.utils.slice(0,n);while(u.length<n)u.push(null);b.utils=u;return b}
 function stats(b){
   const c=CHASSIS[b.chassis],d=DRIVES[b.drive],p=POWERS[b.power];
-  let draw=0,cost=(c.cost||c.tier)+d.tier+p.tier,sight=BASE_SIGHT,heal=0,healR=0,shield=0,regen=0,dps=0,range=0,minR=0;
+  let mineN=0,draw=0,cost=(c.cost||c.tier)+d.tier+p.tier,sight=BASE_SIGHT,heal=0,healR=0,shield=0,regen=0,dps=0,range=0,minR=0;
   const online=[],weapons=[],needs=[],copies={};
   const utils=b.utils.slice(0,c.slots);
   utils.forEach(k=>{
@@ -319,9 +323,12 @@ function stats(b){
     if(u.kind==='scan')sight+=u.sight;
     else if(u.kind==='repair'){heal+=u.heal;healR=Math.max(healR,u.range)}
     else if(u.kind==='shield'){shield+=u.amt;regen+=u.regen}
+    else if(u.kind==='mine')mineN+=u.count;
     else{weapons.push(k);dps+=u.kind==='arc'?u.dmg*(1+.7*u.chain)/u.cd:u.dmg*(u.count||1)/u.cd;range=Math.max(range,u.range);if(u.min)minR=Math.max(minR,u.min)}
   });
-  return {crawl:!!d.crawl,hp:Math.round(c.hp*(1+d.armor)),speed:Math.round(d.spd*c.spd),sight,cap:p.cap,draw,online,needs,cost,weapons,heal,healR,shield,regen,r:c.r,dps:Math.round(dps),range,minR,slots:c.slots};
+  // load = chassis weight + tiers of fitted utilities; flying drives have a limit and the Juggernaut can't fly
+  const load=(c.wt||0)+utils.reduce((a,k)=>a+(k&&UTILS[k]?UTILS[k].tier:0),0),maxLoad=d.maxLoad||0,tooHeavy=!!d.fly&&(!!c.noFly||load>maxLoad);
+  return {load,maxLoad,tooHeavy,fly:!!d.fly,mines:mineN,crawl:!!d.crawl,hp:Math.round(c.hp*(1+d.armor)),speed:Math.round(d.spd*c.spd),sight,cap:p.cap,draw,online,needs,cost,weapons,heal,healR,shield,regen,r:c.r,dps:Math.round(dps),range,minR,slots:c.slots};
 }
 function presetByName(n){return copyBuild(PRESETS.find(p=>p.name===n)||PRESETS[0])}
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -365,11 +372,11 @@ function makeGame(cfg){
     sq(1,'red',500,110,true,randomSquad(rand,botN(),pool,budget),'Red');
   }
   const nTeams=Math.max(...S.map(s=>s.team))+1;
-  const G={t:0,mode,map:MAPDEF.id,units:[],shots:[],fx:[],squads:S,nTeams,teams:[],vision:[],holder:-1,contested:false,over:false,winner:-1,events:[],nid:1,rand};
+  const G={t:0,mode,map:MAPDEF.id,units:[],shots:[],mines:[],fx:[],squads:S,nTeams,teams:[],vision:[],holder:-1,contested:false,over:false,winner:-1,events:[],nid:1,rand};
   for(let i=0;i<nTeams;i++)G.teams.push({score:0,kills:0,losses:0,hill:0});
 
   function basePos(s,i){const f=formation(6)[i%6];const dir=s.base.y>800?-1:1;return {x:s.base.x+f[0],y:s.base.y+f[1]+dir*10}}
-  function resetUnit(u){const p=basePos(S[u.sq],u.slot);u.x=p.x;u.y=p.y;u.vx=0;u.vy=0;u.hp=u.s.hp;u.shield=u.s.shield;u.dead=false;u.respawn=0;u.order={type:'idle'};u.gx=p.x;u.gy=p.y;u.ang=S[u.sq].base.y>800?-Math.PI/2:Math.PI/2;u.aim=u.ang;u.wt=u.s.weapons.map(()=>null);u.cds=u.s.weapons.map(()=>rand()*.6);u.engage=null;u.healT=null;u.wp=null;u.dmgAcc=0;u.shieldHit=0}
+  function resetUnit(u){const p=basePos(S[u.sq],u.slot);u.x=p.x;u.y=p.y;u.vx=0;u.vy=0;u.hp=u.s.hp;u.shield=u.s.shield;u.dead=false;u.respawn=0;u.order={type:'idle'};u.gx=p.x;u.gy=p.y;u.ang=S[u.sq].base.y>800?-Math.PI/2:Math.PI/2;u.aim=u.ang;u.wt=u.s.weapons.map(()=>null);u.cds=u.s.weapons.map(()=>rand()*.6);u.engage=null;u.healT=null;u.wp=null;u.dmgAcc=0;u.shieldHit=0;u.ammo=u.s.mines;u.rearm=0;u.still=0}
   S.forEach(s=>s.builds.forEach((b,i)=>{const u={id:G.nid++,team:s.team,sq:s.idx,slot:i,b,s:stats(b),lastHit:-9,flash:0,vis:[]};resetUnit(u);G.units.push(u)}));
   const byId=id=>G.units.find(u=>u.id===id);
 
@@ -584,7 +591,22 @@ function makeGame(cfg){
         if(e){if(!aimT)aimT=e;if(u.cds[i]<=0){u.cds[i]=w.cd*(.92+rand()*.16);fire(u,i,k,e)}}
       });
       const ta=aimT?Math.atan2(aimT.y-u.y,aimT.x-u.x):u.ang;let da=ta-u.aim;da=Math.atan2(Math.sin(da),Math.cos(da));u.aim+=da*Math.min(1,dt*10);
+      // minelayer: once parked for 1.5 s, drop mines in front of the unit; rearm one every 20 s while fewer are down
+      if(s.mines){const mw=UTILS.mines,mine=G.mines.filter(m=>m.owner===u.id);
+        if(mine.length+u.ammo<s.mines){u.rearm+=dt;if(u.rearm>=mw.rearm){u.rearm=0;u.ammo++}}
+        u.still=u.vx*u.vx+u.vy*u.vy<16?u.still+dt:0;
+        if(u.ammo>0&&u.still>1.5){const k=mine.length,a=u.ang+(k%2?.55:-.55)*(1+(k>>1)*.6),d2m=40+(k>>1)*18,mx2=u.x+Math.cos(a)*d2m,my2=u.y+Math.sin(a)*d2m;
+          if(mx2>15&&mx2<MAP.w-15&&my2>15&&my2<MAP.h-15&&!G.mines.some(m=>(m.x-mx2)**2+(m.y-my2)**2<30*30)){G.mines.push({x:mx2,y:my2,team:u.team,owner:u.id,arm:1,t:0,skip:{}});u.ammo--;u.still=.8}}}
     }
+    // mines: wheels and treads always set them off, crawler legs half the time, hover and thrusters never
+    for(const m of G.mines){m.t+=dt;if(m.arm>0){m.arm-=dt;continue}
+      for(const e of G.units){if(e.dead||e.team===m.team||e.s.fly)continue;const rr=UTILS.mines.rad+e.s.r*.6,inside=(e.x-m.x)**2+(e.y-m.y)**2<rr*rr;
+        if(!inside){delete m.skip[e.id];continue}if(m.skip[e.id])continue;
+        if(e.s.crawl&&rand()<.5){m.skip[e.id]=1;continue}
+        m.gone=1;const mw=UTILS.mines;
+        for(const o of G.units){if(o.dead||o.team===m.team||o.s.fly)continue;const dd=(o.x-m.x)**2+(o.y-m.y)**2;if(o===e)damage(o,mw.dmg,m.team,0);else if(dd<(mw.rad*2+o.s.r)**2)damage(o,mw.dmg*.4,m.team,0)}
+        G.fx.push({k:'boom',x:m.x,y:m.y,r:mw.rad*1.4,t:0,life:.45,col:'#ffb24a',pv:1,shell:1});if(e.sq===0)event('Your '+(e.b.name||'unit')+' hit a mine','loss');break}}
+    G.mines=G.mines.filter(m=>!m.gone);
     // collisions
     const L=G.units.filter(u=>!u.dead);
     for(let i=0;i<L.length;i++){const a=L[i];
@@ -711,6 +733,7 @@ function drawUnit3D(c,P,u,skin,gh,t,opt){
   const tz=top;plane(c,P,tz);c.save();c.translate(x,y);c.rotate(ang);
   c.strokeStyle=rgba(skin.line,.35);c.lineWidth=Math.max(.5,r*.06);c.beginPath();c.moveTo(-r*.5,-r*.42);c.lineTo(r*.25,-r*.42);c.moveTo(-r*.5,r*.42);c.lineTo(r*.25,r*.42);c.stroke();
   st.online.forEach((on,i)=>{const k=b.utils[i];if(!k||!on)return;const ut=UTILS[k];
+    if(ut.kind==='mine'){c.fillStyle='#d8b23a';c.fillRect(-r*.75,-r*.3,r*.38,r*.6);c.fillStyle='#2a2f2c';for(let j=0;j<3;j++)c.fillRect(-r*.75,-r*.3+j*r*.2,r*.38,r*.08)}
     if(ut.kind==='repair'){c.strokeStyle='#8dff9e';c.lineWidth=Math.max(1,r*.16);c.beginPath();c.moveTo(-r*.45,r*.12);c.lineTo(-r*.45,r*.62);c.moveTo(-r*.7,r*.37);c.lineTo(-r*.2,r*.37);c.stroke()}});
   c.restore();
   if(st.online.some((on,i)=>on&&b.utils[i]&&UTILS[b.utils[i]].kind==='scan')){const mx=x+(-.45*Math.cos(ang)+.45*Math.sin(ang))*r,my=y+(-.45*Math.sin(ang)-.45*Math.cos(ang))*r;const m0=P3(P,mx,my,tz),m1=P3(P,mx,my,tz+r*.55);scr(c);c.strokeStyle='#9aa8a4';c.lineWidth=Math.max(1,r*.1*P.z);c.beginPath();c.moveTo(m0[0],m0[1]);c.lineTo(m1[0],m1[1]);c.stroke();
@@ -746,6 +769,7 @@ let WCLASS='middle',MODE='duel',MAPID='ridge',SQUAD=DEFAULT_SQUAD.map(presetByNa
 const WINS=()=>SANDBOX?99:PROG.wins;
 const CLS=()=>CLASSES.find(c=>c.id===WCLASS)||CLASSES[1],CAP=()=>CLS().cap;
 const locks=b=>lockedParts(b,WINS());
+const heavyTxt=b=>{const s=stats(b),d=DRIVES[b.drive];return !s.tooHeavy?'':CHASSIS[b.chassis].noFly?`${CHASSIS[b.chassis].name} is too heavy to fly on ${d.name}`:`Too heavy for ${d.name}: load ${s.load} of ${s.maxLoad}`};
 function persist(){store.set('squad',SQUAD);store.set('mode',MODE);store.set('wclass',WCLASS);store.set('map',MAPID);store.set('roster',ROSTER);store.set('progress',PROG);store.set('sandbox',SANDBOX)}
 function boot(data){
   data=data||{};
@@ -795,12 +819,12 @@ function renderHangar(){
   $('classNote').textContent=cost>cap?(fit?`This squad is ${fit.name} weight. Pick ${fit.name} or trim it to fit ${CLS().name}.`:'This squad is over every class.'):fit&&fit.cap<cap?`Punching up: a ${fit.name} squad in the ${CLS().name} class. Bots get the full ${cap} supply.`:`${CLS().name} class: bots get ${cap} supply too.`;
   $('squadList').innerHTML=SQUAD.map((b,i)=>{const s=stats(b);const w=s.weapons.map(k=>UTILS[k].name).join(', ')||'no weapon';
     const lk=locks(b);
-    return `<div class="card${lk.length?' locked':''}"><canvas width="112" height="112" data-i="${i}"></canvas><div><div class="nm">${esc(b.name)} <span class="tier">${s.cost}</span></div><div class="st">${esc(CHASSIS[b.chassis].name)} · ${esc(DRIVES[b.drive].name)} · ${esc(POWERS[b.power].name)}</div><div class="st">${s.hp} hull · ${s.speed} speed · ${esc(w)}</div>${lk.length?`<div class="lk">Locked: ${esc(lk.join(', '))} (needs ${winsNeeded(b)} wins)</div>`:''}</div><div class="bt"><button data-a="cyc" data-i="${i}" aria-label="Next design">⇄</button><button data-a="edit" data-i="${i}" aria-label="Edit parts">✎</button><button data-a="del" data-i="${i}" aria-label="Remove" ${SQUAD.length<=4?'disabled':''}>×</button></div></div>`}).join('');
+    return `<div class="card${lk.length||s.tooHeavy?' locked':''}"><canvas width="112" height="112" data-i="${i}"></canvas><div><div class="nm">${esc(b.name)} <span class="tier">${s.cost}</span></div><div class="st">${esc(CHASSIS[b.chassis].name)} · ${esc(DRIVES[b.drive].name)} · ${esc(POWERS[b.power].name)}</div><div class="st">${s.hp} hull · ${s.speed} speed · ${esc(w)}</div>${lk.length?`<div class="lk">Locked: ${esc(lk.join(', '))} (needs ${winsNeeded(b)} wins)</div>`:''}${s.tooHeavy?`<div class="lk">${esc(heavyTxt(b))}</div>`:''}</div><div class="bt"><button data-a="cyc" data-i="${i}" aria-label="Next design">⇄</button><button data-a="edit" data-i="${i}" aria-label="Edit parts">✎</button><button data-a="del" data-i="${i}" aria-label="Remove" ${SQUAD.length<=4?'disabled':''}>×</button></div></div>`}).join('');
   $('squadList').querySelectorAll('canvas').forEach(cv=>iconize(cv,SQUAD[+cv.dataset.i]));
   $('addUnit').disabled=SQUAD.length>=6;
-  const anyLock=SQUAD.some(b=>locks(b).length);
-  const ok=SQUAD.length>=4&&SQUAD.length<=6&&cost<=cap&&!anyLock;
-  $('deployBtn').disabled=!ok;$('deployBtn').textContent=ok?'Deploy · '+CLS().name:anyLock?'Swap out locked parts':(cost>cap?'Over supply by '+(cost-cap):'Need at least 4 units');
+  const anyLock=SQUAD.some(b=>locks(b).length),anyHeavy=SQUAD.some(b=>stats(b).tooHeavy);
+  const ok=SQUAD.length>=4&&SQUAD.length<=6&&cost<=cap&&!anyLock&&!anyHeavy;
+  $('deployBtn').disabled=!ok;$('deployBtn').textContent=ok?'Deploy · '+CLS().name:anyLock?'Swap out locked parts':anyHeavy?'A unit is too heavy for its drive':(cost>cap?'Over supply by '+(cost-cap):'Need at least 4 units');
   persist();
 }
 $('classes').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;WCLASS=b.dataset.c;renderHangar()});
@@ -809,7 +833,7 @@ $('maps').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)
 $('sandbox').addEventListener('change',()=>{SANDBOX=$('sandbox').checked;NOTICE='';renderHangar()});
 $('squadList').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;const i=+b.dataset.i;
-  if(b.dataset.a==='cyc'){const D=designs().filter(d=>!locks(d).length);const k=D.findIndex(d=>d.name===SQUAD[i].name);SQUAD[i]=fitUtils(copyBuild(D[(k+1)%D.length]));NOTICE='';renderHangar()}
+  if(b.dataset.a==='cyc'){const D=designs().filter(d=>!locks(d).length&&!stats(d).tooHeavy);const k=D.findIndex(d=>d.name===SQUAD[i].name);SQUAD[i]=fitUtils(copyBuild(D[(k+1)%D.length]));NOTICE='';renderHangar()}
   else if(b.dataset.a==='edit')openEditor(i);
   else if(b.dataset.a==='del'&&SQUAD.length>4){SQUAD.splice(i,1);renderHangar()}
 });
@@ -839,7 +863,7 @@ function renderEditor(){
   const lockTxt=(t,k)=>isOpen(t,k,WINS())?null:`Locked: unlocks at ${unlockIndex(t,k)+1} wins`;
   const rows=[
     ['Chassis','chassis',CHASSIS[ED.chassis].name,CHASSIS[ED.chassis].tier,lockTxt('chassis',ED.chassis)||`${CHASSIS[ED.chassis].hp} hull · ${CHASSIS[ED.chassis].slots} slot${CHASSIS[ED.chassis].slots>1?'s':''}${CHASSIS[ED.chassis].cost?` · ${CHASSIS[ED.chassis].cost} supply`:''}`,!!lockTxt('chassis',ED.chassis)],
-    ['Drive','drive',DRIVES[ED.drive].name,DRIVES[ED.drive].tier,lockTxt('drive',ED.drive)||`${DRIVES[ED.drive].spd} base speed · ${DRIVES[ED.drive].note}`,!!lockTxt('drive',ED.drive)],
+    ['Drive','drive',DRIVES[ED.drive].name,DRIVES[ED.drive].tier,lockTxt('drive',ED.drive)||heavyTxt(ED)||`${DRIVES[ED.drive].spd} base speed · ${DRIVES[ED.drive].note}${s.fly?` · load ${s.load}`:''}`,!!lockTxt('drive',ED.drive)||s.tooHeavy],
     ['Power','power',POWERS[ED.power].name,POWERS[ED.power].tier,lockTxt('power',ED.power)||`${POWERS[ED.power].cap} power`,!!lockTxt('power',ED.power)]];
   ED.utils.forEach((k,i)=>{const u=UTILS[k],lt=u&&lockTxt('util',k);rows.push(['Slot '+(i+1),'u'+i,u?u.name:'Empty',u?u.tier:0,lt||(u?(s.online[i]?`uses ${s.needs[i]} power · ${u.note}`:`offline: needs ${s.needs[i]} power`):'tap arrows to fit a utility'),!!lt||(u&&!s.online[i])])});
   $('edParts').innerHTML=rows.map(([lab,key,nm,t,sub,off])=>`<div class="part"><label>${lab}</label><button data-k="${key}" data-d="-1" aria-label="Previous ${lab}">‹</button><div class="val${off?' off':''}"><span>${esc(nm)}${t?`<span class="tier">T${t}</span>`:''}</span><small>${esc(sub)}</small></div><button data-k="${key}" data-d="1" aria-label="Next ${lab}">›</button></div>`).join('');
@@ -904,7 +928,7 @@ function unitGH(u){return hillH(u.x,u.y)+(u.s&&u.s.crawl?rockLift(u.x,u.y):0)}
 function uScr(u){return toS(u.x,u.y,unitGH(u)+bodyDims(u.b,G.t,u.id).top*.6)}
 
 function startMatch(){
-  G=makeGame({mode:MODE,map:MAPID,supply:CAP(),playerBuilds:SQUAD,pool:PRESETS.filter(p=>!locks(p).length)});buildMapArt();groundKey='';PARTS=[];DECALS=[];SHAKE=0;resize();
+  G=makeGame({mode:MODE,map:MAPID,supply:CAP(),playerBuilds:SQUAD,pool:PRESETS.filter(p=>!locks(p).length&&!stats(p).tooHeavy)});buildMapArt();groundKey='';PARTS=[];DECALS=[];SHAKE=0;resize();
   const b=G.squads[0].base;cam={x:b.x,y:b.y,z:Math.max(1.2,minZ())};camAt(b.x,b.y,W*.42,H*(b.y>800?.72:.3));clampCam();
   sel=new Set(G.units.filter(u=>u.sq===0).map(u=>u.id));armed='move';markers=[];lastEvent=0;
   $('hangar').classList.remove('show');$('end').classList.remove('show');$('menu').classList.remove('show');
@@ -1191,6 +1215,11 @@ function render(dt){
   // scorch
   for(const f of G.fx){if(f.k!=='scorch'||f.pv===false)continue;plane(c,P,hillH(f.x,f.y)+.2);c.fillStyle=`rgba(5,8,7,${.6*(1-f.t/f.life)})`;c.beginPath();c.arc(f.x,f.y,f.r,0,7);c.fill()}
   for(const d of DECALS){plane(c,P,hillH(d.x,d.y)+.2);c.fillStyle=`rgba(8,9,7,${.5*(1-d.t/d.life)})`;c.beginPath();c.arc(d.x,d.y,d.r,0,7);c.fill()}
+  // mines: yours always show; enemy mines show near one of your scanners
+  if(G.mines.length){const scn=G.units.filter(u=>u.team===0&&!u.dead&&u.s.sight>BASE_SIGHT);
+    for(const m of G.mines){const show=m.team===0||scn.some(u=>(u.x-m.x)**2+(u.y-m.y)**2<u.s.sight*u.s.sight*.5);if(!show||!vis(m.x,m.y,20))continue;
+      plane(c,P,hillH(m.x,m.y)+.4);c.fillStyle='#262c2a';c.strokeStyle=rgba(TEAMS[m.team].col,.8);c.lineWidth=1.5;c.beginPath();c.arc(m.x,m.y,6,0,7);c.fill();c.stroke();
+      const bl=m.arm>0?.3:.5+.5*Math.sin(G.t*5+m.x);c.fillStyle=rgba('#ff5d4d',bl);c.beginPath();c.arc(m.x,m.y,2.2,0,7);c.fill()}}
   // base zones
   for(const s of G.squads){const b=s.base;plane(c,P,0);c.strokeStyle=rgba(SKINS[s.skin].line,.5);c.lineWidth=2;c.setLineDash([8,8]);c.beginPath();c.arc(b.x,b.y,b.r,0,7);c.stroke();c.setLineDash([])}
   // markers and order lines
