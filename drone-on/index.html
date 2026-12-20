@@ -261,6 +261,24 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:6px 4px;bord
   body.touch-on #carry{top:150px}
   body.touch-on #sub{top:196px}
 }
+/* workshop: drone fit-out */
+.fitHead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.fitPow{min-width:160px;font:600 13px var(--hud);color:var(--dim)}.fitPow .bar{margin-top:4px}.fitPow .bar>i{background:var(--cy)}
+.fit{display:grid;grid-template-columns:minmax(0,1fr) minmax(140px,1.1fr) minmax(0,1fr);grid-template-areas:"sensor drone firmware" "weapon drone chassis" "tool drone power";gap:10px;align-items:stretch}
+.fitDrone{grid-area:drone;display:grid;place-items:center}.fitDrone svg{width:100%;max-width:230px;height:auto;display:block}
+.fitSlot{display:block;width:100%;text-align:left;padding:8px 10px;min-height:58px;border-radius:8px;background:#141b23;border:1px solid var(--line)}
+.fitSlot small{display:block;font:600 11px var(--hud);color:var(--dim);letter-spacing:.04em}
+.fitSlot b{display:block;font:700 14px var(--hud);color:var(--ink);overflow-wrap:anywhere}
+.fitSlot i{display:block;font:500 11px Inter,sans-serif;font-style:normal;color:var(--dim)}
+.fitSlot.empty b{color:var(--dim);font-weight:500}
+.fitSlot.wpn:not(.empty){box-shadow:inset 3px 0 0 var(--or)}.fitSlot:not(.empty):not(.wpn){box-shadow:inset 3px 0 0 var(--cy)}
+.fitSlot[aria-pressed=true]{border-color:var(--cy);background:#1c2a33}
+.fitSlot:disabled{opacity:.7}
+#fitPick{margin-top:14px}#fitPick:empty{display:none}
+#fitPick .shelf .s{border-bottom-color:#22323b}
+.fitOpt{min-width:84px}
+@media (max-width:560px){.fit{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"drone drone" "weapon sensor" "chassis power" "firmware tool"}.fitDrone svg{max-width:190px}}
+@media (orientation:landscape) and (max-height:560px){.fitDrone svg{max-width:170px}}
 .shelf .s{gap:8px}
 .s .actions{display:flex;gap:6px;flex-shrink:0}
 @media(max-width:600px){h1{font-size:52px}.screen{background:rgba(10,13,18,.94)}.tab{padding:7px 12px;font-size:12px}}
@@ -327,11 +345,19 @@ table{width:100%;border-collapse:collapse;font-size:15px}td{padding:6px 4px;bord
     <div class="chips" id="sChips" style="margin:0"></div>
   </div>
   <div class="tabs" id="sTabs" role="tablist">
-    <button type="button" class="tab on" data-tab="core" aria-selected="true">Core frame</button>
+    <button type="button" class="tab on" data-tab="fit" aria-selected="true">Drone</button>
+    <button type="button" class="tab" data-tab="core" aria-selected="false">Core frame</button>
     <button type="button" class="tab" data-tab="shame" aria-selected="false">Wall of Shame</button>
     <button type="button" class="tab" data-tab="growth" aria-selected="false">Self-teaching</button>
   </div>
-  <div class="tabpane on" id="pane-core">
+  <div class="tabpane on" id="pane-fit">
+    <div class="card"><div class="fitHead"><h3 style="margin:0">Fit your drone</h3><div class="fitPow"><span id="fitPowTxt"></span><div class="bar"><i id="fitPowBar"></i></div></div></div>
+      <p class="note" style="margin:6px 0 12px">Tap a slot, then pick the part that goes in it. Only parts he let you keep can be fitted.</p>
+      <div class="fit" id="fitGrid"></div>
+      <div id="fitPick"></div>
+    </div>
+  </div>
+  <div class="tabpane" id="pane-core">
     <div class="card"><h3>What he let you keep</h3><div class="shelf" id="sCore"></div><div id="sFuse"></div></div>
   </div>
   <div class="tabpane" id="pane-shame">
@@ -367,7 +393,7 @@ const lerp=(a,b,t)=>a+(b-a)*t, smooth=(e0,e1,x)=>{const t=clamp((x-e0)/(e1-e0),0
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const IS_TOUCH=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window);
 const KEYS=IS_TOUCH
-  ?[['Stick (right thumb)','fly — release to ANALYZE'],['Turn button','cycle DRIFT / STRAFE / STEER'],['II','pause'],['▲ / ▼','up / down'],['BOOST','dash'],['THINK','ANALYZE — mark a plan'],['tap objects','circle things to mark · tap a chip to pop it, drag to reorder · drag stick to commit'],['IFACE','hold to hack / pick up / hand over'],['DROP','drop cargo (may break)'],['Y','confirm order']]
+  ?[['Stick (right thumb)','fly — release to ANALYZE'],['Turn button','cycle DRIFT / STRAFE / STEER'],['Drag the view','turn'],['Flick the view','quick sideways flick: snap 90° that way'],['II','pause'],['▲ / ▼','up / down'],['BOOST','dash'],['THINK','ANALYZE — mark a plan'],['tap objects','circle things to mark · tap a chip to pop it, drag to reorder · drag stick to commit'],['IFACE','hold to hack / pick up / hand over'],['DROP','drop cargo (may break)'],['Y','confirm order']]
   :[['WASD','fly'],['Space / C','up / down'],['Mouse or Q / E','turn'],['Shift','boost'],['T or release move','ANALYZE (mark plan)'],['Click tags / 1-5','mark targets out to 40m'],['Click or G','hold-fire (real-time)'],['F','interact: hold to hack / pick up, tap to hand over'],['X','drop cargo'],['1 to 7','equip parts'],['Y','confirm order'],['V','hero cam'],['Esc','pause']];
 for(const id of ['#keys1','#keys2','#keys3'])$(id).innerHTML=KEYS.map(([k,v])=>`<b>${k}</b><span>${v}</span>`).join('');
 if(typeof THREE==='undefined'){$('#libErr').hidden=false;$('#bStart').disabled=true;throw new Error('three.js missing')}
@@ -1253,7 +1279,8 @@ function startMission(){
   // loadout: builtin + core
   addLoadout('zapper','builtin',true);
   for(const c of S.drone.core){const it=addLoadout(c.id,'core',true);it.level=c.level||0;it.probation=!!c.probation;it.cursed=!!c.cursed}
-  for(const it of M.loadout)if(!it.eq&&!ITEMS[it.id].builtin)tryEquip(it,true);
+  if(S.drone.fit){syncFit();for(const it of M.loadout)if(!it.eq&&!ITEMS[it.id].builtin&&S.drone.fit[ITEMS[it.id].slot]===it.id)tryEquip(it,true)}
+  else for(const it of M.loadout)if(!it.eq&&!ITEMS[it.id].builtin)tryEquip(it,true);
   rebuildLook();
   if(typeof clearFlightPlan==='function')clearFlightPlan();MODE='play';showScreen(null);$('#hud').hidden=false;$('#hName').textContent=S.hero.callsign.toUpperCase();if(typeof clearIntentPlan==='function')clearIntentPlan();
   SUBQ.length=0;subT=0;say('mission_start');renderTicker(true);
@@ -1304,6 +1331,14 @@ function rebuildLook(){if(!D.mesh)return;const att=D.mesh.userData.att;for(const
 /* ---------------- 7. drone ---------------- */
 const K={};let mouseDX=0,firing=false,FTap=false;const camPos=new V3();
 const T={fx:0,fz:0,yaw:0,iface:false,ifaceT:0,ifaceNeed:3};
+/* snap turn: a quick sideways flick on the view turns 90° (touch). Slow drags still turn normally. */
+const FLICK={ms:230,minPx:64,frac:.11,ratio:2.2,cd:.3};
+const SNAP={on:false,from:0,to:0,t:0,dur:.18,cd:0};
+function flickPx(){return Math.max(FLICK.minPx,innerWidth*FLICK.frac)}
+function startSnap(dir,yaw0){if(SNAP.on||SNAP.cd>0||D.down>0||MODE!=='play')return false;
+  SNAP.on=true;SNAP.t=0;SNAP.from=D.yaw;SNAP.to=yaw0+dir*Math.PI/2;T.yaw=0;aud.blip(560,.05);return true}
+function updateSnap(dt){if(SNAP.cd>0)SNAP.cd-=dt;if(!SNAP.on)return;SNAP.t+=dt;const k=Math.min(1,SNAP.t/SNAP.dur),e=1-Math.pow(1-k,3);
+  D.yaw=SNAP.from+(SNAP.to-SNAP.from)*e;T.yaw=0;if(k>=1){SNAP.on=false;SNAP.cd=FLICK.cd}}
 /* one-handed turning: what stick-sideways does. steer = turn, strafe = slide, drift = slide + lean-to-swing */
 const TURN_MODES=['drift','strafe','steer'],TURN_INFO={steer:'STEER · stick sideways turns you',strafe:'STRAFE · stick sideways slides you',drift:'DRIFT · slides, and leaning hard swings you round'};
 const TURN={mode:'drift'};
@@ -2145,7 +2180,7 @@ let revealT=[];
 $('#dSkip').onclick=()=>{revealT.forEach(clearTimeout);document.querySelectorAll('.item').forEach(e=>e.classList.add('done'));$('#dNext').disabled=false};
 $('#dNext').onclick=()=>{if(S.missionIndex>=MISSIONS.length)showEnd();else showShop()};
 function showShop(msg){
-  MODE='shop';
+  const wasShop=MODE==='shop';MODE='shop';if(!wasShop)fitSel=null;
   $('#sChips').innerHTML=`<span class="chip">Scrap ${S.drone.scrap}</span><span class="chip">Power cells ${S.drone.stats.power}</span><span class="chip">Trust ${Math.round(S.rel.trust)}</span><span class="chip">Mood: ${moodName(S.rel.mood)[0]}</span>${S.flags.nickname?`<span class="chip">Nickname: ${esc(S.flags.nickname)}</span>`:''}`;
   $('#sCore').innerHTML=S.drone.core.length?S.drone.core.map((c,i)=>{const d=ITEMS[c.id],cost=10*((c.level||0)+1),max=!d.levels||(c.level||0)>=d.levels.length-1;
     return`<div class="s"><span><b>${esc(itemName(c))}</b>${c.probation?' <span class="chip warn">probation</span>':''}${c.cursed?' <span class="chip warn">cursed</span>':''}<small>${esc(d.desc)} ${d.slot}, ${d.power} power${c.leveled?' · levelled up from use':''}</small></span>
@@ -2157,10 +2192,49 @@ function showShop(msg){
   $('#sGrowth').innerHTML=[['Scan speed (from scouting)','×'+S.drone.stats.scan.toFixed(2)],['Shock output (from zapping)','×'+S.drone.stats.shock.toFixed(2)],['Analyze window','×'+(S.drone.stats.analyze||1).toFixed(2)],['Analyze recharge','×'+(S.drone.stats.analyzeCd||1).toFixed(2)],['Analyze uses',S.drone.usage.analyze||0],['Doors hacked',S.drone.usage.hack],['His grenades you watched',S.flags.heroGrenades+(S.drone.learned.grenade?' · learned':' / 3 to learn')],['Ledger entries',S.ledger.length]].map(([a,b])=>`<tr><td>${a}</td><td class="n">${b}</td></tr>`).join('');
   $('#sPower').textContent='Add power cell · 15 scrap';$('#sPower').disabled=S.drone.scrap<15||S.drone.stats.power>=9;
   $('#sSay').textContent=msg||'';$('#sNext').textContent='Next: '+MISSIONS[S.missionIndex].title;
-  setShopTab('core');
+  renderFit();setShopTab(wasShop?shopTab:'fit');
   showScreen('shop');
 }
-function setShopTab(name){
+
+/* ---- workshop fit-out: which kept part sits in each slot ---- */
+const FIT_SLOTS=[['weapon','Weapon'],['sensor','Sensor'],['chassis','Chassis'],['power','Power'],['firmware','Firmware'],['tool','Tool']];
+let fitSel=null,shopTab='fit';
+function autoFit(){const fit={};let pw=ITEMS.zapper.power;
+  for(const c of S.drone.core){const d=ITEMS[c.id],prev=fit[d.slot],np=pw-(prev?ITEMS[prev].power:0)+d.power;if(np<=S.drone.stats.power){fit[d.slot]=c.id;pw=np}}
+  return fit}
+function fitPower(fit){let p=ITEMS.zapper.power;for(const k in fit)if(fit[k])p+=ITEMS[fit[k]].power;return p}
+function syncFit(){ // drop parts no longer kept; slot newly kept parts into free slots if power allows
+  const dr=S.drone;if(!dr.fit)return;const ids=dr.core.map(c=>c.id);
+  for(const k in dr.fit)if(dr.fit[k]&&!ids.includes(dr.fit[k]))dr.fit[k]=null;
+  dr.fitSeen=dr.fitSeen||[];
+  for(const c of dr.core){if(dr.fitSeen.includes(c.id))continue;dr.fitSeen.push(c.id);const sl=ITEMS[c.id].slot;
+    if(!dr.fit[sl]&&fitPower(dr.fit)+ITEMS[c.id].power<=dr.stats.power)dr.fit[sl]=c.id}}
+function curFit(){if(S.drone.fit){syncFit();return S.drone.fit}return autoFit()}
+function claimFit(){if(!S.drone.fit){S.drone.fit=autoFit();S.drone.fitSeen=S.drone.core.map(c=>c.id)}return S.drone.fit}
+function fitSvg(fit){const col=hex(S.drone.color),on=k=>!!fit[k];
+  const dot=(k,x,y,c)=>on(k)?`<circle cx="${x}" cy="${y}" r="9" fill="${c}" stroke="#0c1218" stroke-width="3"/>`:'';
+  const rot=[[38,38],[162,38],[38,162],[162,162]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="30" fill="${on('firmware')?'rgba(255,138,31,.28)':'rgba(184,196,204,.22)'}" stroke="${on('firmware')?'#ff8a1f':'#8b979e'}" stroke-width="2"/><circle cx="${x}" cy="${y}" r="5" fill="#1a1e22"/>`).join('');
+  return`<svg viewBox="0 0 200 200" role="img" aria-label="Your drone, seen from above">
+  ${on('chassis')?'<circle cx="100" cy="100" r="92" fill="rgba(95,225,217,.08)" stroke="rgba(95,225,217,.45)" stroke-dasharray="5 5"/>':''}
+  <path d="M46 46L154 154M154 46L46 154" stroke="#252b33" stroke-width="10" stroke-linecap="round"/>${rot}
+  <rect x="68" y="68" width="64" height="64" rx="12" fill="${col}" stroke="#0c1218" stroke-width="3"/>
+  <circle cx="100" cy="100" r="20" fill="#222830"/><circle cx="100" cy="72" r="7" fill="#5fe1d9"/>
+  ${dot('weapon',100,140,'#ff8a1f')}${dot('sensor',100,100,'#5fe1d9')}${dot('power',126,126,'#6fc3ff')}${dot('tool',74,126,'#9feeff')}
+  <text x="100" y="12" text-anchor="middle" fill="#9aa3a8" font-size="10" font-family="Chakra Petch,sans-serif">FRONT</text></svg>`}
+function renderFit(){const fit=curFit(),dr=S.drone,pw=fitPower(fit);
+  $('#fitPowTxt').textContent=`Power ${pw} / ${dr.stats.power}`;$('#fitPowBar').style.width=Math.min(100,pw/dr.stats.power*100)+'%';
+  const slotBtn=([k,label])=>{const id=k==='tool'?'zapper':fit[k],c=id&&dr.core.find(x=>x.id===id),d=id&&ITEMS[id];
+    const name=k==='tool'?'Zapper':c?itemName(c):'Empty',meta=k==='tool'?'built in · 1 power':d?`${d.power} power${c&&c.probation?' · probation':''}${c&&c.cursed?' · cursed':''}`:(dr.core.some(x=>ITEMS[x.id].slot===k)?'tap to fit a part':'no kept parts yet');
+    return`<button type="button" class="fitSlot${id?'':' empty'}${k==='weapon'?' wpn':''}" style="grid-area:${k}" data-slot="${k}" aria-pressed="${fitSel===k}"${k==='tool'?' disabled':''}><small>${label.toUpperCase()}</small><b>${esc(name)}</b><i>${meta}</i></button>`};
+  $('#fitGrid').innerHTML=`<div class="fitDrone">${fitSvg(fit)}</div>`+FIT_SLOTS.map(slotBtn).join('');
+  const pk=$('#fitPick');if(!fitSel){pk.innerHTML='';return}
+  const label=FIT_SLOTS.find(x=>x[0]===fitSel)[1],cur=fit[fitSel],opts=dr.core.filter(c=>ITEMS[c.id].slot===fitSel);
+  const free=dr.stats.power-pw+(cur?ITEMS[cur].power:0);
+  pk.innerHTML=`<h3>${label} slot</h3><div class="shelf">${opts.map(c=>{const d=ITEMS[c.id],isCur=c.id===cur,can=d.power<=free;
+    return`<div class="s"><span><b>${esc(itemName(c))}</b>${c.probation?' <span class="chip warn">probation</span>':''}${c.cursed?' <span class="chip warn">cursed</span>':''}<small>${esc(d.desc)} ${d.power} power${can||isCur?'':' · not enough power'}</small></span>
+    ${isCur?'<small>fitted</small>':`<button type="button" class="fitOpt" data-pick="${c.id}" ${can?'':'disabled'}>Fit</button>`}</div>`}).join('')||'<p class="note">Nothing he let you keep goes in this slot yet.</p>'}
+    ${cur?'<div class="row" style="margin-top:10px"><button type="button" data-pick="">Leave empty</button></div>':''}</div>`}
+function setShopTab(name){shopTab=name;
   document.querySelectorAll('#sTabs .tab').forEach(t=>{const on=t.dataset.tab===name;t.classList.toggle('on',on);t.setAttribute('aria-selected',on?'true':'false')});
   document.querySelectorAll('#shop .tabpane').forEach(p=>p.classList.toggle('on',p.id==='pane-'+name));
 }
@@ -2175,6 +2249,8 @@ $('#shop').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
   if(b.dataset.plead){const s=S.drone.shame[+b.dataset.plead];if(Math.random()<.15+S.rel.trust/200){S.drone.shame.splice(+b.dataset.plead,1);S.drone.core.push({id:s.id,level:s.level,probation:true,cursed:true});aud.stinger('probation');save();showShop('"Fine. FINE. It comes back. On probation."')}else{s.pleaded=true;rel(0,-3,4);aud.stinger('reject');save();showShop('"No."')}}
   if(b.id==='bFuse'){const fu=FUSIONS.find(f=>S.drone.core.some(c=>c.id===f.a)&&S.drone.core.some(c=>c.id===f.b));S.drone.core=S.drone.core.filter(c=>c.id!==fu.a&&c.id!==fu.b);S.drone.core.push({id:fu.out,level:0});aud.stinger('keep');save();showShop('"'+fu.line+'"')}
   if(b.id==='sPower'){S.drone.scrap-=15;S.drone.stats.power++;save();showShop('More power. More problems.')}
+  if(b.dataset.slot){fitSel=fitSel===b.dataset.slot?null:b.dataset.slot;aud.blip(620,.05);renderFit();return}
+  if(b.hasAttribute('data-pick')){const fit=claimFit(),id=b.dataset.pick||null;fit[fitSel]=id;aud.stinger(id?'keep':'probation');save();fitSel=null;renderFit();return}
   if(b.id==='sNext'){setBriefTab('orders');showBrief()}
 });
 function showEnd(){
@@ -2277,13 +2353,15 @@ $('#bLaunch').onclick=()=>{aud.init();startMission();if(!IS_TOUCH){try{const p=c
   zone.addEventListener('pointercancel',e=>{if(aimDown&&e.pointerId===aimDown.id)aimDown=null;if(e.pointerId===stickId)resetStick()});
   let yawId=null,lastX=0,tapD=null;
   canvas.addEventListener('pointerdown',e=>{if(MODE!=='play'||e.target.closest('#touchCtl'))return;
-    tapD={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),moved:false};
+    tapD={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),moved:false,yaw0:D.yaw};
     yawId=e.pointerId;lastX=e.clientX;try{canvas.setPointerCapture(e.pointerId)}catch(err){}}, {passive:true});
   canvas.addEventListener('pointermove',e=>{
     if(tapD&&tapD.id===e.pointerId&&Math.hypot(e.clientX-tapD.x,e.clientY-tapD.y)>10)tapD.moved=true;
     if(e.pointerId!==yawId)return;const dx=e.clientX-lastX;lastX=e.clientX;T.yaw=clamp(dx*.08,-1.5,1.5)},{passive:true});
   const clearYaw=e=>{
-    if(tapD&&tapD.id===e.pointerId){const d=tapD;tapD=null;if(e.type==='pointerup'&&AIM.on&&!d.moved&&performance.now()-d.t<600)tapAimAt(e.clientX,e.clientY)}
+    if(tapD&&tapD.id===e.pointerId){const d=tapD;tapD=null;if(e.type==='pointerup'&&AIM.on&&!d.moved&&performance.now()-d.t<600)tapAimAt(e.clientX,e.clientY);
+      // quick sideways flick = snap turn the same way a drag turns
+      if(e.type==='pointerup'&&!AIM.on){const fdx=e.clientX-d.x,fdy=e.clientY-d.y;if(performance.now()-d.t<=FLICK.ms&&Math.abs(fdx)>=flickPx()&&Math.abs(fdx)>=FLICK.ratio*Math.abs(fdy))startSnap(Math.sign(fdx),d.yaw0)}}
     if(e.pointerId===yawId){yawId=null;T.yaw=0}};
   canvas.addEventListener('pointerup',clearYaw);canvas.addEventListener('pointercancel',clearYaw);
   setInterval(()=>{if(yawId==null)T.yaw*=.7},50);
@@ -2322,7 +2400,7 @@ function initSetup(){
   $('#fPersona').innerHTML=Object.entries(PERSONAS).map(([k,p])=>`<option value="${k}">${esc(p.label)}</option>`).join('');
   swatches('#swSuit',SUITS,'suit');swatches('#swVisor',VISORS,'visor');swatches('#swDrone',DRONECOL,'dcol');
   const sv=load();if(sv&&sv.missionIndex<MISSIONS.length){$('#bCont').hidden=false;$('#contNote').textContent=`${sv.drone.name} and ${sv.hero.callsign}, next up: ${MISSIONS[sv.missionIndex].title}`}else{$('#bCont').hidden=true;$('#contNote').textContent=''}
-  const ln=$('#launchNote');if(ln)ln.textContent=IS_TOUCH?'Right thumb: floating stick (release to ANALYZE). Tap the turn button to switch DRIFT / STRAFE / STEER. II pauses.':'T to ANALYZE. Queue far targets. Commit for a flight plan trail; auto-grab/hack/hand-off in range.';
+  const ln=$('#launchNote');if(ln)ln.textContent=IS_TOUCH?'Right thumb: floating stick (release to ANALYZE). Tap the turn button to switch DRIFT / STRAFE / STEER. Drag the view to turn, or flick it sideways to snap 90°. II pauses.':'T to ANALYZE. Queue far targets. Commit for a flight plan trail; auto-grab/hack/hand-off in range.';
   previewLooks();
 }
 $('#bStart').onclick=()=>{aud.init();newCampaign({name:$('#fName').value.trim()||'Marek Vos',callsign:$('#fCall').value.trim()||'Anvil',persona:$('#fPersona').value,suit:SEL.suit,visor:SEL.visor,drone:$('#fDrone').value.trim()||'Unit 7',dcol:SEL.dcol});showBrief()};
@@ -2345,7 +2423,7 @@ function frame(now){
     M.heat=Math.max(0,M.heat-dt*(has('coolant')?36:18));if(M.overheat&&M.heat<35)M.overheat=false;
     const cur=M.loadout.find(x=>x.eq&&x.cursed);if(cur&&Math.random()<dt*.05){M.heat+=25;toast('Cursed part: heat spike')}
     if(!AIM.on&&(firing||mouseFire))fire(dt);else if(M.flaming&&!AIM.on){M.flaming=false;aud.flame(false)}
-    updateDrone(dt);updateHero(dt);updateEnemies(dt);updateGrenades(dt);updatePickups(dt);updateCameras(dt);updateDoors(dt);
+    updateDrone(dt);updateSnap(rawDt);updateHero(dt);updateEnemies(dt);updateGrenades(dt);updatePickups(dt);updateCameras(dt);updateDoors(dt);
     updateSignal(dt);updateCommands(dt);updateInterface(dt);updateAim(rawDt);
     if(has('scanner')){M.scanCd-=dt;if(M.scanCd<=0){M.scanCd=rand(50,80);if(!SUBQ.length)say('scanner_judging')}}
     updateFx(dt);updateCamera(dt);updateSubs(dt);updateHud(dt);
