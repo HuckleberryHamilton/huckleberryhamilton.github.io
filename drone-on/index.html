@@ -1,0 +1,2356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<title>DRONE ON</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: dry, buzzing, a helper OS that is slightly too pleased with itself.
+   IDEA: the HUD of a cheap support quadcopter. A ticker, a leash ring and a hero who rules on your parts.
+   PICTURE: the live 3D compound, with the drone as the camera that wandered off.
+   COLOUR and TYPE: night slate field, safety orange for orders, signal cyan for the drone, alarm red. Chakra Petch for the HUD, Inter for speech.
+   LAYOUT: full-bleed canvas, HUD hugging the corners, rulings on stamped cards. */
+:root{color-scheme:dark;--bg:#10151c;--panel:rgba(12,17,24,.78);--line:rgba(255,255,255,.1);--ink:#e9ece6;--dim:#9aa3a8;--or:#ff8a1f;--cy:#5fe1d9;--red:#ff5a4e;--ok:#9be36b;--hud:"Chakra Petch",system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow:hidden}
+button{font:600 15px var(--hud);color:var(--ink);background:#222b35;border:1px solid var(--line);border-radius:6px;padding:10px 16px;min-height:44px;cursor:pointer}
+button:hover{background:#2c3743}button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--cy);outline-offset:2px}
+button.go{background:var(--or);color:#1a1006;border-color:transparent}button.go:hover{background:#ffa04a}
+button:disabled{opacity:.45;cursor:default}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;transition:filter 2.2s ease;touch-action:none}
+#static{position:fixed;inset:0;width:100%;height:100%;image-rendering:pixelated;pointer-events:none;opacity:0;mix-blend-mode:screen}
+/* subtle vignette + film look */
+body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:5;
+  background:radial-gradient(ellipse 75% 70% at 50% 45%,transparent 40%,rgba(0,0,0,.38) 100%);
+  mix-blend-mode:multiply}
+body.serious #gl{filter:saturate(.18) contrast(1.12) brightness(.78) sepia(.12)}
+body.serious::after{background:radial-gradient(ellipse 80% 75% at 50% 45%,transparent 30%,rgba(0,0,0,.55) 100%)}
+#hud{position:fixed;inset:0;pointer-events:none;font-family:var(--hud);z-index:10}
+#hud[hidden]{display:none}
+.pn{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:10px 12px;backdrop-filter:blur(8px);box-shadow:0 4px 20px rgba(0,0,0,.35)}
+#ticker{position:absolute;left:0;right:0;top:0;height:44px;background:rgba(6,9,14,.9);border-bottom:2px solid var(--or);overflow:hidden;display:flex;align-items:center;backdrop-filter:blur(6px);box-shadow:0 2px 16px rgba(0,0,0,.4)}
+#tickTag{flex:none;height:100%;display:grid;place-items:center;padding:0 14px;background:var(--or);color:#1a1006;font-weight:700;font-size:14px;z-index:1}
+#tickWin{flex:1;overflow:hidden;white-space:nowrap}
+#tickTrack{display:inline-block;white-space:nowrap;animation:tick 18s linear infinite;font-size:19px;font-weight:600;padding-left:30px}
+#tickTrack b{color:var(--or);font-weight:700}#tickTrack i{color:var(--cy);font-style:normal}#tickTrack u{color:#fff;text-decoration:none}
+@keyframes tick{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+body.serious #ticker{border-color:#ddd}body.serious #tickTag{background:#ddd}
+#confirm{position:absolute;top:52px;left:50%;transform:translateX(-50%);color:var(--or);font-size:15px;font-weight:700;display:none}
+#tl{position:absolute;left:12px;top:52px;width:156px;display:grid;gap:6px;transform:scale(.92);transform-origin:top left}
+#radar{width:136px;height:136px;display:block;margin:0 auto}
+.bar{height:7px;background:#1c242d;border-radius:4px;overflow:hidden}.bar>i{display:block;height:100%;width:50%;background:var(--cy);transition:width .15s}
+.lbl{display:flex;justify-content:space-between;font-size:12px;color:var(--dim);margin-bottom:2px}.lbl b{color:var(--ink);font-weight:600}
+#jam{display:none;background:var(--red);color:#1a0705;font-weight:700;text-align:center;border-radius:6px;padding:3px;font-size:12px;animation:blink .5s steps(2) infinite}
+@keyframes blink{50%{opacity:.55}}
+#tr{position:absolute;right:12px;top:52px;width:190px;display:grid;gap:6px;transform:scale(.92);transform-origin:top right}
+#loadout{display:grid;gap:3px;font-size:12px}
+.slot{display:grid;grid-template-columns:18px 1fr auto;gap:5px;align-items:center;padding:3px 5px;border-radius:5px;background:#18202a;color:var(--dim)}
+.slot.eq{background:#23323b;color:var(--ink);box-shadow:inset 3px 0 0 var(--cy)}.slot.wpn.eq{box-shadow:inset 3px 0 0 var(--or)}
+.slot kbd{font:700 11px var(--hud);background:#0e141a;border-radius:4px;text-align:center;padding:1px 0}.slot small{font-size:11px;color:var(--dim)}
+#bl{position:absolute;left:12px;bottom:12px;width:210px;transform:scale(.92);transform-origin:bottom left}
+#heroName{font-weight:700;font-size:15px;display:flex;justify-content:space-between;align-items:baseline}#heroName small{font-weight:500;font-size:12px;color:var(--dim)}
+#mood{display:flex;align-items:center;gap:6px;font-size:12px;margin-top:4px;color:var(--dim)}#mood i{width:9px;height:9px;border-radius:50%;background:var(--ok)}
+#sub{position:absolute;left:50%;bottom:24px;transform:translateX(-50%);max-width:min(560px,58vw);text-align:center;font:600 16px/1.35 Inter,sans-serif;background:rgba(8,11,16,.8);border-radius:8px;padding:8px 14px;display:none;text-wrap:balance}
+#sub b{display:block;font:700 12px var(--hud);color:var(--or);margin-bottom:2px}
+#sub.serious{background:rgba(0,0,0,.85);font-weight:400;letter-spacing:.01em}#sub.serious b{color:#ccc}
+#marker{position:absolute;transform:translate(-50%,-50%);display:none;text-align:center;color:var(--or);font-size:12px;font-weight:700;text-shadow:0 1px 3px #000}
+#marker i{display:block;width:16px;height:16px;margin:0 auto 2px;border:3px solid var(--or);transform:rotate(45deg)}
+#toast{position:absolute;left:50%;top:88px;transform:translateX(-50%);font-size:14px;font-weight:700;color:var(--cy);text-shadow:0 1px 4px #000;opacity:0;transition:opacity .3s}
+#carry{position:absolute;left:50%;top:56px;transform:translateX(-50%);font-size:13px;color:var(--cy);display:none;background:rgba(8,12,18,.75);padding:6px 12px;border-radius:8px;border:1px solid rgba(95,225,217,.25);text-align:center;max-width:min(320px,80vw)}
+#carry .dropHint{display:block;font-size:11px;color:var(--dim);margin-top:2px}
+#pip{position:absolute;right:14px;bottom:14px;width:220px;height:124px;border:2px solid var(--line);border-radius:6px;display:none}
+#pip span{position:absolute;left:6px;top:4px;font-size:11px;color:var(--or)}
+#hint{position:absolute;left:50%;bottom:6px;transform:translateX(-50%);font-size:11px;color:var(--dim)}
+#ctr{position:absolute;left:50%;top:50%;width:7px;height:7px;margin:-3.5px 0 0 -3.5px;border:2px solid rgba(255,255,255,.45);border-radius:50%}
+.pn{padding:8px 10px}
+/* --- mobile / portrait touch layer --- */
+#touchCtl{display:none;position:fixed;inset:0;pointer-events:none;z-index:20;font-family:var(--hud);touch-action:none}
+body.touch-on.playing #touchCtl{display:block}
+body.touch-on #hint{display:none}
+body.touch-on #pip{display:none!important}
+#stickZone{position:absolute;right:0;bottom:0;width:58%;height:46%;pointer-events:auto}
+#stickBase{position:absolute;right:28px;bottom:28px;width:110px;height:110px;border-radius:50%;border:2px solid rgba(255,255,255,.18);background:rgba(8,12,18,.35);opacity:.45;transition:opacity .15s}
+#stickBase.live{opacity:1}
+#stickKnob{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px 0 0 -24px;border-radius:50%;background:rgba(95,225,217,.55);border:2px solid rgba(255,255,255,.35);box-shadow:0 0 12px rgba(95,225,217,.25)}
+#actCluster{position:absolute;left:10px;bottom:16px;display:grid;grid-template-columns:auto auto;gap:10px;pointer-events:auto;align-items:end}
+.tbtn{width:64px;height:64px;border-radius:50%;border:2px solid var(--line);background:rgba(20,28,36,.82);color:var(--ink);font:700 13px var(--hud);display:grid;place-items:center;user-select:none;-webkit-user-select:none;pointer-events:auto}
+.tbtn:active,.tbtn.held{background:rgba(40,52,64,.95);transform:scale(.96)}
+.tbtn.fire{width:78px;height:78px;background:rgba(255,138,31,.22);border-color:var(--or);color:var(--or);font-size:15px}
+.tbtn.fire.aiming{background:rgba(255,138,31,.45);box-shadow:0 0 18px rgba(255,138,31,.4)}
+.tbtn.iface{width:70px;height:70px;border-color:var(--cy);color:var(--cy)}
+.tbtn.sm{width:48px;height:48px;font-size:18px}
+#tBoost{font-size:9px;letter-spacing:-.02em}
+#tTurn{position:absolute;right:10px;bottom:calc(46% - 58px);width:54px;height:54px;border-color:var(--cy);color:var(--cy);font-size:10px;line-height:1.15;text-align:center;letter-spacing:.02em}
+#tTurn small{display:block;font-size:8px;color:var(--dim)}
+#altCol{display:grid;gap:8px}
+#aimLayer{position:absolute;inset:0;pointer-events:none;display:none}
+#aimLayer.on{display:block}
+#aimBanner{position:absolute;left:50%;top:18%;transform:translateX(-50%);font:700 15px var(--hud);color:var(--or);background:rgba(8,11,16,.82);padding:8px 14px;border-radius:8px;border:1px solid var(--or);text-align:center;pointer-events:none}
+#aimTargets{position:absolute;inset:0;pointer-events:none}
+.aimTag{position:absolute;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;border:2px solid var(--or);background:rgba(10,14,20,.18);color:var(--or);font:700 16px var(--hud);display:grid;place-items:center;pointer-events:none;box-shadow:0 0 10px rgba(255,138,31,.35)}
+body:not(.touch-on) .aimTag{pointer-events:auto;width:36px;height:36px}
+.aimTag .ord{font:700 17px var(--hud);font-style:normal}
+.aimTag .cap{position:absolute;top:100%;left:50%;transform:translateX(-50%);margin-top:3px;font:700 10px var(--hud);letter-spacing:.05em;white-space:nowrap;color:inherit;text-shadow:0 1px 3px #000,0 0 6px #000}
+.aimTag.threat{border-color:var(--red);color:var(--red)}
+.aimTag.soft{border-color:var(--cy);color:var(--cy)}
+.aimTag.pickup{border-color:var(--ok);color:var(--ok)}
+.aimTag.hero{border-color:#fff;color:#fff}
+.aimTag.queued{box-shadow:0 0 14px rgba(255,138,31,.7);background:rgba(255,138,31,.25)}
+#analyzeBar{position:absolute;left:50%;top:12%;transform:translateX(-50%);width:min(220px,50vw);display:none;pointer-events:none}
+#analyzeBar.on{display:block}
+#analyzeBar .bar{height:6px;background:#1c242d;border-radius:4px;overflow:hidden}
+#analyzeBar .bar>i{display:block;height:100%;width:100%;background:var(--cy)}
+#queueStrip{position:absolute;left:50%;bottom:42%;transform:translateX(-50%);display:none;flex-wrap:wrap;justify-content:center;gap:6px;max-width:92vw;pointer-events:none;font:700 12px var(--hud);color:var(--or)}
+#queueStrip.on{display:flex}
+#queueStrip span{background:rgba(8,11,16,.88);border:1px solid var(--or);border-radius:8px;padding:8px 10px;min-height:36px;pointer-events:auto;touch-action:none;user-select:none;-webkit-user-select:none;cursor:pointer}
+#queueStrip span.armed{border-color:var(--cy);color:var(--cy)}
+#queueStrip span.drag{background:rgba(255,138,31,.35);transform:scale(1.08)}
+#queueStrip span em{font-style:normal;opacity:.6;margin-left:8px}
+#aimNums{position:absolute;left:50%;bottom:38%;transform:translateX(-50%);display:flex;gap:10px;pointer-events:auto}
+#aimNums button{width:48px;height:48px;border-radius:10px;border:2px solid var(--or);background:rgba(12,17,24,.88);color:var(--or);font:700 18px var(--hud)}
+#ifaceBar{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%);width:min(280px,70vw);display:none;pointer-events:none;text-align:center}
+#ifaceBar.on{display:block}
+#ifaceBar b{display:block;font:700 13px var(--hud);color:var(--cy);letter-spacing:.08em;margin-bottom:6px}
+#ifaceBar .bar{height:10px;background:#1c242d;border-radius:5px;overflow:hidden}
+#ifaceBar .bar>i{display:block;height:100%;width:0;background:var(--cy);transition:none}
+body.touch-on.aiming #gl{filter:saturate(.7) brightness(.92)}
+body.touch-on.serious.aiming #gl{filter:saturate(.12) contrast(1.05) brightness(.85)}
+@media (max-width:700px),(pointer:coarse){
+  #tl{left:6px;top:48px;width:112px;transform:scale(.78);transform-origin:top left}
+  #radar{width:100px;height:100px}
+  #tr{right:6px;top:48px;width:128px;transform:scale(.78);transform-origin:top right}
+  #bl{left:6px;bottom:calc(40% + 6px);width:128px;transform:scale(.82);transform-origin:bottom left}
+  #sub{max-width:90vw;bottom:auto;top:27%;font-size:14px;padding:7px 10px}
+  #confirm{font-size:12px;top:46px}
+  #queueStrip{left:150px;right:8px;bottom:calc(46% + 6px);transform:none;justify-content:flex-end;max-width:none}
+  #carry{top:48px;font-size:12px;padding:5px 10px}
+  #ticker{height:38px}#tickTag{font-size:12px;padding:0 10px}#tickTrack{font-size:15px}
+  .screen{padding:12px 12px 28px}
+  h1{font-size:clamp(36px,12vw,64px)}
+  h2{font-size:clamp(22px,6vw,32px)}
+  .cols{grid-template-columns:1fr}
+  .card{padding:14px}
+  .tabs{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  .tabs::-webkit-scrollbar{display:none}
+}
+</style>
+<canvas id="gl"></canvas>
+<canvas id="static" width="160" height="90"></canvas>
+<div id="hud" hidden>
+  <div id="ticker"><div id="tickTag">ORDERS</div><div id="tickWin"><div id="tickTrack"></div></div></div>
+  <div id="confirm">Confirm order (Y)</div>
+  <div id="ctr"></div>
+  <div id="aimLayer"><div id="aimBanner">ANALYZE · tap to queue · grab stick to commit</div><div id="analyzeBar"><div class="bar"><i id="analyzeFill"></i></div></div><div id="aimTargets"></div><div id="queueStrip"></div><div id="aimNums"></div></div>
+  <div id="ifaceBar"><b>[[ INTERFACING... ]]</b><div class="bar"><i id="ifaceFill"></i></div></div>
+  <div id="tl">
+    <div class="pn"><canvas id="radar" width="320" height="320"></canvas>
+      <div class="lbl" style="margin-top:6px"><span>Signal</span><b id="sigTxt">100%</b></div><div class="bar"><i id="sigBar"></i></div>
+      <div class="lbl" style="margin-top:6px"><span>Range</span><b id="rangeTxt"></b></div>
+    </div>
+    <div id="jam">JAMMER: back off</div>
+    <div class="pn"><div class="lbl"><span>Drone</span><b id="dHpTxt"></b></div><div class="bar"><i id="dHp" style="background:var(--cy)"></i></div>
+      <div class="lbl" style="margin-top:6px"><span>Boost</span></div><div class="bar"><i id="boost" style="background:#c8d3d8"></i></div></div>
+  </div>
+  <div id="tr">
+    <div class="pn"><div class="lbl"><span>Mission</span><b id="timer">0:00</b></div><div class="lbl"><span>Scrap</span><b id="scrap">0</b></div><div class="lbl"><span>Trust</span><b id="trust">0</b></div></div>
+    <div class="pn"><div class="lbl"><span>Loadout</span><b id="pwr">0/5 power</b></div><div id="loadout"></div>
+      <div class="lbl" style="margin-top:8px"><span>Heat</span><b id="heatTxt"></b></div><div class="bar"><i id="heat" style="background:var(--or)"></i></div></div>
+  </div>
+  <div id="bl" class="pn"><div id="heroName"><span id="hName">ANVIL</span><small id="hState">moving</small></div>
+    <div class="bar" style="margin-top:6px;height:10px"><i id="hHp" style="background:var(--ok)"></i></div>
+    <div id="mood"><i id="moodDot"></i><span id="moodTxt">Fine</span></div></div>
+  <div id="marker"><i></i><span></span></div>
+  <div id="carry"></div>
+  <div id="toast"></div>
+  <div id="sub"><b id="subName"></b><span id="subText"></span></div>
+  <div id="pip"><span>HERO CAM</span></div>
+  <div id="hint">Click the view to steer with the mouse · Esc pauses · V hero cam</div>
+</div>
+<div id="touchCtl">
+  <div id="stickZone"><div id="stickBase"><div id="stickKnob"></div></div></div>
+  <div class="tbtn mode" id="tTurn"></div>
+  <div id="actCluster">
+    <div id="altCol">
+      <div class="tbtn sm" id="tUp" data-k="Space">▲</div>
+      <div class="tbtn sm" id="tDn" data-k="KeyC">▼</div>
+      <div class="tbtn sm" id="tBoost" data-k="ShiftLeft">BOOST</div>
+      <div class="tbtn sm" id="tPause" style="font-size:15px">II</div>
+    </div>
+    <div style="display:grid;gap:10px;justify-items:center">
+      <div class="tbtn iface" id="tIface">IFACE</div>
+      <div class="tbtn fire" id="tFire">THINK</div>
+      <div style="display:flex;gap:8px">
+        <div class="tbtn sm" id="tY" data-k="KeyY" style="font-size:14px">Y</div>
+        <div class="tbtn sm" id="tDrop" style="font-size:11px;border-color:var(--or);color:var(--or)">DROP</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<style>
+.screen{position:fixed;inset:0;z-index:30;display:none;overflow:auto;background:linear-gradient(90deg,rgba(10,13,18,.94) 0,rgba(10,13,18,.82) 52%,rgba(10,13,18,.35));padding:clamp(20px,4vw,56px)}
+.screen.on{display:block}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font:700 clamp(52px,9vw,104px)/.95 var(--hud);margin:0;letter-spacing:-.01em}
+h1 span{color:var(--or)}
+h2{font:700 clamp(28px,4vw,44px)/1.05 var(--hud);margin:0 0 6px;text-wrap:balance}
+h3{font:700 17px var(--hud);margin:0 0 10px;color:var(--cy)}
+.lede{font-size:18px;color:var(--dim);max-width:60ch;margin:12px 0 26px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}
+label.f{display:block;font-size:14px;color:var(--dim);margin:0 0 12px}
+label.f input,label.f select{display:block;width:100%;margin-top:4px;font:16px Inter,sans-serif;color:var(--ink);background:#0d1218;border:1px solid var(--line);border-radius:6px;padding:9px 10px;min-height:44px}
+.sw{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.sw button{width:38px;height:38px;min-height:0;padding:0;border-radius:50%;border:3px solid transparent}
+.sw button[aria-pressed=true]{border-color:#fff}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:20px}
+.keys{display:grid;grid-template-columns:auto 1fr;gap:4px 12px;font-size:14px;color:var(--dim)}.keys b{font:700 13px var(--hud);color:var(--ink);white-space:nowrap}
+.say{border-left:3px solid var(--or);padding:4px 0 4px 12px;margin:0 0 10px;font-size:17px}
+.say b{display:block;font:700 12px var(--hud);color:var(--or)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin:14px 0}
+.chip{font:600 13px var(--hud);background:#1b232c;border:1px solid var(--line);border-radius:20px;padding:5px 12px}
+.chip.warn{border-color:var(--red);color:var(--red)}.chip.good{border-color:var(--ok);color:var(--ok)}
+.items{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
+.item{position:relative;background:#141b23;border:1px solid var(--line);border-radius:10px;padding:16px;min-height:190px;overflow:hidden}
+.item h4{font:700 18px var(--hud);margin:0}.item .meta{font-size:13px;color:var(--dim);margin:2px 0 10px}
+.item p{margin:0;font-size:15px;opacity:0;transition:opacity .4s}.item.done p{opacity:1}
+.stamp{position:absolute;right:12px;top:14px;font:700 20px var(--hud);padding:2px 10px;border:3px solid;border-radius:6px;transform:rotate(-12deg) scale(2.2);opacity:0;transition:transform .25s cubic-bezier(.3,1.6,.5,1),opacity .15s}
+.item.done .stamp{opacity:1;transform:rotate(-12deg) scale(1)}
+.stamp.keep{color:var(--ok)}.stamp.reject{color:var(--red)}.stamp.probation{color:var(--or)}
+.portrait{width:92px;height:92px;border-radius:50% 50% 42% 42%;position:relative;flex:none;box-shadow:inset 0 -12px 0 rgba(0,0,0,.25)}
+.portrait::after{content:"";position:absolute;left:16%;right:16%;top:40%;height:20%;border-radius:6px;background:var(--visor,#5fe1d9);box-shadow:0 0 14px var(--visor,#5fe1d9)}
+.hero-head{display:flex;gap:18px;align-items:center;margin-bottom:16px}
+table{width:100%;border-collapse:collapse;font-size:15px}td{padding:6px 4px;border-bottom:1px solid var(--line)}td.n{text-align:right;white-space:nowrap}
+.shelf{display:grid;gap:8px}.shelf .s{display:flex;justify-content:space-between;gap:10px;align-items:center;background:#141b23;border-radius:8px;padding:10px 12px;border-bottom:4px solid #3a2b22}
+.s small{display:block;color:var(--dim);font-size:13px}
+.note{font-size:13px;color:var(--dim)}
+.err{color:var(--red)}
+.tabs{display:flex;gap:6px;margin:10px 0 14px;flex-wrap:nowrap}
+.tab{font:600 13px var(--hud);background:#1b232c;border:1px solid var(--line);border-radius:20px;padding:8px 14px;color:var(--dim);cursor:pointer;white-space:nowrap;min-height:40px}
+.tab[aria-selected=true],.tab.on{background:var(--or);color:#1a1006;border-color:transparent}
+.tabpane{display:none}.tabpane.on{display:block}
+.shopHead{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px;margin-bottom:4px}
+.shopHead h2{margin:0}
+.shopSticky{position:sticky;bottom:0;background:linear-gradient(transparent,rgba(10,13,18,.95) 30%);padding:14px 0 8px;margin-top:12px;z-index:2}
+.briefGrid{display:grid;grid-template-columns:1.4fr 1fr;gap:14px}
+@media(max-width:720px){.briefGrid{grid-template-columns:1fr}}
+.shelf .s{gap:8px}
+.s .actions{display:flex;gap:6px;flex-shrink:0}
+@media(max-width:600px){h1{font-size:52px}.screen{background:rgba(10,13,18,.94)}.tab{padding:7px 12px;font-size:12px}}
+</style>
+
+<section class="screen on" id="setup"><div class="wrap">
+  <h1>DRONE <span>ON</span></h1>
+  <p class="lede">You are not the hero. You are the hero's drone. He shoots, he walks and he makes his own choices. You fly, fetch, hack and draw fire. After each mission, he decides what you get to keep.</p>
+  <div class="cols">
+    <div class="card"><h3>The hero</h3>
+      <label class="f">Name<input id="fName" value="Marek Vos" maxlength="24"></label>
+      <label class="f">Callsign<input id="fCall" value="Anvil" maxlength="14"></label>
+      <label class="f">Personality<select id="fPersona"></select></label>
+      <div class="f note">Suit</div><div class="sw" id="swSuit"></div>
+      <div class="f note" style="margin-top:10px">Visor</div><div class="sw" id="swVisor"></div>
+    </div>
+    <div class="card"><h3>You, the drone</h3>
+      <label class="f">Drone name (he will nickname you anyway)<input id="fDrone" value="Unit 7" maxlength="16"></label>
+      <div class="f note">Frame colour</div><div class="sw" id="swDrone"></div>
+      <h3 style="margin-top:22px">Controls</h3>
+      <div class="keys" id="keys1"></div>
+    </div>
+  </div>
+  <div class="row"><button class="go" id="bStart">New campaign</button><button id="bCont" hidden>Continue</button><span class="note" id="contNote"></span></div>
+  <p class="note" id="touchNote" hidden>This prototype needs a keyboard and mouse.</p>
+  <p class="note err" id="libErr" hidden>The 3D library didn't load. Check your connection and reload the page.</p>
+</div></section>
+
+<section class="screen" id="brief"><div class="wrap">
+  <div class="shopHead">
+    <div><p class="note" id="bSub" style="margin:0"></p><h2 id="bTitle"></h2></div>
+  </div>
+  <div class="chips" id="bChips"></div>
+  <div class="tabs" id="bTabs" role="tablist">
+    <button type="button" class="tab on" data-tab="orders" aria-selected="true">Orders</button>
+    <button type="button" class="tab" data-tab="controls" aria-selected="false">Controls</button>
+  </div>
+  <div class="tabpane on" id="bpane-orders"><div class="card" id="bLines"></div></div>
+  <div class="tabpane" id="bpane-controls"><div class="card"><h3>Controls</h3><div class="keys" id="keys2"></div></div></div>
+  <div class="shopSticky">
+    <div class="row" style="margin:0"><button class="go" id="bLaunch">Launch</button><span class="note" id="launchNote">The mouse is captured when you click the view.</span></div>
+  </div>
+</div></section>
+
+<section class="screen" id="pause"><div class="wrap" style="max-width:640px">
+  <h2>Paused</h2><p class="lede">He's waiting. Impatiently.</p>
+  <div class="keys" id="keys3"></div>
+  <div class="row"><button class="go" id="bResume">Resume</button><button id="bPip">Toggle hero cam</button><button id="bMute">Mute sound</button><button id="bAbort">Abort mission</button></div>
+</div></section>
+
+<section class="screen" id="debrief"><div class="wrap">
+  <p class="note" id="dSub"></p><h2 id="dTitle">Debrief</h2>
+  <div class="cols" style="grid-template-columns:minmax(0,1fr) minmax(0,2fr)">
+    <div class="card"><div class="hero-head"><div class="portrait" id="dPort"></div><div><b id="dHero"></b><div class="say" id="dVerdict" style="margin:6px 0 0;border:0;padding:0"></div></div></div>
+      <h3>Ledger</h3><table id="dLedger"></table><h3 style="margin-top:16px">Mission stats</h3><table id="dStats"></table></div>
+    <div class="card"><h3>He reviews your loadout</h3><div class="items" id="dItems"></div><div id="dGift"></div>
+      <div class="row"><button id="dSkip">Show all rulings</button><button class="go" id="dNext" disabled>To the workshop</button></div></div>
+  </div>
+</div></section>
+
+<section class="screen" id="shop"><div class="wrap">
+  <div class="shopHead">
+    <div><p class="note" style="margin:0">Between missions</p><h2>Workshop</h2></div>
+    <div class="chips" id="sChips" style="margin:0"></div>
+  </div>
+  <div class="tabs" id="sTabs" role="tablist">
+    <button type="button" class="tab on" data-tab="core" aria-selected="true">Core frame</button>
+    <button type="button" class="tab" data-tab="shame" aria-selected="false">Wall of Shame</button>
+    <button type="button" class="tab" data-tab="growth" aria-selected="false">Self-teaching</button>
+  </div>
+  <div class="tabpane on" id="pane-core">
+    <div class="card"><h3>What he let you keep</h3><div class="shelf" id="sCore"></div><div id="sFuse"></div></div>
+  </div>
+  <div class="tabpane" id="pane-shame">
+    <div class="card"><h3>Rejected parts</h3><div class="shelf" id="sShame"></div><p class="note" id="sShameNote"></p></div>
+  </div>
+  <div class="tabpane" id="pane-growth">
+    <div class="card"><h3>You learn by doing</h3><table id="sGrowth"></table><div class="row" style="margin-top:12px"><button id="sPower">Add power cell</button></div></div>
+  </div>
+  <div class="shopSticky">
+    <div class="row" style="margin:0"><button class="go" id="sNext">Next mission</button><span class="note" id="sSay"></span></div>
+  </div>
+</div></section>
+
+<section class="screen" id="end"><div class="wrap" style="max-width:820px">
+  <p class="note">Campaign complete</p><h2 id="eTitle"></h2><div id="eBody"></div>
+  <div class="row"><button class="go" id="eNew">New campaign</button></div>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+{
+/* =========================================================
+   DRONE ON - vertical slice. Sections:
+   1 utils · 2 DATA (personas, items, lines, missions) · 3 dialogue
+   4 three.js world · 5 campaign state · 6 mission runtime
+   7 drone · 8 hero · 9 enemies/props/fx · 10 commands · 11 signal
+   12 HUD · 13 debrief/workshop/end · 14 audio · 15 input/loop
+   STUBS are marked "STUB:" for things too big for this pass.
+   ========================================================= */
+const $=s=>document.querySelector(s);
+const rand=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), pick=a=>a[Math.floor(Math.random()*a.length)];
+const lerp=(a,b,t)=>a+(b-a)*t, smooth=(e0,e1,x)=>{const t=clamp((x-e0)/(e1-e0),0,1);return t*t*(3-2*t)};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const IS_TOUCH=matchMedia('(pointer:coarse)').matches||('ontouchstart' in window);
+const KEYS=IS_TOUCH
+  ?[['Stick (right thumb)','fly — release to ANALYZE'],['Turn button','cycle DRIFT / STRAFE / STEER'],['II','pause'],['▲ / ▼','up / down'],['BOOST','dash'],['THINK','ANALYZE — mark a plan'],['tap objects','circle things to mark · tap a chip to pop it, drag to reorder · drag stick to commit'],['IFACE','hold to hack / pick up / hand over'],['DROP','drop cargo (may break)'],['Y','confirm order']]
+  :[['WASD','fly'],['Space / C','up / down'],['Mouse or Q / E','turn'],['Shift','boost'],['T or release move','ANALYZE (mark plan)'],['Click tags / 1-5','mark targets out to 40m'],['Click or G','hold-fire (real-time)'],['F','interact: hold to hack / pick up, tap to hand over'],['X','drop cargo'],['1 to 7','equip parts'],['Y','confirm order'],['V','hero cam'],['Esc','pause']];
+for(const id of ['#keys1','#keys2','#keys3'])$(id).innerHTML=KEYS.map(([k,v])=>`<b>${k}</b><span>${v}</span>`).join('');
+if(typeof THREE==='undefined'){$('#libErr').hidden=false;$('#bStart').disabled=true;throw new Error('three.js missing')}
+if(IS_TOUCH){document.body.classList.add('touch-on');$('#touchNote').hidden=true}else if(matchMedia('(pointer:coarse)').matches)$('#touchNote').hidden=false;
+
+/* ---------------- 2. DATA ---------------- */
+const PERSONAS={
+  sarcastic_vet:{label:'Sarcastic veteran (default)',likes:['sensor','servo'],dislikes:['petty','loud']},
+  stoic:{label:'Stoic / deadpan',likes:['shield','sensor'],dislikes:['flame']},
+  chipper:{label:'Chipper',likes:['explosive','flame','servo'],dislikes:['coolant']},
+  rookie:{label:'Anxious rookie',likes:['shield'],dislikes:['explosive']},
+  pyro:{label:'Pyromaniac',likes:['flame','explosive'],dislikes:['coolant']}
+};
+const SUITS=[0x4d6b52,0x6b5a46,0x3f5470,0x7a3f3f,0x555a60], VISORS=[0x5fe1d9,0xffb347,0xff5a7a,0xb7ff6a], DRONECOL=[0xe8e4da,0xff8a1f,0x3c4550,0xf2d23c,0x6fc3ff];
+const hex=n=>'#'+n.toString(16).padStart(6,'0');
+
+const ITEMS={
+  zapper:{name:'Zapper',slot:'tool',tags:['servo'],power:1,heat:8,builtin:true,fire:'zap',desc:'Stock shock prong.'},
+  flamethrower:{name:'Flamethrower',slot:'weapon',tags:['flame','loud'],power:3,heat:32,fire:'flame',levels:['Flamethrower','Torch','"Please Stop"'],desc:'Hold to burn. Ignites barrels.'},
+  grenade:{name:'Grenade launcher',slot:'weapon',tags:['explosive','loud'],power:3,heat:18,fire:'grenade',levels:['Grenade launcher','Boom tube','Boom tube (sincere)'],desc:'Lobbed, 5 m blast.'},
+  scanner:{name:'Loot scanner',slot:'sensor',tags:['sensor','petty'],power:1,heat:0,passive:true,desc:'Enemies on radar, scouting goes faster. Has opinions.'},
+  shield:{name:'Stolen shield',slot:'chassis',tags:['shield'],power:2,heat:0,passive:true,desc:'60% less damage. Not technically yours.'},
+  coolant:{name:'Coolant tank',slot:'power',tags:['coolant','servo'],power:-1,heat:0,passive:true,desc:'Vents heat twice as fast and frees a little power.'},
+  steamjet:{name:'Steam jet',slot:'weapon',tags:['flame','coolant'],power:3,heat:14,fire:'steam',levels:['Steam jet','Pressure washer','Geyser'],desc:'Fused. Shoves and scalds, never ignites.'},
+  rotors:{name:'Overclocked rotors',slot:'firmware',tags:['servo'],power:1,heat:0,passive:true,desc:'A gift. Faster boost.'}
+};
+const FUSIONS=[{a:'flamethrower',b:'coolant',out:'steamjet',line:'Flamethrower plus coolant. You made a kettle. A violent kettle.'}];
+const itemName=it=>{const d=ITEMS[it.id];return d.levels?d.levels[Math.min(it.level||0,d.levels.length-1)]:d.name};
+
+const ZONES={
+  yard:{name:'the yard',label:'YARD',x:-45,z:24,r:13},
+  hall:{name:'the hallway',label:'HALL',x:4,z:0,r:14},
+  roomA:{name:'Room A',label:'ROOM A',x:-35,z:-24,r:7.5},
+  roomB:{name:'Room B',label:'ROOM B',x:-5,z:-24,r:7.5},
+  server:{name:'the server room',label:'SERVER',x:25,z:-24,r:8},
+  motor:{name:'the motor pool',label:'MOTOR POOL',x:22,z:25,r:12},
+  shed:{name:'the generator shed',label:'GEN SHED',x:50,z:10,r:6},
+  exfil:{name:'exfil',label:'EXFIL',x:54,z:-30,r:5},
+  // drone-only architecture
+  annex:{name:'the sealed annex',label:'ANNEX',x:-55,z:-24,r:5.5},
+  ventAB:{name:'the vent run',label:'VENT',x:-20,z:-24,r:4},
+  roofS:{name:'the server roof',label:'ROOF',x:25,z:-24,r:7},
+  roofShed:{name:'the shed roof',label:'SHED ROOF',x:50,z:10,r:5},
+  hangar:{name:'the drone hangar',label:'HANGAR',x:48,z:32,r:7},
+  hangarRoof:{name:'the hangar roof',label:'HANGAR ROOF',x:48,z:32,r:6},
+  tower:{name:'the watch tower',label:'TOWER',x:-48,z:8,r:4}
+};
+const CMD_TEXT={ // [low trust, mid, high]
+  scout:['SCOUT {zone}: fly inside and hold until the scan finishes.','Check {zone}.','Handle it. (He keeps glancing at {zone}.)'],
+  hack:['HACK the terminal beside {zone}: hover close and hold F.','Get that door open.','Do your thing. (He is staring at a locked door.)'],
+  deliver:['DELIVER {item}: grab a crate, fly it to me, press F.','I need {item}.','Hint, hint. (He pats an empty pouch.)'],
+  distract:['DRAW FIRE in {zone}: stay near the hostiles for a few seconds.','Pull them off me.','Make some noise. (He nods toward {zone}.)'],
+  disable:['DISABLE the turret in {zone}: shoot it, or hold F on it.','Turret. Kill it.','That thing. (There is a turret in {zone}.)'],
+  retrieve:['RETRIEVE the data chip from {zone} and bring it to me.','Grab the chip in {zone}.','Get me the thing. (Something is blinking in {zone}.)'],
+  tag:['TAG every hostile in {zone}: fly within 10 m of each.','Mark targets in {zone}.','Who is out there? (He squints at {zone}.)'],
+  rescue:['I need you.','I need you.','I need you.'],
+  escort:['Stay with me.','Stay with me.','Stay with me.'],
+  // drone-only: hero cannot enter these spaces
+  vent:['VENT into {zone}: only you fit. Fly the duct and hold until the scan clears.','I cannot fit. Vent into {zone}.','You are the only one who fits. (He is staring at a grate.)'],
+  roof:['ROOF RUN: climb to {zone}, grab the chip, bring it down. I have no ladder.','Up to {zone}. I am stuck on the ground.','Get above them. (He points at the roof.)']
+};
+const CMD_TIME={scout:40,hack:45,deliver:55,distract:40,disable:45,retrieve:60,tag:45,rescue:42,escort:999,vent:50,roof:55};
+const NICK={blew_up_fuel_truck:'Kaboom',killed_the_lights:'Blackout',friendly_fire:'Sparky',crowded_hero:'Barnacle',lost_signal:'Static',alarm_triggered:'Siren',stole_kill:'Vulture',missed_command:'Maybe',ignored_command:'Maybe',got_hero_hit:'Oops'};
+const TAG_LABEL={friendly_fire:'Friendly fire',missed_command:'Missed order',ignored_command:'Ignored order',alarm_triggered:'Alarm triggered',lost_signal:'Lost signal',broke_objective_item:'Broke an objective',blew_up_fuel_truck:'Blew up the fuel truck',crowded_hero:'Crowded the hero',killed_the_lights:'Killed the lights',got_hero_hit:'Got the hero hit',ignored:'',stole_kill:'Stole a kill',clean_run:'Clean run',broke_cargo:'Broke cargo'};
+
+/* Dialogue bank. persona 'any' is the sarcastic-vet voice and the fallback for every pack. */
+const LINES=[];
+const L=(trig,texts,o={})=>LINES.push({trig,texts:[].concat(texts),p:o.p||'any',rep:o.rep??null,minT:o.minT??-1,maxT:o.maxT??101,tone:o.tone||'comic'});
+L('mission_start',['Alright, {drone}. Stay in range, stay out of my face.','Let\'s go. Try not to set anything on fire. That was a joke. Mostly.']);
+L('crowd',['Back off. You\'re in my personal space.','Little room, {drone}. Little room.'],{rep:0});
+L('crowd',['You\'re breaking up. That\'s the jammer, not me. Back. Off.','Again with the hugging.'],{rep:1});
+L('crowd',['I\'m going to start charging you rent, {nickname}.','There is a whole sky. Use some of it.'],{rep:2});
+L('signal_weak',['You\'re getting fuzzy, {drone}.','Range. Watch your range.']);
+L('signal_lost',['{drone}? ...Great. Talking to myself again.','Lost you. Come back where I can yell at you.']);
+L('cmd_ok',['Good. That\'s... actually good.','Huh. Thanks.'],{maxT:35});
+L('cmd_ok',['Nice work.','That\'ll do.','Clean.'],{minT:35,maxT:70});
+L('cmd_ok',['That\'s my drone.','Knew you would.','See, this is why I keep you.'],{minT:70});
+L('cmd_fail',['Never mind. I\'ll do it the loud way.','Forget it. I\'ve got it. Ow.']);
+L('cmd_ignored',['Was that a no? Did you just say no to me?','I\'ll take the silence as a no.']);
+L('breach',['Fine. Door\'s coming off the old-fashioned way.']);
+L('first_use_flamethrower',['I didn\'t even know you came with a flamethrower.']);
+L('first_use_grenade',['Where are you keeping those? Where are they coming from?']);
+L('first_use_steamjet',['Is that... steam? Are you a kettle now?']);
+L('first_use_zapper',['Did you just zap something? Cute.']);
+L('equip',['Did you do something with your servos?','You sound squeakier. Is that new?','Is that a {item} bolted to you? When did that happen?','You look heavier. In a good way. I think.']);
+L('equip_scanner',['Is that thing scanning me? Stop scanning me.']);
+L('equip_shield',['Is that an enemy shield? Did you mug someone?']);
+L('equip_coolant',['Why is there frost on you.']);
+L('equip_flamethrower',['Is that a pilot light? Why do you have a pilot light?']);
+L('friendly_fire',['Hey. HEY. I\'m on your team.','Watch it! That\'s me!'],{rep:0});
+L('friendly_fire',['That\'s twice. I\'m writing it down.'],{rep:1});
+L('friendly_fire',['I\'m not even mad. I\'m impressed.'],{rep:2});
+L('blew_up_fuel_truck',['That was the fuel truck. That was our ride home.'],{rep:0});
+L('blew_up_fuel_truck',['Again? It\'s a different truck. How?'],{rep:1});
+L('blew_up_fuel_truck',['At this point the trucks are scared of you.'],{rep:2});
+L('killed_the_lights',['And the lights are gone. Wonderful.'],{rep:0});
+L('killed_the_lights',['Again? I liked the lights.'],{rep:1});
+L('killed_the_lights',['You have a thing about generators. It\'s a whole thing with you.'],{rep:2});
+L('got_hero_hit',['That one hit me, {drone}.','I felt that. I want you to know I felt that.']);
+L('alarm_triggered',['Was that an alarm? Tell me that wasn\'t an alarm.','Great. Now they know we\'re here.']);
+L('stole_kill',['I had him. I had him.','You\'re stealing my kills now?']);
+L('broke_objective_item',['That was the thing we needed. You broke the thing we needed.']);
+L('lost_signal',['Where did you go? You don\'t get to just leave.']);
+L('crowded_hero',['You were sitting on my head for a while there. I noticed.'],{rep:0});
+L('crowded_hero',['Personal space. Second time. It\'s in the ledger now.'],{rep:1});
+L('crowded_hero',['You\'re basically a hat at this point.'],{rep:2});
+L('drone_down',['{drone}\'s down. Take your time, I\'ll just hold off the army.']);
+L('drone_up',['Welcome back. Missed you. Don\'t let it go to your head.']);
+L('hero_low_hp',['Could use a medkit here. Hint.','I\'m leaking. Medkit.']);
+L('heal_unasked',['Didn\'t even have to ask. Thanks.']);
+L('hero_kill',['Got one.','Down.','That one\'s mine, for the record.']);
+L('scanner_judging',['Your scanner just called my inventory "disappointing."','Tell the scanner to stop rating my socks.']);
+L('overheat',['You\'re smoking. Like, literally.']);
+L('dropped_cargo',['Oh sure. Just leave it on the ground. Great plan.','You dropped it. On purpose. I saw that.']);
+L('broke_cargo',['Oh sure, bolts. Just scatter that {item}. I probably didn\'t need it.','That {item} is now... several smaller {item}s. Nice.','You broke the {item}. Of course you did.']);
+L('dropped_useless',['Fine. We didn\'t need it anyway. Probably.']);
+L('nickname',['That\'s {count} times. I\'m calling you {nickname} now.']);
+L('redeemed',['Okay. That one\'s forgiven.']);
+L('learned',['Did you just... copy me? Is that a grenade? Where did you get a grenade?']);
+L('hero_down',['I\'m down. Tell the quartermaster it was the drone.']);
+L('alarm_spawn',['Company. Thanks to you.']);
+L('callback_killed_the_lights',['Last time you took out the generator and the lights. This time I\'d like the lights.']);
+L('callback_blew_up_fuel_truck',['Motor pool is on the route. Leave the truck alone.']);
+L('callback_friendly_fire',['Reminder: I\'m the one who isn\'t supposed to be on fire.']);
+L('callback_crowded_hero',['Personal space is bigger today. Use it.']);
+L('callback_missed_command',['Last time you dropped a job. You\'re getting the same kind of job.']);
+L('callback_ignored_command',['Last time you ignored me. That was a choice. Make a different one today.']);
+L('callback_lost_signal',['Stay in range today. I mean it.']);
+L('callback_alarm_triggered',['Cameras on the route. Don\'t wave at them.']);
+L('callback_got_hero_hit',['I still have a bruise from last time. It\'s shaped like you.']);
+L('callback_broke_objective_item',['The terminal you broke cost more than you did.']);
+L('callback_stole_kill',['Leave me some today, would you.']);
+L('clean_run',['You didn\'t break anything last time. What did you do?','Clean run. I\'m suspicious.']);
+L('grade_bad',['Leash is shorter today. And you confirm every order. Press Y. Every time.']);
+L('grade_clean',['Long leash today. Go freelance a little.']);
+L('gift',['Here. I was saving this. Don\'t make me regret it.']);
+L('serious_pinned',['{drone}. I\'m pinned. I need you.'],{tone:'serious'});
+L('serious_rescued',['...Hey, {nickname}.'],{tone:'serious'});
+L('serious_callback',['Don\'t tell anyone I said thanks.'],{tone:'serious'});
+L('serious_callback_blew_up_fuel_truck',['You can blow up every truck in the world. I don\'t care. You came back.'],{tone:'serious'});
+L('serious_callback_killed_the_lights',['Lights are out again. Didn\'t even notice. You were here.'],{tone:'serious'});
+L('serious_callback_crowded_hero',['You can sit on my head the whole way home. I mean it.'],{tone:'serious'});
+L('serious_callback_friendly_fire',['You set me on fire twice and I\'d still pick you.'],{tone:'serious'});
+L('serious_callback_lost_signal',['You came back. You always come back.'],{tone:'serious'});
+L('serious_escort',['Stay with me. Just... stay close. Not too close.'],{tone:'serious'});
+L('serious_lost_contact',['{drone}? Don\'t go anywhere. Stay where I can see you.'],{tone:'serious'});
+L('serious_exfil',['We\'re out. We\'re actually out. ...Good drone.'],{tone:'serious'});
+L('serious_downed',['It\'s fine, {nickname}. You did fine.'],{tone:'serious'});
+// persona packs (override "any" when present)
+// --- stoic (full pack) ---
+L('mission_start',['Proceed.','We move. Stay functional.'],{p:'stoic'});
+L('crowd',['Distance.','You are in the way.'],{p:'stoic',rep:0});
+L('crowd',['Distance. Again.'],{p:'stoic',rep:1});
+L('crowd',['I will not say it a fourth time.'],{p:'stoic',rep:2});
+L('signal_weak',['Signal degrading. Correct range.','You are drifting.'],{p:'stoic'});
+L('signal_lost',['{drone}. Respond.','Contact lost. Return.'],{p:'stoic'});
+L('cmd_ok',['Acceptable.','Adequate.'],{p:'stoic',maxT:35});
+L('cmd_ok',['Done.','Noted.'],{p:'stoic',minT:35,maxT:70});
+L('cmd_ok',['Good.','As expected.'],{p:'stoic',minT:70});
+L('cmd_fail',['I will handle it.','Irrelevant. Moving on.'],{p:'stoic'});
+L('cmd_ignored',['That was an order.','Silence is not consent.'],{p:'stoic'});
+L('breach',['Door. Conventional method.'],{p:'stoic'});
+L('first_use_flamethrower',['You have a flamethrower. I see.'],{p:'stoic'});
+L('first_use_grenade',['Explosives. Controlled use only.'],{p:'stoic'});
+L('first_use_steamjet',['Steam. Acceptable.'],{p:'stoic'});
+L('first_use_zapper',['Shock tool. Functional.'],{p:'stoic'});
+L('equip',['You have changed. Noted.','New configuration. Proceed.'],{p:'stoic'});
+L('equip_scanner',['Scanner online. Do not scan me.'],{p:'stoic'});
+L('equip_shield',['Shield acquired. Keep it between us and them.'],{p:'stoic'});
+L('equip_coolant',['Coolant. Heat management improved.'],{p:'stoic'});
+L('equip_flamethrower',['Flamethrower. Last resort.'],{p:'stoic'});
+L('friendly_fire',['I am on fire. Noted.'],{p:'stoic',rep:0});
+L('friendly_fire',['Twice. Correct your aim.'],{p:'stoic',rep:1});
+L('friendly_fire',['Three. We will discuss this later.'],{p:'stoic',rep:2});
+L('blew_up_fuel_truck',['That was the truck.'],{p:'stoic',rep:0});
+L('blew_up_fuel_truck',['Another truck. Pattern noted.'],{p:'stoic',rep:1});
+L('blew_up_fuel_truck',['The trucks are gone. We walk.'],{p:'stoic',rep:2});
+L('killed_the_lights',['Lights out. Adapt.'],{p:'stoic',rep:0});
+L('killed_the_lights',['Generator again. Expected.'],{p:'stoic',rep:1});
+L('killed_the_lights',['Darkness is familiar. Continue.'],{p:'stoic',rep:2});
+L('got_hero_hit',['Impact registered.','I felt that. Continue.'],{p:'stoic'});
+L('alarm_triggered',['Alarm. Contact incoming.'],{p:'stoic'});
+L('stole_kill',['That was mine. Secondary concern.'],{p:'stoic'});
+L('broke_objective_item',['Objective destroyed. Improvised path.'],{p:'stoic'});
+L('lost_signal',['Return to range. Immediately.'],{p:'stoic'});
+L('crowded_hero',['Personal space violated. Correct.'],{p:'stoic',rep:0});
+L('crowded_hero',['Second incident. Logged.'],{p:'stoic',rep:1});
+L('crowded_hero',['You are a hat. Stop.'],{p:'stoic',rep:2});
+L('drone_down',['{drone} offline. Holding.'],{p:'stoic'});
+L('drone_up',['Online. Resume.'],{p:'stoic'});
+L('hero_low_hp',['Medkit. Now.'],{p:'stoic'});
+L('heal_unasked',['Efficient.'],{p:'stoic'});
+L('hero_kill',['Down.','Eliminated.'],{p:'stoic'});
+L('scanner_judging',['Ignore the scanner.'],{p:'stoic'});
+L('overheat',['You are overheating. Vent.'],{p:'stoic'});
+L('dropped_cargo',['Cargo abandoned. Noted.'],{p:'stoic'});
+L('broke_cargo',['{item} destroyed. Inefficient.','The {item} is no longer useful.'],{p:'stoic'});
+L('dropped_useless',['Irrelevant cargo. Fine.'],{p:'stoic'});
+L('nickname',['{count} incidents. You are {nickname}.'],{p:'stoic'});
+L('redeemed',['Incident cleared.'],{p:'stoic'});
+L('learned',['You copied my method. Acceptable.'],{p:'stoic'});
+L('hero_down',['I am down. Extract if able.'],{p:'stoic'});
+L('alarm_spawn',['Reinforcements. Engage or avoid.'],{p:'stoic'});
+L('callback_killed_the_lights',['Leave the generator intact this time.'],{p:'stoic'});
+L('callback_blew_up_fuel_truck',['Motor pool is on the route. Do not touch the truck.'],{p:'stoic'});
+L('callback_friendly_fire',['I am not a target.'],{p:'stoic'});
+L('callback_crowded_hero',['Maintain distance today.'],{p:'stoic'});
+L('callback_missed_command',['Last time you failed a task. Do not repeat.'],{p:'stoic'});
+L('callback_ignored_command',['Last time you ignored an order. Do not.'],{p:'stoic'});
+L('callback_lost_signal',['Stay in range. Non-negotiable.'],{p:'stoic'});
+L('callback_alarm_triggered',['Cameras present. Avoid detection.'],{p:'stoic'});
+L('callback_got_hero_hit',['Keep ordnance away from me.'],{p:'stoic'});
+L('callback_broke_objective_item',['Do not break the terminal.'],{p:'stoic'});
+L('callback_stole_kill',['Leave some targets for me.'],{p:'stoic'});
+L('clean_run',['No incidents. Unusual. Acceptable.'],{p:'stoic'});
+L('grade_bad',['Leash shortened. Confirm every order.'],{p:'stoic'});
+L('grade_clean',['Leash extended. Operate freely within parameters.'],{p:'stoic'});
+L('gift',['Take this. Use it correctly.'],{p:'stoic'});
+L('serious_pinned',['{drone}. Pinned. Assist.'],{p:'stoic',tone:'serious'});
+L('serious_rescued',['...{nickname}.'],{p:'stoic',tone:'serious'});
+L('serious_callback',['Do not report this conversation.'],{p:'stoic',tone:'serious'});
+L('serious_callback_blew_up_fuel_truck',['You destroyed the trucks. You still came back.'],{p:'stoic',tone:'serious'});
+L('serious_callback_killed_the_lights',['Lights are gone. Irrelevant. You are here.'],{p:'stoic',tone:'serious'});
+L('serious_callback_crowded_hero',['Stay close if you must. Just this once.'],{p:'stoic',tone:'serious'});
+L('serious_callback_friendly_fire',['You hit me. I still need you.'],{p:'stoic',tone:'serious'});
+L('serious_callback_lost_signal',['You returned. That is sufficient.'],{p:'stoic',tone:'serious'});
+L('serious_escort',['Stay with me. Not on me. With me.'],{p:'stoic',tone:'serious'});
+L('serious_lost_contact',['{drone}. Do not leave visual range.'],{p:'stoic',tone:'serious'});
+L('serious_exfil',['Extracted. ...Adequate work.'],{p:'stoic',tone:'serious'});
+L('serious_downed',['It is fine, {nickname}. You performed.'],{p:'stoic',tone:'serious'});
+
+L('mission_start','Okay buddy, big day, let\'s GO!',{p:'chipper'});L('crowd','Hey pal, love you, back up!',{p:'chipper'});L('cmd_ok',['Woo! Nailed it!','High five! You don\'t have hands! Still!'],{p:'chipper'});
+L('cmd_fail','That\'s okay! I\'ll just... get shot a bit!',{p:'chipper'});L('friendly_fire','Ow! Okay! Teamwork!',{p:'chipper',rep:0});L('first_use_flamethrower','FLAMETHROWER?! Best day!',{p:'chipper'});
+L('mission_start','Okay. Okay okay okay. We can do this. Right?',{p:'rookie'});L('crowd','Please, I can\'t see, you\'re in my face!',{p:'rookie'});L('cmd_ok','Oh thank god, okay, that worked!',{p:'rookie'});
+L('cmd_fail','Oh no. Okay. I\'ll go in. I\'m going in.',{p:'rookie'});L('blew_up_fuel_truck','WHY IS EVERYTHING EXPLODING',{p:'rookie',rep:0});L('first_use_grenade','Please be careful with those. Please please.',{p:'rookie'});
+// --- pyro (full pack) ---
+L('mission_start',['Let\'s light it up. Figuratively. Unless?','Fuel\'s good. Path is clear. Try not to be boring.'],{p:'pyro'});
+L('crowd',['You\'re blocking the view of the pretty lights. Back up.','Little room, {drone}. I like my personal fire-exclusion zone.'],{p:'pyro',rep:0});
+L('crowd',['Again? You\'re sitting in the heat shimmer. Move.'],{p:'pyro',rep:1});
+L('crowd',['I will start charging you for the oxygen you\'re stealing, {nickname}.'],{p:'pyro',rep:2});
+L('signal_weak',['You\'re getting fuzzy. Stay where the fire is interesting.','Range. Don\'t vanish on me mid-spark.'],{p:'pyro'});
+L('signal_lost',['{drone}? ...If you found a fire, bring me some.','Lost you. Come back. Preferably smoking.'],{p:'pyro'});
+L('cmd_ok',['Yes. That\'s the spirit.','Good. Hot work.'],{p:'pyro',maxT:35});
+L('cmd_ok',['Beautiful.','Knew you had it in you.'],{p:'pyro',minT:35,maxT:70});
+L('cmd_ok',['That\'s my drone.','See? Fire solves problems.'],{p:'pyro',minT:70});
+L('cmd_fail',['Fine. I\'ll do it the loud, bright way.','Forget it. I\'ve got matches.'],{p:'pyro'});
+L('cmd_ignored',['Was that a no? To me? On a fire day?','Silence. Rude. And cold.'],{p:'pyro'});
+L('breach',['Door\'s coming off. Expect sparks.'],{p:'pyro'});
+L('first_use_flamethrower',['Oh. Oh, that\'s beautiful.','You came with a pilot light. I love you a little more now.'],{p:'pyro'});
+L('first_use_grenade',['Where are you keeping those? Don\'t answer. Just keep throwing.'],{p:'pyro'});
+L('first_use_steamjet',['Steam? That\'s... almost fire. I\'ll allow it.'],{p:'pyro'});
+L('first_use_zapper',['Electricity. Acceptable cousin of fire.'],{p:'pyro'});
+L('equip',['You look warmer. I approve.','New parts. Do any of them burn?'],{p:'pyro'});
+L('equip_scanner',['Is that thing scanning for fuel sources? It better be.'],{p:'pyro'});
+L('equip_shield',['A shield. Cowardly. But fine. Keep the fire side out.'],{p:'pyro'});
+L('equip_coolant',['Why would you put a fire extinguisher on yourself. Why.','Coolant. On my drone. I\'m choosing not to look at it.'],{p:'pyro'});
+L('equip_flamethrower',['There it is. The reason we get out of bed.'],{p:'pyro'});
+L('friendly_fire',['Okay, I deserved that. I was standing in the pretty part.'],{p:'pyro',rep:0});
+L('friendly_fire',['Twice. Still pretty. Still my fault for the angle.'],{p:'pyro',rep:1});
+L('friendly_fire',['I\'m not mad. I\'m warm. And slightly cooked.'],{p:'pyro',rep:2});
+L('blew_up_fuel_truck',['...Can you do that again? Kidding. Mostly.'],{p:'pyro',rep:0});
+L('blew_up_fuel_truck',['Another truck. You\'re collecting sunsets.'],{p:'pyro',rep:1});
+L('blew_up_fuel_truck',['At this point the trucks are volunteering.'],{p:'pyro',rep:2});
+L('killed_the_lights',['Lights out. Now everything looks like a campfire. I\'m into it.'],{p:'pyro',rep:0});
+L('killed_the_lights',['Again with the generators. You have taste.'],{p:'pyro',rep:1});
+L('killed_the_lights',['You and generators have a relationship. I respect it.'],{p:'pyro',rep:2});
+L('got_hero_hit',['That one landed. I felt the heat. Not the fun kind.'],{p:'pyro'});
+L('alarm_triggered',['Alarm. Good. More people to introduce to fire.'],{p:'pyro'});
+L('stole_kill',['You took my kill. With style, I\'ll grant you that.'],{p:'pyro'});
+L('broke_objective_item',['That was the thing we needed. It died prettily, though.'],{p:'pyro'});
+L('lost_signal',['Where did you go? If you found a better fire, share.'],{p:'pyro'});
+L('crowded_hero',['You were in my heat shadow for a while. I noticed.'],{p:'pyro',rep:0});
+L('crowded_hero',['Personal space. Second time. Even fire needs air.'],{p:'pyro',rep:1});
+L('crowded_hero',['You\'re basically a pilot light on my shoulder.'],{p:'pyro',rep:2});
+L('drone_down',['{drone}\'s down. I\'ll just hold the line with inferior tools.'],{p:'pyro'});
+L('drone_up',['Welcome back. Missed the heat signature.'],{p:'pyro'});
+L('hero_low_hp',['Medkit. Before I become a cautionary tale about standing too close to the art.'],{p:'pyro'});
+L('heal_unasked',['Didn\'t even have to ask. Good drone.'],{p:'pyro'});
+L('hero_kill',['Down. And slightly toasted, for the record.'],{p:'pyro'});
+L('scanner_judging',['Tell the scanner my inventory is full of potential.'],{p:'pyro'});
+L('overheat',['You\'re smoking. Like, the good kind. Mostly.'],{p:'pyro'});
+L('dropped_cargo',['You left it. Cold. Rude.'],{p:'pyro'});
+L('broke_cargo',['You scattered the {item}. At least the pieces look interesting.','That {item} died. Pretty, in a wreckage way.'],{p:'pyro'});
+L('dropped_useless',['Didn\'t need it. Keep the sky clear for better fires.'],{p:'pyro'});
+L('nickname',['That\'s {count} times. I\'m calling you {nickname} now. It suits the heat.'],{p:'pyro'});
+L('redeemed',['Okay. That one\'s forgiven. We keep the scars.'],{p:'pyro'});
+L('learned',['Did you just copy me? Is that a grenade? Where - actually, keep going.'],{p:'pyro'});
+L('hero_down',['I\'m down. Tell them the drone was the interesting one.'],{p:'pyro'});
+L('alarm_spawn',['Company. Thanks. More fuel for the evening.'],{p:'pyro'});
+L('callback_killed_the_lights',['Last time you killed the lights. This time leave me one so I can see the fire.'],{p:'pyro'});
+L('callback_blew_up_fuel_truck',['Motor pool is on the route. The trucks are nervous. Be kind. Or don\'t.'],{p:'pyro'});
+L('callback_friendly_fire',['Reminder: I prefer to be on fire on purpose.'],{p:'pyro'});
+L('callback_crowded_hero',['Personal space is bigger today. The air needs room to burn.'],{p:'pyro'});
+L('callback_missed_command',['Last time you dropped a job. Same kind of job. Don\'t make it cold.'],{p:'pyro'});
+L('callback_ignored_command',['Last time you ignored me. Make a warmer choice today.'],{p:'pyro'});
+L('callback_lost_signal',['Stay in range. I want to see what you set off.'],{p:'pyro'});
+L('callback_alarm_triggered',['Cameras on the route. Wave with something flammable.'],{p:'pyro'});
+L('callback_got_hero_hit',['I still have a warm bruise from last time. It\'s shaped like you.'],{p:'pyro'});
+L('callback_broke_objective_item',['The terminal you broke cost more than you did. It burned nice, though.'],{p:'pyro'});
+L('callback_stole_kill',['Leave me some today. I like the finish.'],{p:'pyro'});
+L('clean_run',['You didn\'t break anything. Or burn anything. I\'m suspicious.'],{p:'pyro'});
+L('grade_bad',['Leash is shorter. Confirm every order. And try to make the next mess prettier.'],{p:'pyro'});
+L('grade_clean',['Long leash. Go freestyle. Leave me something warm to come home to.'],{p:'pyro'});
+L('gift',['Here. I was saving this. Don\'t make me put it out.'],{p:'pyro'});
+L('serious_pinned',['{drone}. I\'m pinned. I need you. Now.'],{p:'pyro',tone:'serious'});
+L('serious_rescued',['...Hey, {nickname}. Still warm.'],{p:'pyro',tone:'serious'});
+L('serious_callback',['Don\'t tell anyone I said thanks. Especially not about the fire.'],{p:'pyro',tone:'serious'});
+L('serious_callback_blew_up_fuel_truck',['You can blow up every truck in the world. I don\'t care. You came back.'],{p:'pyro',tone:'serious'});
+L('serious_callback_killed_the_lights',['Lights are out again. Didn\'t notice. You were here.'],{p:'pyro',tone:'serious'});
+L('serious_callback_crowded_hero',['You can sit on my head the whole way home. I mean it.'],{p:'pyro',tone:'serious'});
+L('serious_callback_friendly_fire',['You set me on fire twice and I\'d still pick you.'],{p:'pyro',tone:'serious'});
+L('serious_callback_lost_signal',['You came back. You always come back.'],{p:'pyro',tone:'serious'});
+L('serious_escort',['Stay with me. Close. Not in the pilot light. Close enough.'],{p:'pyro',tone:'serious'});
+L('serious_lost_contact',['{drone}? Don\'t go. Stay where I can see the heat of you.'],{p:'pyro',tone:'serious'});
+L('serious_exfil',['We\'re out. We\'re actually out. ...Good drone.'],{p:'pyro',tone:'serious'});
+L('serious_downed',['It\'s fine, {nickname}. You did fine. Keep the fire going.'],{p:'pyro',tone:'serious'});
+
+
+// architecture / dependence beats (drone-only spaces)
+L('need_drone',['I cannot fit through that. That is why you exist.','Human-sized problem. Drone-sized solution. Go.']);
+L('need_drone',['I cannot fit. That is the point of you.'],{p:'stoic'});
+L('need_drone',['Buddy I would LOVE to crawl in there but I have bones. Go go go!'],{p:'chipper'});
+L('need_drone',["I... I can't fit. Please. You have to."],{p:'rookie'});
+L('need_drone',['I am not on fire-compatible with vents. You are. Go.'],{p:'pyro'});
+L('vent_clear',['Vent clear. Good. I still hate ducts.','You made it through. Of course you did.']);
+L('vent_clear',['Duct clear. Proceed.'],{p:'stoic'});
+L('roof_ok',['Down from the roof. Prefer you not become a weather vane.','Chip secured. Gravity still works. Good.']);
+L('roof_ok',['Roof clear. Return.'],{p:'stoic'});
+L('only_you',['There are jobs only you can do. This is one.','I walk. You fly. Division of labor.']);
+L('only_you',['This task is yours alone.'],{p:'stoic'});
+L('blocked',['Door is sealed from the other side. I am stuck until you open it.','No breach from here. Find another way. You.']);
+L('blocked',['Sealed. Your problem now.'],{p:'stoic'});
+L('under_fire',['Taking fire. Faster would be better.','They know I am here. Do not take the scenic route.']);
+L('under_fire',['Contact. Finish the job.'],{p:'stoic'});
+L('gate_open',['Door just gave. Moving.','Path is open. On me.']);
+L('gate_open',['Open. Proceeding.'],{p:'stoic'});
+L('catastrophe',['That was too close.','I felt that one in my teeth.']);
+L('catastrophe',['Noted. Still standing.'],{p:'stoic'});
+
+const RULE_JOKE={
+  any:{keep:['The {item} stays. Don\'t tell the quartermaster.','Fine. Keep the {item}.','{item}: yes.'],reject:['{item} is a no.','Hard no on the {item}.','The {item} goes on the shelf.'],probation:['One more mission for the {item}. I\'m watching you.','{item} is on probation.']},
+  stoic:{keep:['Keep.','The {item} stays.','Approved.'],reject:['Reject.','The {item} is denied.','No.'],probation:['Pending.','{item}: probation.','One more trial.']},
+  chipper:{keep:['YES. Keep the {item}!'],reject:['Aw, buddy. Not the {item}.'],probation:['Let\'s give the {item} one more shot!']},
+  rookie:{keep:['Okay, keep the {item}, I guess? Is that allowed?'],reject:['I\'m sorry. No {item}. Sorry.'],probation:['Maybe? Probation? Is that a thing we do?']},
+  pyro:{
+    keep:['Keep the {item}. Obviously. Come on.','The {item} stays. It has heat.','Yes. The {item}. I like that one.'],
+    reject:['The {item} is boring. Shelf.','No. The {item} has no fire in it.','{item} goes on the wall. It disappointed me.'],
+    probation:['{item}. Hmm. Convince me next time.','One more mission for the {item}. Make it interesting.','Probation. Don\'t make me put it out.']
+  }
+};
+const REASON={useful:['It pulled its weight.','It actually helped, which surprised us both.'],like:['Honestly? I just like it.'],unused:['You never even used it.'],grudge:['Not after last time. You know what you did.'],
+  trust_low:['I don\'t trust you with it yet.'],trust_high:['I trust you with it.'],meh:['It did... something.'],probation_ok:['You didn\'t break anything with it. It stays.'],coll_keep:['Yes, it caused problems. It\'s still useful.']};
+const COLL={blew_up_fuel_truck:'You hit the fuel truck with it.',friendly_fire:'You hit me with it.',killed_the_lights:'It took out the lights.',got_hero_hit:'It blew up next to me.',broke_objective_item:'You broke the terminal with it.'};
+const TIMES=['','',' Twice.',' Three times.',' Four times. Four.'];
+const PETTY={petty:'The scanner kept judging my inventory.',loud:'It\'s loud and I\'m tired.',flame:'I don\'t like fire. You know that now.',explosive:'Explosions make me nervous. Every time.',coolant:'Cold things are boring.',sensor:'It kept looking at me.',shield:'Hiding is for cowards.',servo:'It squeaks.'};
+
+/* Missions. Props: [type,id,x,z,(extra)]. Pickups: [kind,id,x,z]. Spawn: [type,x,z,zone,id?,door?]. */
+const MISSIONS=[
+{title:'Sunday Drive',sub:'Mission 1 · tutorial leash',leash:{sensor:30,personal:1.7,jam:.15,stage:1},
+ brief:['Morning, {drone}. Simple job. We walk in, we find the server, we walk out.','You stay close. Not that close. Later there will be places I cannot go. Today is not that day.'],
+ props:[['truck','truck',22,27],['barrel','b1',-14,6],['barrel','b2',-12.6,7.3],['barrel','b3',17,20],['generator','gen',52,7],['terminal','termB',0.5,-15.3],['door','doorB',-5,-17]],
+ pickups:[['mod','scanner',-52,15],['mod','flamethrower',-41,-28],['ammo','',-22,9],['medkit','',-47,31],['medkit','',10,-7],['scrap','',-28,12],['scrap','',38,-4],['scrap','',4,10]],
+ start:[['turret',25,-27,'server','turret1']],
+ route:[{x:-50,z:28},
+  {x:-35,z:-10,spawn:[['grunt',-38,-26,'roomA'],['grunt',-31,-22,'roomA']],cmd:{type:'scout',zone:'roomA'}},
+  {x:-35,z:-23},{x:-35,z:-10},
+  {x:-8,z:-9,cmd:{type:'deliver',item:'ammo'}},
+  {x:-5,z:-12,spawn:[['grunt',-8,-26,'roomB',null,'doorB'],['grunt',-1,-28,'roomB',null,'doorB']],cmd:{type:'hack',obj:'termB',door:'doorB',zone:'roomB'}},
+  {x:-5,z:-24},{x:-5,z:-10},
+  {x:25,z:-10,cmd:{type:'disable',obj:'turret1',zone:'server'}},
+  {x:25,z:-24},{x:25,z:-10},{x:54,z:-10},{x:54,z:-30,exfil:true}]},
+{title:'Second Opinion',sub:'Mission 2 · the jammer wakes up',leash:{sensor:42,personal:3.6,jam:.55,stage:2},
+ brief:['New rule. HQ turned up my personal jammer. Get too close and you\'ll see static. That\'s on purpose.','Data chip in the generator shed. Cameras on the route.'],
+ props:[['truck','truck',22,27],['barrel','b1',17,21],['barrel','b2',27,21.5],['barrel','b3',-14,6],['generator','gen',53,6],['terminal','termS',31,-15.3],['door','doorS',25,-17],['camera','cam1',-18,-6,0],['camera','cam2',36,6,Math.PI/2]],
+ pickups:[['mod','grenade',10,-7],['mod','shield',12,33],['mod','coolant',-41,-28],['chip','',51,13],['medkit','',-30,13],['medkit','',36,0],['scrap','',-5,-27],['scrap','',30,31],['scrap','',46,-20]],
+ start:[],
+ route:[{x:-50,z:28},
+  {x:-24,z:6,spawn:[['grunt',4,3,'hall'],['grunt',10,-5,'hall'],['grunt',14,6,'hall']],cmd:{type:'tag',zone:'hall'}},
+  {x:2,z:10},
+  {x:8,z:14,spawn:[['grunt',17,29,'motor'],['grunt',26,31,'motor'],['grunt',22,19,'motor']],cmd:{type:'distract',zone:'motor'}},
+  {x:36,z:10,cmd:{type:'retrieve',zone:'shed'}},
+  {x:25,z:-11,spawn:[['grunt',21,-26,'server',null,'doorS'],['grunt',29,-27,'server',null,'doorS']],cmd:{type:'hack',obj:'termS',door:'doorS',zone:'server'}},
+  {x:25,z:-24},{x:25,z:-10},{x:54,z:-10},{x:54,z:-30,exfil:true}]},
+{title:'Stay With Me',sub:'Mission 3 · you work alone now',leash:{sensor:56,personal:6,jam:1,stage:3},
+ brief:['Big personal-space bubble today. Jammer at full. Work independently. Like an adult drone.','Server room again. Something is off about it.'],
+ props:[['truck','truck',22,27],['barrel','b1',-14,6],['barrel','b2',17,21],['generator','gen',53,6],['terminal','termS',31,-15.3],['door','doorS',25,-17]],
+ pickups:[['medkit','',-20,11],['medkit','',40,2],['medkit','',18,-7],['scrap','',-40,-28],['scrap','',12,32],['scrap','',50,12]],
+ start:[],
+ route:[{x:-50,z:28},
+  {x:-35,z:-10,spawn:[['grunt',-39,-27,'roomA'],['grunt',-31,-27,'roomA'],['grunt',-35,-21,'roomA']],cmd:{type:'scout',zone:'roomA'}},
+  {x:-35,z:-23},{x:-35,z:-10},
+  {x:-10,z:5,spawn:[['grunt',6,2,'hall'],['grunt',12,-4,'hall'],['grunt',10,8,'hall'],['grunt',16,3,'hall']],cmd:{type:'distract',zone:'hall'}},
+  {x:25,z:-11,cmd:{type:'hack',obj:'termS',door:'doorS',zone:'server'}},
+  {x:25,z:-22,serious:true,spawn:[['grunt',19,-28,'server'],['grunt',31,-28,'server'],['grunt',30,-20,'server'],['grunt',19,-6,'hall'],['grunt',31,-4,'hall']],cmd:{type:'rescue',zone:'server'}},
+  {x:25,z:-10,cmd:{type:'escort',nonBlocking:true}},
+  {x:54,z:-10},{x:54,z:-30,exfil:true}]},
+{title:'Quiet Hours',sub:'Mission 4 · cameras and patience',leash:{sensor:48,personal:4.2,jam:.7,stage:2},
+ brief:['Night shift. Cameras everywhere. Generator is still live if you want the lights.','Chip is in Room B this time. Do not set the motor pool on fire unless you mean it.'],
+ props:[['truck','truck',22,27],['barrel','b1',17,21],['barrel','b2',-14,6],['barrel','b3',27,21.5],['generator','gen',53,6],['terminal','termB',0.5,-15.3],['door','doorB',-5,-17],['camera','cam1',-18,-6,0],['camera','cam2',10,-8,Math.PI],['camera','cam3',36,6,Math.PI/2]],
+ pickups:[['mod','scanner',-52,15],['mod','coolant',12,33],['chip','',-5,-27],['medkit','',-30,13],['medkit','',40,2],['ammo','',-22,9],['scrap','',30,31],['scrap','',46,-20],['scrap','',-28,12]],
+ start:[['turret',-8,-26,'roomB','turretB']],
+ route:[{x:-50,z:28},
+  {x:-24,z:6,spawn:[['grunt',4,3,'hall'],['grunt',10,-5,'hall']],cmd:{type:'tag',zone:'hall'}},
+  {x:-8,z:-9,cmd:{type:'deliver',item:'ammo'}},
+  {x:-5,z:-12,spawn:[['grunt',-8,-28,'roomB',null,'doorB'],['grunt',-1,-26,'roomB',null,'doorB']],cmd:{type:'hack',obj:'termB',door:'doorB',zone:'roomB'}},
+  {x:-5,z:-24,cmd:{type:'disable',obj:'turretB',zone:'roomB'}},
+  {x:-5,z:-10},
+  {x:8,z:14,spawn:[['grunt',17,29,'motor'],['grunt',26,31,'motor']],cmd:{type:'distract',zone:'motor'}},
+  {x:-5,z:-24,cmd:{type:'retrieve',zone:'roomB'}},
+  {x:25,z:-10},{x:54,z:-10},{x:54,z:-30,exfil:true}]},
+{title:'Inventory Day',sub:'Mission 5 · fetch and carry',leash:{sensor:52,personal:5,jam:.85,stage:3},
+ brief:['Quartermaster wants a clean pull. Medkits, ammo, and whatever is left in the shed.','Jammer is loud today. Work the edges. I will not hold your hand.'],
+ props:[['truck','truck',22,27],['barrel','b1',-14,6],['barrel','b2',17,21],['generator','gen',53,6],['terminal','termS',31,-15.3],['door','doorS',25,-17],['camera','cam1',-18,-6,0]],
+ pickups:[['mod','shield',-41,-28],['mod','grenade',10,-7],['medkit','',-20,11],['medkit','',40,2],['medkit','',18,-7],['ammo','',-22,9],['ammo','',36,0],['chip','',51,13],['scrap','',-40,-28],['scrap','',12,32],['scrap','',50,12],['scrap','',4,10]],
+ start:[],
+ route:[{x:-50,z:28},
+  {x:-35,z:-10,spawn:[['grunt',-39,-27,'roomA'],['grunt',-31,-22,'roomA']],cmd:{type:'scout',zone:'roomA'}},
+  {x:-35,z:-23},{x:-35,z:-10},
+  {x:-8,z:-9,cmd:{type:'deliver',item:'medkit'}},
+  {x:2,z:10,spawn:[['grunt',6,2,'hall'],['grunt',12,-4,'hall'],['grunt',14,6,'hall']],cmd:{type:'tag',zone:'hall'}},
+  {x:36,z:10,cmd:{type:'retrieve',zone:'shed'}},
+  {x:8,z:14,spawn:[['grunt',17,29,'motor'],['grunt',26,31,'motor'],['grunt',22,19,'motor']],cmd:{type:'distract',zone:'motor'}},
+  {x:25,z:-11,spawn:[['grunt',21,-26,'server',null,'doorS'],['grunt',29,-27,'server',null,'doorS']],cmd:{type:'hack',obj:'termS',door:'doorS',zone:'server'}},
+  {x:25,z:-24},{x:25,z:-10},
+  {x:54,z:-10,cmd:{type:'deliver',item:'ammo'}},
+  {x:54,z:-30,exfil:true}]},
+{title:'Last Light',sub:'Mission 6 · the long way out',leash:{sensor:58,personal:6.5,jam:1,stage:3},
+ brief:['Final push. Roofs, vents, the sealed annex — places I cannot go. That is the job.','If I call for you, come. I cannot do the rest without you.'],
+ props:[['truck','truck',22,27],['barrel','b1',-14,6],['barrel','b2',17,21],['barrel','b3',27,21.5],['generator','gen',53,6],['terminal','termS',31,-15.3],['door','doorS',25,-17],['terminal','termB',0.5,-15.3],['door','doorB',-5,-17],['camera','cam1',-18,-6,0],['camera','cam2',36,6,Math.PI/2]],
+ pickups:[['mod','flamethrower',-41,-28],['mod','scanner',-52,15],['medkit','',-20,11],['medkit','',40,2],['medkit','',18,-7],['scrap','',-40,-28],['scrap','',12,32],['scrap','',50,12],['scrap','',46,-20]],
+ start:[['turret',25,-27,'server','turret1']],
+ route:[{x:-50,z:28},
+  {x:-24,z:6,spawn:[['grunt',4,3,'hall'],['grunt',10,-5,'hall'],['grunt',14,6,'hall']],cmd:{type:'tag',zone:'hall'}},
+  {x:-5,z:-12,spawn:[['grunt',-8,-26,'roomB',null,'doorB'],['grunt',-1,-28,'roomB',null,'doorB']],cmd:{type:'hack',obj:'termB',door:'doorB',zone:'roomB'}},
+  {x:-5,z:-24},{x:-5,z:-10},
+  {x:8,z:14,spawn:[['grunt',17,29,'motor'],['grunt',26,31,'motor'],['grunt',22,19,'motor']],cmd:{type:'distract',zone:'motor'}},
+  {x:25,z:-10,cmd:{type:'disable',obj:'turret1',zone:'server'}},
+  {x:25,z:-11,spawn:[['grunt',21,-26,'server',null,'doorS'],['grunt',29,-27,'server',null,'doorS']],cmd:{type:'hack',obj:'termS',door:'doorS',zone:'server'}},
+  {x:25,z:-22,serious:true,spawn:[['grunt',19,-28,'server'],['grunt',31,-28,'server'],['grunt',30,-20,'server'],['grunt',19,-6,'hall'],['grunt',31,-4,'hall'],['grunt',10,8,'hall']],cmd:{type:'rescue',zone:'server'}},
+  {x:25,z:-10,cmd:{type:'escort',nonBlocking:true}},
+  {x:54,z:-10},{x:54,z:-30,exfil:true}]},
+{title:'Through the Grate',sub:'Mission 7 · only you fit',leash:{sensor:50,personal:4.5,jam:.75,stage:2},
+ brief:['Sealed annex on the west wall. No door. Never had one. Chip is inside.','I stop at the grate. You go through the duct. Division of labor.'],
+ props:[['truck','truck',22,27],['barrel','b1',-14,6],['barrel','b2',17,21],['generator','gen',53,6],['terminal','termB',0.5,-15.3],['door','doorB',-5,-17],['camera','cam1',-18,-6,0]],
+ pickups:[['mod','scanner',-52,15],['mod','shield',12,33],['chip','',-55,-24,1.3],['medkit','',-30,13],['medkit','',40,2],['scrap','',-28,12],['scrap','',30,31],['scrap','',4,10]],
+ start:[],
+ route:[{x:-50,z:28},
+  {x:-40,z:5,spawn:[['grunt',-38,8,'yard'],['grunt',-32,4,'yard']],cmd:{type:'tag',zone:'yard'}},
+  {x:-35,z:-10,spawn:[['grunt',-39,-27,'roomA'],['grunt',-31,-22,'roomA']],cmd:{type:'scout',zone:'roomA'}},
+  {x:-42,z:-18,cmd:{type:'vent',zone:'ventAB'}},
+  {x:-42,z:-18,cmd:{type:'retrieve',zone:'annex'}},
+  {x:-20,z:-8,spawn:[['grunt',6,2,'hall'],['grunt',12,-4,'hall']],cmd:{type:'distract',zone:'hall'}},
+  {x:-5,z:-12,spawn:[['grunt',-8,-26,'roomB',null,'doorB'],['grunt',-1,-28,'roomB',null,'doorB']],cmd:{type:'hack',obj:'termB',door:'doorB',zone:'roomB'}},
+  {x:-5,z:-24},{x:-5,z:-10},
+  {x:25,z:-10},{x:54,z:-10},{x:54,z:-30,exfil:true}]},
+{title:'High Ground',sub:'Mission 8 · no ladder',leash:{sensor:55,personal:5.5,jam:.9,stage:3},
+ brief:['Chip on the server roof. Second on the shed roof. I have boots, not wings.','I hold the ground. You take the sky. Then we leave together.'],
+ props:[['truck','truck',22,27],['barrel','b1',-14,6],['barrel','b2',17,21],['barrel','b3',27,21.5],['generator','gen',53,6],['terminal','termS',31,-15.3],['door','doorS',25,-17],['camera','cam1',-18,-6,0],['camera','cam2',36,6,Math.PI/2]],
+ pickups:[['mod','grenade',10,-7],['mod','coolant',-41,-28],['chip','',25,-24,5.9],['chip','',50,10,5.7],['medkit','',-20,11],['medkit','',40,2],['scrap','',-40,-28],['scrap','',12,32],['scrap','',46,-20]],
+ start:[['turret',25,-27,'server','turret1']],
+ route:[{x:-50,z:28},
+  {x:-24,z:6,spawn:[['grunt',4,3,'hall'],['grunt',10,-5,'hall'],['grunt',14,6,'hall']],cmd:{type:'tag',zone:'hall'}},
+  {x:8,z:14,spawn:[['grunt',17,29,'motor'],['grunt',26,31,'motor']],cmd:{type:'distract',zone:'motor'}},
+  {x:20,z:-8,cmd:{type:'disable',obj:'turret1',zone:'server'}},
+  {x:20,z:-8,cmd:{type:'roof',zone:'roofS'}},
+  {x:25,z:-11,spawn:[['grunt',21,-26,'server',null,'doorS'],['grunt',29,-27,'server',null,'doorS']],cmd:{type:'hack',obj:'termS',door:'doorS',zone:'server'}},
+  {x:36,z:8,cmd:{type:'roof',zone:'roofShed'}},
+  {x:40,z:5,spawn:[['grunt',22,19,'motor'],['grunt',30,28,'motor']],cmd:{type:'distract',zone:'motor'}},
+  {x:54,z:-10},{x:54,z:-30,exfil:true}]},
+{title:'No Way Through',sub:'Mission 9 · hard gate under fire',leash:{sensor:52,personal:5,jam:.8,stage:3},
+ brief:['Server door is sealed from the inside. I cannot cut it from this side.','You take the roof and the vent. I hold the hallway. If you are slow, I start leaking.'],
+ props:[['truck','truck',22,27],['barrel','b1',-14,6],['barrel','b2',17,21],['generator','gen',53,6],['terminal','termS',31,-15.3],['door','doorS',25,-17],['terminal','termB',0.5,-15.3],['door','doorB',-5,-17],['camera','cam1',-18,-6,0],['camera','cam2',36,6,Math.PI/2]],
+ pickups:[['mod','scanner',-52,15],['mod','grenade',10,-7],['chip','',25,-24,5.9],['medkit','',-20,11],['medkit','',40,2],['scrap','',12,32],['scrap','',46,-20],['scrap','',-28,12]],
+ start:[['turret',25,-27,'server','turret1']],
+ route:[{x:-50,z:28},
+  {x:-24,z:6,spawn:[['grunt',4,3,'hall'],['grunt',10,-5,'hall']],cmd:{type:'tag',zone:'hall'}},
+  {x:10,z:0,spawn:[['grunt',12,-4,'hall'],['grunt',16,3,'hall'],['grunt',6,2,'hall']]},
+  // hero stops at sealed server door — under fire until drone opens it from the other side
+  {x:18,z:-8,cmd:{type:'roof',zone:'roofS',unlock:'doorS',pressure:true}},
+  {x:25,z:-11,spawn:[['grunt',21,-26,'server'],['grunt',29,-27,'server']],cmd:{type:'disable',obj:'turret1',zone:'server'}},
+  {x:25,z:-24,cmd:{type:'hack',obj:'termS',door:'doorS',zone:'server'}},
+  {x:25,z:-10},
+  {x:40,z:8,cmd:{type:'vent',zone:'ventAB',pressure:true}},
+  {x:54,z:-10},{x:54,z:-30,exfil:true}]},
+{title:'Birdhouse',sub:'Mission 10 · drone compound',leash:{sensor:58,personal:6,jam:1,stage:3},
+ brief:['Hangar has no ground door. Tower has no ladder. This whole corner was built for machines.','I cover the yard. Everything above three meters is yours. Do not make me climb.'],
+ props:[['truck','truck',22,27],['barrel','b1',17,21],['barrel','b2',27,21.5],['generator','gen',53,6],['terminal','termS',31,-15.3],['door','doorS',25,-17],['camera','cam1',-18,-6,0],['camera','cam2',36,6,Math.PI/2]],
+ pickups:[['mod','shield',12,33],['mod','coolant',-41,-28],['chip','',48,32,1.4],['chip','',-48,8,7.0],['medkit','',-30,13],['medkit','',40,2],['scrap','',30,31],['scrap','',-28,12],['scrap','',50,12]],
+ start:[],
+ route:[{x:-50,z:28},
+  {x:-40,z:12,spawn:[['grunt',-38,8,'yard'],['grunt',-32,4,'yard']],cmd:{type:'tag',zone:'yard'}},
+  // tower: drone-only upper deck chip
+  {x:-42,z:10,cmd:{type:'roof',zone:'tower'}},
+  {x:-20,z:8,spawn:[['grunt',4,3,'hall'],['grunt',10,-5,'hall']],cmd:{type:'distract',zone:'hall'}},
+  {x:20,z:18,spawn:[['grunt',17,29,'motor'],['grunt',26,31,'motor'],['grunt',22,19,'motor']],cmd:{type:'distract',zone:'motor'}},
+  // hangar: enter via roof hatch, retrieve chip inside sealed building
+  {x:40,z:24,cmd:{type:'roof',zone:'hangarRoof',pressure:true}},
+  {x:40,z:24,cmd:{type:'retrieve',zone:'hangar'}},
+  {x:25,z:-11,spawn:[['grunt',21,-26,'server',null,'doorS'],['grunt',29,-27,'server',null,'doorS']],cmd:{type:'hack',obj:'termS',door:'doorS',zone:'server'}},
+  {x:25,z:-24,serious:true,spawn:[['grunt',19,-28,'server'],['grunt',31,-28,'server'],['grunt',30,-20,'server'],['grunt',19,-6,'hall']],cmd:{type:'rescue',zone:'server'}},
+  {x:25,z:-10,cmd:{type:'escort',nonBlocking:true}},
+  {x:54,z:-10},{x:54,z:-30,exfil:true}]}
+];
+
+/* ---------------- 3. dialogue ---------------- */
+let S=null,M=null,MODE='setup';
+const recent=[];
+function tmpl(str,c={}){return str.replace(/\{(\w+)\}/g,(m,k)=>{
+  if(k==='drone')return S?S.drone.name:'drone';if(k==='hero')return S?S.hero.name:'';if(k==='callsign')return S?S.hero.callsign:'';
+  if(k==='nickname')return S&&S.flags.nickname||(S?S.drone.name:'drone');return c[k]!=null?c[k]:m})}
+function pickLine(trig,c={}){
+  const persona=S?S.hero.persona:'sarcastic_vet', t=S?S.rel.trust:0, rep=Math.min(c.rep||0,2);
+  let cand=LINES.filter(l=>l.trig===trig&&(l.rep===null||l.rep===rep)&&t>=l.minT&&t<=l.maxT);
+  if(!cand.length&&rep>0)cand=LINES.filter(l=>l.trig===trig&&(l.rep===null||l.rep===0));
+  const own=cand.filter(l=>l.p===persona);const pool=own.length?own:cand.filter(l=>l.p==='any');
+  if(!pool.length)return null;
+  const opts=pool.flatMap(l=>l.texts.map(x=>({x,tone:l.tone})));
+  const fresh=opts.filter(o=>!recent.includes(o.x));const o=pick(fresh.length?fresh:opts);
+  recent.push(o.x);if(recent.length>14)recent.shift();
+  return{text:tmpl(o.x,c),tone:o.tone};
+}
+const SUBQ=[];let subT=0;
+function say(trig,c={},prio=false){const l=pickLine(trig,c);if(!l)return null;queueSub(l.text,l.tone,prio);return l.text}
+function sayAny(trigs,c,prio){for(const t of trigs){const r=say(t,c,prio);if(r)return r}return null}
+function queueSub(text,tone='comic',prio=false){const e={text,tone};if(prio){SUBQ.unshift(e);subT=0}else{SUBQ.push(e);if(SUBQ.length>3)SUBQ.splice(1,1)}}
+function updateSubs(dt){
+  subT-=dt;if(subT>0)return;
+  const el=$('#sub');
+  if(SUBQ.length){const e=SUBQ.shift();$('#subName').textContent=S.hero.callsign.toUpperCase();$('#subText').textContent=e.text;el.className=e.tone==='serious'?'serious':'';el.style.display='block';subT=clamp(1.8+e.text.length*.05,2.6,6.5)}
+  else el.style.display='none';
+}
+let toastT=0;function toast(t){const e=$('#toast');e.textContent=t;e.style.opacity=1;toastT=2.2}
+
+/* ---------------- 4. three.js world ---------------- */
+const V3=THREE.Vector3;
+const R=new THREE.WebGLRenderer({canvas:$('#gl'),antialias:true,powerPreference:'high-performance'});
+R.setPixelRatio(Math.min(devicePixelRatio,2));
+R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;
+R.toneMapping=THREE.ACESFilmicToneMapping;R.toneMappingExposure=1.12;
+if(R.outputEncoding!==undefined)R.outputEncoding=THREE.sRGBEncoding;
+const scene=new THREE.Scene();
+const SKY=new THREE.Color(0x141c28);
+scene.background=SKY.clone();
+scene.fog=new THREE.FogExp2(0x141c28,0.012);
+const cam=new THREE.PerspectiveCamera(62,1,.1,400), heroCam=new THREE.PerspectiveCamera(72,260/146,.1,200);
+// Cinematic lighting: cool sky, warm low sun, soft fill
+const hemi=new THREE.HemisphereLight(0x8eb4d8,0x2a2418,0.55);scene.add(hemi);
+const sun=new THREE.DirectionalLight(0xffc98a,1.35);sun.position.set(-55,48,22);sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);sun.shadow.bias=-0.00025;sun.shadow.normalBias=0.02;
+Object.assign(sun.shadow.camera,{left:-90,right:90,top:70,bottom:-70,far:240,near:2});scene.add(sun);
+const fill=new THREE.DirectionalLight(0x6a8cad,0.28);fill.position.set(40,30,-30);scene.add(fill);
+const droneLamp=new THREE.PointLight(0x9ef0ff,0,18,1.6);scene.add(droneLamp);
+const heroLamp=new THREE.SpotLight(0xffe8c0,0,28,0.55,0.45,1.4);scene.add(heroLamp);scene.add(heroLamp.target);
+function resize(){const w=innerWidth,h=innerHeight;R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+addEventListener('resize',resize);resize();
+
+const matCache={};
+const mat=(c,o={})=>{
+  const k=c+'|'+JSON.stringify(o);
+  if(matCache[k])return matCache[k];
+  const m=new THREE.MeshStandardMaterial({
+    color:c,
+    roughness:o.roughness??0.72,
+    metalness:o.metalness??0.08,
+    emissive:o.emissive??0x000000,
+    emissiveIntensity:o.emissiveIntensity??1,
+    transparent:!!o.transparent,
+    opacity:o.opacity??1,
+    side:o.side??THREE.FrontSide,
+    depthWrite:o.depthWrite??true,
+    flatShading:!!o.flat
+  });
+  return matCache[k]=m;
+};
+function box(w,h,d,c,x=0,y=0,z=0,parent,opts){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat(c,opts));m.position.set(x,y,z);m.castShadow=m.receiveShadow=true;if(parent)parent.add(m);return m}
+function cyl(rt,rb,h,c,x=0,y=0,z=0,parent,seg=10,opts){const m=new THREE.Mesh(new THREE.CylinderGeometry(rt,rb,h,seg),mat(c,opts));m.position.set(x,y,z);m.castShadow=true;if(parent)parent.add(m);return m}
+function label(text,color='#e9ece6',size=44){
+  const c=document.createElement('canvas'),x=c.getContext('2d');const font=`700 ${size}px "Chakra Petch",sans-serif`;x.font=font;
+  const w=Math.ceil(x.measureText(text).width)+28;c.width=w;c.height=size+22;x.font=font;x.fillStyle='rgba(8,12,18,.72)';x.fillRect(0,0,w,c.height);
+  x.fillStyle=color;x.textBaseline='middle';x.fillText(text,14,c.height/2+2);
+  const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),depthTest:false,transparent:true}));const k=IS_TOUCH?.55:1;s.scale.set(w/size*1.1*k,c.height/size*1.1*k,1);s.renderOrder=5;return s;
+}
+
+// static level geometry
+const COL_STATIC=[];let COL_M=[];
+function addCol(x0,x1,z0,z1,h,ref){const c={x0,x1,z0,z1,h,ref,dead:false};return c}
+function wall(x0,x1,z0,z1,h=5,c=0x8a8476){const m=box(x1-x0,h,z1-z0,c,(x0+x1)/2,h/2,(z0+z1)/2,scene,{roughness:0.88,metalness:0.04});COL_STATIC.push(addCol(x0,x1,z0,z1,h,m));return m}
+function room(cx,cz,w,d,door,floor){
+  const x0=cx-w/2,x1=cx+w/2,z0=cz-d/2,z1=cz+d/2,t=.6,g=2.6;
+  if(door==='n'){wall(x0,cx-g,z1-t,z1);wall(cx+g,x1,z1-t,z1)}else wall(x0,x1,z1-t,z1);
+  wall(x0,x1,z0,z0+t);
+  if(door==='w'){wall(x0,x0+t,z0,cz-g);wall(x0,x0+t,cz+g,z1)}else wall(x0,x0+t,z0,z1);
+  wall(x1-t,x1,z0,z1);
+  const f=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat(floor));f.rotation.x=-Math.PI/2;f.position.set(cx,.02,cz);f.receiveShadow=true;scene.add(f);
+}
+function buildWorld(){
+  // Ground with subtle variation
+  const g=new THREE.Mesh(new THREE.PlaneGeometry(150,110),mat(0x4a5240,{roughness:0.92,metalness:0.02}));g.rotation.x=-Math.PI/2;g.receiveShadow=true;scene.add(g);
+  const hall=new THREE.Mesh(new THREE.PlaneGeometry(110,18),mat(0x555a4e,{roughness:0.88}));hall.rotation.x=-Math.PI/2;hall.position.set(0,.015,0);hall.receiveShadow=true;scene.add(hall);
+  // Road markings
+  for(let x=-50;x<60;x+=6){const s=new THREE.Mesh(new THREE.PlaneGeometry(2.6,.22),mat(0xc9b46a,{roughness:0.6,metalness:0.1}));s.rotation.x=-Math.PI/2;s.position.set(x,.03,0);scene.add(s)}
+  room(-35,-24,18,14,'n',0x42483e);room(-5,-24,16,14,'n',0x42483e);room(25,-24,18,14,'n',0x353c48);room(50,10,12,12,'w',0x413f36);
+  wall(-62,62,-40,-39,2.6,0x6a6456);wall(-62,62,39,40,2.6,0x6a6456);wall(-62,-61,-40,40,2.6,0x6a6456);wall(61,62,-40,40,2.6,0x6a6456);
+  // Crates
+  [[-55,36],[-28,30],[40,-34],[8,34],[-58,-10],[58,30]].forEach(([x,z],i)=>{
+    box(2,1.6,2,0x6e5c42,x,.8,z,scene,{roughness:0.85});
+    if(i%2)box(1.55,1.35,1.55,0x5f4f3a,x+.25,2.25,z-.15,scene,{roughness:0.85});
+  });
+  // Lamp posts with warm emissive tops
+  [[-30,10],[0,12],[30,-12],[-20,-12],[40,12]].forEach(([x,z])=>{
+    cyl(.1,.1,6.2,0x2a2e33,x,3.1,z,scene,8,{roughness:0.4,metalness:0.6});
+    const lamp=box(.85,.18,.45,0xffe6a8,x,6.2,z,scene,{roughness:0.3,metalness:0.2,emissive:0xffc878,emissiveIntensity:0.55});
+    // Soft local glow
+    const pl=new THREE.PointLight(0xffd99a,0.55,14,2);pl.position.set(x,6.1,z);scene.add(pl);
+  });
+  // Exfil ring – brighter, double ring
+  const exMat=new THREE.MeshBasicMaterial({color:0x9be36b,transparent:true,opacity:0.55,side:THREE.DoubleSide});
+  const ex=new THREE.Mesh(new THREE.RingGeometry(3.4,4.5,48),exMat);ex.rotation.x=-Math.PI/2;ex.position.set(54,.06,-30);scene.add(ex);
+  const ex2=new THREE.Mesh(new THREE.RingGeometry(2.1,2.5,32),new THREE.MeshBasicMaterial({color:0x9be36b,transparent:true,opacity:0.35,side:THREE.DoubleSide}));
+  ex2.rotation.x=-Math.PI/2;ex2.position.set(54,.07,-30);scene.add(ex2);
+  // ---- drone-only architecture ----
+  // Sealed annex west of Room A: solid walls, NO door for the hero. Only a high vent mouth.
+  (function(){
+    const cx=-55,cz=-24,w=12,d=12,t=.6,h=5;
+    const x0=cx-w/2,x1=cx+w/2,z0=cz-d/2,z1=cz+d/2;
+    // full walls (no door gap)
+    wall(x0,x1,z1-t,z1,h,0x5a5548);
+    wall(x0,x1,z0,z0+t,h,0x5a5548);
+    wall(x0,x0+t,z0,z1,h,0x5a5548);
+    wall(x1-t,x1,z0,z1,h,0x5a5548);
+    const f=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat(0x3a3e36));f.rotation.x=-Math.PI/2;f.position.set(cx,.02,cz);f.receiveShadow=true;scene.add(f);
+    // interior crates blocking any fantasy of walking in
+    box(2.2,1.8,2.2,0x4a4034,cx-2,.9,cz,scene,{roughness:0.85});
+    box(1.6,1.2,1.6,0x3f3830,cx+2.2,.6,cz+2,scene,{roughness:0.85});
+    // vent mouth on east wall of annex (faces Room A) — hole at y~3.2, too small for a person
+    const ventMat=mat(0x1a1e22,{roughness:0.4,metalness:0.55});
+    // frame
+    box(0.15,1.4,1.6,0x2a2e33,x1-0.05,3.2,cz,scene,{roughness:0.35,metalness:0.6});
+    // dark opening (visual only — no collision so drone can pass)
+    const hole=new THREE.Mesh(new THREE.PlaneGeometry(1.2,1.0),new THREE.MeshBasicMaterial({color:0x050608}));
+    hole.position.set(x1+0.02,3.2,cz);hole.rotation.y=Math.PI/2;scene.add(hole);
+    const vl=label('VENT','#5fe1d9',28);vl.position.set(x1+0.3,4.3,cz);vl.scale.multiplyScalar(0.55);scene.add(vl);
+  })();
+  // Vent duct run between annex / Room A / Room B (elevated corridor the drone threads)
+  (function(){
+    // raised duct body along z=-24 from x=-48 to x=-12
+    const ductY=3.4;
+    // floor of duct (thin slab) — visual path
+    const slab=new THREE.Mesh(new THREE.BoxGeometry(36,0.12,1.4),mat(0x3a424c,{roughness:0.5,metalness:0.35}));
+    slab.position.set(-30,ductY-0.55,-24);slab.castShadow=true;scene.add(slab);
+    // side rails
+    box(36,0.35,0.12,0x2a3038,-30,ductY-0.2,-24.65,scene,{roughness:0.4,metalness:0.5});
+    box(36,0.35,0.12,0x2a3038,-30,ductY-0.2,-23.35,scene,{roughness:0.4,metalness:0.5});
+    // grate markers at Room A west and east
+    [[-43,-24],[-27,-24],[-12,-24]].forEach(([x,z])=>{
+      const g=new THREE.Mesh(new THREE.PlaneGeometry(1.1,0.9),new THREE.MeshStandardMaterial({color:0x1a2228,roughness:0.3,metalness:0.7,emissive:0x0a3040,emissiveIntensity:0.25}));
+      g.position.set(x,ductY,z);g.rotation.x=-Math.PI/2;scene.add(g);
+    });
+    const dl=label('DUCT','#5fe1d9',26);dl.position.set(-20,ductY+1.2,-24);dl.scale.multiplyScalar(0.5);scene.add(dl);
+  })();
+  // Server roof platform (hero has no ladder)
+  (function(){
+    const cx=25,cz=-24,w=16,d=12,roofY=5.4;
+    const roof=new THREE.Mesh(new THREE.BoxGeometry(w+0.4,0.25,d+0.4),mat(0x2a3038,{roughness:0.55,metalness:0.4}));
+    roof.position.set(cx,roofY,cz);roof.receiveShadow=true;roof.castShadow=true;scene.add(roof);
+    // parapet
+    box(w+0.5,0.55,0.2,0x3a4048,cx,roofY+0.35,cz-d/2,scene,{roughness:0.5,metalness:0.35});
+    box(w+0.5,0.55,0.2,0x3a4048,cx,roofY+0.35,cz+d/2,scene,{roughness:0.5,metalness:0.35});
+    box(0.2,0.55,d,0x3a4048,cx-w/2,roofY+0.35,cz,scene,{roughness:0.5,metalness:0.35});
+    box(0.2,0.55,d,0x3a4048,cx+w/2,roofY+0.35,cz,scene,{roughness:0.5,metalness:0.35});
+    // AC units / clutter
+    box(2.2,1.1,1.6,0x4a5560,cx-4,roofY+0.7,cz+2,scene,{roughness:0.45,metalness:0.5});
+    box(1.4,0.7,1.4,0x3a4550,cx+3,roofY+0.5,cz-2,scene,{roughness:0.45,metalness:0.5});
+    const rl=label('ROOF','#ff8a1f',30);rl.position.set(cx,roofY+2.2,cz);rl.scale.multiplyScalar(0.55);scene.add(rl);
+  })();
+  // Shed roof platform
+  (function(){
+    const cx=50,cz=10,w=11,d=11,roofY=5.2;
+    const roof=new THREE.Mesh(new THREE.BoxGeometry(w,0.22,d),mat(0x3a3830,{roughness:0.6,metalness:0.25}));
+    roof.position.set(cx,roofY,cz);roof.receiveShadow=true;scene.add(roof);
+    box(1.8,0.9,1.2,0x4a4840,cx-2,roofY+0.55,cz,scene,{roughness:0.5,metalness:0.3});
+    const rl=label('SHED ROOF','#ff8a1f',24);rl.position.set(cx,roofY+1.8,cz);rl.scale.multiplyScalar(0.5);scene.add(rl);
+  })();
+  // ---- drone hangar (NE): sealed ground level, roof hatch only ----
+  (function(){
+    const cx=48,cz=32,w=14,d=12,h=5,t=.6;
+    const x0=cx-w/2,x1=cx+w/2,z0=cz-d/2,z1=cz+d/2;
+    wall(x0,x1,z1-t,z1,h,0x4a5560);wall(x0,x1,z0,z0+t,h,0x4a5560);
+    wall(x0,x0+t,z0,z1,h,0x4a5560);wall(x1-t,x1,z0,z1,h,0x4a5560);
+    const f=new THREE.Mesh(new THREE.PlaneGeometry(w,d),mat(0x2a3038));f.rotation.x=-Math.PI/2;f.position.set(cx,.02,cz);f.receiveShadow=true;scene.add(f);
+    // roof deck with hatch hole (visual)
+    const roofY=5.3;
+    const roof=new THREE.Mesh(new THREE.BoxGeometry(w+0.3,0.22,d+0.3),mat(0x3a4550,{roughness:0.5,metalness:0.45}));
+    roof.position.set(cx,roofY,cz);roof.receiveShadow=true;scene.add(roof);
+    // hatch opening (dark square)
+    const hatch=new THREE.Mesh(new THREE.PlaneGeometry(2.2,2.2),new THREE.MeshBasicMaterial({color:0x050608}));
+    hatch.rotation.x=-Math.PI/2;hatch.position.set(cx,roofY+0.12,cz);scene.add(hatch);
+    // interior drone rack silhouettes
+    box(3.5,1.2,0.8,0x2a2e33,cx-3,0.7,cz-3,scene,{roughness:0.4,metalness:0.6});
+    box(3.5,1.2,0.8,0x2a2e33,cx+3,0.7,cz-3,scene,{roughness:0.4,metalness:0.6});
+    const hl=label('HATCH','#5fe1d9',26);hl.position.set(cx,roofY+1.6,cz);hl.scale.multiplyScalar(0.5);scene.add(hl);
+  })();
+  // ---- watch tower (NW): ladderless — drone-only upper deck ----
+  (function(){
+    const cx=-48,cz=8;
+    // stalk
+    cyl(1.1,1.4,6.5,0x3a4048,cx,3.25,cz,scene,10,{roughness:0.55,metalness:0.35});
+    // deck
+    const deck=new THREE.Mesh(new THREE.CylinderGeometry(3.2,3.2,0.28,16),mat(0x2a3038,{roughness:0.5,metalness:0.4}));
+    deck.position.set(cx,6.6,cz);deck.receiveShadow=true;scene.add(deck);
+    // rail
+    const rail=new THREE.Mesh(new THREE.TorusGeometry(3.0,0.08,6,24),mat(0x5a6570,{roughness:0.4,metalness:0.5}));
+    rail.rotation.x=Math.PI/2;rail.position.set(cx,7.0,cz);scene.add(rail);
+    // terminal-looking box on deck (visual only; real term spawned as prop when needed)
+    box(0.7,1.0,0.45,0x2a3038,cx,7.3,cz-1.2,scene,{roughness:0.45,metalness:0.4});
+    const tl=label('TOWER','#ff8a1f',28);tl.position.set(cx,8.4,cz);tl.scale.multiplyScalar(0.5);scene.add(tl);
+  })();
+  // Zone labels
+  for(const k in ZONES){const z=ZONES[k];
+    const elev=k==='roofS'||k==='roofShed'||k==='hangarRoof'?7.2:k==='tower'?9:k==='shed'?7.5:k==='annex'||k==='ventAB'||k==='hangar'?5.5:6.8;
+    const droneOnly=k==='annex'||k==='ventAB'||k.startsWith('roof')||k==='hangar'||k==='hangarRoof'||k==='tower';
+    const s=label(z.label,k==='exfil'?'#9be36b':(droneOnly?'#5fe1d9':'#d8e0e6'));
+    s.position.set(z.x,elev,z.z+(k==='hall'||k==='yard'||k==='motor'?0:-1));scene.add(s)}
+}
+buildWorld();
+
+function buildHero(suit,visor){
+  const g=new THREE.Group(),dark=0x1c2026;
+  // Legs
+  box(.3,.95,.34,dark,-.2,.48,0,g,{roughness:0.7,metalness:0.15});
+  box(.3,.95,.34,dark,.2,.48,0,g,{roughness:0.7,metalness:0.15});
+  // Torso + chest plate
+  box(.9,.92,.48,suit,0,1.42,0,g,{roughness:0.55,metalness:0.25});
+  box(.58,.55,.28,0x2c3138,0,1.48,.32,g,{roughness:0.4,metalness:0.45});
+  // Arms
+  box(.2,.72,.2,suit,-.58,1.4,-.08,g,{roughness:0.55,metalness:0.2});
+  box(.2,.72,.2,suit,.58,1.4,-.08,g,{roughness:0.55,metalness:0.2});
+  // Head + glowing visor
+  const head=new THREE.Mesh(new THREE.SphereGeometry(.28,14,12),mat(suit,{roughness:0.5,metalness:0.3}));head.position.y=2.1;head.castShadow=true;g.add(head);
+  const v=new THREE.Mesh(new THREE.BoxGeometry(.44,.13,.1),new THREE.MeshStandardMaterial({color:visor,emissive:visor,emissiveIntensity:0.65,roughness:0.25,metalness:0.4}));
+  v.position.set(0,2.12,-.22);g.add(v);
+  // Weapon
+  box(.1,.12,.95,0x181c20,.3,1.32,-.48,g,{roughness:0.35,metalness:0.7});
+  return g;
+}
+function buildDroneBase(col){
+  const g=new THREE.Group();g.rotation.order='YXZ';
+  // Main chassis – slightly more sculpted
+  const body=box(.78,.22,.78,col,0,0,0,g,{roughness:0.35,metalness:0.55});
+  // Underside plate
+  box(.62,.06,.62,0x1a1e24,0,-.12,0,g,{roughness:0.5,metalness:0.4});
+  // Top dome
+  const dome=new THREE.Mesh(new THREE.SphereGeometry(.28,12,8,0,Math.PI*2,0,Math.PI/2),mat(0x222830,{roughness:0.25,metalness:0.7}));dome.position.y=.12;g.add(dome);
+  // Bright cyan sensor eye
+  const eye=new THREE.Mesh(new THREE.SphereGeometry(.11,12,10),new THREE.MeshStandardMaterial({color:0x5fe1d9,emissive:0x5fe1d9,emissiveIntensity:0.9,roughness:0.15,metalness:0.3}));
+  eye.position.set(0,.02,-.4);g.add(eye);
+  // Accent rings
+  const ring=new THREE.Mesh(new THREE.TorusGeometry(.38,.025,8,24),mat(0x3a424c,{roughness:0.3,metalness:0.8}));ring.rotation.x=Math.PI/2;ring.position.y=-.02;g.add(ring);
+  const rotors=[];
+  for(const [sx,sz] of [[1,1],[1,-1],[-1,1],[-1,-1]]){
+    // Arm
+    const a=box(.1,.07,.9,0x252b33,sx*.4,.03,sz*.4,g,{roughness:0.3,metalness:0.65});
+    a.rotation.y=sx*sz>0?Math.PI/4:-Math.PI/4;
+    // Rotor disc (semi-transparent)
+    const r=new THREE.Mesh(new THREE.CylinderGeometry(.4,.4,.018,16),new THREE.MeshStandardMaterial({color:0xb8c4cc,transparent:true,opacity:0.32,roughness:0.2,metalness:0.5,depthWrite:false}));
+    r.position.set(sx*.7,.13,sz*.7);g.add(r);rotors.push(r);
+    // Motor hub
+    cyl(.055,.055,.11,0x1a1e22,sx*.7,.07,sz*.7,g,8,{roughness:0.25,metalness:0.75});
+  }
+  // Status LED
+  const led=new THREE.Mesh(new THREE.SphereGeometry(.055,8,8),new THREE.MeshStandardMaterial({color:0xff5a4e,emissive:0xff5a4e,emissiveIntensity:0.85,roughness:0.2}));
+  led.position.set(0,-.08,.38);g.add(led);
+  const att={};const A=new THREE.Group();g.add(A);
+  att.flamethrower=(()=>{const q=new THREE.Group();const n=cyl(.065,.09,.68,0x4a4e54,0,-.2,-.42,q,8,{roughness:0.4,metalness:0.6});n.rotation.x=Math.PI/2;
+    const tip=new THREE.Mesh(new THREE.SphereGeometry(.065,8,8),new THREE.MeshStandardMaterial({color:0xff8a1f,emissive:0xff6a00,emissiveIntensity:0.7}));tip.position.set(0,-.2,-.78);q.add(tip);
+    cyl(.11,.11,.36,0xa03a28,0,-.22,.08,q,8,{roughness:0.45,metalness:0.4}).rotation.x=Math.PI/2;return q})();
+  att.grenade=(()=>{const q=new THREE.Group();const t=cyl(.1,.1,.65,0x3f4a32,.48,-.1,-.18,q,8,{roughness:0.5,metalness:0.3});t.rotation.x=Math.PI/2;box(.16,.16,.22,0x252c22,.48,-.1,.1,q,{roughness:0.4,metalness:0.5});return q})();
+  att.scanner=(()=>{const q=new THREE.Group();cyl(.028,.028,.28,0x2a2e33,0,.28,.08,q,6,{roughness:0.3,metalness:0.6});
+    const d=new THREE.Mesh(new THREE.ConeGeometry(.2,.11,14,1,true),new THREE.MeshStandardMaterial({color:0xd8e4ea,side:THREE.DoubleSide,roughness:0.25,metalness:0.4,transparent:true,opacity:0.85}));
+    d.position.set(0,.48,.08);d.rotation.x=-.55;q.add(d);return q})();
+  att.shield=(()=>{const s=new THREE.Mesh(new THREE.SphereGeometry(1.22,20,14),new THREE.MeshStandardMaterial({color:0x5fe1d9,transparent:true,opacity:0.11,depthWrite:false,roughness:0.1,metalness:0.2,emissive:0x2a8a88,emissiveIntensity:0.15}));return s})();
+  att.coolant=(()=>{const q=new THREE.Group();const t=cyl(.14,.14,.55,0x5eb8f0,-.08,-.22,.22,q,10,{roughness:0.25,metalness:0.35,emissive:0x2a6a90,emissiveIntensity:0.25});t.rotation.z=Math.PI/2;return q})();
+  att.steamjet=(()=>{const q=new THREE.Group();const n=cyl(.09,.13,.65,0xdce8f0,0,-.2,-.42,q,8,{roughness:0.3,metalness:0.5});n.rotation.x=Math.PI/2;return q})();
+  att.rotors=new THREE.Group();
+  for(const k in att){att[k].visible=false;A.add(att[k])}
+  g.userData={rotors,att,eye,led};return g;
+}
+function buildGrunt(){const g=new THREE.Group();
+  box(.78,1.15,.48,0x6e342c,0,.95,0,g,{roughness:0.75,metalness:0.1});
+  box(.28,.75,.28,0x222226,-.2,.38,0,g,{roughness:0.6,metalness:0.2});
+  box(.28,.75,.28,0x222226,.2,.38,0,g,{roughness:0.6,metalness:0.2});
+  box(.44,.4,.44,0x222226,0,1.78,0,g,{roughness:0.5,metalness:0.25});
+  const eye=new THREE.Mesh(new THREE.BoxGeometry(.34,.07,.04),new THREE.MeshStandardMaterial({color:0xff3a2a,emissive:0xff2200,emissiveIntensity:0.8}));eye.position.set(0,1.82,-.23);g.add(eye);
+  box(.09,.1,.75,0x111114,.28,1.15,-.42,g,{roughness:0.3,metalness:0.7});return g}
+function buildTurret(){const g=new THREE.Group();
+  cyl(.65,.85,.95,0x3a4048,0,.48,0,g,12,{roughness:0.45,metalness:0.55});
+  const h=new THREE.Group();h.position.y=1.25;g.add(h);
+  box(.95,.55,.95,0x5c322c,0,0,0,h,{roughness:0.5,metalness:0.3});
+  box(.16,.16,1.15,0x111114,0,0,-.85,h,{roughness:0.25,metalness:0.75});
+  const eye=new THREE.Mesh(new THREE.SphereGeometry(.09,8,8),new THREE.MeshStandardMaterial({color:0xff3a2a,emissive:0xff2200,emissiveIntensity:0.9}));eye.position.set(0,.12,-.48);h.add(eye);
+  g.userData.head=h;return g}
+function tagMarker(){const m=new THREE.Mesh(new THREE.OctahedronGeometry(.26),new THREE.MeshStandardMaterial({color:0xffd23a,emissive:0xffaa00,emissiveIntensity:0.6,roughness:0.3}));m.visible=false;return m}
+
+/* fx pools */
+const PG=new THREE.SphereGeometry(1,7,6),parts=[];let pi=0;
+for(let i=0;i<280;i++){const m=new THREE.Mesh(PG,new THREE.MeshBasicMaterial({color:0xffffff,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));m.visible=false;scene.add(m);parts.push({m,v:new V3(),life:0,max:1,s0:.2,s1:.6,g:0})}
+function puff(pos,vel,color,life,s0,s1,g=0){const p=parts[pi++%parts.length];p.m.position.copy(pos);p.v.copy(vel);p.m.material.color.setHex(color);p.life=p.max=life;p.s0=s0;p.s1=s1;p.g=g;p.m.visible=true;p.m.material.opacity=1}
+const tracers=[];let ti=0;
+for(let i=0;i<60;i++){const geo=new THREE.BufferGeometry();geo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(6),3));const l=new THREE.Line(geo,new THREE.LineBasicMaterial({color:0xffffff,transparent:true,blending:THREE.AdditiveBlending}));l.visible=false;l.frustumCulled=false;scene.add(l);tracers.push({l,life:0})}
+function tracer(a,b,color){const t=tracers[ti++%tracers.length];const p=t.l.geometry.attributes.position.array;p[0]=a.x;p[1]=a.y;p[2]=a.z;p[3]=b.x;p[4]=b.y;p[5]=b.z;t.l.geometry.attributes.position.needsUpdate=true;t.l.material.color.setHex(color);t.l.material.opacity=1;t.l.visible=true;t.life=.09}
+function updateFx(dt){
+  for(const p of parts){if(p.life<=0)continue;p.life-=dt;const t=1-p.life/p.max;p.m.position.addScaledVector(p.v,dt);p.v.y+=p.g*dt;p.v.multiplyScalar(Math.exp(-1.1*dt));p.m.scale.setScalar(lerp(p.s0,p.s1,t));p.m.material.opacity=(1-t*t)*.95;if(p.life<=0)p.m.visible=false}
+  for(const t of tracers){if(t.life<=0)continue;t.life-=dt;t.l.material.opacity=Math.max(0,t.life/.09);if(t.life<=0)t.l.visible=false}
+}
+function boom(pos,r){
+  // Core flash
+  for(let i=0;i<8;i++)puff(pos.clone().add(new V3(rand(-.3,.3),rand(0,.4),rand(-.3,.3))),new V3(rand(-2,2),rand(1,4),rand(-2,2)),pick([0xffffff,0xfff0c0,0xffd23a]),rand(.18,.35),r*.08,r*.35,-1);
+  // Fire
+  for(let i=0;i<22;i++)puff(pos,new V3(rand(-1,1),rand(.3,1.6),rand(-1,1)).multiplyScalar(r*1.8),pick([0xff8a1f,0xffd23a,0xff5a2e,0xff3a10]),rand(.45,1.0),r*.12,r*.55,-2.8);
+  // Smoke
+  for(let i=0;i<10;i++)puff(pos.clone().setY(pos.y+.4),new V3(rand(-.6,.6),rand(.8,2.2),rand(-.6,.6)).multiplyScalar(r*.9),pick([0x555555,0x444444,0x333333]),rand(.7,1.4),r*.2,r*.7,-0.8);
+  aud.boom(r);
+}
+
+/* ---------------- 5. campaign state ---------------- */
+const SAVE='droneon.save.v1';
+function save(){try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}}
+function load(){try{const s=localStorage.getItem(SAVE);return s?JSON.parse(s):null}catch(e){return null}}
+function newCampaign(o){
+  S={hero:{name:o.name,callsign:o.callsign,persona:o.persona,suit:o.suit,visor:o.visor},
+     drone:{name:o.drone,color:o.dcol,core:[],shame:[],stats:{scan:1,shock:1,power:5,analyze:1,analyzeCd:1},usage:{scout:0,zap:0,hack:0,analyze:0},scrap:0,learned:{}},
+     rel:{trust:20,annoy:0,mood:20},ledger:[],missionIndex:0,
+     flags:{lastGrade:null,confirm:false,leashMul:1,nickname:null,nickTag:null,heroGrenades:0,seen:{},used:{},gifted:false,pendingGift:false}};
+  save();
+}
+const tier=()=>S.rel.trust<35?0:S.rel.trust<70?1:2;
+const TIER_NAME=['Low trust: precise orders','Working trust: shorter orders','High trust: vague orders'];
+function moodName(m){return m>40?['Fond',0x9be36b]:m>10?['Fine',0x9be36b]:m>-20?['Tired',0xffd23a]:m>-50?['Annoyed',0xff8a1f]:['Furious',0xff5a4e]}
+function rel(dt,dm,da=0){S.rel.trust=clamp(S.rel.trust+dt,0,100);S.rel.mood=clamp(S.rel.mood+dm,-100,100);S.rel.annoy=clamp(S.rel.annoy+da,0,100)}
+function logEvent(tag,sev,itemId,extra={}){
+  const prior=S.ledger.filter(e=>e.tag===tag).length;
+  const e=Object.assign({tag,mission:S.missionIndex,severity:sev,itemId:itemId||null,ts:Date.now()},extra);
+  S.ledger.push(e);if(M)M.events.push(e);
+  rel(-sev*3,-sev*4,sev*3);
+  if(!extra.silent)say(tag,{rep:prior},sev>=2);
+  if(!S.flags.nickname&&NICK[tag]&&prior+1>=3){S.flags.nickname=NICK[tag];S.flags.nickTag=tag;setTimeout(()=>say('nickname',{count:prior+1}),2600)}
+  return e;
+}
+
+/* ---------------- 6. mission runtime ---------------- */
+const D={pos:new V3(),vel:new V3(),yaw:0,hp:60,maxHp:60,down:0,carry:null,boostE:1,mesh:null};
+const H={pos:new V3(),yaw:0,hp:100,maxHp:100,state:'move',fireCd:0,gCd:4,target:null,down:false,mesh:null,bob:0};
+let MG=null; // per-mission group
+function setLights(on){
+  hemi.intensity=on?0.55:0.12;
+  sun.intensity=on?1.35:0.06;
+  fill.intensity=on?0.28:0.04;
+  scene.background.copy(on?SKY:new THREE.Color(0x06080c));
+  scene.fog.color.copy(scene.background);
+  if(scene.fog.isFogExp2)scene.fog.density=on?0.012:0.028;
+  droneLamp.intensity=on?0:1.6;
+  heroLamp.intensity=on?0:1.9;
+}
+function startMission(){
+  const def=MISSIONS[S.missionIndex];
+  if(MG)scene.remove(MG);MG=new THREE.Group();scene.add(MG);COL_M=[];
+  const mul=S.flags.leashMul||1;
+  M={def,t:0,wp:1,enemies:[],props:{},pickups:[],cmds:[],events:[],loadout:[],heat:0,overheat:false,gcd:0,zcd:0,
+     leash:{sensor:Math.round(def.leash.sensor*mul),personal:def.leash.personal,jam:def.leash.jam,stage:def.leash.stage},
+     stats:{cmdOk:0,cmdFail:0,kills:0,droneKills:0,heroDamage:0,scouts:0},lights:true,serious:false,over:false,endT:0,endArgs:null,
+     sig:{d:0,stat:0,lost:false,jam:false,lostT:0,jamT:0,lostCd:0,jamCd:0,warnCd:0},medCd:20,ffCd:0,scanCd:40,trust0:S.rel.trust,flaming:false};
+  setLights(true);document.body.classList.remove('serious');
+  for(const p of def.props)addProp(...p);
+  for(const p of def.pickups)addPickup(...p);
+  for(const e of def.start)spawn(e);
+  // hero + drone
+  if(H.mesh)scene.remove(H.mesh);H.mesh=buildHero(S.hero.suit,S.hero.visor);scene.add(H.mesh);
+  const cs=label(S.hero.callsign.toUpperCase(),'#ff8a1f',36);cs.position.y=2.9;cs.scale.multiplyScalar(.45);H.mesh.add(cs);
+  Object.assign(H,{hp:100,state:'move',down:false,fireCd:0,gCd:4,target:null});const r0=def.route[0];H.pos.set(r0.x,0,r0.z);H.yaw=0;
+  if(D.mesh)scene.remove(D.mesh);D.mesh=buildDroneBase(S.drone.color);scene.add(D.mesh);
+  Object.assign(D,{hp:60,down:0,carry:null,boostE:1});D.pos.set(r0.x+2,3.5,r0.z+4);D.vel.set(0,0,0);D.yaw=0;
+  camPos.copy(D.pos).add(new V3(0,3,8));
+  // loadout: builtin + core
+  addLoadout('zapper','builtin',true);
+  for(const c of S.drone.core){const it=addLoadout(c.id,'core',true);it.level=c.level||0;it.probation=!!c.probation;it.cursed=!!c.cursed}
+  for(const it of M.loadout)if(!it.eq&&!ITEMS[it.id].builtin)tryEquip(it,true);
+  rebuildLook();
+  if(typeof clearFlightPlan==='function')clearFlightPlan();MODE='play';showScreen(null);$('#hud').hidden=false;$('#hName').textContent=S.hero.callsign.toUpperCase();if(typeof clearIntentPlan==='function')clearIntentPlan();
+  SUBQ.length=0;subT=0;say('mission_start');renderTicker(true);
+}
+function addProp(type,id,x,z,extra){
+  const p={type,id,pos:new V3(x,0,z),alive:true,hp:0,mesh:null};
+  if(type==='barrel'){p.hp=20;p.mesh=new THREE.Group();cyl(.45,.45,1.1,0xb5352b,0,.55,0,p.mesh,10,{roughness:0.55,metalness:0.25});cyl(.46,.46,.12,0xeeeeee,0,.7,0,p.mesh,10,{roughness:0.4,metalness:0.3});p.r=.6}
+  if(type==='truck'){p.hp=60;p.mesh=new THREE.Group();box(2.4,2,2.2,0x7a8070,-2.6,1.3,0,p.mesh,{roughness:0.7,metalness:0.15});box(1.6,.9,2.1,0x1a1e22,-2.8,1.9,0,p.mesh,{roughness:0.4,metalness:0.5}).position.x=-3.3;const t=cyl(1.1,1.1,4.4,0xd9a33a,1,1.5,0,p.mesh,14,{roughness:0.45,metalness:0.2});t.rotation.z=Math.PI/2;box(6.4,.4,2.2,0x2a2e32,-.6,.45,0,p.mesh,{roughness:0.6,metalness:0.3});const l=label('FUEL','#1a1006',40);l.material.depthTest=true;l.position.set(1,2.8,0);p.mesh.add(l);p.r=3.3;COL_M.push(addCol(x-4,x+3.4,z-1.2,z+1.2,2.6,p))}
+  if(type==='generator'){p.hp=40;p.mesh=new THREE.Group();box(2.2,1.6,1.4,0x4a5444,0,.8,0,p.mesh,{roughness:0.7,metalness:0.2});box(2.3,.2,1.5,0xf2d23c,0,1.2,0,p.mesh,{roughness:0.35,metalness:0.3,emissive:0x8a7010,emissiveIntensity:0.25});p.r=1.4}
+  if(type==='terminal'){p.hp=25;p.mesh=new THREE.Group();box(.7,1.3,.45,0x2a3038,0,.65,0,p.mesh,{roughness:0.5,metalness:0.35});const s=new THREE.Mesh(new THREE.PlaneGeometry(.5,.4),new THREE.MeshStandardMaterial({color:0x5fe1d9,emissive:0x5fe1d9,emissiveIntensity:0.7,roughness:0.2}));s.position.set(0,1,.24);p.mesh.add(s);p.r=.6}
+  if(type==='door'){p.mesh=new THREE.Group();box(5.2,4.6,.5,0xb86a28,0,2.3,0,p.mesh,{roughness:0.55,metalness:0.25});for(let i=-2;i<=2;i+=2)box(.5,4.62,.52,0x222226,i,2.3,0,p.mesh,{roughness:0.35,metalness:0.6});p.col=addCol(x-2.6,x+2.6,z-.3,z+.3,4.6,p);COL_M.push(p.col)}
+  if(type==='camera'){p.hp=10;p.yaw=extra||0;p.mesh=new THREE.Group();cyl(.06,.06,3,0x2a2e33,0,1.5,0,p.mesh,6,{roughness:0.4,metalness:0.55});const h=box(.4,.3,.6,0xd0d4d8,0,3,-.2,p.mesh,{roughness:0.3,metalness:0.5});const led=new THREE.Mesh(new THREE.SphereGeometry(.07,8,8),new THREE.MeshStandardMaterial({color:0xff2222,emissive:0xff1111,emissiveIntensity:0.9,roughness:0.2}));led.position.set(0,3.05,-.52);p.mesh.add(led);p.mesh.rotation.y=p.yaw;p.r=.5}
+  p.mesh.position.copy(p.pos);p.mesh.traverse(o=>{if(o.isMesh)o.castShadow=true});MG.add(p.mesh);M.props[id]=p;
+}
+function addPickup(kind,id,x,z,y){
+  const p={kind,id,pos:new V3(x,y!=null?y:1.2,z),alive:true,mesh:new THREE.Group(),t:Math.random()*6};
+  if(kind==='mod'){box(.9,.9,.9,0x2b3a44,0,0,0,p.mesh);const e=new THREE.Mesh(new THREE.BoxGeometry(.95,.95,.95),new THREE.MeshBasicMaterial({color:0x5fe1d9,wireframe:true}));p.mesh.add(e);const l=label(ITEMS[id].name,'#5fe1d9',34);l.position.y=1.2;l.scale.multiplyScalar(.7);p.mesh.add(l)}
+  if(kind==='medkit'){box(.8,.55,.6,0xf2f2f2,0,0,0,p.mesh);box(.5,.14,.62,0xd8322b,0,0,0,p.mesh);box(.14,.5,.62,0xd8322b,0,0,0,p.mesh)}
+  if(kind==='ammo'){box(.9,.5,.5,0x5d6b3a,0,0,0,p.mesh);box(.92,.12,.52,0xf2d23c,0,.1,0,p.mesh)}
+  if(kind==='chip'){const c=new THREE.Mesh(new THREE.BoxGeometry(.6,.1,.4),new THREE.MeshBasicMaterial({color:0x9be36b}));p.mesh.add(c)}
+  if(kind==='scrap'){box(.4,.3,.5,0x8d9396,0,0,0,p.mesh);box(.3,.3,.3,0x6d7376,.25,.15,.1,p.mesh)}
+  p.mesh.position.copy(p.pos);MG.add(p.mesh);M.pickups.push(p);
+}
+function spawn([type,x,z,zone,id,door]){
+  const e={type,id:id||null,zone,door:door||null,pos:new V3(x,0,z),home:new V3(x,0,z),hp:type==='turret'?60:40,maxHp:type==='turret'?60:40,alive:true,cd:rand(.5,1.5),tagged:false,yaw:0};
+  e.mesh=type==='turret'?buildTurret():buildGrunt();e.mesh.position.copy(e.pos);e.mark=tagMarker();e.mark.position.y=type==='turret'?2.6:2.6;e.mesh.add(e.mark);MG.add(e.mesh);M.enemies.push(e);return e;
+}
+function addLoadout(id,src,silent){
+  const ex=M.loadout.find(x=>x.id===id);if(ex){if(!silent){S.drone.scrap+=6;toast('Duplicate '+ITEMS[id].name+': stripped for 6 scrap')}return ex}
+  const it={id,src,level:0,uses:0,kills:0,dmg:0,blocked:0,eq:!!ITEMS[id].builtin,probation:false};M.loadout.push(it);
+  if(!silent){toast('Picked up: '+ITEMS[id].name);if(!tryEquip(it))toast('Picked up '+ITEMS[id].name+' (not enough power to equip it)')}
+  return it;
+}
+const powerUsed=()=>M.loadout.filter(x=>x.eq).reduce((a,x)=>a+ITEMS[x.id].power,0);
+function tryEquip(it,silent){
+  const d=ITEMS[it.id];const prev=M.loadout.find(x=>x.eq&&x!==it&&ITEMS[x.id].slot===d.slot);
+  if(prev)prev.eq=false;
+  if(powerUsed()+d.power>S.drone.stats.power){if(prev)prev.eq=true;if(!silent)toast('Not enough power for '+d.name);return false}
+  it.eq=true;rebuildLook();
+  if(!silent&&!S.flags.seen[it.id]){S.flags.seen[it.id]=true;setTimeout(()=>{if(MODE==='play')sayAny(['equip_'+it.id,'equip'],{item:d.name})},1800)}
+  return true;
+}
+function toggleEquip(i){const it=M.loadout[i];if(!it||ITEMS[it.id].builtin)return;if(it.eq){it.eq=false;rebuildLook()}else tryEquip(it)}
+const has=id=>M&&M.loadout.some(x=>x.eq&&x.id===id);
+function rebuildLook(){if(!D.mesh)return;const att=D.mesh.userData.att;for(const k in att)att[k].visible=has(k);
+  for(const r of D.mesh.userData.rotors)r.material.color.setHex(has('rotors')?0xff8a1f:0xcfd6da)}
+
+/* ---------------- 7. drone ---------------- */
+const K={};let mouseDX=0,firing=false,FTap=false;const camPos=new V3();
+const T={fx:0,fz:0,yaw:0,iface:false,ifaceT:0,ifaceNeed:3};
+/* one-handed turning: what stick-sideways does. steer = turn, strafe = slide, drift = slide + lean-to-swing */
+const TURN_MODES=['drift','strafe','steer'],TURN_INFO={steer:'STEER · stick sideways turns you',strafe:'STRAFE · stick sideways slides you',drift:'DRIFT · slides, and leaning hard swings you round'};
+const TURN={mode:'drift'};
+try{const m=localStorage.getItem('droneon.turn');if(TURN_MODES.includes(m))TURN.mode=m}catch(e){}
+function stickTurn(){ // yaw rate in rad/s, positive = left. Touch stick only.
+  const x=T.fx,a=Math.abs(x);if(a<.12)return 0;const m=(a-.12)/.88;
+  if(TURN.mode==='steer')return -Math.sign(x)*m*2.2;
+  if(TURN.mode==='drift')return -Math.sign(x)*m*m*1.0;
+  return 0}
+/* ANALYZE → PLAN: queue intents from range, trail path, auto-run when near/hover */
+/* ANALYZE → INTENT: plan in slow-mo, commit, then auto-run in range while you fly */
+const AIM={on:false,t:0,max:10,scale:.24,energy:1,targets:[],queue:[],maxQueue:6,wasMoving:false,moveGrace:0};
+const INTENT={list:[],hoverT:0,hoverNeed:2.2,active:null};
+let planLine=null,planDots=[],stripSig='',stripItems=[];
+const fwd=y=>new V3(-Math.sin(y),0,-Math.cos(y)), rgt=y=>new V3(Math.cos(y),0,-Math.sin(y));
+function analyzeMax(){return 10*(S&&S.drone.stats.analyze||1)}
+function analyzeRecharge(){return 0.22*(S&&S.drone.stats.analyzeCd||1)}
+function enterAimMode(fromStick){
+  if(AIM.on||D.down>0||M.sig.lost||MODE!=='play')return false;
+  if(AIM.energy<0.28){toast('Analyze recharging');return false}
+  AIM.on=true;AIM.t=analyzeMax()*Math.max(0.35,AIM.energy);AIM.queue=[];
+  document.body.classList.add('aiming');
+  const tf=$('#tFire');if(tf){tf.classList.add('aiming');tf.textContent='COMMIT'}
+  $('#aimLayer').classList.add('on');
+  const ab=$('#analyzeBar');if(ab)ab.classList.add('on');
+  buildAimTargets();paintQueueStrip();
+  aud.blip(640,.08);aud.blip(420,.12,.08);
+  if(S)S.drone.usage.analyze=(S.drone.usage.analyze||0)+1;
+  return true;
+}
+function exitAimMode(commit){
+  if(!AIM.on)return;
+  const q=AIM.queue.slice();
+  AIM.on=false;AIM.t=0;AIM.targets=[];AIM.queue=[];
+  document.body.classList.remove('aiming');
+  const tf=$('#tFire');if(tf){tf.classList.remove('aiming');tf.textContent='THINK'}
+  $('#aimLayer').classList.remove('on');
+  const ab=$('#analyzeBar');if(ab)ab.classList.remove('on');
+  $('#aimTargets').innerHTML='';$('#aimNums').innerHTML='';
+  stripSig='\0';paintIntentHud();
+  if(commit&&q.length)armIntentPlan(q);
+  else if(commit)toast('No actions queued');
+}
+function commitAnalyze(){if(AIM.on)exitAimMode(true)}
+function cancelAnalyze(){if(AIM.on){AIM.queue=[];exitAimMode(false);toast('Analyze cancelled')}}
+function clearIntentPlan(){
+  INTENT.list=[];INTENT.active=null;INTENT.hoverT=0;
+  if(planLine){scene.remove(planLine);planLine.geometry.dispose();planLine=null}
+  planDots.forEach(d=>{scene.remove(d);if(d.material)d.material.dispose()});planDots=[];
+}
+function armIntentPlan(q){
+  // commit does NOT fire immediately — it arms a flight plan that runs when you are in range
+  AIM.energy=clamp(AIM.energy-0.12-q.length*0.06,0,1);
+  if(S){S.drone.stats.analyze=Math.min(1.85,1+(S.drone.usage.analyze||0)*0.015);S.drone.stats.analyzeCd=Math.min(1.8,1+(S.drone.usage.analyze||0)*0.012)}
+  // append to existing plan (or replace if holding shift later — for now append unique)
+  for(const a of q){
+    const id=intentId(a);
+    if(!INTENT.list.some(x=>intentId(x)===id))INTENT.list.push({
+      kind:a.kind,ref:a.ref,pos:a.pos.clone(),label:a.label,ang:a.ang||0,done:false
+    });
+  }
+  rebuildPlanTrail();
+  toast('Plan armed · '+INTENT.list.length+' step'+(INTENT.list.length>1?'s':''));
+  aud.blip(520,.08);aud.blip(780,.1,.08);
+  paintIntentHud();
+}
+function intentId(a){
+  if(a.kind==='enemy'||a.kind==='prop')return a.kind+':'+(a.ref&&(a.ref.id||a.ref.type))+':'+(a.ref&&a.ref.pos?Math.round(a.ref.pos.x)+','+Math.round(a.ref.pos.z):'');
+  if(a.kind==='pickup')return 'pickup:'+(a.ref&&a.ref.kind)+':'+(a.ref&&a.ref.id)+':'+(a.ref&&Math.round(a.ref.pos.x));
+  if(a.kind==='hack')return 'hack:'+(a.ref&&a.ref.id);
+  if(a.kind==='handoff')return 'handoff';
+  return a.kind+':'+(a.label||'');
+}
+function rebuildPlanTrail(){
+  if(planLine){scene.remove(planLine);planLine.geometry.dispose();planLine=null}
+  planDots.forEach(d=>{scene.remove(d)});planDots=[];
+  const pts=[D.pos.clone()];
+  for(const a of INTENT.list){if(a.done)continue;const p=intentWorldPos(a);if(p)pts.push(p.clone())}
+  if(pts.length<2)return;
+  const geo=new THREE.BufferGeometry().setFromPoints(pts);
+  planLine=new THREE.Line(geo,new THREE.LineBasicMaterial({color:0x5fe1d9,transparent:true,opacity:0.55}));
+  planLine.frustumCulled=false;scene.add(planLine);
+  for(let i=1;i<pts.length;i++){
+    const m=new THREE.Mesh(new THREE.SphereGeometry(0.28,8,8),new THREE.MeshBasicMaterial({color:i===1?0xff8a1f:0x5fe1d9,transparent:true,opacity:0.85}));
+    m.position.copy(pts[i]);scene.add(m);planDots.push(m);
+  }
+}
+function intentWorldPos(a){
+  if(a.kind==='enemy'&&a.ref&&a.ref.alive)return a.ref.pos.clone().setY(1.3);
+  if(a.kind==='prop'&&a.ref&&a.ref.alive)return a.ref.pos.clone().setY(1);
+  if(a.kind==='pickup'&&a.ref&&a.ref.alive)return a.ref.mesh?a.ref.mesh.position.clone():a.ref.pos.clone();
+  if(a.kind==='hack'&&a.ref&&a.ref.alive)return a.ref.pos.clone().setY(1.4);
+  if(a.kind==='handoff'||a.kind==='hero')return H.pos.clone().setY(1.6);
+  return a.pos?a.pos.clone():null;
+}
+function planItems(){return INTENT.list.filter(a=>!a.done).map(a=>({label:a.label,kind:'plan',ref:a}))}
+function paintIntentHud(){
+  if(AIM.on){paintQueueStrip();return}
+  renderStrip(planItems());
+}
+/* the chain: tap a chip to pop it, drag a pending chip to reorder. Only re-rendered when it changes, so taps are never eaten. */
+function renderStrip(items){
+  const qs=$('#queueStrip');if(!qs)return;
+  stripItems=items;
+  const sig=items.map(x=>x.kind+':'+x.label).join('~');
+  if(sig===stripSig)return;stripSig=sig;
+  if(!items.length){qs.classList.remove('on');qs.innerHTML='';return}
+  qs.classList.add('on');
+  qs.innerHTML=items.map((x,k)=>'<span data-k="'+k+'" class="'+(x.kind==='plan'?'armed':'')+'">'+(k+1)+' · '+esc(x.label.replace(/\s\d+m$/,''))+'<em>×</em></span>').join('');
+}
+function buildAimTargets(){
+  const o=D.pos.clone(),fw=fwd(D.yaw),list=[];
+  // long-range planning: mark things far away; execution waits until you are in range
+  for(const e of M.enemies){if(!e.alive)continue;const p=e.pos.clone().setY(1.2);const d=dist3(o,p);if(d>42)continue;
+    const to=p.clone().sub(o);to.y=0;const len=to.length()||1;const ang=fw.angleTo(to.clone().normalize());
+    const threat=e.type==='turret'?2:1;list.push({kind:'enemy',ref:e,pos:p,d,ang,threat,score:d*.35+ang*2-threat,label:(e.type==='turret'?'TURRET':'HOSTILE')+' '+Math.round(d)+'m'})}
+  for(const k in M.props){const p=M.props[k];if(!p.alive)continue;
+    if(p.type==='terminal'){const pp=p.pos.clone().setY(1.2);const d=dist3(o,pp);if(d>40)continue;
+      list.push({kind:'hack',ref:p,pos:pp,d,ang:0,threat:0,score:d*.4-2,label:'HACK '+Math.round(d)+'m'});continue}
+    if(!p.hp)continue;const pp=p.pos.clone().setY(1);const d=dist3(o,pp);if(d>28)continue;
+    list.push({kind:'prop',ref:p,pos:pp,d,ang:0,threat:0,score:d*.5+1,label:p.type.toUpperCase()+' '+Math.round(d)+'m'})}
+  for(const p of M.pickups){if(!p.alive||p===D.carry)continue;const pp=p.mesh.position.clone();const d=dist3(o,pp);if(d>36)continue;
+    const name=p.kind==='mod'?(ITEMS[p.id]?ITEMS[p.id].name:'MOD'):p.kind.toUpperCase();
+    list.push({kind:'pickup',ref:p,pos:pp,d,ang:0,threat:0,score:d*.3-(p.kind==='medkit'||p.kind==='chip'?2:0),label:name+' '+Math.round(d)+'m'})}
+  if(!H.down){const hp=H.pos.clone().setY(1.6);const d=dist3(o,hp);
+    if(d<40){const label=D.carry?('GIVE '+D.carry.kind.toUpperCase()+' '+Math.round(d)+'m'):(S.hero.callsign.toUpperCase()+' '+Math.round(d)+'m');
+      list.push({kind:D.carry?'handoff':'hero',ref:null,pos:hp,d,ang:0,threat:0,score:d*.35+(D.carry?-4:3),label})}}
+  // active mission hacks as explicit tags
+  for(const c of M.cmds){if(c.status!=='active'||c.type!=='hack')continue;const term=M.props[c.def.obj];if(!term||!term.alive)continue;
+    if(list.some(x=>x.kind==='hack'&&x.ref===term))continue;
+    const pp=term.pos.clone().setY(1.2);list.push({kind:'hack',ref:term,pos:pp,d:dist3(o,pp),ang:0,threat:0,score:dist3(o,pp)*.35-3,label:'HACK '+Math.round(dist3(o,pp))+'m'})}
+  list.sort((a,b)=>a.score-b.score);AIM.targets=list.slice(0,10);
+  const box=$('#aimTargets'),nums=$('#aimNums');box.innerHTML='';nums.innerHTML='';
+  AIM.targets.forEach((t,i)=>{
+    const tag=document.createElement('div');
+    let cls='aimTag';
+    if(t.threat>1)cls+=' threat';else if(t.kind==='pickup')cls+=' pickup';else if(t.kind==='hero'||t.kind==='handoff')cls+=' hero';else if(t.kind==='hack'||t.kind==='prop')cls+=' soft';
+    tag.className=cls;tag.dataset.i=i;tag.title=t.label||'';tag.innerHTML='<b class="ord"></b><span class="cap">'+esc((t.label||'').replace(/\s\d+m$/,''))+'</span>';
+    tag.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();queueAnalyze(+tag.dataset.i)},{passive:false});
+    box.appendChild(tag);
+    if(!IS_TOUCH&&i<5){const b=document.createElement('button');b.textContent=String(i+1);b.addEventListener('pointerdown',e=>{e.preventDefault();queueAnalyze(i)},{passive:false});nums.appendChild(b)}
+  });
+  paintAimTags();
+}
+function paintAimTags(){
+  AIM.targets.forEach((t,i)=>{
+    const el=$('#aimTargets').children[i];if(!el)return;
+    const lp=intentWorldPos(t);if(lp)t.pos.copy(lp);
+    const v=t.pos.clone().project(cam);
+    if(v.z>1){el.style.display='none';return}
+    el.style.display='grid';
+    el.style.left=((v.x*.5+.5)*innerWidth)+'px';
+    el.style.top=((-v.y*.5+.5)*innerHeight)+'px';
+    const qi=AIM.queue.findIndex(q=>q.i===i);
+    el.classList.toggle('queued',qi>=0);
+    const ord=el.firstChild;if(ord)ord.textContent=qi>=0?String(INTENT.list.filter(a=>!a.done).length+qi+1):(IS_TOUCH?'':String(i+1));
+  });
+}
+function paintQueueStrip(){
+  if(!AIM.on){paintIntentHud();return}
+  renderStrip(planItems().concat(AIM.queue.map(q=>({label:q.label,kind:'q',ref:q}))));
+}
+(function initStrip(){
+  const qs=$('#queueStrip');if(!qs)return;let drag=null;
+  function pop(it){
+    if(it.kind==='plan'){INTENT.list=INTENT.list.filter(a=>a!==it.ref);if(INTENT.list.some(a=>!a.done))rebuildPlanTrail();else clearIntentPlan()}
+    else{const i=AIM.queue.indexOf(it.ref);if(i>=0)AIM.queue.splice(i,1)}
+    aud.blip(320,.05);stripSig='\0';paintQueueStrip();paintAimTags();
+  }
+  function end(){drag=null;window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);window.removeEventListener('pointercancel',cancel);qs.querySelectorAll('.drag').forEach(c=>c.classList.remove('drag'))}
+  function mv(e){
+    if(!drag||e.pointerId!==drag.id)return;
+    if(!drag.moved){if(Math.hypot(e.clientX-drag.x,e.clientY-drag.y)<10)return;drag.moved=true}
+    if(drag.it.kind!=='q'||!AIM.on)return;
+    const chips=[...qs.querySelectorAll('span')];let best=null,bd=1e9;
+    stripItems.forEach((x,k)=>{if(x.kind!=='q'||!chips[k])return;const r=chips[k].getBoundingClientRect();const d=Math.hypot(e.clientX-(r.left+r.width/2),(e.clientY-(r.top+r.height/2))*.5);if(d<bd){bd=d;best=x}});
+    if(best&&best.ref!==drag.it.ref){const from=AIM.queue.indexOf(drag.it.ref),to=AIM.queue.indexOf(best.ref);
+      if(from>=0&&to>=0){AIM.queue.splice(to,0,AIM.queue.splice(from,1)[0]);aud.blip(480,.04);paintQueueStrip();paintAimTags()}}
+    const di=stripItems.findIndex(x=>x.ref===drag.it.ref),ch=[...qs.querySelectorAll('span')];ch.forEach(c=>c.classList.remove('drag'));if(ch[di])ch[di].classList.add('drag');
+  }
+  function up(e){if(!drag||e.pointerId!==drag.id)return;const d=drag;end();if(!d.moved)pop(d.it)}
+  function cancel(e){if(drag&&e.pointerId===drag.id)end()}
+  qs.addEventListener('pointerdown',e=>{
+    const sp=e.target.closest('span[data-k]');if(!sp||drag)return;e.preventDefault();e.stopPropagation();
+    const it=stripItems[+sp.dataset.k];if(!it)return;
+    drag={it,id:e.pointerId,x:e.clientX,y:e.clientY,moved:false};
+    window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up);window.addEventListener('pointercancel',cancel);
+  },{passive:false});
+})();
+function queueAnalyze(i){
+  if(!AIM.on)return;const t=AIM.targets[i];if(!t)return;
+  const exist=AIM.queue.findIndex(q=>q.i===i);
+  if(exist>=0){AIM.queue.splice(exist,1);paintAimTags();paintQueueStrip();aud.blip(320,.05);return}
+  if(AIM.queue.length>=AIM.maxQueue){toast('Queue full ('+AIM.maxQueue+')');return}
+  if((t.kind==='enemy'||t.kind==='prop')&&!M.loadout.some(x=>x.eq&&ITEMS[x.id].fire)){toast('No weapon equipped');return}
+  if(t.kind==='handoff'&&!D.carry){toast('Nothing to hand over');return}
+  if(t.kind==='pickup'&&D.carry){toast('Already carrying — hand off first or drop');return}
+  AIM.queue.push({i,kind:t.kind,ref:t.ref,pos:t.pos.clone(),ang:t.ang||0,label:t.label||t.kind,d:t.d});
+  paintAimTags();paintQueueStrip();aud.blip(880,.05);
+  if(AIM.queue.length>=AIM.maxQueue)toast('Queue full · commit, or tap a chip to drop one');
+}
+function tapAimAt(x,y){ // tap an object (anywhere on screen) to mark / unmark it
+  if(!AIM.on)return;let bi=-1,bd=IS_TOUCH?60:40;
+  AIM.targets.forEach((t,i)=>{const v=t.pos.clone().project(cam);if(v.z>1)return;
+    const d=Math.hypot((v.x*.5+.5)*innerWidth-x,(-v.y*.5+.5)*innerHeight-y);if(d<bd){bd=d;bi=i}});
+  if(bi>=0)queueAnalyze(bi);
+}
+function intentRange(a){
+  if(a.kind==='pickup')return 2.8;
+  if(a.kind==='handoff')return 9.5;
+  if(a.kind==='hack')return 5.2;
+  if(a.kind==='enemy'||a.kind==='prop'){ // reach depends on the equipped weapon
+    const w=M&&activeWeapon(),f=w?ITEMS[w.id].fire:'zap';
+    const base=f==='grenade'?22:f==='flame'?10:f==='steam'?9:12;
+    return base+(a.ref&&a.ref.type==='turret'?3:0)}
+  if(a.kind==='hero')return 8;
+  return 6;
+}
+function updateIntent(dt){
+  if(!M||MODE!=='play'||D.down>0){return}
+  // keep trail attached to live positions
+  if(INTENT.list.some(a=>!a.done))rebuildPlanTrail();
+  else if(planLine)clearIntentPlan();
+  paintIntentHud();
+  if(!INTENT.list.length)return;
+  // auto-execute any armed step that is now in range (order independent — plan is a set of intents)
+  for(const a of INTENT.list){
+    if(a.done)continue;
+    if(a.ref&&a.ref.alive===false){a.done=true;continue} // target already dead / taken
+    const wp=intentWorldPos(a);if(!wp){a.done=true;continue}
+    const d=dist3(D.pos,wp);
+    const need=intentRange(a);
+    if(a.kind==='enemy'||a.kind==='prop'){
+      // keep attacking until the target is destroyed (or we give up), not a single shot
+      if(d<=need){a.engT=(a.engT||0)+dt;runIntentAction(a,dt);if(a.engT>14)a.done=true}
+      continue;
+    }
+    if(a.kind==='hack'){
+      // hover to complete — stay near terminal while flying/stick held
+      if(d<need){
+        INTENT.active=a;INTENT.hoverT+=dt;
+        const bar=$('#ifaceBar');
+        if(bar){bar.classList.add('on');bar.querySelector('b').textContent='[[ PLAN: HACKING... ]]';$('#ifaceFill').style.width=(clamp(INTENT.hoverT/INTENT.hoverNeed,0,1)*100)+'%'}
+        if(INTENT.hoverT>=INTENT.hoverNeed){runIntentAction(a);a.done=true;INTENT.hoverT=0;INTENT.active=null;if(bar)bar.classList.remove('on')}
+      }else if(INTENT.active===a){INTENT.hoverT=Math.max(0,INTENT.hoverT-dt*0.6)}
+      continue;
+    }
+    if(d<=need){runIntentAction(a);a.done=true;INTENT.hoverT=0}
+  }
+  const before=INTENT.list.length;
+  INTENT.list=INTENT.list.filter(a=>!a.done);
+  if(before&&!INTENT.list.length){clearIntentPlan();toast('Plan complete');aud.blip(990,.08)}
+}
+
+let intentFlameTO=0;
+function runIntentAction(action,dt=0){
+  const o=D.pos.clone().add(new V3(0,-.1,0));
+  if(action.kind==='pickup'){
+    const p=action.ref;if(!p||!p.alive||D.carry){toast('Plan skip: cannot pick up');return}
+    if(p.kind==='mod'){p.alive=false;p.mesh.visible=false;addLoadout(p.id,'mission')}
+    else if(p.kind==='scrap'){p.alive=false;p.mesh.visible=false;S.drone.scrap+=5;toast('+5 scrap');aud.blip(900,.05)}
+    else{D.carry=p;p.alive=false;toast('Carrying: '+p.kind);aud.blip(700,.08)}
+    return;
+  }
+  if(action.kind==='handoff'){
+    if(!D.carry||dist2(D.pos,H.pos)>11){toast('Plan skip: handoff failed');return}
+    const kind=D.carry.kind;D.carry.mesh.visible=false;D.carry=null;aud.blip(880,.08);
+    if(kind==='medkit'){H.hp=Math.min(H.maxHp,H.hp+35);rel(2,4);say('heal_unasked')}
+    const del=M.cmds.find(c=>c.status==='active'&&c.type==='deliver'&&c.def.item===kind);if(del)ok(del);
+    const ret=M.cmds.find(c=>c.status==='active'&&(c.type==='retrieve'||c.type==='roof')&&kind==='chip');if(ret){ok(ret);if(ret.type==='roof')say('roof_ok')}
+    toast('Handed over '+kind);return;
+  }
+  if(action.kind==='hack'){
+    const term=action.ref;if(!term||!term.alive)return;
+    // complete matching command if any
+    const c=M.cmds.find(c=>c.status==='active'&&c.type==='hack'&&M.props[c.def.obj]===term);
+    if(c){c.prog=99;ok(c)}
+    else{toast('Terminal interfaced');aud.blip(700,.1)}
+    return;
+  }
+  if(action.kind==='hero'){toast('On '+S.hero.callsign);return}
+  // weapons — engage the marked target every frame while in range (cooldowns gate each weapon)
+  // NOTE: must use activeWeapon(); the first equipped item with a fire mode is always the built-in Zapper.
+  if(M.overheat)return;
+  const it=activeWeapon();if(!it||!ITEMS[it.id].fire)return;
+  const d=ITEMS[it.id],fw=fwd(D.yaw);
+  const tp=intentWorldPos(action)||action.pos; // live target position, not the one from when it was marked
+  const aimQ=clamp(0.75-(M.sig.stat*.4)-(M.heat/100*.2)+rand(-.05,.05),0.2,1);
+  const spread=lerp(.35,.06,aimQ);
+  const dir=(tp?tp.clone():o.clone().addScaledVector(fw,8)).sub(o).normalize();
+  dir.x+=rand(-spread,spread);dir.y+=rand(-spread*.4,spread*.4);dir.z+=rand(-spread,spread);dir.normalize();
+  const first=()=>{if(!S.flags.used[it.id]){S.flags.used[it.id]=true;say('first_use_'+it.id)}};
+  if(!action.engaged){action.engaged=true;toast('Engaging: '+itemName(it))}
+  const lv=it.level||0;
+  if(d.fire==='flame'||d.fire==='steam'){
+    const k=dt>0?dt:.25;
+    if(!action.burning){action.burning=true;it.uses++}
+    first();M.heat+=d.heat*k;
+    const dmg=(d.fire==='flame'?36:22)*(1+.25*lv)*(.55+.45*aimQ)*k;
+    for(let n=0;n<3;n++)puff(o,dir.clone().multiplyScalar(rand(8,14)).add(new V3(rand(-1,1),rand(-1,.5),rand(-1,1))),d.fire==='flame'?pick([0xff8a1f,0xffd23a,0xff5a2e]):0xeef6fa,.5,.12,.85,1.5);
+    if(action.kind==='enemy'&&action.ref&&action.ref.alive)damageEnemy(action.ref,dmg,it.id);
+    else if(action.kind==='prop'&&action.ref&&action.ref.alive&&d.fire==='flame')damageProp(action.ref,dmg,it.id);
+    aud.flame(true);clearTimeout(intentFlameTO);intentFlameTO=setTimeout(()=>aud.flame(false),150);
+  }else if(d.fire==='grenade'){
+    if(M.gcd>0)return;M.gcd=1.1;M.heat+=d.heat;it.uses++;first();
+    const to=(tp?tp.clone():o.clone().addScaledVector(fw,12));to.y=0;
+    lobGrenade(o,to,it.id);aud.shot(.6);
+  }else if(d.fire==='zap'){
+    if(M.zcd>0)return;M.zcd=.45;M.heat+=d.heat;it.uses++;S.drone.usage.zap++;first();
+    S.drone.stats.shock=Math.min(2,1+S.drone.usage.zap*.02);
+    let best=action.kind==='enemy'&&action.ref&&action.ref.alive?action.ref:null;
+    const end=best?best.pos.clone().setY(1.2):(tp?tp.clone():o.clone().addScaledVector(dir,7));
+    for(let k=0;k<2;k++)tracer(o,end.clone().add(new V3(rand(-.3,.3),rand(-.3,.3),rand(-.3,.3))),0x9feeff);aud.zap();
+    if(best)damageEnemy(best,18*S.drone.stats.shock*(.55+.45*aimQ),'zapper');
+    else if(action.kind==='prop'&&action.ref&&action.ref.alive)damageProp(action.ref,12,'zapper');
+  }
+  if(M.heat>=100){M.overheat=true;say('overheat')}
+}
+function updateAim(dt){
+  if(!AIM.on){AIM.energy=clamp(AIM.energy+analyzeRecharge()*dt,0,1)}
+  if(!IS_TOUCH&&MODE==='play'){
+    const moving=!!(K.KeyW||K.KeyA||K.KeyS||K.KeyD||T.fx||T.fz);
+    if(moving){AIM.wasMoving=true;AIM.moveGrace=0}
+    else if(AIM.wasMoving){AIM.moveGrace+=dt;if(AIM.moveGrace>0.12&&!AIM.on){AIM.wasMoving=false;enterAimMode(false)}}
+    if(moving&&AIM.on)commitAnalyze();
+  }
+  // always tick intent while playing
+  if(MODE==='play'&&M&&!M.over)updateIntent(dt);
+  if(!AIM.on)return;
+  AIM.t-=dt;AIM.energy=clamp(AIM.energy-dt/(analyzeMax()*1.1),0,1);
+  paintAimTags();
+  const fill=$('#analyzeFill');if(fill)fill.style.width=(clamp(AIM.t/analyzeMax(),0,1)*100)+'%';
+  const n=AIM.targets.length,q=AIM.queue.length;
+  $('#aimBanner').textContent=q?`PLAN · ${q} marked · drag the stick or COMMIT to arm`:`ANALYZE · ${IS_TOUCH?'tap things to mark them':'click or 1-5 to mark'} · ${AIM.t.toFixed(1)}s`;
+  if(AIM.t<=0){if(AIM.queue.length)commitAnalyze();else{exitAimMode(false);toast('Analyze timed out')}}
+}
+function collide(p,v){
+  for(const arr of [COL_STATIC,COL_M])for(const c of arr){if(c.dead||p.y>c.h+.6)continue;
+    const cx=clamp(p.x,c.x0,c.x1),cz=clamp(p.z,c.z0,c.z1),dx=p.x-cx,dz=p.z-cz,dd=dx*dx+dz*dz,r=.8;
+    if(dd<r*r){if(dd>1e-6){const l=Math.sqrt(dd),nx=dx/l,nz=dz/l;p.x=cx+nx*r;p.z=cz+nz*r;const vn=v.x*nx+v.z*nz;if(vn<0){v.x-=vn*nx;v.z-=vn*nz}}else{p.y=c.h+.7;if(v.y<0)v.y=0}}}
+}
+function updateDrone(dt){
+  const m=D.mesh;
+  for(const r of m.userData.rotors)r.rotation.y+=dt*40;
+  if(D.down>0){D.down-=dt;m.visible=Math.floor(D.down*6)%2===0;D.pos.y=Math.max(.4,D.pos.y-dt*4);m.position.copy(D.pos);
+    if(D.down<=0){D.hp=D.maxHp;D.pos.copy(H.pos).add(new V3(0,4,4));D.vel.set(0,0,0);m.visible=true;say('drone_up')}return}
+  const f=(K.KeyW?1:0)-(K.KeyS?1:0)+T.fz,s=(K.KeyD?1:0)-(K.KeyA?1:0)+(TURN.mode==='steer'?0:T.fx),u=(K.Space?1:0)-(K.KeyC?1:0);
+  D.yaw+=((K.ArrowLeft||K.KeyQ?1:0)-(K.ArrowRight||K.KeyE?1:0))*2.3*dt-mouseDX*.0026+T.yaw*2.1*dt+stickTurn()*dt;mouseDX=0;
+  const boosting=(K.ShiftLeft||K.ShiftRight)&&D.boostE>.05&&(f||s);
+  D.boostE=clamp(D.boostE+(boosting?-.45:.22)*dt,0,1);
+  const bm=boosting?(has('rotors')?2.1:1.7):1;
+  const fw=fwd(D.yaw),rt=rgt(D.yaw);const acc=fw.clone().multiplyScalar(f).addScaledVector(rt,s);if(acc.lengthSq()>1)acc.normalize();
+  acc.multiplyScalar(26*bm);acc.y=u*18;
+  if(M.sig.jam){const j=30*M.leash.jam;acc.x+=rand(-j,j);acc.z+=rand(-j,j);acc.y+=rand(-j,j)*.4}
+  D.vel.addScaledVector(acc,dt);D.vel.multiplyScalar(Math.exp(-(f||s||u?1.8:4.2)*dt));
+  D.pos.addScaledVector(D.vel,dt);D.pos.y=clamp(D.pos.y,.8,32);D.pos.x=clamp(D.pos.x,-60,60);D.pos.z=clamp(D.pos.z,-38,38);
+  if(D.pos.y<=.8&&D.vel.y<0)D.vel.y=0;
+  collide(D.pos,D.vel);
+  const fv=D.vel.dot(fw),sv=D.vel.dot(rt);
+  m.position.copy(D.pos);m.position.y+=Math.sin(M.t*7)*.04;m.rotation.set(clamp(-fv*.035,-.45,.45),D.yaw,clamp(-sv*.035,-.45,.45));
+  droneLamp.position.copy(D.pos);
+  // carried item dangles under the drone
+  if(D.carry&&D.carry.mesh){D.carry.mesh.position.copy(D.pos).add(new V3(0,-.9,0))}
+}
+function updateCamera(dt){
+  const fw=fwd(D.yaw);const want=D.pos.clone().addScaledVector(fw,-7.5);want.y+=2.7;
+  camPos.lerp(want,1-Math.exp(-5*dt));cam.position.copy(camPos);
+  const sh=M?Math.max(M.sig.stat*.12,M.sig.jam?.12*M.leash.jam:0):0;cam.position.x+=rand(-sh,sh);cam.position.y+=rand(-sh,sh);
+  const look=D.pos.clone().addScaledVector(fw,6);look.y-=.6;cam.lookAt(look);
+}
+
+/* ---------------- 8. hero ---------------- */
+const dist3=(a,b)=>a.distanceTo(b), dist2=(a,b)=>Math.hypot(a.x-b.x,a.z-b.z);
+function awake(e){if(!e.alive)return false;if(e.door){const d=M.props[e.door];if(d&&d.alive&&dist3(D.pos,e.pos)>8)return false}return true}
+function updateHero(dt){
+  const m=H.mesh;
+  if(H.down){m.rotation.z=lerp(m.rotation.z,Math.PI/2,dt*3);m.position.y=lerp(m.position.y,.4,dt*3);return}
+  H.fireCd-=dt;H.gCd-=dt;
+  let tgt=null,best=1e9;for(const e of M.enemies)if(awake(e)){const d=dist2(e.pos,H.pos);if(d<22&&d<best){best=d;tgt=e}}
+  H.target=tgt;
+  const muzzle=H.pos.clone().add(new V3(0,1.4,0)).addScaledVector(fwd(H.yaw),.9);
+  if(tgt){H.yaw=Math.atan2(-(tgt.pos.x-H.pos.x),-(tgt.pos.z-H.pos.z));
+    if(H.fireCd<=0){H.fireCd=H.state==='pinned'?.7:.45;tracer(muzzle,tgt.pos.clone().add(new V3(rand(-.3,.3),1.3,rand(-.3,.3))),0xffe08a);aud.shot(.5);damageEnemy(tgt,12*(tgt.tagged?1.5:1),'hero')}
+    // hero throws grenades at groups; the drone watches and learns (self-teaching augment)
+    const near=M.enemies.filter(e=>awake(e)&&dist2(e.pos,H.pos)<18);
+    if(near.length>=3&&H.gCd<=0&&H.state!=='pinned'){H.gCd=14;lobGrenade(muzzle,tgt.pos.clone(),'hero');S.flags.heroGrenades++;
+      if(S.flags.heroGrenades>=3&&!S.drone.learned.grenade&&!M.loadout.some(x=>x.id==='grenade')){S.drone.learned.grenade=true;setTimeout(()=>{if(MODE!=='play')return;addLoadout('grenade','learned');say('learned',{},true)},1500)}}
+  }
+  if(H.state==='pinned'){H.hp-=dt*1.1;if(H.hp<=0)heroDowned()}
+  if(M.endT>0)return;
+  if(H.state==='hold'||H.state==='pinned'){if(!M.cmds.some(c=>c.blocking&&c.status==='active')){H.state='move';M.wp++}}
+  else if(H.state==='move'&&!(tgt&&best<15)){
+    const wp=M.def.route[M.wp];if(!wp)return;
+    const dx=wp.x-H.pos.x,dz=wp.z-H.pos.z,d=Math.hypot(dx,dz);const sp=(M.cmds.some(c=>c.type==='escort'&&c.status==='active')?2.6:4.2)*dt;
+    if(d<.4){arrive(M.wp)}else{H.pos.x+=dx/d*Math.min(sp,d);H.pos.z+=dz/d*Math.min(sp,d);if(!tgt)H.yaw=Math.atan2(-dx,-dz);H.bob+=dt*10}
+  }
+  m.position.set(H.pos.x,Math.abs(Math.sin(H.bob))*.06,H.pos.z);m.rotation.y=H.yaw;
+  heroLamp.position.set(H.pos.x,2,H.pos.z);heroLamp.target.position.copy(H.pos).addScaledVector(fwd(H.yaw),10);
+}
+function arrive(i){
+  const wp=M.def.route[i];
+  if(wp.spawn)for(const s of wp.spawn)spawn(s);
+  if(wp.serious)enterSerious();
+  if(wp.exfil){finish(true,'exfil');return}
+  if(wp.cmd){
+    issue(wp.cmd,!wp.cmd.nonBlocking);
+    if(!wp.cmd.nonBlocking){
+      // pressure gates pin the hero under fire; rescue already pins
+      if(M.serious&&wp.cmd.type==='rescue')H.state='pinned';
+      else if(wp.cmd.pressure)H.state='pinned';
+      else H.state='hold';
+      return;
+    }
+  }
+  M.wp++;
+}
+function heroDamage(n,src,itemId){
+  if(H.down||M.over)return;if(H.state==='pinned'&&src==='enemy')n*=.18;
+  H.hp-=n;M.stats.heroDamage+=n;
+  if(H.hp<=0)heroDowned();
+}
+function heroDowned(){if(H.down)return;H.down=true;H.hp=0;
+  if(M.serious){say('serious_downed',{},true);finish(false,'downed',4.5)}else{say('hero_down',{},true);finish(false,'downed',3.5)}}
+function enterSerious(){M.serious=true;document.body.classList.add('serious');H.hp=Math.max(H.hp,70);say('serious_pinned',{},true);aud.serious(true)}
+function finish(ok,reason,delay=0){if(M.endT>0||M.over)return;if(delay<=0)delay=.01;M.endT=delay;M.endArgs=[ok,reason];
+  if(ok&&M.serious)say('serious_exfil',{},true),M.endT=4.5;else if(ok)say('mission_ok',{},true),M.endT=Math.max(M.endT,1.6)}
+
+/* ---------------- 9. enemies, props, weapons ---------------- */
+function updateEnemies(dt){
+  for(const e of M.enemies){
+    if(!e.alive){e.mesh.rotation.x=lerp(e.mesh.rotation.x,-Math.PI/2,dt*5);e.mesh.position.y=lerp(e.mesh.position.y,.25,dt*5);continue}
+    e.mark.visible=e.tagged;e.mark.rotation.y+=dt*3;
+    if(!awake(e)||H.down&&D.down>0)continue;
+    const dh=H.down?1e9:dist3(e.pos,H.pos),dd=D.down>0?1e9:dist3(e.pos,D.pos);
+    const lure=M.cmds.some(c=>c.status==='active'&&(c.type==='rescue'||c.type==='distract'&&c.zone===e.zone));
+    let tgt=(dd<9&&dd<dh)||(lure&&dd<16)?'drone':'hero';if(e.type==='turret')tgt=dd<dh?'drone':'hero';
+    const tp=tgt==='drone'?D.pos:H.pos,d=tgt==='drone'?dd:dh,range=e.type==='turret'?16:20;
+    if(e.type==='grunt'&&d>11&&d<28){const dx=tp.x-e.pos.x,dz=tp.z-e.pos.z,l=Math.hypot(dx,dz);e.pos.x+=dx/l*2.2*dt;e.pos.z+=dz/l*2.2*dt;
+      const z=ZONES[e.zone],hx=e.pos.x-z.x,hz=e.pos.z-z.z,hl=Math.hypot(hx,hz);if(hl>z.r){e.pos.x=z.x+hx/hl*z.r;e.pos.z=z.z+hz/hl*z.r}}
+    if(d<range+6){const yaw=Math.atan2(-(tp.x-e.pos.x),-(tp.z-e.pos.z));if(e.type==='turret')e.mesh.userData.head.rotation.y=yaw;else e.mesh.rotation.y=yaw}
+    e.mesh.position.copy(e.pos);
+    e.cd-=dt;
+    if(d<range&&e.cd<=0){e.cd=rand(.95,1.4);const from=e.pos.clone().add(new V3(0,e.type==='turret'?1.3:1.25,0));
+      const hit=Math.random()<.72;tracer(from,tp.clone().add(new V3(rand(-.5,.5),tgt==='drone'?0:1.2,rand(-.5,.5))),0xff5a4e);aud.shot(.25);
+      if(hit){if(tgt==='hero')heroDamage(e.type==='turret'?6:3.2,'enemy');else droneDamage(e.type==='turret'?7:5)}}
+  }
+}
+function droneDamage(n){if(D.down>0)return;const sh=M.loadout.find(x=>x.eq&&x.id==='shield');if(sh){sh.blocked+=n*.6;n*=.4}
+  D.hp-=n;if(D.hp<=0){D.down=3;D.hp=0;if(D.carry){D.carry.alive=true;D.carry.pos.copy(D.pos).setY(1.2);D.carry.mesh.position.copy(D.carry.pos);D.carry=null}say('drone_down',{},true)}}
+function damageEnemy(e,n,src){
+  if(!e.alive)return;const wasLow=e.hp<e.maxHp*.3;e.hp-=n;
+  const it=src!=='hero'&&src!=='enemy'?M.loadout.find(x=>x.id===src):null;if(it)it.dmg+=n;
+  puff(e.pos.clone().add(new V3(0,1.3,0)),new V3(rand(-1,1),2,rand(-1,1)),0xffd23a,.25,.1,.25);
+  if(e.hp<=0){e.alive=false;e.mark.visible=false;M.stats.kills++;
+    if(src==='hero'){if(!SUBQ.length&&Math.random()<.2)say('hero_kill')}
+    else{M.stats.droneKills++;S.drone.scrap+=4;if(it)it.kills++;if(H.target===e&&wasLow&&it&&Math.random()<.7)logEvent('stole_kill',0,src)}}
+}
+function damageProp(p,n,src){
+  if(!p.alive||!p.hp)return;p.hp-=n;if(p.hp>0)return;p.alive=false;const drone=src&&src!=='hero';
+  if(p.type==='barrel'){p.mesh.visible=false;boom(p.pos.clone().setY(.6),4);explode(p.pos.clone().setY(.6),4,50,src)}
+  if(p.type==='truck'){p.mesh.children.forEach(c=>{if(c.material&&c.material.color)c.material=mat(0x2a2522)});boom(p.pos.clone().setY(1.5),8);boom(p.pos.clone().setY(2.5),6);explode(p.pos.clone().setY(1.5),9,90,src);if(drone)logEvent('blew_up_fuel_truck',3,src)}
+  if(p.type==='generator'){boom(p.pos.clone().setY(1),3);setLights(false);M.lights=false;if(drone)logEvent('killed_the_lights',2,src)}
+  if(p.type==='terminal'){boom(p.pos.clone().setY(1),2);if(drone)logEvent('broke_objective_item',2,src)}
+  if(p.type==='camera'){p.mesh.visible=false;puff(p.pos.clone().setY(3),new V3(0,1,0),0x999999,.6,.2,.6)}
+}
+function explode(pos,r,dmg,src){
+  const drone=src&&src!=='hero';
+  for(const e of M.enemies){const d=dist3(e.pos.clone().setY(1),pos);if(e.alive&&d<r)damageEnemy(e,dmg*(1-d/r*.5),src)}
+  for(const k in M.props){const p=M.props[k];if(p.alive&&p.hp&&dist3(p.pos,pos)<r+(p.r||0)*.5)damageProp(p,dmg,src)}
+  const hd=dist3(H.pos.clone().setY(1),pos);if(hd<r){heroDamage(dmg*.35*(1-hd/r*.5),src);if(drone&&!H.down)logEvent('got_hero_hit',2,src)}
+  if(dist3(D.pos,pos)<r)droneDamage(dmg*.25);
+}
+const grenades=[];
+function lobGrenade(from,to,src){const v=to.clone().sub(from);const t=.9;const vel=new V3(v.x/t,(v.y+10*t*t*.5*2)/t,v.z/t);const m=new THREE.Mesh(new THREE.SphereGeometry(.16,6,6),mat(0x3a4a2a));m.position.copy(from);MG.add(m);grenades.push({pos:from.clone(),vel,src,m,t:0})}
+function updateGrenades(dt){
+  for(let i=grenades.length-1;i>=0;i--){const g=grenades[i];g.t+=dt;g.vel.y-=20*dt;g.pos.addScaledVector(g.vel,dt);g.m.position.copy(g.pos);
+    let hit=g.pos.y<=.2||g.t>4;for(const e of M.enemies)if(e.alive&&dist3(e.pos.clone().setY(1),g.pos)<1.2)hit=true;
+    for(const c of [...COL_STATIC,...COL_M])if(!c.dead&&g.pos.y<c.h&&g.pos.x>c.x0&&g.pos.x<c.x1&&g.pos.z>c.z0&&g.pos.z<c.z1)hit=true;
+    for(const k in M.props){const p=M.props[k];if(p.alive&&p.hp&&dist2(p.pos,g.pos)<(p.r||.6)&&g.pos.y<2.5)hit=true}
+    if(hit){const it=M.loadout.find(x=>x.id===g.src);const r=5*(1+.1*(it?it.level:0));boom(g.pos,r*.7);explode(g.pos,r,70*(1+.25*(it?it.level:0)),g.src);MG.remove(g.m);grenades.splice(i,1)}}
+}
+function activeWeapon(){return M.loadout.find(x=>x.eq&&ITEMS[x.id].slot==='weapon')||M.loadout.find(x=>x.id==='zapper')}
+function inCone(p,origin,fw,range,ang){const v=p.clone().sub(origin);if(v.length()>range||Math.abs(v.y)>4)return false;v.y=0;if(v.lengthSq()<.01)return true;return v.normalize().dot(fw)>Math.cos(ang)}
+function fire(dt){
+  if(D.down>0||M.overheat)return;const it=activeWeapon();const d=ITEMS[it.id];const lv=it.level||0;const fw=fwd(D.yaw);const o=D.pos.clone().addScaledVector(fw,.8);o.y-=.2;
+  const heatMul=1,first=()=>{if(!S.flags.used[it.id]){S.flags.used[it.id]=true;say('first_use_'+it.id)}};
+  if(d.fire==='flame'||d.fire==='steam'){
+    if(!M.flaming){M.flaming=true;it.uses++;first()}
+    M.heat+=d.heat*dt*heatMul;const range=(d.fire==='flame'?9:8)*(1+.15*lv),dmg=(d.fire==='flame'?45:26)*(1+.25*lv);
+    for(let i=0;i<3;i++)puff(o,fw.clone().multiplyScalar(rand(9,13)).add(new V3(rand(-1.5,1.5),rand(-1.6,.6),rand(-1.5,1.5))),d.fire==='flame'?pick([0xff8a1f,0xffd23a,0xff5a2e]):0xeef6fa,.55,.15,.9,d.fire==='flame'?1.5:2.5);
+    for(const e of M.enemies)if(e.alive&&inCone(e.pos.clone().setY(1),o,fw,range,.45)){damageEnemy(e,dmg*dt,it.id);if(d.fire==='steam'&&e.type==='grunt'){e.pos.addScaledVector(fw,4*dt)}}
+    if(d.fire==='flame')for(const k in M.props){const p=M.props[k];if(p.alive&&p.hp&&inCone(p.pos.clone().setY(1),o,fw,range+(p.r||0)*.5,.5))damageProp(p,dmg*dt,it.id)}
+    if(!H.down&&inCone(H.pos.clone().setY(1),o,fw,range,.45)){heroDamage(16*dt,'drone',it.id);if(M.ffCd<=0){M.ffCd=4;logEvent('friendly_fire',1,it.id)}}
+    aud.flame(true);
+  }else if(d.fire==='grenade'){if(M.gcd>0)return;M.gcd=1.1;M.heat+=d.heat;it.uses++;first();
+    const to=o.clone().addScaledVector(fw,14);to.y=0;lobGrenade(o,to,it.id);aud.shot(.6)}
+  else if(d.fire==='zap'){if(M.zcd>0)return;M.zcd=.5;M.heat+=d.heat;it.uses++;S.drone.usage.zap++;first();
+    S.drone.stats.shock=Math.min(2,1+S.drone.usage.zap*.02);
+    const range=6;let best=null,bd=1e9;
+    for(const e of M.enemies)if(e.alive&&inCone(e.pos.clone().setY(1),o,fw,range,.6)){const dd=dist3(e.pos,o);if(dd<bd){bd=dd;best=e}}
+    const end=best?best.pos.clone().setY(1.2):o.clone().addScaledVector(fw,range);
+    for(let i=0;i<2;i++)tracer(o,end.clone().add(new V3(rand(-.3,.3),rand(-.3,.3),rand(-.3,.3))),0x9feeff);aud.zap();
+    if(best)damageEnemy(best,15*S.drone.stats.shock,'zapper');
+    else if(!H.down&&inCone(H.pos.clone().setY(1),o,fw,range,.6)){heroDamage(5,'drone','zapper');logEvent('friendly_fire',1,'zapper')}
+    else for(const k in M.props){const p=M.props[k];if(p.alive&&p.hp&&inCone(p.pos.clone().setY(1),o,fw,range,.6)){damageProp(p,12,'zapper');break}}
+  }
+  if(M.heat>=100){M.overheat=true;say('overheat')}
+}
+function updatePickups(dt){
+  for(const p of M.pickups){if(!p.alive)continue;p.t+=dt;if(D.carry===p)continue;p.mesh.rotation.y+=dt;p.mesh.position.y=p.pos.y+Math.sin(p.t*2)*.15;
+    // no opportunistic grabs — pickups only via INTENT plan or IFACE hold (support brain, not magnet)
+  }
+}
+function updateCameras(dt){for(const k in M.props){const p=M.props[k];if(p.type!=='camera'||!p.alive||p.fired)continue;
+  const v=D.pos.clone().sub(p.pos);v.y=0;const d=v.length();if(d<9&&d>.1&&v.normalize().dot(fwd(p.yaw))>Math.cos(.55)){p.fired=true;logEvent('alarm_triggered',1,null);aud.alarm();
+    setTimeout(()=>{if(MODE!=='play')return;const z=ZONES.hall.x<p.pos.x?'motor':'hall';spawn(['grunt',p.pos.x+3,p.pos.z+3,z]);spawn(['grunt',p.pos.x-3,p.pos.z+2,z]);say('alarm_spawn')},2000)}}}
+
+/* ---------------- 10. commands ---------------- */
+function issue(def,blocking){
+  const c={def,type:def.type,zone:def.zone,blocking,t:0,timeout:CMD_TIME[def.type]||45,prog:0,approached:false,status:'active',confirmed:!S.flags.confirm||M.serious,enemies:[],tier:tier(),warned:false,
+    unlock:def.unlock||null,pressure:!!def.pressure,pressureT:0,pressureSaid:false,waveCd:def.pressure?6:999};
+  const itemName=def.item==='ammo'?'ammo':def.item==='medkit'?'a medkit':'';
+  c.text=tmpl(CMD_TEXT[def.type][c.tier],{zone:def.zone?ZONES[def.zone].name:'',item:itemName});
+  if(def.zone)c.enemies=M.enemies.filter(e=>e.alive&&e.zone===def.zone);
+  M.cmds.push(c);aud.blip(520,.12);aud.blip(780,.12,.1);renderTicker(true);
+  if(def.type==='vent'||def.type==='roof')setTimeout(()=>{if(MODE==='play')sayAny(['need_drone','only_you'],{},true)},400);
+  if(def.unlock)setTimeout(()=>{if(MODE==='play')say('blocked',{},true)},700);
+  if(def.pressure)setTimeout(()=>{if(MODE==='play')say('under_fire',{},true)},1400);
+  return c;
+}
+function target(c){
+  const t=c.type,z=c.zone&&ZONES[c.zone];
+  if(t==='scout'||t==='distract')return new V3(z.x,1,z.z);
+  if(t==='vent')return new V3(z.x,3.4,z.z);
+  if(t==='roof'){if(D.carry&&D.carry.kind==='chip')return H.pos.clone().setY(2);const p=M.pickups.find(p=>p.kind==='chip'&&p.alive);return p?p.pos.clone():new V3(z.x,5.8,z.z)}
+  if(t==='hack')return M.props[c.def.obj].pos.clone().setY(1.2);
+  if(t==='disable'){const e=M.enemies.find(e=>e.id===c.def.obj);return e?e.pos.clone().setY(1.5):null}
+  if(t==='deliver'){if(D.carry&&D.carry.kind===c.def.item)return H.pos.clone().setY(2);let b=null,bd=1e9;for(const p of M.pickups)if(p.alive&&p.kind===c.def.item){const d=dist3(p.pos,D.pos);if(d<bd){bd=d;b=p}}return b?b.pos:null}
+  if(t==='retrieve'){if(D.carry&&D.carry.kind==='chip')return H.pos.clone().setY(2);const p=M.pickups.find(p=>p.kind==='chip'&&p.alive);return p?p.pos:null}
+  if(t==='tag'){const e=c.enemies.find(e=>e.alive&&!e.tagged);return e?e.pos.clone().setY(1.5):null}
+  return H.pos.clone().setY(2);
+}
+function updateInterface(dt){
+  const holding=K.KeyF||T.iface;
+  let active=false,label='[[ INTERFACING... ]]',progNeed=T.ifaceNeed;
+  if(holding&&!D.carry&&D.down<=0){
+    let best=null,bd=3.6;
+    for(const p of M.pickups){if(!p.alive||p.kind==='mod'||p.kind==='scrap')continue;const d=dist3(D.pos,p.mesh.position);if(d<bd){bd=d;best=p}}
+    if(best){active=true;label='[[ PICKING UP '+best.kind.toUpperCase()+'... ]]';T.ifaceT+=dt;progNeed=IS_TOUCH?2.4:1.6;
+      if(T.ifaceT>=progNeed){D.carry=best;best.alive=false;toast('Carrying: '+best.kind);aud.blip(700,.08);T.ifaceT=0}}
+  }
+  if(holding&&D.carry&&dist2(D.pos,H.pos)<10&&D.down<=0){
+    active=true;label='[[ HANDING OVER... ]]';T.ifaceT+=dt;progNeed=IS_TOUCH?2.2:1.4;
+    if(T.ifaceT>=progNeed){
+      const kind=D.carry.kind;D.carry.mesh.visible=false;D.carry=null;T.ifaceT=0;aud.blip(880,.08);
+      if(kind==='medkit'){H.hp=Math.min(H.maxHp,H.hp+35);rel(2,4);say('heal_unasked')}
+      const del=M.cmds.find(c=>c.status==='active'&&c.type==='deliver'&&c.def.item===kind);
+      if(del)ok(del);
+      const ret=M.cmds.find(c=>c.status==='active'&&(c.type==='retrieve'||c.type==='roof')&&kind==='chip');
+      if(ret){ok(ret);if(ret.type==='roof')say('roof_ok')}
+    }
+  }
+  if(!active&&holding&&!M.sig.lost&&D.down<=0){
+    for(const c of M.cmds){if(c.status!=='active'||!c.confirmed)continue;
+      if(c.type==='hack'){const term=M.props[c.def.obj];if(term&&term.alive&&dist3(D.pos,term.pos.clone().setY(1))<5){active=true;label='[[ HACKING... ]]';progNeed=IS_TOUCH?3:2.2;T.ifaceT=Math.max(T.ifaceT,c.prog);break}}
+      if(c.type==='disable'){const e=M.enemies.find(e=>e.id===c.def.obj);if(e&&e.alive&&dist3(D.pos,e.pos.clone().setY(1.3))<4){active=true;label='[[ DISABLING... ]]';progNeed=IS_TOUCH?3:1.5;T.ifaceT=Math.max(T.ifaceT,c.prog);break}}
+    }
+  }
+  if(!holding)T.ifaceT=0;
+  const bar=$('#ifaceBar');
+  if(active&&holding){bar.classList.add('on');bar.querySelector('b').textContent=label;$('#ifaceFill').style.width=(clamp(T.ifaceT/progNeed,0,1)*100)+'%'}
+  else{bar.classList.remove('on');if(!holding)T.ifaceT=0}
+}
+function dropCargo(){
+  if(!M||MODE!=='play'||!D.carry||D.down>0)return;
+  const p=D.carry,kind=p.kind;
+  const fragile=kind==='medkit'||kind==='chip';
+  const needed=M.cmds.some(c=>c.status==='active'&&((c.type==='deliver'&&c.def.item===kind)||((c.type==='retrieve'||c.type==='roof')&&kind==='chip')));
+  const useless=kind==='medkit'&&H.hp>=H.maxHp*.92&&!needed;
+  // break chance: higher when fragile + from height or moving fast
+  const speed=D.vel.length();
+  const breakChance=fragile?(0.22+clamp(D.pos.y-1.2,0,8)*.04+clamp(speed-4,0,12)*.02+(needed?.15:0)):0;
+  const broke=fragile&&Math.random()<breakChance;
+  D.carry=null;
+  if(broke){
+    p.alive=false;p.mesh.visible=false;
+    for(let i=0;i<6;i++)puff(D.pos.clone().add(new V3(rand(-.4,.4),rand(-.6,-.1),rand(-.4,.4))),new V3(rand(-2,2),rand(-1,1),rand(-2,2)),kind==='medkit'?0xd8322b:0x9be36b,.4,.08,.3,-1);
+    toast('Broke the '+kind);
+    logEvent('broke_cargo',needed?2:1,null,{itemKind:kind});
+    say('broke_cargo',{item:kind},true);
+  }else{
+    p.alive=true;p.pos.copy(D.pos).setY(1.15);p.mesh.position.copy(p.pos);p.mesh.visible=true;
+    toast('Dropped '+kind);
+    if(needed){say('dropped_cargo',{},true);rel(-1,-3,2)}
+    else if(useless)say('dropped_useless');
+    else say('dropped_cargo');
+  }
+  aud.blip(320,.1);
+}
+function updateCommands(dt){
+  const lost=M.sig.lost,F=K.KeyF||T.iface,tap=FTap;FTap=false;
+  M.medCd-=dt;
+  if(H.hp<40&&!H.down&&M.medCd<=0&&!M.cmds.some(c=>c.status==='active'&&c.type==='deliver')&&(M.pickups.some(p=>p.alive&&p.kind==='medkit')||D.carry&&D.carry.kind==='medkit')){M.medCd=45;say('hero_low_hp');issue({type:'deliver',item:'medkit'},false)}
+  if(tap&&!IS_TOUCH&&D.carry&&D.carry.kind==='medkit'&&dist2(D.pos,H.pos)<9&&!M.cmds.some(c=>c.status==='active'&&c.type==='deliver'&&c.def.item==='medkit')){H.hp=Math.min(H.maxHp,H.hp+35);D.carry.mesh.visible=false;D.carry=null;rel(2,4);say('heal_unasked')}
+  for(const c of M.cmds){
+    if(c.status!=='active')continue;
+    c.t+=dt*(lost?2:1);
+    if(!c.confirmed&&K.KeyY){c.confirmed=true;aud.blip(980,.06);renderTicker(true)}
+    // timed catastrophe: hero takes fire while waiting on a gated drone job
+    if(c.pressure&&c.blocking&&!H.down){
+      c.pressureT+=dt;
+      const dps=1.15+Math.min(2.2,c.pressureT*0.04);
+      heroDamage(dps*dt,'enemy');
+      if(c.pressureT>4&&!c.pressureSaid){c.pressureSaid=true;say('under_fire',{},true)}
+      c.waveCd-=dt;
+      if(c.waveCd<=0){
+        c.waveCd=9+Math.random()*4;
+        const hx=H.pos.x,hz=H.pos.z;
+        spawn(['grunt',hx+rand(-8,8),hz+rand(-8,8),'hall']);
+        if(c.pressureT>12)spawn(['grunt',hx+rand(-10,10),hz+rand(-10,10),'hall']);
+        say('alarm_spawn');
+      }
+    }
+    const can=c.confirmed&&!lost&&D.down<=0;const z=c.zone&&ZONES[c.zone];
+    switch(c.type){
+      case 'scout':{const inz=dist2(D.pos,z)<z.r&&D.pos.y<12;if(inz)c.approached=true;if(can&&inz)c.prog+=dt*S.drone.stats.scan*(has('scanner')?1.6:1);if(c.prog>=1.8)ok(c);break}
+      case 'hack':{const term=M.props[c.def.obj];if(!term.alive){fail(c,true);break}const near=dist3(D.pos,term.pos.clone().setY(1))<5;if(near)c.approached=true;if(can&&near&&F){c.prog+=dt;T.ifaceT=Math.max(T.ifaceT,c.prog);if(Math.random()<.3)puff(term.pos.clone().setY(1.2),new V3(rand(-1,1),1,rand(-1,1)),0x5fe1d9,.3,.05,.12)}if(c.prog>=(IS_TOUCH?3:2.2))ok(c);break}
+      case 'deliver':{const carrying=D.carry&&D.carry.kind===c.def.item;if(carrying)c.approached=true;if(can&&carrying&&tap&&!IS_TOUCH&&dist2(D.pos,H.pos)<10){D.carry.mesh.visible=false;D.carry=null;if(c.def.item==='medkit')H.hp=Math.min(H.maxHp,H.hp+35);ok(c)}break}
+      case 'distract':{const al=c.enemies.filter(e=>e.alive);if(!al.length){ok(c);break}const near=al.some(e=>dist3(D.pos,e.pos)<16);if(near)c.approached=true;if(can&&near)c.prog+=dt;if(c.prog>=7)ok(c);break}
+      case 'disable':{const e=M.enemies.find(e=>e.id===c.def.obj);if(!e||!e.alive){ok(c);break}const near=dist3(D.pos,e.pos.clone().setY(1.3))<4;if(dist3(D.pos,e.pos)<16)c.approached=true;if(can&&near&&F){c.prog+=dt;T.ifaceT=Math.max(T.ifaceT,c.prog);tracer(D.pos,e.pos.clone().setY(1.4),0x9feeff)}if(c.prog>=(IS_TOUCH?3:1.5)){e.hp=0;e.alive=false;boom(e.pos.clone().setY(1.3),2);M.stats.droneKills++;ok(c)}break}
+      case 'retrieve':{const chip=D.carry&&D.carry.kind==='chip';if(chip||dist2(D.pos,z)<z.r+3)c.approached=true;if(can&&chip&&!IS_TOUCH&&dist2(D.pos,H.pos)<10){D.carry.mesh.visible=false;D.carry=null;ok(c)}break}
+      case 'tag':{for(const e of c.enemies)if(e.alive&&!e.tagged&&dist3(D.pos,e.pos)<10&&can){e.tagged=true;c.approached=true;aud.blip(1200,.05)}if(c.enemies.every(e=>!e.alive||e.tagged))ok(c);break}
+      case 'vent':{const inz=dist2(D.pos,z)<z.r+1.5&&D.pos.y>2.6&&D.pos.y<5.2;if(inz)c.approached=true;if(can&&inz){c.prog+=dt*S.drone.stats.scan*(has('scanner')?1.4:1);if(Math.random()<.15)puff(D.pos.clone(),new V3(rand(-.4,.4),rand(-.2,.2),rand(-.4,.4)),0x5fe1d9,.25,.04,.1)}if(c.prog>=2.2){ok(c);say('vent_clear')}break}
+      case 'roof':{const chip=D.carry&&D.carry.kind==='chip';const onRoof=z&&dist2(D.pos,z)<z.r+2&&D.pos.y>4.5;if(onRoof||chip)c.approached=true;if(can&&chip&&!IS_TOUCH&&tap&&dist2(D.pos,H.pos)<10){D.carry.mesh.visible=false;D.carry=null;ok(c);say('roof_ok')}break}
+      case 'rescue':{const al=c.enemies.filter(e=>e.alive);const near=dist2(D.pos,H.pos)<12;if(near){c.approached=true;if(D.down<=0)c.prog+=dt}if(!al.length||c.prog>=10)ok(c);break}
+      case 'escort':{if(dist3(D.pos,H.pos)>M.leash.sensor*.7){c.prog+=dt;if(c.prog>4&&!c.warned){c.warned=true;say('serious_lost_contact',{},true)}}else c.warned=false;break}
+    }
+    if(c.status==='active'&&c.t>c.timeout)fail(c,false);
+  }
+  const before=M.cmds.length;M.cmds=M.cmds.filter(c=>c.status==='active'||(c.done=(c.done||0)+dt)<1.2);if(M.cmds.length!==before)renderTicker(true);
+}
+function ok(c){
+  c.status='ok';M.stats.cmdOk++;aud.blip(880,.08);aud.blip(1320,.1,.08);
+  if(c.type==='scout'){M.stats.scouts++;S.drone.usage.scout++;S.drone.stats.scan=Math.min(2,1+S.drone.usage.scout*.08);for(const e of M.enemies)if(e.alive&&e.zone===c.zone)e.tagged=true}
+  if(c.type==='hack'){S.drone.usage.hack++;openDoor(c.def.door)}
+  if(c.unlock){openDoor(c.unlock);say('gate_open',{},true)}
+  if(c.type==='rescue'){rel(12,20);H.hp=Math.min(H.maxHp,H.hp+30);say('serious_rescued',{},true);setTimeout(()=>{sayAny(['serious_callback_'+(S.flags.nickTag||'x'),'serious_callback'],{});setTimeout(()=>say('serious_escort'),3500)},2800);renderTicker(true);return}
+  if(c.type==='escort')return;
+  rel(M.serious?8:4,3);
+  // redemption: a past dropped order of the same kind is forgiven
+  const g=S.ledger.find(e=>(e.tag==='missed_command'||e.tag==='ignored_command')&&e.cmd===c.type&&!e.redeemed&&e.mission<S.missionIndex);
+  if(g){g.redeemed=true;rel(6,6);setTimeout(()=>say('redeemed',{},true),1500)}
+  else say('cmd_ok');
+  renderTicker(true);
+}
+function fail(c,broken){
+  c.status='fail';M.stats.cmdFail++;aud.blip(200,.25);
+  if(c.type==='escort')return;
+  if(c.type==='rescue'){H.state='move';heroDamage(999,'enemy');return}
+  const tag=c.approached?'missed_command':'ignored_command';
+  logEvent(tag,c.approached?1:2,null,{cmd:c.type,silent:true});
+  if(!H.down)say(c.approached?'cmd_fail':'cmd_ignored',{},true);
+  if(c.type==='scout'||c.type==='distract'||c.type==='disable')heroDamage(c.type==='scout'?15:18,'improvise');
+  if(c.type==='disable'){const e=M.enemies.find(e=>e.id===c.def.obj);if(e&&e.alive){e.alive=false;e.hp=0;boom(e.pos.clone().setY(1.3),2)}}
+  if(c.type==='hack'){heroDamage(8,'improvise');openDoor(c.def.door);setTimeout(()=>say('breach'),2500)}
+  if(c.type==='tag')heroDamage(8,'improvise');
+  if(c.type==='vent'||c.type==='roof'){heroDamage(c.pressure?22:12,'improvise');if(c.pressure)say('catastrophe',{},true)}
+  if(c.unlock&&c.type==='hack'){/* already handled */}
+  // failed unlock gate: force a noisy breach if a door id was the only path
+  if(c.unlock&&c.pressure){openDoor(c.unlock);heroDamage(10,'improvise');setTimeout(()=>{if(MODE==='play')say('breach')},1200)}
+  renderTicker(true);
+}
+function openDoor(id){const d=M.props[id];if(!d||!d.alive)return;d.alive=false;d.col.dead=true;d.opening=true;aud.blip(300,.3)}
+function updateDoors(dt){for(const k in M.props){const p=M.props[k];if(p.opening){p.mesh.position.y-=dt*3;if(p.mesh.position.y<-5)p.opening=false}}}
+
+/* ---------------- 11. signal & distance pressure ---------------- */
+function updateSignal(dt){
+  const g=M.sig,L=M.leash;g.d=dist3(D.pos,H.pos.clone().setY(1.4));
+  const range=g.d>L.sensor*.75?smooth(L.sensor*.75,L.sensor*1.25,g.d):0;
+  g.lost=g.d>L.sensor*1.4&&!M.serious;
+  g.jam=!M.serious&&!H.down&&D.down<=0&&g.d<L.personal;
+  g.stat=Math.max(range,g.jam?.3+.6*L.jam:0);
+  g.lostCd-=dt;g.jamCd-=dt;g.warnCd-=dt;
+  if(range>.45&&g.warnCd<=0&&!g.lost){g.warnCd=25;say('signal_weak')}
+  if(g.lost){g.lostT+=dt;if(g.lostT>1&&g.lostT-dt<=1)say('signal_lost');if(g.lostT>4&&g.lostCd<=0){g.lostCd=18;logEvent('lost_signal',1,null)}}else g.lostT=0;
+  if(g.jam){g.jamT+=dt;rel(0,-dt*2*L.jam,dt*4*L.jam);
+    if(g.jamT>2.5&&g.jamCd<=0){g.jamCd=16;if(L.stage>=2)logEvent('crowded_hero',1,null);else say('crowd',{rep:0})}}else g.jamT=0;
+}
+
+/* ---------------- 12. HUD ---------------- */
+const SCR='#%&@*?/\\|01<>{}';
+const scramble=(t,a)=>a<=0?t:t.replace(/[^\s]/g,ch=>Math.random()<a?SCR[Math.floor(Math.random()*SCR.length)]:ch);
+let tickBase='',tickT=0;
+function renderTicker(force){
+  const act=M.cmds.filter(c=>c.status==='active'),done=M.cmds.filter(c=>c.status!=='active');
+  let parts=act.map(c=>(c.blocking?'<b>':'<i>')+esc(c.text)+(c.confirmed?'':' [Y to confirm]')+(c.blocking?'</b>':'</i>'));
+  parts=parts.concat(done.map(c=>'<u>'+(c.status==='ok'?'DONE: ':'FAILED: ')+esc(c.text)+'</u>'));
+  if(!parts.length)parts=['<u>No orders. Stay in range. Not too close.</u>'];
+  tickBase=parts.join(' &nbsp;&nbsp;◆&nbsp;&nbsp; ');
+  if(force)paintTicker(0);
+  $('#confirm').style.display=act.some(c=>!c.confirmed)?'block':'none';
+}
+function paintTicker(a){const tr=$('#tickTrack');const html=a>0?tickBase.replace(/>([^<]+)</g,(m,t)=>'>'+scramble(t.replace(/&nbsp;/g,' '),a)+'<'):tickBase;
+  const lost=M.sig.lost?'<u>-- NO SIGNAL --</u> &nbsp;&nbsp; ':'';tr.innerHTML=lost+html+' &nbsp;&nbsp;◆&nbsp;&nbsp; '+lost+html+' &nbsp;&nbsp;◆&nbsp;&nbsp; ';
+  const len=tr.textContent.length;tr.style.animationDuration=(len*.11*(M.serious?2:1))+'s'}
+const stc=$('#static').getContext('2d'),simg=stc.createImageData(160,90);
+function drawStatic(a){const el=$('#static');el.style.opacity=a*.75;if(a<=.01)return;const d=simg.data;for(let i=0;i<d.length;i+=4){const v=Math.random()*255;d[i]=d[i+1]=d[i+2]=v;d[i+3]=Math.random()<a?255:0}
+  for(let y=0;y<90;y++)if(Math.random()<.04)for(let x=0;x<160;x++){const i=(y*160+x)*4;d[i]=d[i+1]=d[i+2]=230;d[i+3]=255}stc.putImageData(simg,0,0)}
+const rc=$('#radar').getContext('2d');
+function drawRadar(){
+  const W=320,c=W/2,L=M.leash,sc=(W*.45)/(L.sensor*1.25),fw=fwd(D.yaw),rt=rgt(D.yaw),j=M.sig.stat>.5?M.sig.stat*6:0;
+  const P=p=>{const v=p.clone().sub(H.pos);return[c+v.dot(rt)*sc+rand(-j,j),c-v.dot(fw)*sc+rand(-j,j)]};
+  rc.clearRect(0,0,W,W);rc.fillStyle='#0c1218';rc.beginPath();rc.arc(c,c,c-2,0,7);rc.fill();
+  rc.lineWidth=3;rc.strokeStyle='rgba(95,225,217,.6)';rc.beginPath();rc.arc(c,c,L.sensor*sc,0,7);rc.stroke();
+  rc.setLineDash([6,6]);rc.strokeStyle='rgba(95,225,217,.25)';rc.beginPath();rc.arc(c,c,L.sensor*1.4*sc,0,7);rc.stroke();rc.setLineDash([]);
+  if(!M.serious){rc.fillStyle='rgba(255,90,78,.28)';rc.beginPath();rc.arc(c,c,Math.max(4,L.personal*sc),0,7);rc.fill()}
+  const show=has('scanner');
+  for(const e of M.enemies)if(e.alive&&(show||e.tagged||dist3(e.pos,D.pos)<14)){const [x,y]=P(e.pos);rc.fillStyle=e.tagged?'#ffd23a':'#ff5a4e';rc.fillRect(x-5,y-5,10,10)}
+  if(show)for(const p of M.pickups)if(p.alive&&p!==D.carry){const [x,y]=P(p.pos);rc.strokeStyle='#5fe1d9';rc.lineWidth=2;rc.strokeRect(x-5,y-5,10,10)}
+  const a=M.cmds.find(c=>c.status==='active');if(a&&tier()<2){const t=target(a);if(t){const [x,y]=P(t);rc.save();rc.translate(x,y);rc.rotate(Math.PI/4);rc.strokeStyle='#ff8a1f';rc.lineWidth=3;rc.strokeRect(-7,-7,14,14);rc.restore()}}
+  rc.fillStyle='#e9ece6';rc.beginPath();rc.arc(c,c,7,0,7);rc.fill();
+  const [dx,dy]=P(D.pos);rc.fillStyle='#ff8a1f';rc.beginPath();rc.moveTo(dx,dy-10);rc.lineTo(dx-7,dy+7);rc.lineTo(dx+7,dy+7);rc.fill();
+}
+let hudT=0,scrT=0;
+function updateHud(dt){
+  const g=M.sig;drawStatic(g.stat);scrT-=dt;if(scrT<=0){scrT=.14;paintTicker(g.lost?.6:g.stat>.25?g.stat*.7:0)}
+  $('#jam').style.display=g.jam?'block':'none';
+  hudT-=dt;
+  // objective marker (hidden at high trust: infer from context)
+  const a=M.cmds.find(c=>c.status==='active'),mk=$('#marker');
+  if(a&&tier()<2&&g.stat<.6&&!g.lost){const t=target(a);if(t){const v=t.clone().project(cam);let x=(v.x*.5+.5)*innerWidth,y=(-v.y*.5+.5)*innerHeight;if(v.z>1){x=innerWidth-x;y=innerHeight-60}
+      x=clamp(x,40,innerWidth-40);y=clamp(y,80,innerHeight-60);mk.style.left=x+'px';mk.style.top=y+'px';mk.style.display='block';mk.querySelector('span').textContent=Math.round(dist3(D.pos,t))+' m'}else mk.style.display='none'}else mk.style.display='none';
+  if(hudT>0)return;hudT=.1;
+  drawRadar();
+  const sig=Math.round((1-g.stat)*100);$('#sigTxt').textContent=g.lost?'LOST':g.jam?'JAMMED':sig+'%';$('#sigBar').style.width=(g.lost?0:sig)+'%';$('#sigBar').style.background=g.stat>.5?'var(--red)':'var(--cy)';
+  $('#rangeTxt').textContent=Math.round(g.d)+' / '+M.leash.sensor+' m';
+  $('#dHp').style.width=(D.hp/D.maxHp*100)+'%';$('#dHpTxt').textContent=D.down>0?'rebooting':Math.ceil(D.hp)+'';$('#boost').style.width=(D.boostE*100)+'%';
+  const m=Math.floor(M.t/60),s=Math.floor(M.t%60);$('#timer').textContent=m+':'+String(s).padStart(2,'0');$('#scrap').textContent=S.drone.scrap;$('#trust').textContent=Math.round(S.rel.trust)+' · '+['low','working','high'][tier()];
+  $('#pwr').textContent=powerUsed()+'/'+S.drone.stats.power+' power';
+  $('#loadout').innerHTML=M.loadout.map((it,i)=>{const d=ITEMS[it.id];return`<div class="slot${it.eq?' eq':''}${d.slot==='weapon'?' wpn':''}"><kbd>${d.builtin?'·':i}</kbd><span>${esc(itemName(it))}${it.probation?' (probation)':''}</span><small>${d.slot} ${d.power}</small></div>`}).join('');
+  $('#heat').style.width=clamp(M.heat,0,100)+'%';$('#heatTxt').textContent=M.overheat?'OVERHEAT':Math.round(M.heat)+'%';
+  $('#hHp').style.width=(H.hp/H.maxHp*100)+'%';$('#hHp').style.background=H.hp<40?'var(--red)':'var(--ok)';
+  const underPress=M.cmds.some(c=>c.status==='active'&&c.pressure);
+  $('#hState').textContent=H.down?'down':underPress?'under fire — needs you':H.state==='pinned'?'pinned':H.target?'fighting':H.state==='hold'?'waiting on you':'moving';
+  const [mn,mc]=moodName(S.rel.mood);$('#moodTxt').textContent=mn+(S.flags.nickname?' · calls you '+S.flags.nickname:'');$('#moodDot').style.background=hex(mc);
+  const cr=$('#carry');if(D.carry){cr.style.display='block';
+    const dropTxt=IS_TOUCH?'DROP to release':'X to drop';
+    const handTxt=IS_TOUCH?'hold IFACE near him':'F near him to hand over';
+    cr.innerHTML='Carrying <b>'+esc(D.carry.kind)+'</b><span class="dropHint">'+handTxt+' · '+dropTxt+(D.carry.kind==='medkit'||D.carry.kind==='chip'?' · may break':'')+'</span>'}else cr.style.display='none';
+  $('#pip').style.display=pipOn?'block':'none';
+}
+
+/* ---------------- 13. debrief, workshop, end ---------------- */
+function showScreen(id){document.body.classList.toggle('playing',!id);if(id&&document.pointerLockElement){try{document.exitPointerLock()}catch(e){}}document.querySelectorAll('.screen').forEach(s=>s.classList.toggle('on',s.id===id));if(id)$('#hud').hidden=true}
+function lineText(trig,c){const l=pickLine(trig,c);return l?l.text:null}
+function showBrief(){
+  MODE='briefing';const def=MISSIONS[S.missionIndex];
+  $('#bSub').textContent=def.sub;$('#bTitle').textContent=def.title;
+  const lines=def.brief.map(b=>tmpl(b));
+  if(S.missionIndex>0){
+    const prev=S.ledger.filter(e=>e.mission===S.missionIndex-1&&e.severity>0);
+    if(!prev.length)lines.push(lineText('clean_run'));
+    else{const w=prev.slice().sort((a,b)=>b.severity-a.severity)[0];const t=lineText('callback_'+w.tag,{rep:S.ledger.filter(e=>e.tag===w.tag).length-1});if(t)lines.push(t)}
+    if(S.flags.lastGrade==='bad')lines.push(lineText('grade_bad'));if(S.flags.lastGrade==='clean')lines.push(lineText('grade_clean'));
+  }
+  if(S.flags.nickname)lines.push('Let\'s go, '+S.flags.nickname+'.');
+  $('#bLines').innerHTML='<h3>Briefing</h3>'+lines.filter(Boolean).map(t=>`<p class="say"><b>${esc(S.hero.callsign.toUpperCase())}</b>${esc(t)}</p>`).join('');
+  setBriefTab('orders');
+  const L=def.leash,mul=S.flags.leashMul||1;
+  $('#bChips').innerHTML=[`<span class="chip">Sensor range ${Math.round(L.sensor*mul)} m${mul<1?' (shortened)':mul>1?' (extended)':''}</span>`,`<span class="chip">Personal space ${L.personal} m</span>`,
+    `<span class="chip${L.jam>.5?' warn':''}">Jammer ${L.jam<.3?'mild':L.jam<.8?'active':'full'}</span>`,`<span class="chip">${TIER_NAME[tier()]}</span>`,
+    S.flags.confirm?'<span class="chip warn">Orders need confirmation (Y)</span>':'',`<span class="chip">Core parts: ${S.drone.core.length}</span>`].join('');
+  showScreen('brief');
+}
+function endMission(ok,reason){
+  M.over=true;MODE='debrief';firing=false;if(AIM.on)exitAimMode(false);document.body.classList.remove('aiming');aud.flame(false);aud.serious(false);try{document.exitPointerLock&&document.exitPointerLock()}catch(e){}
+  document.body.classList.remove('serious');$('#static').style.opacity=0;
+  const bad=M.events.filter(e=>e.severity>0),badSev=bad.reduce((a,e)=>a+e.severity,0);
+  const grade=(!ok||badSev>=4||M.stats.cmdFail>=2)?'bad':(!bad.length&&!M.stats.cmdFail)?'clean':'ok';
+  if(grade==='clean')logEvent('clean_run',0,null,{silent:true});
+  S.flags.lastGrade=grade;S.flags.leashMul=grade==='bad'?.85:grade==='clean'?1.15:1;S.flags.confirm=grade==='bad';
+  rel(ok?5:-8,ok?5:-10);
+  if(!S.flags.gifted&&ok&&(grade==='clean'||(M.stats.cmdOk>=4&&badSev<=1))){S.flags.gifted=true;S.flags.pendingGift=true}
+  buildDebrief(ok,reason,grade,bad);
+}
+function rule(it){
+  const d=ITEMS[it.id],per=S.hero.persona,P=PERSONAS[per];
+  const evs=M.events.filter(e=>e.itemId===it.id&&e.severity>0),coll=evs.reduce((a,e)=>a+e.severity,0);
+  const use=Math.min(2,it.kills*.45+(it.uses>0?.3:0)+(it.id==='scanner'?M.stats.scouts*.3+(has('scanner')?.3:0):0)+(it.id==='shield'?it.blocked/40:0)+(d.passive&&it.eq?.2:0));
+  const like=d.tags.some(t=>P.likes.includes(t)),dis=d.tags.find(t=>P.dislikes.includes(t));
+  const grudge=S.ledger.find(e=>e.itemId===it.id&&e.severity>=2&&!e.redeemed&&e.mission<S.missionIndex);
+  const score=use-coll*.7+(S.rel.trust-40)/40*.6+(like?.6:0)-(dis?.6:0)+rand(-.35,.35);
+  let r,why;
+  const worst=evs.slice().sort((a,b)=>b.severity-a.severity)[0];
+  const collWhy=()=>({k:'coll',tag:worst.tag,count:evs.filter(e=>e.tag===worst.tag).length});
+  if(grudge){r='reject';why={k:'grudge'}}
+  else if(it.probation){r=coll===0?'keep':'reject';why=coll?collWhy():{k:'probation_ok'}}
+  else{r=score>=.7?'keep':score>=0?'probation':'reject';
+    if(coll>0)why=r==='keep'?{k:'coll_keep'}:collWhy();
+    else if(r==='reject'&&dis)why={k:'petty',tag:dis};
+    else if(!it.uses&&!d.passive)why={k:'unused'};
+    else if(like&&r==='keep')why={k:'like'};
+    else if(use>=.8)why={k:'useful'};
+    else why={k:r==='reject'?'trust_low':r==='keep'?'trust_high':'meh'}}
+  const jokes=(RULE_JOKE[per]||RULE_JOKE.any)[r]||RULE_JOKE.any[r];
+  let reason=why.k==='coll'?(COLL[why.tag]||'It caused problems.')+(TIMES[why.count]||' Many times.'):why.k==='petty'?PETTY[why.tag]:pick(REASON[why.k]);
+  return{r,text:tmpl(pick(jokes),{item:itemName(it)})+' '+reason};
+}
+function buildDebrief(ok,reason,grade,bad){
+  const def=M.def;$('#dSub').textContent=def.sub;$('#dTitle').textContent='Debrief: '+def.title+(ok?'':reason==='downed'?' (hero down)':' (aborted)');
+  const pt=$('#dPort');pt.style.background=hex(S.hero.suit);pt.style.setProperty('--visor',hex(S.hero.visor));$('#dHero').textContent=S.hero.name+' "'+S.hero.callsign+'"';
+  const verdict=!ok?(reason==='downed'?'I\'m going to be sore for a week. We\'ll talk about why.':'We left. Halfway. We\'ll talk about that.'):grade==='bad'?'That was rough, '+tmpl('{nickname}')+'.':grade==='clean'?'...Clean. Huh. Suspicious, but clean.':'Not bad. Not good. Not bad.';
+  $('#dVerdict').textContent=verdict;
+  const groups={};for(const e of M.events){if(!groups[e.tag])groups[e.tag]={n:0,sev:0,red:0};groups[e.tag].n++;groups[e.tag].sev+=e.severity;if(e.redeemed)groups[e.tag].red++}
+  $('#dLedger').innerHTML=Object.keys(groups).length?Object.entries(groups).map(([t,g])=>`<tr><td>${esc(TAG_LABEL[t]||t)}</td><td class="n">×${g.n}</td><td class="n">${g.sev?'−'+g.sev:'+'}</td></tr>`).join(''):'<tr><td>Nothing logged.</td></tr>';
+  const tr=Math.round(S.rel.trust-M.trust0);
+  $('#dStats').innerHTML=[['Orders done',M.stats.cmdOk],['Orders failed',M.stats.cmdFail],['Your kills',M.stats.droneKills],['His kills',M.stats.kills-M.stats.droneKills],['Damage he took',Math.round(M.stats.heroDamage)],['Trust',Math.round(S.rel.trust)+' ('+(tr>=0?'+':'')+tr+')'],['Time',$('#timer').textContent]].map(([a,b])=>`<tr><td>${a}</td><td class="n">${b}</td></tr>`).join('');
+  // rulings are decided now (and saved); the cards just reveal them one by one
+  const review=M.loadout.filter(x=>!ITEMS[x.id].builtin&&(x.src!=='core'||x.probation));
+  const res=review.map(it=>{const r=rule(it);
+    const core=S.drone.core.find(c=>c.id===it.id);
+    if(r.r==='reject'){if(core)S.drone.core=S.drone.core.filter(c=>c!==core);S.drone.shame.push({id:it.id,level:it.level||0,mission:S.missionIndex,why:r.text,pleaded:false})}
+    else if(core){core.probation=r.r==='probation';core.level=it.level||0}
+    else S.drone.core.push({id:it.id,level:it.level||0,probation:r.r==='probation'});
+    return{it,r}});
+  // core items earn levels by use (flamethrower → torch → please stop)
+  for(const it of M.loadout){const c=S.drone.core.find(c=>c.id===it.id);if(c){c.uses=(c.uses||0)+it.uses;const d=ITEMS[it.id];if(d.levels&&c.uses>=12*((c.level||0)+1)&&(c.level||0)<d.levels.length-1){c.level=(c.level||0)+1;c.leveled=true}}}
+  $('#dItems').innerHTML=res.length?res.map(({it,r},i)=>{const ev=M.events.filter(e=>e.itemId===it.id&&e.severity>0).length;
+    return`<div class="item" id="card${i}"><span class="stamp ${r.r}">${r.r==='probation'?'PROBATION':r.r.toUpperCase()}</span><h4>${esc(itemName(it))}</h4>
+    <div class="meta">${ITEMS[it.id].slot} · used ${it.uses}× · ${it.kills} kills · ${ev} incidents${it.src==='learned'?' · learned by watching him':''}</div><p>${esc(r.text)}</p></div>`}).join(''):'<p class="note">Nothing new to review. You came back with what you left with.</p>';
+  let gift='';if(S.flags.pendingGift){S.flags.pendingGift=false;if(!S.drone.core.some(c=>c.id==='rotors'))S.drone.core.push({id:'rotors',level:0});gift=`<p class="say" style="margin-top:16px"><b>${esc(S.hero.callsign.toUpperCase())}</b>${esc(lineText('gift'))} <span class="note">(Overclocked rotors added to your core frame.)</span></p>`}
+  $('#dGift').innerHTML=gift;
+  S.missionIndex++;save();
+  showScreen('debrief');$('#dNext').disabled=!!res.length;$('#dNext').textContent=S.missionIndex>=MISSIONS.length?'Finish campaign':'To the workshop';
+  revealT.forEach(clearTimeout);revealT=[];
+  res.forEach(({r},i)=>revealT.push(setTimeout(()=>{$('#card'+i).classList.add('done');aud.stinger(r.r);if(i===res.length-1)$('#dNext').disabled=false},900+i*1400)));
+}
+let revealT=[];
+$('#dSkip').onclick=()=>{revealT.forEach(clearTimeout);document.querySelectorAll('.item').forEach(e=>e.classList.add('done'));$('#dNext').disabled=false};
+$('#dNext').onclick=()=>{if(S.missionIndex>=MISSIONS.length)showEnd();else showShop()};
+function showShop(msg){
+  MODE='shop';
+  $('#sChips').innerHTML=`<span class="chip">Scrap ${S.drone.scrap}</span><span class="chip">Power cells ${S.drone.stats.power}</span><span class="chip">Trust ${Math.round(S.rel.trust)}</span><span class="chip">Mood: ${moodName(S.rel.mood)[0]}</span>${S.flags.nickname?`<span class="chip">Nickname: ${esc(S.flags.nickname)}</span>`:''}`;
+  $('#sCore').innerHTML=S.drone.core.length?S.drone.core.map((c,i)=>{const d=ITEMS[c.id],cost=10*((c.level||0)+1),max=!d.levels||(c.level||0)>=d.levels.length-1;
+    return`<div class="s"><span><b>${esc(itemName(c))}</b>${c.probation?' <span class="chip warn">probation</span>':''}${c.cursed?' <span class="chip warn">cursed</span>':''}<small>${esc(d.desc)} ${d.slot}, ${d.power} power${c.leveled?' · levelled up from use':''}</small></span>
+    ${max?'<small>max</small>':`<button data-up="${i}" ${S.drone.scrap<cost?'disabled':''}>Upgrade · ${cost}</button>`}</div>`}).join(''):'<p class="note">Empty. He hasn\'t let you keep anything yet.</p>';
+  const fu=FUSIONS.find(f=>S.drone.core.some(c=>c.id===f.a)&&S.drone.core.some(c=>c.id===f.b));
+  $('#sFuse').innerHTML=fu?`<div class="row"><button class="go" id="bFuse">Fuse ${ITEMS[fu.a].name} + ${ITEMS[fu.b].name} → ${ITEMS[fu.out].name}</button></div>`:'<p class="note" style="margin-top:12px">Fusion: keep a flamethrower and a coolant tank to unlock one.</p>';
+  $('#sShame').innerHTML=S.drone.shame.length?S.drone.shame.map((s,i)=>`<div class="s"><span><b>${esc(ITEMS[s.id].name)}</b><small>${esc(s.why)}</small></span>${s.pleaded?'<small>he said no</small>':`<button data-plead="${i}">Plead</button>`}</div>`).join(''):'<p class="note">The shelf is empty. For now.</p>';
+  $('#sShameNote').textContent='Pleading works more often at high trust. Anything he gives back comes back on probation, and slightly cursed.';
+  $('#sGrowth').innerHTML=[['Scan speed (from scouting)','×'+S.drone.stats.scan.toFixed(2)],['Shock output (from zapping)','×'+S.drone.stats.shock.toFixed(2)],['Analyze window','×'+(S.drone.stats.analyze||1).toFixed(2)],['Analyze recharge','×'+(S.drone.stats.analyzeCd||1).toFixed(2)],['Analyze uses',S.drone.usage.analyze||0],['Doors hacked',S.drone.usage.hack],['His grenades you watched',S.flags.heroGrenades+(S.drone.learned.grenade?' · learned':' / 3 to learn')],['Ledger entries',S.ledger.length]].map(([a,b])=>`<tr><td>${a}</td><td class="n">${b}</td></tr>`).join('');
+  $('#sPower').textContent='Add power cell · 15 scrap';$('#sPower').disabled=S.drone.scrap<15||S.drone.stats.power>=9;
+  $('#sSay').textContent=msg||'';$('#sNext').textContent='Next: '+MISSIONS[S.missionIndex].title;
+  setShopTab('core');
+  showScreen('shop');
+}
+function setShopTab(name){
+  document.querySelectorAll('#sTabs .tab').forEach(t=>{const on=t.dataset.tab===name;t.classList.toggle('on',on);t.setAttribute('aria-selected',on?'true':'false')});
+  document.querySelectorAll('#shop .tabpane').forEach(p=>p.classList.toggle('on',p.id==='pane-'+name));
+}
+function setBriefTab(name){
+  document.querySelectorAll('#bTabs .tab').forEach(t=>{const on=t.dataset.tab===name;t.classList.toggle('on',on);t.setAttribute('aria-selected',on?'true':'false')});
+  document.querySelectorAll('#brief .tabpane').forEach(p=>p.classList.toggle('on',p.id==='bpane-'+name));
+}
+$('#sTabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)setShopTab(b.dataset.tab)});
+$('#bTabs').addEventListener('click',e=>{const b=e.target.closest('.tab');if(b)setBriefTab(b.dataset.tab)});
+$('#shop').addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.classList.contains('tab'))return;
+  if(b.dataset.up){const c=S.drone.core[+b.dataset.up],cost=10*((c.level||0)+1);if(S.drone.scrap>=cost){S.drone.scrap-=cost;c.level=(c.level||0)+1;aud.stinger('keep');save();showShop('Upgraded. He will notice.')}}
+  if(b.dataset.plead){const s=S.drone.shame[+b.dataset.plead];if(Math.random()<.15+S.rel.trust/200){S.drone.shame.splice(+b.dataset.plead,1);S.drone.core.push({id:s.id,level:s.level,probation:true,cursed:true});aud.stinger('probation');save();showShop('"Fine. FINE. It comes back. On probation."')}else{s.pleaded=true;rel(0,-3,4);aud.stinger('reject');save();showShop('"No."')}}
+  if(b.id==='bFuse'){const fu=FUSIONS.find(f=>S.drone.core.some(c=>c.id===f.a)&&S.drone.core.some(c=>c.id===f.b));S.drone.core=S.drone.core.filter(c=>c.id!==fu.a&&c.id!==fu.b);S.drone.core.push({id:fu.out,level:0});aud.stinger('keep');save();showShop('"'+fu.line+'"')}
+  if(b.id==='sPower'){S.drone.scrap-=15;S.drone.stats.power++;save();showShop('More power. More problems.')}
+  if(b.id==='sNext'){setBriefTab('orders');showBrief()}
+});
+function showEnd(){
+  MODE='end';const counts={};for(const e of S.ledger)counts[e.tag]=(counts[e.tag]||0)+1;
+  $('#eTitle').textContent=S.flags.nickname?`They call you ${S.flags.nickname} now`:`${S.drone.name}, still in one piece`;
+  $('#eBody').innerHTML=`<p class="lede">${esc(S.hero.callsign)} trusts you at ${Math.round(S.rel.trust)} out of 100. Mood: ${moodName(S.rel.mood)[0].toLowerCase()}.</p>
+   <div class="cols"><div class="card"><h3>The ledger, all of it</h3><table>${Object.entries(counts).sort((a,b)=>b[1]-a[1]).map(([t,n])=>`<tr><td>${esc(TAG_LABEL[t]||t)}</td><td class="n">×${n}</td></tr>`).join('')||'<tr><td>Spotless. Suspicious.</td></tr>'}</table></div>
+   <div class="card"><h3>Core frame</h3><p>${S.drone.core.map(c=>esc(itemName(c))).join(', ')||'Nothing. Bare chassis.'}</p><h3 style="margin-top:14px">Wall of Shame</h3><p>${S.drone.shame.map(s=>esc(ITEMS[s.id].name)).join(', ')||'Empty.'}</p></div></div>
+   <p class="note" style="margin-top:18px">Ten missions. Hard gates under fire. A hangar with no door. A tower with no ladder. He cannot do this without you.</p>`;
+  showScreen('end');
+}
+$('#eNew').onclick=()=>{try{localStorage.removeItem(SAVE)}catch(e){}S=null;initSetup();showScreen('setup');MODE='setup'};
+
+/* ---------------- 14. audio (Web Audio only) ---------------- */
+const aud=(()=>{let ctx=null,master,buzzG,buzzO,buzzO2,buzzF,noiseG,flameG,padG,pad,muted=false;
+  function init(){if(ctx)return;try{ctx=new(window.AudioContext||window.webkitAudioContext)();master=ctx.createGain();master.gain.value=.6;master.connect(ctx.destination);
+    buzzF=ctx.createBiquadFilter();buzzF.type='lowpass';buzzF.frequency.value=900;buzzG=ctx.createGain();buzzG.gain.value=0;buzzF.connect(buzzG);buzzG.connect(master);
+    buzzO=ctx.createOscillator();buzzO.type='sawtooth';buzzO.frequency.value=120;buzzO.connect(buzzF);buzzO.start();buzzO2=ctx.createOscillator();buzzO2.type='square';buzzO2.frequency.value=121.5;buzzO2.connect(buzzF);buzzO2.start();
+    const nb=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate),d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
+    const ns=ctx.createBufferSource();ns.buffer=nb;ns.loop=true;noiseG=ctx.createGain();noiseG.gain.value=0;ns.connect(noiseG);noiseG.connect(master);
+    const fs=ctx.createBufferSource();fs.buffer=nb;fs.loop=true;const ff=ctx.createBiquadFilter();ff.type='bandpass';ff.frequency.value=500;flameG=ctx.createGain();flameG.gain.value=0;fs.connect(ff);ff.connect(flameG);flameG.connect(master);fs.start();ns.start();
+    pad=ctx.createOscillator();pad.type='sine';pad.frequency.value=55;padG=ctx.createGain();padG.gain.value=0;pad.connect(padG);padG.connect(master);pad.start();
+  }catch(e){ctx=null}}
+  const ok=()=>ctx&&!muted;
+  function tone(f,dur,delay=0,type='square',vol=.12){if(!ok())return;const t=ctx.currentTime+delay,o=ctx.createOscillator(),g=ctx.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+dur);o.connect(g);g.connect(master);o.start(t);o.stop(t+dur+.02)}
+  function noise(dur,vol,f){if(!ok())return;const t=ctx.currentTime,b=ctx.createBuffer(1,ctx.sampleRate*dur,ctx.sampleRate),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*(1-i/d.length);const s=ctx.createBufferSource();s.buffer=b;const fl=ctx.createBiquadFilter();fl.type='lowpass';fl.frequency.value=f;const g=ctx.createGain();g.gain.value=vol;s.connect(fl);fl.connect(g);g.connect(master);s.start(t)}
+  return{init,
+    toggle(){muted=!muted;if(ctx)master.gain.value=muted?0:.6;return muted},
+    update(speed,stat,mods,serious,on){if(!ctx)return;const t=ctx.currentTime;buzzO.frequency.setTargetAtTime(110+speed*9+mods*7,t,.05);buzzO2.frequency.setTargetAtTime(111.5+speed*9.2+mods*7,t,.05);
+      buzzG.gain.setTargetAtTime(on?(serious?.015:.035)+speed*.0015:0,t,.1);noiseG.gain.setTargetAtTime(on?stat*.09:0,t,.05)},
+    blip(f,d,delay){tone(f,d,delay||0,'square',.06)},shot(v){noise(.07,.12*v,2500)},zap(){tone(1800,.08,0,'sawtooth',.07);tone(2400,.06,.03,'sawtooth',.05)},
+    boom(r){noise(.6+r*.05,.5,400+r*40)},alarm(){for(let i=0;i<4;i++){tone(880,.18,i*.4,'square',.07);tone(660,.18,i*.4+.2,'square',.07)}},
+    flame(on){if(ctx)flameG.gain.setTargetAtTime(on&&!muted?.18:0,ctx.currentTime,.05)},
+    serious(on){if(ctx)padG.gain.setTargetAtTime(on&&!muted?.08:0,ctx.currentTime,1.2)},
+    stinger(k){if(k==='keep'){tone(523,.12);tone(659,.12,.1);tone(784,.25,.2)}else if(k==='reject'){tone(220,.18,0,'sawtooth');tone(160,.35,.15,'sawtooth')}else{tone(440,.18);tone(440,.3,.22)}}};
+})();
+
+/* ---------------- 15. input, setup, loop ---------------- */
+let pipOn=false;const canvas=$('#gl');
+addEventListener('keydown',e=>{
+  if(e.target.tagName==='INPUT'||e.target.tagName==='SELECT')return;
+  K[e.code]=true;
+  if(MODE==='play'){if(['Space','ArrowLeft','ArrowRight','ArrowUp','ArrowDown'].includes(e.code))e.preventDefault();
+    if(e.code==='KeyF')FTap=true;if(e.code==='KeyV')pipOn=!pipOn;if(e.code==='KeyG')firing=true;
+    if(e.code==='KeyX')dropCargo();
+    if(e.code==='KeyT'){e.preventDefault();if(AIM.on)commitAnalyze();else enterAimMode(false);return}
+    if(AIM.on&&/^Digit[1-6]$/.test(e.code)){queueAnalyze(+e.code.slice(5)-1);return}
+    if(/^Digit[1-9]$/.test(e.code))toggleEquip(+e.code.slice(5));
+    if(e.code==='Escape'){if(AIM.on)cancelAnalyze();else pause()}}
+  else if(MODE==='paused'&&e.code==='Escape')resume();
+});
+addEventListener('keyup',e=>{K[e.code]=false;if(e.code==='KeyG')firing=false;if(MODE==='play'&&e.code!=='KeyG'&&!K.KeyG&&!mouseFire){}});
+let mouseFire=false;
+canvas.addEventListener('mousedown',e=>{if(MODE!=='play')return;aud.init();if(!IS_TOUCH&&document.pointerLockElement!==canvas){try{const p=canvas.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(err){}}if(e.button===0&&!IS_TOUCH){mouseFire=true}});
+addEventListener('mouseup',e=>{if(e.button===0)mouseFire=false});
+addEventListener('mousemove',e=>{if(MODE==='play'&&document.pointerLockElement===canvas)mouseDX+=e.movementX});
+document.addEventListener('pointerlockchange',()=>{if(!IS_TOUCH&&!document.pointerLockElement&&MODE==='play')pause()});
+addEventListener('blur',()=>{for(const k in K)K[k]=false;mouseFire=false;firing=false;T.fx=T.fz=T.yaw=0;T.iface=false;if(MODE==='play')pause()});
+function pause(){MODE='paused';aud.flame(false);if(AIM.on)cancelAnalyze();showScreen('pause')}
+function resume(){MODE='play';showScreen(null);$('#hud').hidden=false}
+$('#bResume').onclick=resume;$('#bPip').onclick=()=>{pipOn=!pipOn;$('#bPip').textContent=pipOn?'Hide hero cam':'Show hero cam'};
+$('#bMute').onclick=()=>{aud.init();$('#bMute').textContent=aud.toggle()?'Unmute sound':'Mute sound'};
+$('#bAbort').onclick=()=>{MODE='play';endMission(false,'aborted')};
+$('#bLaunch').onclick=()=>{aud.init();startMission();if(!IS_TOUCH){try{const p=canvas.requestPointerLock();if(p&&p.catch)p.catch(()=>{})}catch(e){}}};
+
+/* touch controls */
+(function initTouch(){
+  if(!IS_TOUCH)return;
+  const zone=$('#stickZone'),knob=$('#stickKnob'),base=$('#stickBase');
+  let stickId=null,ox=0,oy=0;
+  const R=42;
+  function setKnob(dx,dy){const l=Math.hypot(dx,dy)||1;const m=Math.min(1,l/R);const x=dx/l*R*m,y=dy/l*R*m;
+    knob.style.transform=`translate(${x}px,${y}px)`;T.fx=x/R;T.fz=-y/R}
+  let stickLive=false;
+  function resetStick(){
+    const was=stickLive;stickId=null;stickLive=false;T.fx=T.fz=0;knob.style.transform='translate(0,0)';base.style.left=base.style.top='';base.style.right=base.style.bottom='';base.classList.remove('live');
+    // release stick → drop into analyze (support brain, not a fire button)
+    if(was&&MODE==='play'&&!AIM.on)enterAimMode(true);
+  }
+  let aimDown=null;
+  function beginStick(id,px,py){
+    stickId=id;stickLive=true;try{zone.setPointerCapture(id)}catch(err){}
+    const zr=zone.getBoundingClientRect(),bw=base.offsetWidth;
+    const cx=clamp(px,zr.left+bw/2+4,zr.right-bw/2-4),cy=clamp(py,zr.top+bw/2+4,zr.bottom-bw/2-4);
+    base.style.right='auto';base.style.bottom='auto';base.style.left=(cx-zr.left-bw/2)+'px';base.style.top=(cy-zr.top-bw/2)+'px';base.classList.add('live');
+    ox=cx;oy=cy;setKnob(px-ox,py-oy)}
+  // while analyzing, a TAP here marks things; only a DRAG grabs the stick and commits
+  zone.addEventListener('pointerdown',e=>{if(MODE!=='play'||stickId!=null||aimDown)return;e.preventDefault();
+    if(AIM.on){aimDown={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now()};try{zone.setPointerCapture(e.pointerId)}catch(err){}return}
+    beginStick(e.pointerId,e.clientX,e.clientY)},{passive:false});
+  zone.addEventListener('pointermove',e=>{
+    if(aimDown&&e.pointerId===aimDown.id){e.preventDefault();
+      if(!AIM.on){aimDown=null;return}
+      if(Math.hypot(e.clientX-aimDown.x,e.clientY-aimDown.y)>16){const d=aimDown;aimDown=null;commitAnalyze();beginStick(e.pointerId,d.x,d.y);setKnob(e.clientX-ox,e.clientY-oy)}
+      return}
+    if(e.pointerId!==stickId)return;e.preventDefault();setKnob(e.clientX-ox,e.clientY-oy)},{passive:false});
+  zone.addEventListener('pointerup',e=>{
+    if(aimDown&&e.pointerId===aimDown.id){const d=aimDown;aimDown=null;if(AIM.on&&performance.now()-d.t<700)tapAimAt(e.clientX,e.clientY);return}
+    if(e.pointerId===stickId)resetStick()});
+  zone.addEventListener('pointercancel',e=>{if(aimDown&&e.pointerId===aimDown.id)aimDown=null;if(e.pointerId===stickId)resetStick()});
+  let yawId=null,lastX=0,tapD=null;
+  canvas.addEventListener('pointerdown',e=>{if(MODE!=='play'||e.target.closest('#touchCtl'))return;
+    tapD={id:e.pointerId,x:e.clientX,y:e.clientY,t:performance.now(),moved:false};
+    yawId=e.pointerId;lastX=e.clientX;try{canvas.setPointerCapture(e.pointerId)}catch(err){}}, {passive:true});
+  canvas.addEventListener('pointermove',e=>{
+    if(tapD&&tapD.id===e.pointerId&&Math.hypot(e.clientX-tapD.x,e.clientY-tapD.y)>10)tapD.moved=true;
+    if(e.pointerId!==yawId)return;const dx=e.clientX-lastX;lastX=e.clientX;T.yaw=clamp(dx*.08,-1.5,1.5)},{passive:true});
+  const clearYaw=e=>{
+    if(tapD&&tapD.id===e.pointerId){const d=tapD;tapD=null;if(e.type==='pointerup'&&AIM.on&&!d.moved&&performance.now()-d.t<600)tapAimAt(e.clientX,e.clientY)}
+    if(e.pointerId===yawId){yawId=null;T.yaw=0}};
+  canvas.addEventListener('pointerup',clearYaw);canvas.addEventListener('pointercancel',clearYaw);
+  setInterval(()=>{if(yawId==null)T.yaw*=.7},50);
+  function holdBtn(el,on,off){
+    const down=e=>{e.preventDefault();e.stopPropagation();on(e);el.classList.add('held')};
+    const up=e=>{off(e);el.classList.remove('held')};
+    el.addEventListener('pointerdown',down,{passive:false});
+    el.addEventListener('pointerup',up);el.addEventListener('pointerleave',up);el.addEventListener('pointercancel',up);
+  }
+  const tt=$('#tTurn');
+  const paintTurn=()=>{tt.innerHTML='<span>'+TURN.mode.toUpperCase()+'<small>tap: turn mode</small></span>'};paintTurn();
+  tt.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();aud.init();
+    TURN.mode=TURN_MODES[(TURN_MODES.indexOf(TURN.mode)+1)%TURN_MODES.length];
+    try{localStorage.setItem('droneon.turn',TURN.mode)}catch(err){}
+    paintTurn();toast(TURN_INFO[TURN.mode]);aud.blip(620,.06)},{passive:false});
+  holdBtn($('#tUp'),()=>K.Space=true,()=>K.Space=false);
+  holdBtn($('#tDn'),()=>K.KeyC=true,()=>K.KeyC=false);
+  holdBtn($('#tBoost'),()=>K.ShiftLeft=true,()=>K.ShiftLeft=false);
+  holdBtn($('#tIface'),()=>{T.iface=true;K.KeyF=true},()=>{T.iface=false;K.KeyF=false;T.ifaceT=0});
+  $('#tPause').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(MODE==='play')pause()},{passive:false});
+  holdBtn($('#tY'),()=>K.KeyY=true,()=>K.KeyY=false);
+  $('#tDrop').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();if(MODE==='play')dropCargo()},{passive:false});
+  $('#tFire').addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();aud.init();
+    if(MODE!=='play')return;
+    if(AIM.on)commitAnalyze();
+    else enterAimMode(false);},{passive:false});
+  document.addEventListener('gesturestart',e=>e.preventDefault());
+  document.addEventListener('touchmove',e=>{if(MODE==='play')e.preventDefault()},{passive:false});
+})();
+
+// setup screen
+const SEL={suit:SUITS[0],visor:VISORS[0],dcol:DRONECOL[0]};
+function swatches(id,list,key){const el=$(id);el.innerHTML=list.map((c,i)=>`<button type="button" aria-label="colour ${i+1}" aria-pressed="${c===SEL[key]}" data-c="${c}" style="background:${hex(c)}"></button>`).join('');
+  el.onclick=e=>{const b=e.target.closest('button');if(!b)return;SEL[key]=+b.dataset.c;el.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));previewLooks()}}
+function initSetup(){
+  $('#fPersona').innerHTML=Object.entries(PERSONAS).map(([k,p])=>`<option value="${k}">${esc(p.label)}</option>`).join('');
+  swatches('#swSuit',SUITS,'suit');swatches('#swVisor',VISORS,'visor');swatches('#swDrone',DRONECOL,'dcol');
+  const sv=load();if(sv&&sv.missionIndex<MISSIONS.length){$('#bCont').hidden=false;$('#contNote').textContent=`${sv.drone.name} and ${sv.hero.callsign}, next up: ${MISSIONS[sv.missionIndex].title}`}else{$('#bCont').hidden=true;$('#contNote').textContent=''}
+  const ln=$('#launchNote');if(ln)ln.textContent=IS_TOUCH?'Right thumb: floating stick (release to ANALYZE). Tap the turn button to switch DRIFT / STRAFE / STEER. II pauses.':'T to ANALYZE. Queue far targets. Commit for a flight plan trail; auto-grab/hack/hand-off in range.';
+  previewLooks();
+}
+$('#bStart').onclick=()=>{aud.init();newCampaign({name:$('#fName').value.trim()||'Marek Vos',callsign:$('#fCall').value.trim()||'Anvil',persona:$('#fPersona').value,suit:SEL.suit,visor:SEL.visor,drone:$('#fDrone').value.trim()||'Unit 7',dcol:SEL.dcol});showBrief()};
+$('#bCont').onclick=()=>{aud.init();S=load();if(!S)return;showBrief()};
+
+// attract mode: hero and drone idle in the yard behind the menus
+let attract={hero:null,drone:null,t:0};
+function previewLooks(){if(attract.hero)scene.remove(attract.hero);if(attract.drone)scene.remove(attract.drone);
+  attract.hero=buildHero(SEL.suit,SEL.visor);attract.hero.position.set(-46,0,26);attract.hero.rotation.y=-2.4;scene.add(attract.hero);
+  attract.drone=buildDroneBase(SEL.dcol);scene.add(attract.drone)}
+initSetup();
+
+let last=performance.now();
+function frame(now){
+  requestAnimationFrame(frame);const rawDt=Math.min(.05,(now-last)/1000);last=now;
+  if(MODE==='play'&&M&&!M.over){
+    if(attract.hero){scene.remove(attract.hero);scene.remove(attract.drone);attract.hero=attract.drone=null}
+    const ts=AIM.on?AIM.scale:1;const dt=rawDt*ts;
+    M.t+=dt;M.gcd-=dt;M.zcd-=dt;M.ffCd-=dt;
+    M.heat=Math.max(0,M.heat-dt*(has('coolant')?36:18));if(M.overheat&&M.heat<35)M.overheat=false;
+    const cur=M.loadout.find(x=>x.eq&&x.cursed);if(cur&&Math.random()<dt*.05){M.heat+=25;toast('Cursed part: heat spike')}
+    if(!AIM.on&&(firing||mouseFire))fire(dt);else if(M.flaming&&!AIM.on){M.flaming=false;aud.flame(false)}
+    updateDrone(dt);updateHero(dt);updateEnemies(dt);updateGrenades(dt);updatePickups(dt);updateCameras(dt);updateDoors(dt);
+    updateSignal(dt);updateCommands(dt);updateInterface(dt);updateAim(rawDt);
+    if(has('scanner')){M.scanCd-=dt;if(M.scanCd<=0){M.scanCd=rand(50,80);if(!SUBQ.length)say('scanner_judging')}}
+    updateFx(dt);updateCamera(dt);updateSubs(dt);updateHud(dt);
+    toastT-=rawDt;if(toastT<=0)$('#toast').style.opacity=0;
+    aud.update(D.vel.length(),M.sig.stat,M.loadout.filter(x=>x.eq).length,M.serious,true);
+    if(M.endT>0){M.endT-=dt;if(M.endT<=0)endMission(...M.endArgs)}
+    R.setScissorTest(false);R.setViewport(0,0,innerWidth,innerHeight);R.render(scene,cam);
+    if(pipOn&&!IS_TOUCH){const w=260,h=146;const f=fwd(H.yaw);heroCam.position.copy(H.pos).add(new V3(0,2.1,0)).addScaledVector(f,.4);heroCam.lookAt(H.pos.clone().addScaledVector(f,12).setY(1.6));
+      H.mesh.visible=false;R.setScissorTest(true);R.setViewport(innerWidth-w-16,16,w,h);R.setScissor(innerWidth-w-16,16,w,h);R.render(scene,heroCam);R.setScissorTest(false);H.mesh.visible=true}
+    return;
+  }
+  // menus: slow orbit around the idle drone in the yard
+  aud.update(0,0,0,false,false);
+  const dt=rawDt;
+  attract.t+=dt;
+  if(attract.drone){const d=attract.drone;d.position.set(-44+Math.sin(attract.t*.7)*2,3+Math.sin(attract.t*1.3)*.4,24+Math.cos(attract.t*.7)*2);d.rotation.set(Math.sin(attract.t)*.1,attract.t*.3,Math.cos(attract.t*.8)*.1);for(const r of d.userData.rotors)r.rotation.y+=dt*40}
+  const a=attract.t*.12;cam.position.set(-44+Math.sin(a)*12,5.5,24+Math.cos(a)*12);cam.lookAt(-45,2.2,25);
+  updateFx(dt);R.render(scene,cam);
+}
+requestAnimationFrame(frame);
+// dev hook for testing from the console
+window.__droneon={get S(){return S},get M(){return M},D,H,K,target,ZONES,finish,get mode(){return MODE}};
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#1c1428"/>
+      <stop offset="1" stop-color="#3f2f57"/>
+    </linearGradient>
+    <radialGradient id="win" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffd36b" stop-opacity=".8"/>
+      <stop offset="1" stop-color="#ffd36b" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="480" height="360" fill="url(#sky)"/>
+  <!-- moon -->
+  <path d="M96 40a46 46 0 1 0 40 70a38 38 0 1 1-40-70z" fill="#ffd36b"/>
+  <!-- stars -->
+  <g fill="#f4ecff">
+    <circle cx="220" cy="40" r="2"/><circle cx="300" cy="70" r="1.5"/><circle cx="400" cy="34" r="2"/>
+    <circle cx="440" cy="100" r="1.5"/><circle cx="180" cy="96" r="1.5"/><circle cx="350" cy="120" r="1.2"/>
+  </g>
+  <!-- hollow hill -->
+  <path d="M0 360V270C80 240 160 236 240 244S400 236 480 262V360Z" fill="#2a1f3a"/>
+  <!-- hut -->
+  <g transform="translate(240 250)">
+    <circle cx="0" cy="-40" r="70" fill="url(#win)"/>
+    <path d="M-60 0V-58H60V0Z" fill="#5a3f2e"/>
+    <path d="M-80-54L-6-150L4-140L80-54Z" fill="#1e5a52"/>
+    <path d="M-6-150L22-176L14-142Z" fill="#1e5a52"/>
+    <rect x="-40" y="-44" width="26" height="24" rx="12" fill="#ffd36b"/>
+    <path d="M14 0V-38a14 14 0 0 1 28 0V0Z" fill="#2a1f3a"/>
+    <!-- chimney smoke -->
+    <path d="M44-112c-10-16 10-22 0-38s10-24 4-36" fill="none" stroke="#c8bad9" stroke-width="5" stroke-linecap="round" opacity=".5"/>
+  </g>
+  <!-- potion vial -->
+  <g transform="translate(386 300)">
+    <path d="M-8-58h16v18l18 26c8 12 2 30-14 30h-24c-16 0-22-18-14-30l18-26z" fill="#f4ecff" opacity=".9"/>
+    <path d="M-20-12h40c6 10 0 26-12 26h-16c-12 0-18-16-12-26z" fill="#ff5fb0"/>
+    <rect x="-10" y="-66" width="20" height="10" rx="3" fill="#ffd36b"/>
+  </g>
+  <!-- fae sparkles -->
+  <g fill="#3ef2d0">
+    <path d="M96 236l4 10 10 4-10 4-4 10-4-10-10-4 10-4z"/>
+    <path d="M150 196l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>
+    <path d="M354 186l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/>
+  </g>
+</svg>

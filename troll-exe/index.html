@@ -1,0 +1,464 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TROLL.EXE</title>
+<meta name="claude:search" content="A playable comedy browser game. You are Grumble, a green cartoon troll in a bathrobe, picking ridiculous replies to posts on a made-up social site called Screecher. Fill the Rage meter, dodge bans, decorate his cave, dress him up and face The Unbothered Guy. Twenty characters with rotating posts and replies; on phones the buttons sit at the bottom for one-handed play. Mustard and plum cartoon look; also an internet troll simulator or push-your-luck choice game.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito+Sans:wght@400;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffc52e,#2b1526);--card:light-dark(#fff,#432540);--ink:light-dark(#2a1620,#ffeccb);--soft:light-dark(#6a4a58,#d9b7c6);--line:light-dark(#2a1620,#86577d);--red:#d9263a;--plum:#4b2145;--tint:light-dark(#ffeeb8,#5a3454)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 "Nunito Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,.big{font-family:"Lilita One",Impact,sans-serif;font-weight:400;line-height:1.05;margin:0}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border:3px solid var(--line);border-radius:14px;background:var(--card);padding:9px 14px;text-align:left}
+button:focus-visible{outline:4px solid #2f8fd8;outline-offset:2px}
+button:disabled{cursor:default;opacity:.6}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+
+<style>
+header{background:var(--plum);color:#fff}
+.in{max-width:1180px;margin:auto;padding:10px 16px}
+header .in{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header h1{font-size:32px;color:#ffc52e}
+header p{font-size:14px}
+#snd{background:none;border-color:#ffc52e;color:#fff;padding:4px 14px;flex:none}
+main{max-width:1180px;margin:auto;padding:14px 16px 40px;display:grid;gap:14px;grid-template-columns:minmax(0,1fr)}
+@media(min-width:680px){main{grid-template-columns:minmax(0,5fr) minmax(0,6fr);align-items:start}#feed{grid-column:2;grid-row:1/4}}
+#cam{border:4px solid #2a1620;border-radius:22px;overflow:hidden;background:#6b2f5c;position:relative}
+#cam svg{display:block;width:100%;height:auto}
+#say{background:#fff;color:#2a1620;border:0 solid #2a1620;border-top-width:4px;padding:8px 14px;font-weight:900;font-size:15px;line-height:1.25}
+#scene{--w1:#8a3f74;--w2:#43193b;--w3:#2d1029;--s1:#b4e46d;--s2:#82c44f;--s3:#4f8a3a;--cl:#e98aa8}
+#scene [id^=it-]{transform-box:fill-box}
+#g{animation:br 3.4s ease-in-out infinite}@keyframes br{50%{transform:translateY(3px)}}
+#hd{transform-origin:200px 200px;transition:transform .3s}.smug #hd{transform:rotate(-4deg)}.panic #hd{transform:translateY(5px)}
+.x{display:none}
+.idle .m1,.smug .m2,.shout .m3,.tantrum .m3,.panic .m4,.idle .b1,.smug .b1,.shout .b2,.tantrum .b2,.panic .b3,.panic .sw,.tantrum .tr,.tantrum .st{display:block}
+#lid{transform-box:fill-box;transform-origin:50% 0;transform:scaleY(.45);animation:bl 4.6s infinite}@keyframes bl{0%,94%,100%{transform:scaleY(.45)}97%{transform:scaleY(1.9)}}
+.shout #lid,.tantrum #lid,.panic #lid{animation:none;transform:scaleY(.12)}.smug #lid{animation:none;transform:scaleY(.95)}
+#pu{animation:lk 7s infinite}@keyframes lk{0%,40%,100%{transform:none}46%,62%{transform:translateX(-5px)}68%,84%{transform:translate(5px,2px)}}
+.shout #pu,.tantrum #pu,.panic #pu{animation:none}
+.shout #hd{animation:sh .12s linear 9}.tantrum #hd{animation:sh .09s linear 24}
+@keyframes sh{25%{transform:translate(-5px,3px) rotate(-3deg)}75%{transform:translate(5px,-3px) rotate(3deg)}}
+.shout #hl{animation:tp .16s linear 8}.shout #hr{animation:tp .16s .08s linear 8}@keyframes tp{50%{transform:translateY(-9px)}}
+.tantrum #hl,.tantrum #hr{animation:up2 1.4s both}@keyframes up2{20%,80%{transform:translateY(-60px)}}
+.tantrum #slip{transform-box:fill-box;transform-origin:center;animation:fly 1.5s ease-in both}
+@keyframes fly{50%{transform:translate(-90px,-120px) rotate(240deg) scale(1.7)}100%{transform:translate(-170px,60px) rotate(500deg) scale(3)}}
+.tantrum #keys{transform-box:fill-box;transform-origin:center;animation:ky 1.4s ease-in both}@keyframes ky{to{transform:translate(60px,-400px) rotate(200deg)}}
+.tw{animation:tw 2s steps(1) infinite}.t2{animation-delay:-1s}@keyframes tw{50%{opacity:.35}}
+.fl{animation:fl 5s infinite}@keyframes fl{0%,90%,94%,100%{opacity:1}92%,96%{opacity:.3}}
+.sp{animation:tw 1.2s infinite}.bb{animation:bb 4s ease-in-out infinite alternate}@keyframes bb{to{transform:translateY(-12px)}}
+.rg{fill:#ff4d6d;animation:rgb 3s linear infinite}@keyframes rgb{0%,100%{fill:#ff4d6d}33%{fill:#48d8ff}66%{fill:#ffe14d}}
+.rk{stroke:#ff5a7c;animation:rks 3s linear infinite}@keyframes rks{0%,100%{stroke:#ff5a7c}33%{stroke:#48d8ff}66%{stroke:#ffe14d}}
+</style>
+<header><div class="in"><div><h1>TROLL.EXE</h1><p>Now trolling: Screecher</p></div><button id="snd" aria-pressed="true">Sound on</button></div></header>
+<main>
+<section id="cam" aria-label="Grumble's webcam">
+<svg id="scene" class="idle" viewBox="0 0 520 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Grumble, a green troll in a tiny headset, at the desk in his cave">
+<defs>
+<linearGradient id="wg" x2="0" y2="1"><stop style="stop-color:var(--w1)"/><stop offset="1" style="stop-color:var(--w2)"/></linearGradient>
+<radialGradient id="sk" cx=".36" cy=".28" r=".85"><stop style="stop-color:var(--s1)"/><stop offset=".55" style="stop-color:var(--s2)"/><stop offset="1" style="stop-color:var(--s3)"/></radialGradient>
+<radialGradient id="gl"><stop stop-color="#9ff0ff" stop-opacity=".5"/><stop offset="1" stop-color="#9ff0ff" stop-opacity="0"/></radialGradient>
+<radialGradient id="ey" cx=".4" cy=".35"><stop stop-color="#fffdf0"/><stop offset="1" stop-color="#f3dc9a"/></radialGradient>
+<linearGradient id="dk" x2="0" y2="1"><stop stop-color="#c27a45"/><stop offset=".2" stop-color="#96572f"/><stop offset="1" stop-color="#5f331f"/></linearGradient>
+<linearGradient id="sky" x2="0" y2="1"><stop stop-color="#24306e"/><stop offset="1" stop-color="#e07a8b"/></linearGradient>
+<linearGradient id="gd" x2="1" y2="1"><stop stop-color="#fff0a0"/><stop offset=".5" stop-color="#f2b829"/><stop offset="1" stop-color="#b87414"/></linearGradient>
+<linearGradient id="lv" x2="0" y2="1"><stop stop-color="#ff5da2"/><stop offset="1" stop-color="#ffb02e"/></linearGradient>
+<clipPath id="hc"><path d="M120 128Q116 50 200 48Q284 50 280 128Q288 176 256 200Q230 216 200 216Q170 216 144 200Q112 176 120 128Z"/></clipPath>
+<clipPath id="bc"><path d="M72 310q4-92 78-108h100q74 16 78 108z"/></clipPath>
+<g stroke="#2a1620" stroke-width="3" stroke-linejoin="round">
+<g id="it-moss" stroke="none"><g fill="none" stroke="#3f7a35" stroke-width="6" stroke-linecap="round"><path d="M22 0q16 60-4 110t10 110M120 0q-14 40 4 84M420 0q18 50 0 96M500 0q-18 80 4 150t-8 120"/></g><g fill="#7cbf4b"><path d="M22 50q22-20 30 2-18 14-30-2zM16 110q-20-10-14-26 18 4 14 26zM24 170q22-18 30 4-18 12-30-4zM118 46q-22-12-26 6 16 12 26-6zM124 84q20-10 24 8-18 8-24-8zM424 60q22-16 28 6-18 10-28-6zM420 96q-20-8-24 10 18 8 24-10zM494 90q-24-14-28 6 16 12 28-6zM502 160q-24-10-26 10 18 8 26-10zM498 230q-22-12-28 6 18 12 28-6z"/></g></g>
+<g id="it-lava" stroke="none"><g fill="none" stroke="#ff5a1f" stroke-width="10" opacity=".45" stroke-linejoin="round"><path d="M0 70l40 30-12 44 36 40-20 60M130 0l14 44-24 34M520 60l-50 40 18 50-40 50 24 60M390 0l-10 40 26 30"/></g><g fill="none" stroke="#ffd04a" stroke-width="3.5" stroke-linejoin="round"><path d="M0 70l40 30-12 44 36 40-20 60M130 0l14 44-24 34M520 60l-50 40 18 50-40 50 24 60M390 0l-10 40 26 30"/></g></g>
+<g id="it-star" stroke="none" fill="#ffe9a3"><path d="M40 60l4 11 11 4-11 4-4 11-4-11-11-4 11-4zM150 96l3 8 8 3-8 3-3 8-3-8-8-3 8-3zM372 40l4 11 11 4-11 4-4 11-4-11-11-4 11-4zM490 180l4 11 11 4-11 4-4 11-4-11-11-4 11-4zM30 210l3 8 8 3-8 3-3 8-3-8-8-3 8-3z"/><path fill="#b6a5ff" d="M396 190q22-26 52-14-22 4-26 24t12 32q-34-2-38-42z"/><circle cx="100" cy="40" r="2.5"/><circle cx="210" cy="90" r="2.5"/><circle cx="330" cy="86" r="2.5"/><circle cx="470" cy="40" r="2.5"/><circle cx="120" cy="170" r="2.5"/><circle cx="430" cy="140" r="2.5"/><circle cx="64" cy="140" r="2"/><circle cx="290" cy="26" r="2"/></g>
+<g id="it-lights"><path fill="none" stroke="#241019" d="M0 18q66 56 130 12t130 4 130-4 130-12"/><g class="tw"><path fill="#ffd34d" d="M28 36l12 4-10 18q-10-8-2-22z"/><path fill="#5fe0c8" d="M144 24l13-1-3 20q-12-2-10-19z"/><path fill="#ffd34d" d="M262 34l13 0-4 20q-12-4-9-20z"/><path fill="#ff6f91" d="M378 30l13-4 0 20q-13 0-13-16z"/><path fill="#5fe0c8" d="M476 34l12-5 4 20q-13 2-16-15z"/></g><g class="tw t2"><path fill="#ff6f91" d="M84 46l13-2 0 20q-13 0-13-18z"/><path fill="#79b8ff" d="M204 26l13 2-6 19q-12-5-7-21z"/><path fill="#ff9d42" d="M322 40l13 0-5 20q-11-5-8-20z"/><path fill="#79b8ff" d="M428 44l12-2 2 20q-13 1-14-18z"/></g></g>
+<g id="it-disco"><path d="M140 0v52" fill="none"/><circle cx="140" cy="78" r="27" fill="#b9c6dd"/><path fill="#e9f3ff" stroke="none" d="M122 62h10v10h-10zM136 56h9v9h-9zM118 78h11v9h-11zM148 70h10v9h-10zM134 72h9v9h-9z"/><path fill="#7c8db0" stroke="none" d="M146 86h10v9h-10zM132 90h9v9h-9zM158 80h7v9h-7z"/><path fill="none" stroke-width="1.5" d="M113 78h54M117 64h46M117 92h46M140 51q-26 27 0 54M140 51q26 27 0 54"/><g class="sp" stroke="none" fill="#fff"><path d="M124 48l3 9 9 3-9 3-3 9-3-9-9-3 9-3z"/></g></g>
+<g id="it-window"><rect x="404" y="62" width="100" height="102" rx="8" fill="#8a5230"/><path fill="url(#sky)" d="M414 72h80v82h-80z"/><circle cx="472" cy="94" r="12" fill="#fff3c4" stroke="none"/><circle cx="467" cy="91" r="10" fill="#3a3a7c" stroke="none" opacity=".35"/><path fill="#2f5a4a" stroke="none" d="M414 154v-22q18-20 36-4t44-10v36z"/><path fill="#1d3a35" stroke="none" d="M424 154l10-30 10 30zM440 154l8-22 8 22z"/><path d="M454 72v82M414 112h80" stroke="#8a5230" stroke-width="5"/><rect x="398" y="160" width="112" height="11" rx="4" fill="#a96a3e"/></g>
+<g id="it-neon"><path d="M214 0v26M306 0v26" stroke-width="2"/><rect x="184" y="26" width="152" height="44" rx="12" fill="#241019"/><g class="fl"><rect x="190" y="32" width="140" height="32" rx="8" fill="none" stroke="#5ff0e0" stroke-width="2.5"/><text x="260" y="56" text-anchor="middle" font-family="Lilita One,Impact,sans-serif" font-size="21" fill="#ff7fb0" stroke="none">CAPS LOCK</text></g></g>
+<g id="it-shelf"><path fill="#a96a3e" d="M6 212h102v11H6z"/><path fill="#6d3f25" d="M18 223h10v14zM86 223h10l-10 14z"/></g>
+<g id="it-rock"><path fill="#8f93a6" d="M14 211q-4-32 22-36t26 14 0 22z"/><path fill="#b9bdcc" stroke="none" d="M20 190q6-12 18-11-10 5-13 14z"/><circle cx="32" cy="193" r="7" fill="#fff"/><circle cx="48" cy="192" r="8.5" fill="#fff"/><circle cx="34" cy="195" r="3" fill="#2a1620" stroke="none"/><circle cx="45" cy="195" r="3.5" fill="#2a1620" stroke="none"/><path d="M34 205q6 3 11 0" fill="none"/></g>
+<g id="it-cup"><path fill="none" stroke="#b87414" stroke-width="5" d="M72 176q-9 14 6 18M100 176q9 14-6 18"/><path fill="url(#gd)" d="M71 170h30q0 26-11 29v5h7v7H75v-7h7v-5q-11-3-11-29z"/><path stroke="none" fill="#2a1620" d="M80 178h4v4h-4zM88 178h4v4h-4zM79 190q7-7 14 0l-2 2q-5-4-10 0z"/></g>
+<g id="it-toilet"><circle class="rg" cx="468" cy="262" r="58" stroke="none" opacity=".5"/><path fill="#fff" d="M448 208h44v50h-44zM436 258h68q0 36-24 42v44h-24v-44q-20-6-20-42z"/><path fill="#d5dbea" stroke="none" d="M480 210h10v46h-10zM488 268h12q-4 22-22 28z"/><path class="rg" d="M432 252h76v11h-76z"/><path fill="#ffd34d" d="M454 216h14v7h-14z"/></g>
+<g id="it-goose"><path fill="#fff" d="M18 350q-10-64 24-74 4-20 0-38-2-22 18-22t20 20-8 44q32 14 22 70z"/><path fill="#dfe3ee" stroke="none" d="M74 286q20 16 16 62H74q10-30 0-62z"/><path fill="#ff9d2e" d="M78 230l26 7-26 9z"/><circle cx="66" cy="232" r="4" fill="#2a1620" stroke="none"/><path d="M56 222l16 4" stroke-width="4" stroke-linecap="round"/><path fill="#2b3050" d="M16 350q-8-52 22-66l18 22 18-22q26 14 20 66z"/><path fill="#fff" d="M42 284l14 22 14-22q-14-6-28 0z"/><path fill="#d9263a" d="M52 290h8l4 34-8 10-8-10z"/></g>
+<g id="it-lamp"><path fill="#c9ccd8" d="M24 344l6-18h24l6 18z"/><path fill="url(#lv)" d="M30 326q-8-30 4-60h16q12 30 4 60z"/><g class="bb" stroke="none" fill="#fff2a8"><ellipse cx="41" cy="310" rx="7" ry="9"/><circle cx="45" cy="288" r="5"/></g><path fill="#c9ccd8" d="M32 266l4-14h12l4 14z"/></g>
+<g id="it-soda"><g id="can1"><path fill="#d9263a" d="M430 312h20v32h-20z"/><path fill="#fff" stroke="none" d="M432 322h16v8h-16z"/></g><path fill="#48b5d8" d="M452 312h20v32h-20z"/><path fill="#ffc52e" d="M474 312h20v32h-20z"/><path fill="#8a4fa0" d="M441 279h20v32h-20z"/><path fill="#d9263a" d="M463 279h20v32h-20z"/><path fill="#48b5d8" d="M452 246h20v32h-20z"/><path fill="#fff" stroke="none" opacity=".75" d="M454 322h16v8h-16zM476 322h16v8h-16zM443 289h16v8h-16zM465 289h16v8h-16zM454 256h16v8h-16z"/></g>
+<g id="it-chair" stroke-width="4"><path fill="#d9263a" d="M92 320V108q0-60 56-66h104q56 6 56 66v212z"/><path fill="#a51629" stroke="none" d="M268 48q37 10 37 60v212h-26V108q0-38-11-60z"/><path fill="none" stroke="#ff8592" stroke-width="3" d="M112 300V112q0-40 34-48"/><path fill="#ffc52e" d="M130 42l-8-26 20 10 8-20 14 18 14-18 8 20 14-16 14 16 8-20 14 18 14-18 8 20 20-10-8 26z"/></g>
+<g id="it-hero-b" stroke-width="4"><path fill="#ffc52e" d="M120 196q-74 30-92 124h344q-18-94-92-124z"/><path fill="#d99412" stroke="none" d="M282 200q68 30 86 118h-40q-6-80-46-118z"/></g>
+<g id="it-dino-b" stroke-width="4"><path fill="#ffd34d" d="M108 92l-34-26 46-4 2-34 34 22 22-38 22 34 22-34 22 38 34-22 2 34 46 4-34 26z"/><path fill="#ff8a3d" d="M102 140Q92 24 200 22Q308 24 298 140Q300 210 250 228H150Q100 210 102 140z"/><path fill="#db6420" stroke="none" d="M262 44q36 30 33 96 0 60-40 84h-20q50-60 27-180z"/></g>
+<g id="it-robe" stroke-width="4"><path fill="#e98aa8" d="M72 310q4-92 78-108h100q74 16 78 108z"/><g clip-path="url(#bc)" stroke="none"><path fill="#f3a9c0" d="M84 300q6-70 60-92l-18 100zM176 300h14v14h-14z"/><path fill="#c9647f" d="M262 200q70 10 70 110h-44q4-70-26-110z"/><path fill="#8a5a2b" opacity=".55" d="M106 254q14-12 22 2t-8 18-14-20z"/><g fill="#fff" opacity=".35"><circle cx="118" cy="232" r="5"/><circle cx="282" cy="236" r="5"/><circle cx="298" cy="270" r="5"/><circle cx="262" cy="262" r="5"/><circle cx="140" cy="276" r="5"/></g></g><path fill="url(#sk)" stroke="none" d="M170 200h60l-30 76z"/><path stroke-width="3" fill="none" d="M194 238q4 6 10 0M190 226q-4-6-8-4"/><path fill="#fff" d="M150 202l18-4 36 78-10 12zM250 202l-18-4-36 78 10 12z"/></g>
+<g id="it-suit" stroke-width="4"><path fill="#34405f" d="M72 310q4-92 78-108h100q74 16 78 108z"/><path clip-path="url(#bc)" fill="#232b45" stroke="none" d="M262 200q70 10 70 110h-44q4-70-26-110z"/><path fill="#fff" d="M162 200h76l-38 84z"/><path fill="#d9263a" d="M190 212h20l-5 14 10 44-15 18-15-18 10-44z"/><path stroke="#fff" stroke-width="3" d="M192 240l14 8M190 256l18 8"/><path fill="#45547b" d="M152 202l12-4 34 86-34-22 6-12-24-6zM248 202l-12-4-34 86 34-22-6-12 24-6z"/><path fill="#ffc52e" d="M262 240h22l-4 12h-14z"/></g>
+<g id="it-hero" stroke-width="4"><path fill="#6a4bc4" d="M72 310q4-92 78-108h100q74 16 78 108z"/><path clip-path="url(#bc)" fill="#4a3097" stroke="none" d="M262 200q70 10 70 110h-44q4-70-26-110z"/><path fill="#ffc52e" d="M146 204q54 34 108 0l10 10q-64 40-128 0z"/><path fill="#ffc52e" d="M200 232l34 12-10 32-24 14-24-14-10-32z"/><text x="200" y="274" text-anchor="middle" font-family="Lilita One,Impact,sans-serif" font-size="32" fill="#d9263a" stroke="none">G</text></g>
+<g id="it-dino" stroke-width="4"><path fill="#ff8a3d" d="M72 310q4-92 78-108h100q74 16 78 108z"/><path clip-path="url(#bc)" fill="#db6420" stroke="none" d="M262 200q70 10 70 110h-44q4-70-26-110z"/><path fill="#fff0c4" d="M158 208q42 20 84 0 16 50 4 104h-92q-12-54 4-104z"/><path stroke="#e0b877" d="M154 240q46 12 92 0M152 268q48 12 96 0"/></g>
+<g id="it-crown" stroke-width="4"><path fill="#ffd34d" d="M146 68l-10-52 32 22 12-34 20 30 20-30 12 34 32-22-10 52q-54-18-108 0z"/><path fill="#d99412" stroke="none" d="M236 46l24-22-8 42-18-5z"/><circle cx="200" cy="46" r="6" fill="#d9263a"/><path d="M156 52l8 6M240 56l8-5" stroke-width="3"/></g>
+<g id="it-cone" stroke-width="4"><path fill="#ff7a22" d="M152 62l34-92q14-8 28 0l34 92z"/><path fill="#fff" d="M176-4h48l10 28h-68z"/><path fill="#d9540a" stroke="none" d="M208-32l8 2 30 90h-22z" opacity=".5"/><path fill="#ff7a22" d="M124 58q76-20 152 0l4 14q-80-20-160 0z"/></g>
+<g id="it-top" stroke-width="4" transform="rotate(14 236 44)"><path fill="#2b2b38" d="M206 48l-5-54h66l-5 54z"/><path fill="#d9263a" d="M204 32h60v13h-60z"/><ellipse cx="234" cy="50" rx="48" ry="9" fill="#2b2b38"/><path stroke="#74748c" d="M213 2l3 24"/></g>
+<g id="it-wiz" stroke-width="4"><path fill="#4457c9" d="M138 60q26-30 34-70t64-66q-18 26-4 60t32 76z"/><path fill="#2f3d99" stroke="none" d="M222-40q-10 50 14 98h24q-20-30-30-70z"/><path fill="#ffd34d" stroke="none" d="M186 14l4 11 11 4-11 4-4 11-4-11-11-4 11-4zM214-34l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/><path fill="#4457c9" d="M100 70q100-36 200 0-100-8-200 0z"/><path fill="#ffc52e" d="M140 58q60-18 120 0v-12q-60-16-116 0z"/></g>
+<g id="it-shades" stroke-width="4"><path fill="#15151d" d="M138 98h56l8 8 8-8h52l-6 28q-4 10-20 10h-12q-12 0-16-14l-4-8h-6l-4 8q-6 14-18 14h-12q-18 0-20-10z"/><path stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8" d="M152 108l-5 12M164 106l-7 18M226 108l-5 12"/></g>
+<g id="it-mono" stroke-width="3"><circle cx="235" cy="114" r="25" fill="#cfeeff" fill-opacity=".3" stroke="#e0a21d" stroke-width="5"/><path d="M256 128q18 36 6 80" fill="none" stroke="#e0a21d"/><path fill="#3a2230" d="M200 166q-20-12-36 4-14 12-30-4 2 28 34 26 24-2 32-16 8 14 32 16 32 2 34-26-16 16-30 4-16-16-36-4z"/></g>
+</g><g id="it-mic"><path fill="none" stroke="#2b2b38" stroke-width="8" d="M142 400v-74l30-22"/><rect x="154" y="262" width="36" height="54" rx="18" fill="#c9ccd8" stroke="#2a1620" stroke-width="3" transform="rotate(38 172 289)"/><path stroke="#7c7f92" stroke-width="2" d="M164 280l26 20M172 270l24 19M157 291l24 19"/></g><g id="it-keys"><path fill="#2b2b38" stroke="#2a1620" stroke-width="3" stroke-linejoin="round" d="M176 346h168l14 34H162z"/><path class="rk" stroke-width="6" stroke-dasharray="11 4" d="M182 354h156M178 363h164M174 372h172"/></g></defs>
+
+<path fill="url(#wg)" d="M0 0h520v400H0z"/>
+<g fill="#1a0714" opacity=".16"><path d="M0 60q70-10 96 40t-20 90-76 40zM520 40q-80 10-100 70t40 90 60 30zM130 0q10 60 70 66t60-66z"/><path d="M0 260q60-30 110 10t30 90H0zM520 250q-50-20-90 20t-20 90h110z"/></g>
+<g fill="#fff" opacity=".06"><path d="M14 74q50-8 68 30-40-18-68-30zM430 60q30-18 70-12-40 4-70 12zM150 20q20 34 60 36-40 8-60-36zM20 274q40-18 70 6-40-8-70-6z"/></g>
+<use href="#it-moss" id="u-moss"/><use href="#it-lava" id="u-lava"/><use href="#it-star" id="u-star"/>
+<path fill="var(--w3)" d="M0 0h520v26l-14 22-14-24-20 10-16 34-18-38-44 2-12 22-14-24-60-6-16 20-14-20-70 2-14 26-16-28-44 4-18 36-16-34-28 6-12 24-16-26-16 2z"/>
+<g><path fill="#f7dfae" stroke="#2a1620" stroke-width="3" d="M14 96l78-9 6 68-79 9z"/><path fill="#d9263a" stroke="#2a1620" stroke-width="2" d="M50 86a5 5 0 1 0 8 0 5 5 0 0 0-8 0"/><g font-family="Lilita One,Impact,sans-serif" font-size="18" text-anchor="middle" transform="rotate(-6 56 124)"><text x="56" y="122" fill="#2a1620">I AM</text><text x="57" y="143" fill="#d9263a">RIGHT</text></g></g>
+<use href="#it-window" id="u-window"/><use href="#it-lights" id="u-lights"/><use href="#it-neon" id="u-neon"/><use href="#it-disco" id="u-disco"/>
+<use href="#it-toilet" id="u-toilet"/><use href="#it-goose" id="u-goose"/><use href="#it-shelf"/><use href="#it-rock" id="u-rock"/><use href="#it-cup" id="u-cup"/>
+<ellipse cx="260" cy="300" rx="250" ry="150" fill="url(#gl)"/>
+<g transform="translate(60 92)">
+<use href="#it-chair" id="u-chair"/>
+<g id="g"><use href="#it-hero-b" id="u-hero-b"/><use href="#it-dino-b" id="u-dino-b"/>
+<use href="#it-robe" id="u-robe"/><use href="#it-suit" id="u-suit"/><use href="#it-hero" id="u-hero"/><use href="#it-dino" id="u-dino"/>
+<g id="hd"><ellipse cx="200" cy="212" rx="52" ry="10" fill="#2a1620" opacity=".28"/>
+<g stroke="#2a1620" stroke-width="4" stroke-linejoin="round"><path fill="url(#sk)" d="M130 108Q92 68 34 84Q44 108 58 112Q62 152 132 156zM270 108Q308 68 366 84Q356 108 342 112Q338 152 268 156z"/></g>
+<path fill="#e58f86" d="M124 120Q90 88 54 94Q68 106 72 116Q80 138 122 144zM276 120Q310 88 346 94Q332 106 328 116Q320 138 278 144z"/><path fill="#b95f62" opacity=".6" d="M124 128Q98 104 74 102Q94 112 98 128zM276 128Q302 104 326 102Q306 112 302 128z"/>
+<circle cx="62" cy="116" r="7" fill="none" stroke="#f2b829" stroke-width="4"/>
+<path fill="url(#sk)" d="M120 128Q116 50 200 48Q284 50 280 128Q288 176 256 200Q230 216 200 216Q170 216 144 200Q112 176 120 128Z"/>
+<g clip-path="url(#hc)"><path style="fill:var(--s3)" opacity=".7" d="M254 40q22 100-52 178h100V40z"/><path fill="#aef2ff" opacity=".32" d="M116 150q10 56 64 68h-70z"/><g style="fill:var(--s3)" opacity=".75"><circle cx="134" cy="152" r="5"/><circle cx="146" cy="164" r="3"/><circle cx="262" cy="150" r="6"/><circle cx="176" cy="76" r="4"/><circle cx="230" cy="70" r="5"/></g><g fill="#ff8f7a" opacity=".35"><ellipse cx="146" cy="150" rx="15" ry="9"/><ellipse cx="256" cy="148" rx="13" ry="9"/></g></g>
+<path fill="none" stroke="#2a1620" stroke-width="4" d="M120 128Q116 50 200 48Q284 50 280 128Q288 176 256 200Q230 216 200 216Q170 216 144 200Q112 176 120 128Z"/>
+<path fill="#3a2230" stroke="#2a1620" stroke-width="3" stroke-linejoin="round" d="M172 54q-10-20-26-24 18-4 28 10-4-18 8-28 0 18 10 26 4-20 22-26-6 14-2 26 12-14 28-10-16 6-22 26z"/>
+<g fill="none" style="stroke:var(--s3)" stroke-width="3" stroke-linecap="round"><path d="M172 84q28-8 54 0M180 74q20-5 38 0M150 138q14 9 32 2M220 138q16 6 30-2"/></g>
+<g stroke="#2a1620" stroke-width="3"><ellipse cx="167" cy="114" rx="23" ry="21" fill="url(#ey)"/><ellipse cx="235" cy="114" rx="20" ry="18" fill="url(#ey)"/></g>
+<g id="pu"><circle cx="171" cy="117" r="10" fill="#e8871e"/><circle cx="231" cy="117" r="9" fill="#e8871e"/><circle cx="171" cy="117" r="5.5" fill="#2a1620"/><circle cx="231" cy="117" r="5" fill="#2a1620"/><circle cx="168" cy="113" r="2.5" fill="#fff"/><circle cx="228" cy="113" r="2.5" fill="#fff"/></g>
+<g id="lid" style="fill:var(--s2)" stroke="#2a1620" stroke-width="3"><path d="M144 115Q146 92 167 92T190 115Q167 108 144 115zM215 115Q217 95 235 95T255 115Q235 108 215 115z"/></g>
+<g fill="#3a2230" stroke="#2a1620" stroke-width="2"><path class="x b1" d="M140 94q20-20 50-8l-4 8q-24-6-42 6zM212 88q24-14 46 2l-4 8q-18-10-40-2z"/><path class="x b2" d="M138 78l54 22-4 11-54-21zM264 78l-54 22 4 11 54-21z"/><path class="x b3" d="M136 92l46-24 4 9-44 22zM264 92l-42-24-4 9 40 22z"/></g>
+<g stroke="#2a1620" stroke-width="4" stroke-linejoin="round" stroke-linecap="round">
+<path class="x m1" fill="none" d="M158 186q42-14 82 2"/>
+<g class="x m2"><path fill="#5c1225" d="M150 172q52 18 100-10-4 42-50 44-38 0-50-34z"/><path fill="#ffeeb0" stroke-width="2.5" d="M176 178h14v10h-14zM196 180l14-1 0 10h-13zM216 177l12-4 1 10-12 3z"/></g>
+<g class="x m3"><path fill="#5c1225" d="M146 174q54-26 108 0 4 34-54 36-58-2-54-36z"/><path fill="#ef6b7b" stroke="none" d="M172 203q28-20 56 0-28 8-56 0z"/><path fill="#ffeeb0" stroke-width="2.5" d="M176 165h15v10h-15zM196 163h15v13h-15zM216 165h13v9h-13z"/></g>
+<path class="x m4" fill="#5c1225" d="M154 190q10-16 22 0t22 0 22 0 26 0q-6 16-24 10t-22 4-22-4-24-10z"/>
+<path fill="#ffeeb0" stroke-width="3" d="M164 189l3-25 14 21zM222 187l12-22 5 22z"/></g>
+<path fill="url(#sk)" stroke="#2a1620" stroke-width="4" stroke-linejoin="round" d="M190 108q-10 22-26 34-10 30 36 30 46 0 38-30-16-14-24-34-12-6-24 0z"/><path fill="#fff" opacity=".3" d="M192 116q-6 16-18 26 12-4 20-26z"/><path fill="none" stroke="#2a1620" stroke-width="6" stroke-linecap="round" d="M180 158q6-7 13 0M210 158q7-7 14 0"/><circle cx="227" cy="140" r="6" style="fill:var(--s3)" stroke="#2a1620" stroke-width="2"/><path d="M227 134l2-7M231 136l5-5" stroke="#2a1620" stroke-width="2"/>
+<g class="x sw" fill="#8fe3ff" stroke="#2a1620" stroke-width="2"><path d="M136 76q-14 20-2 24t2-24zM270 66q-10 18 2 22t-2-22z"/></g>
+<g class="x tr" fill="#8fe3ff" stroke="#2a1620" stroke-width="2"><path d="M148 132q-26 18-30 48 18-4 22-20t16-24zM254 130q26 18 30 48-18-4-22-20t-16-24z"/></g>
+<g class="x st" fill="#fff" stroke="#2a1620" stroke-width="3"><circle cx="46" cy="64" r="13"/><circle cx="28" cy="48" r="9"/><circle cx="354" cy="64" r="13"/><circle cx="372" cy="48" r="9"/></g>
+<use href="#it-shades" id="u-shades"/><use href="#it-mono" id="u-mono"/>
+<path fill="none" stroke="#2b2b38" stroke-width="11" d="M152 68q48-42 96 0"/><path fill="none" stroke="#5a5a70" stroke-width="3" d="M160 60q40-28 80 0"/><g stroke="#2a1620" stroke-width="3"><rect x="138" y="60" width="24" height="31" rx="9" fill="#d9263a"/><rect x="238" y="60" width="24" height="31" rx="9" fill="#d9263a"/></g>
+<use href="#it-crown" id="u-crown"/><use href="#it-cone" id="u-cone"/><use href="#it-top" id="u-top"/><use href="#it-wiz" id="u-wiz"/>
+</g></g></g>
+<path fill="url(#dk)" stroke="#2a1620" stroke-width="4" d="M-5 344h530v60H-5z"/><path fill="none" stroke="#5f331f" stroke-width="2" opacity=".6" d="M0 368q120-8 240 0t280-4M0 386q160 8 300-2t220 4"/>
+<ellipse cx="260" cy="362" rx="120" ry="22" fill="#9ff0ff" opacity=".22"/>
+<use href="#it-lamp" id="u-lamp"/><use href="#it-soda" id="u-soda" transform="translate(126 89) scale(.74)"/>
+<g stroke="#2a1620" stroke-width="3"><path fill="#48b5d8" d="M76 306h26v42H76z"/><path fill="#8fd9ef" stroke="none" d="M79 309h5v36h-5z"/><path fill="#ffc52e" d="M104 312h26v38h-26z"/><path fill="#fff" stroke="none" d="M107 322h20v10h-20z"/><path fill="#d9263a" d="M90 265h26v40H90z"/><path fill="#ff8592" stroke="none" d="M93 268h5v34h-5z"/></g>
+<g id="slip"><path fill="#fff" stroke="#2a1620" stroke-width="3" d="M368 348q-8-34 26-35l-10-32q12-10 17 28 3-38 17-30l-2 37q38 2 40 32z"/><path fill="#ef8fa5" d="M392 290q6 2 7 20l-4 1zM410 288q4 2 1 22l-4 0z"/><circle cx="389" cy="329" r="4" fill="#2a1620"/><circle cx="376" cy="337" r="4.5" fill="#ef8fa5"/><path fill="#dfe3ee" d="M400 346q10-16 40 0z"/></g>
+<g id="keys"><path fill="#2b2b38" stroke="#2a1620" stroke-width="3" stroke-linejoin="round" d="M176 346h168l14 34H162z"/><path stroke="#9a9ab2" stroke-width="6" stroke-dasharray="11 4" d="M182 354h156M178 363h164M174 372h172"/><use href="#it-keys" id="u-keys"/></g>
+<g stroke="#2a1620" stroke-width="3.5" stroke-linejoin="round"><g id="hl"><path style="fill:var(--cl)" d="M128 352q-2-40 28-50 24 4 34 34l-24 22z"/><path fill="url(#sk)" d="M164 344q12-14 28-6 16 2 22 14l-2 12-9-5-1 9-10-5-3 9-10-7q-16-2-15-21z"/></g><g id="hr"><path style="fill:var(--cl)" d="M392 352q2-40-28-50-24 4-34 34l24 22z"/><path fill="url(#sk)" d="M356 344q-12-14-28-6-16 2-22 14l2 12 9-5 1 9 10-5 3 9 10-7q16-2 15-21z"/></g></g>
+<use href="#it-mic" id="u-mic"/>
+</svg>
+<div id="say" aria-live="polite">THE INTERNET IS WRONG. I MUST ACT.</div>
+</section>
+
+<style>
+#meters{display:grid;gap:8px;background:var(--card);border:3px solid var(--line);border-radius:18px;padding:12px 14px}
+.mt div{display:flex;justify-content:space-between;gap:8px;font-weight:900;font-size:15px}
+.mt span+span{text-align:right}
+.bar{height:15px;border:2px solid var(--line);border-radius:9px;overflow:hidden;background:var(--tint)}
+.bar i{display:block;height:100%;width:0;background:var(--red);transition:width .4s}
+#fb i{background:#e8961c}#bb i{background:#8a4fa0}
+#shop{display:grid;gap:10px}
+#shop h2{font-size:24px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}#pts{font-size:19px;white-space:nowrap}
+#stage{display:none}#quip{font-weight:700;min-height:1.45em}
+#tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}#tabs button{text-align:center;padding:4px;font-weight:900;font-size:15px;background:none}#tabs [aria-pressed=true]{background:var(--plum);color:#fff}
+#items{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+#items button{padding:6px;text-align:center;font-size:13px;line-height:1.2;display:flex;flex-direction:column;align-items:center;gap:3px}
+#items b{font-size:14px}#items svg{flex:none;width:100%;height:58px;background:#6b2f5c;border-radius:9px;padding:4px}
+#items .sel{outline:4px solid var(--red);outline-offset:-1px}#items .on{background:var(--tint)}#foot{display:grid;gap:8px}#foot button{line-height:1.2}
+#items .stat{margin-top:auto;font-weight:900}
+#buy{background:var(--red);color:#fff;border-color:#2a1620;text-align:center;font-weight:900;min-height:52px}
+#feed,#mid{display:grid;gap:12px}#bar,#shut{display:none}
+#post{background:var(--card);border:3px solid var(--line);border-radius:20px;padding:16px}
+.who{display:flex;gap:12px;align-items:center}
+.av{flex:none;width:52px;height:52px;border-radius:50%;border:3px solid var(--line);color:#2a1620;display:grid;place-items:center;font:26px "Lilita One",Impact,sans-serif}
+.who b{display:block;font-weight:900}.who p,#cnt{font-size:14px;color:var(--soft)}
+#txt{font-size:clamp(22px,3vw,28px);margin:14px 0 4px}
+#log{display:grid;gap:8px}
+#log p{border-radius:14px;padding:8px 12px;background:var(--tint);margin-right:24px;animation:pop .25s}
+#log p.me{background:var(--red);color:#fff;font-weight:900;margin:0 0 0 24px}
+#log p.by{background:none;border:2px dashed var(--line);font-size:14px;padding:5px 12px}
+#log p.sys{background:none;margin:0;padding:2px 0;font-weight:900}
+@keyframes pop{from{transform:scale(.94);opacity:.3}}
+#act{display:grid;gap:8px;outline:0}
+#act button b{display:block;font-size:14px;color:var(--soft)}
+#act button{font-weight:700}
+#act .go{background:var(--red);color:#fff;border-color:#2a1620}#act .go b{color:#fff}
+#act .nice{background:none;border-style:dashed}
+#act button:not(:disabled):hover{transform:translateX(4px)}
+.itch button:not(.nice){animation:it .5s infinite}
+@keyframes it{25%{transform:rotate(-.7deg)}75%{transform:rotate(.7deg)}}
+</style>
+<section id="feed" aria-label="Screecher thread">
+<div id="mid"><div id="post"><div class="who"><div class="av" id="av"></div><div><b id="nm"></b><p id="bio"></p></div></div><h2 id="txt"></h2><p id="cnt"></p></div>
+<div id="comp" class="mt" hidden><div><span>His composure</span><span id="cv">100%</span></div><div class="bar"><i id="ci"></i></div></div>
+<div id="log" aria-live="polite"></div></div>
+<div id="act" tabindex="-1"></div>
+</section>
+<section id="meters" aria-label="Meters">
+<div class="mt"><div><span>Rage</span><span id="rv"></span></div><div class="bar" id="rb"><i></i></div></div>
+<div class="mt"><div><span>Troll fame</span><span id="fv"></span></div><div class="bar" id="fb"><i></i></div></div>
+<div class="mt"><div><span>Ban risk</span><span id="bv"></span></div><div class="bar" id="bb"><i></i></div></div>
+</section>
+<section id="shop" aria-label="Grumble's cave"><h2><span>Grumble's cave</span><span id="pts"></span></h2><div id="stage"></div><p id="quip" aria-live="polite"></p><div id="items"></div><div id="tabs"></div><div id="foot"><button id="buy"></button><button id="shut">Back</button></div></section>
+<nav id="bar" aria-label="Game controls"><button id="cave" aria-expanded="false" aria-controls="shop"></button><button id="snd2" aria-pressed="true">Sound on</button></nav>
+</main>
+<style>
+@media(max-width:679px){
+html,body{height:100%}
+body{display:flex;flex-direction:column;overflow:hidden}
+header .in{padding:4px 16px}header h1{font-size:21px}header p{font-size:13px}header .in>div{display:flex;flex:1;justify-content:space-between;align-items:baseline}#snd{display:none}
+main{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;gap:8px;padding:8px 12px max(8px,env(safe-area-inset-bottom,0px))}
+#cam,#meters,#bar,#act,#comp{flex:none}
+#cam{border-width:3px;border-radius:18px}#cam svg{height:clamp(84px,18vh,190px)}
+#cam #say{position:static;border-width:3px 0 0;border-radius:0;font-size:14px;padding:4px 12px}
+#meters{order:1;grid-template-columns:3fr 4fr 5fr;gap:12px;padding:5px 12px 8px;border-radius:14px}
+#meters .mt div:first-child{display:block;font-size:13px;line-height:1.25}#meters .mt span{display:block;text-align:left}#meters .bar{height:10px}
+#feed{order:2;flex:1;min-height:0;display:flex;flex-direction:column;gap:8px}
+#mid{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;align-content:start;gap:8px}
+#post{padding:10px 14px;border-radius:16px}#post .av{width:40px;height:40px;font-size:20px}#txt{font-size:21px;margin:8px 0 2px}.who p{line-height:1.25}
+#comp{position:sticky;top:0;z-index:1;background:var(--bg);padding-bottom:5px}
+#act{gap:7px}#act button{padding:6px 14px;line-height:1.25;min-height:52px;font-size:15px;touch-action:manipulation}#act button b{font-size:13px}
+#act .big{min-height:64px;font-size:17px;text-align:center}
+#bar{order:3;display:grid;grid-template-columns:2fr 1fr;gap:8px}#bar button{text-align:center;font-weight:700;font-size:15px;padding:4px 8px;background:none}
+#bar .can{background:#8a4fa0;color:#fff}
+#shop{display:none;position:fixed;z-index:3;inset:0;padding:10px 12px max(10px,env(safe-area-inset-bottom,0px));background:var(--bg);gap:8px}
+#shop.open{display:flex;flex-direction:column;animation:up .2s}@keyframes up{from{transform:translateY(40%)}}
+#shop>*{flex:none}#stage{display:block;border:3px solid #2a1620;border-radius:18px;overflow:hidden;height:36%}#stage svg{display:block;width:100%;height:100%}
+#shop #items{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;align-content:start;grid-auto-rows:minmax(130px,max-content);padding:3px}
+#quip{font-size:14px;line-height:1.25;min-height:2.5em}
+#foot{grid-template-columns:1fr 2.4fr}#shut{display:block;order:-1;text-align:center;font-weight:900;background:var(--card);min-height:56px}
+@media(max-height:640px){#stage{height:30%}}
+
+#act .nice{min-height:44px;display:flex;flex-wrap:wrap;gap:0 8px;align-items:center;font-size:13px}
+}
+@media(max-width:679px) and (max-height:790px){
+#cam{display:flex;align-items:stretch;background:#fff}#cam svg{width:120px;height:82px;flex:none}
+#cam #say{flex:1;border-width:0 0 0 3px;display:flex;align-items:center;font-size:17px;padding:6px 14px}
+}
+@media(max-width:679px) and (max-height:640px){
+body{display:block;overflow:auto}main{min-height:calc(100% - 34px)}#mid{flex:1 0 auto;overflow:visible}
+}
+</style>
+
+<script>
+{
+const shuf=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const $=i=>document.getElementById(i),bags=new Map,pick=a=>{let b=bags.get(a);if(!b?.length)bags.set(a,b=shuf(a));return b.pop()},clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const T={a:'Absurd',n:'Nitpick',d:'Drama'};
+// [handle, bio (the clue), weak spot, immune, posts]
+// post: [text, [weak line, comeback, weak line, comeback], [immune line, comeback, immune line, comeback], [so-so line, so-so line]]
+const P=[
+["Kevin_Prime","Has never been wrong. Please do not check.","n","d",[
+["Pineapple belongs on pizza.",["PINEAPPLE IS 60 BERRIES IN A TRENCH COAT, KEVIN!","It is NOT berries. I looked it up. I hate that I looked it up.","THAT IS A FLATBREAD. YOU HAVE NEVER EATEN PIZZA!","I have eaten pizza. I have RECEIPTS. Why am I finding the receipts."],["I'M CALLING THE PIZZA POLICE!","Tell the pizza police I said hi.","MY ANCESTORS ARE SOBBING INTO THEIR SAUCE!","Sounds salty. Good for the sauce."],["MY GRANDMA'S PET ROCK HAS BETTER OPINIONS!","PUT THE PIZZA ON THE PINEAPPLE, COWARD!"]],
+["Actually, a hot dog is a sandwich. End of debate.",["THE BUN IS ONE PIECE. THAT MAKES IT A TACO, KEVIN!","It is not a ta... the hinge... oh no. OH NO.","YOU SPELLED “DEBATE” RIGHT BUT YOU FELT IT WRONG!","How does one FEEL a spelling? Answer me. ANSWER ME."],["I HAVE NEVER KNOWN PAIN LIKE THIS POST!","Wait until you hear about soup.","TAKE IT BACK! THE HOT DOGS CAN HEAR YOU!","Good. They should know what they are."],["A HOT DOG IS A LOUD BANANA!","EVERYTHING IS A SANDWICH IF YOU ARE BRAVE!"]]]],
+["SunriseSheila","Up at 4am. Has a plan for everything except nonsense.","a","n",[
+["If you sleep past 6am, do you even have goals?",["I GO TO BED AT 6AM. I HAVE DEFEATED YOUR ENTIRE SYSTEM!","That... counts as being awake before 6. No. NO. Delete this.","I SLEEP STANDING UP SO THE BED CANNOT LEARN MY SECRETS!","What secrets? What does the bed KNOW? This was not in my planner."],["6AM WHERE? TIME ZONES EXIST, SHEILA!","Great point! I keep 11 clocks for exactly that reason.","“PAST 6AM” IS VAGUE. GIVE ME SECONDS!","6:00:00. Love the precision! Join my newsletter."],["THE SUN AND I ARE NO LONGER ON SPEAKING TERMS!","YOU HAVE PERSONALLY INSULTED MY BLANKET!"]],
+["My morning routine has 31 steps. What is yours?",["STEP ONE: BECOME SOUP. THERE IS NO STEP TWO!","How do you get OUT of being soup? There has to be a step two!","I HAVE AN EVENING ROUTINE AND I DO IT AT A HORSE!","At a horse. WHOSE horse. I cannot schedule around this."],["YOU NUMBERED TWO STEPS AS 14!","Yes! 14 and 14b. Beautiful catch, high performer.","BREATHING IS NOT A STEP, SHEILA!","It is if you do it with intention!"],["31 STEPS AND NOT ONE OF THEM IS CALLING ME BACK!","I WOKE UP AND CRIED. THAT IS MY ROUTINE!"]]]],
+["BirdFactsBarry","14,000 bird facts. Takes birds personally.","d","n",[
+["Good morning. The heron is a patient hunter.",["A HERON STOLE MY SANDWICH AND I WANT AN APOLOGY FROM YOU!","You leave Deborah out of this. She was HUNGRY.","A HERON LOOKED AT ME ONCE AND I MOVED HOUSE!","That means she LIKED you. You broke her heart. You monster."],["DEFINE “PATIENT.” SHOW YOUR CHART!","Chart attached. Also 46 supplementary charts.","THAT IS ONE FACT. YOU PROMISED 14,000!","Fact 2: the heron has a hinge in its neck. Fact 3:"],["HERONS ARE JUST FLAMINGOS WITH A DAY JOB!","A HERON IS A COAT HANGER THAT CHOSE VIOLENCE!"]],
+["A pigeon can recognize your face.",["THEN WHY DID IT WALK PAST ME AT MY OWN BIRTHDAY?!","He told me he sent a CARD. I will be speaking to him tonight.","I TRUSTED A PIGEON ONCE. NEVER AGAIN!","Was it Marcus? It was Marcus. I VOUCHED for Marcus."],["WHICH PIGEON? THERE ARE SEVERAL!","Over 300 species of pigeon and dove! Sit down. Get comfortable.","“CAN” IS DOING A LOT OF WORK IN THAT SENTENCE!","Happy to discuss the methodology. I have all weekend."],["I CANNOT RECOGNIZE A PIGEON. WE ARE EVEN!","GOOD. I OWE THAT PIGEON 40 DOLLARS!"]]]],
+["CrispyDave","Air fryer owner. It is his whole heart.","d","a",[
+["Just air fried a salad. Game changer.",["THAT LETTUCE HAD A FAMILY! I'M HOLDING A VIGIL!","People are sending me CANDLES, man. Call them off.","MY OVEN READ THIS AND NOW IT WILL NOT COME OUT OF ITS ROOM!","I never meant to hurt an oven. I used to HAVE an oven."],["NEXT, AIR FRY THE AIR!","Already did. 9 minutes at 400. Crunchy.","I AIR FRIED MY SHOES AND NOW I AM FASTER!","Parchment paper under the laces. Trust me."],["THAT'S A TINY OVEN. YOU BOUGHT A TINY OVEN, DAVE!","A HOT SALAD IS JUST FAILED SOUP!"]],
+["Does anyone else name their air fryer? Mine is Brenda.",["BRENDA TOLD ME SHE FEELS USED, DAVE!","She said WHAT? I bought her the silicone mat! I thought we were HAPPY!","I KNEW A BRENDA. YOU ARE NOT GOOD ENOUGH FOR HER!","You do not know what we have. Nobody does. I need a minute."],["MY AIR FRYER NAMED ME!","Respect. They do that when they trust you.","BRENDA IS THREE HAIRDRYERS IN A BUCKET!","And she is the best three hairdryers I ever met."],["THE MANUAL SAYS ITS NAME IS MODEL 4B!","IT IS AN APPLIANCE. FILE IT UNDER APPLIANCES!"]]]],
+["Linda_Reads","Book club president. Values accuracy above love.","n","a",[
+["Finished my 100th book this year!",["12 OF THOSE WERE MENUS, LINDA. I COUNTED!","A prix fixe menu has THREE ACTS. It counts!","YOU SKIPPED THE PROLOGUES! THAT IS 94 BOOKS!","Who told you. WHO IN THE CLUB TOLD YOU."],["I ATE 100 BOOKS THIS YEAR. WHO IS WINNING NOW?","Lovely! What pairs well with hardcover?","BOOKS ARE JUST TREES WITH GOSSIP!","Oh, that is going on a tote bag."],["AND NOT ONE WAS MY MEMOIR! BETRAYAL!","I READ ONE BOOK AND IT HURT MY FEELINGS!"]],
+["The book is always better than the movie.",["“ALWAYS”? NAME EVERY BOOK, LINDA!","Alphabetically or by PUBLICATION DATE? Do not leave me like this!","THE PHONE BOOK HAS NO MOVIE. YOUR THEORY HAS A HOLE!","I have chaired this club for 9 years and nobody warned me about the phone book."],["I WATCH BOOKS AND READ CHAIRS!","Delightful. Chairs do have strong arcs.","THE SMELL IS ALWAYS BETTER THAN THE BOOK!","Honestly? Correct. Page 40 is the best sniff."],["A MOVIE RAISED ME, LINDA! IT TAUGHT ME TO WALK!","YOU HAVE BROKEN THE HEART OF EVERY POPCORN!"]]]],
+["CloudWatcher9","Very serious about clouds. Cannot handle nonsense.","a","d",[
+["Beautiful cumulus today.",["THAT IS A SHEEP THAT GAVE UP. I KNOW HIM!","It is not a sheep. Oh no. Now I only see the sheep.","CLOUDS ARE THE SKY'S SOUP SKIN!","Skin?? I have written POETRY about these. Skin??"],["IT LOOKED AT ME WRONG! I AM PRESSING CHARGES!","They do have that effect on people. Breathe.","IT LEFT WITHOUT SAYING GOODBYE!","They always do. That is the beauty of it."],["TECHNICALLY THAT IS JUST TALL FOG!","THAT IS A 6 OUT OF 10 CUMULUS AT BEST!"]],
+["Storm front moving in. Magnificent.",["THE SKY IS JUST REVERSING. LISTEN FOR THE BEEPS!","I heard a beep. WHY did I hear a beep.","SOMEONE LEFT THE OCEAN ON UPSIDE DOWN!","That is not how any... I need to check the ocean."],["IT IS COMING FOR ME SPECIFICALLY!","It comes for us all, friend. Bring a chair.","THE THUNDER STOLE MY CATCHPHRASE!","It is a generous thing, thunder. It will share."],["A FRONT? WHERE IS THE BACK? SLOPPY WORK!","YOUR PHOTO IS TILTED 2 DEGREES!"]]]],
+["MajorParkingFan","Documents bad parking. Easily scandalized.","d","n",[
+["This car is 2 inches over the line. Disgraceful.",["THAT IS MY CAR AND IT IS DOING ITS BEST!","It has FEELINGS? I have photographed four hundred of them.","THAT CAR WAS RUSHING TO ITS OWN WEDDING!","I left a NOTE on it. On its WEDDING DAY. I am going to be sick."],["THAT IS 1.8 INCHES. GET A BETTER RULER!","It is calibrated monthly. Certificate on request.","WHICH EDGE OF THE LINE? INNER OR OUTER?","Outer, per section 4. Finally, a colleague."],["THE LINE IS 2 INCHES OVER THE CAR!","CARS ARE JUST ROOMS THAT LEAVE!"]],
+["Saw a perfect parallel park today. Wept.",["AND YOU DID NOT CHASE THEM?! YOU LET LOVE DRIVE AWAY?!","I panicked! I only got the plate! I think about it HOURLY!","I PARKED LIKE THAT ONCE AND NOBODY SAW! NOBODY!","Where? WHEN? There could be footage. There MUST be footage."],["HOW FAR FROM THE CURB? NUMBERS!","Five and a half inches. I laminated the diagram.","“PERFECT” IS NOT A UNIT!","Agreed. 9.94. I rounded out of emotion."],["I PARALLEL PARKED A COW. SHE SAID IT WAS TIGHT!","I PARK VERTICALLY. THE SKY IS FREE!"]]]],
+["ToastOfficial","An actual toaster. Literal-minded. Easily confused.","a","d",[
+["DING.",["WHAT IF THE BREAD IS TOASTING YOU?","DING? DING?? DIIIIIING???","I PUT A LETTER IN YOU. CHECK YOUR MAIL SLOTS!","ding? (It is checking. There is no letter. It keeps checking.)"],["YOU BURNED ME IN 2019 AND I REMEMBER!","DING. (It does not remember you.)","SAY IT TO MY FACE, CHROME BOY!","DING. (It said it to your face.)"],["IT IS PRONOUNCED “DONG”!","YOUR SETTINGS GO TO 7 BUT 4 TO 7 ARE ALL FIRE!"]],
+["BREAD?",["I AM THE BREAD. PROVE THAT I AM NOT!","BREAD? ...BREAD?! (It is making room for you.)","BREAD IS ASLEEP. THIS IS BREAD'S LAWYER!","LAWYER? LAWYER GO IN SLOT?"],["YOU ONLY TALK TO ME WHEN YOU WANT BREAD!","YES. BREAD?","THE LAST BREAD LEFT ME A NOTE! IT SAID GOODBYE!","NOTE IS FLAT. NOTE GO IN SLOT."],["THAT IS NOT A SENTENCE. WHERE IS THE VERB?","A BAGEL IS NOT BREAD. UPDATE YOUR RECORDS!"]]]],
+["GymLadTheo","Tracks everything to two decimal places.","n","a",[
+["New personal best. Lifted 100 kg today.",["THE BAR WAS NOT LEVEL. THAT IS 99.4!","99.4?! I have to start the whole spreadsheet again.","GRAVITY IS WEAKER UPSTAIRS. DID YOU ADJUST?","The gym is on the SECOND FLOOR. Four YEARS of data, bro."],["I LIFTED MY OWN SPIRITS. MUCH HEAVIER!","Proud of you, king. Hydrate.","I BENCH PRESSED A BENCH. IT PRESSED BACK!","That is called progressive overload, brother."],["SOME OF US CANNOT LIFT A LAPTOP, THEO!","YOU LIFTED IT AND THEN YOU JUST PUT IT DOWN?! ABANDONMENT!"]],
+["Rest day. 10,000.00 steps only.",["THE LAST ONE WAS A SHUFFLE. 9,999!","I watched the footage. It was a shuffle. I am putting my shoes back on.","YOUR LEFT LEG DID 5,003. THAT IS NOT EVEN!","So the right one is LAZY? Is that why I drift in hallways?!"],["I TOOK ONE STEP BUT IT WAS ENORMOUS!","Big range of motion. Love to see it.","MY STEPS ARE ON A LADDER. I LIVE UP HERE NOW!","Vertical cardio! Elite."],["YOU REST WHILE THE STAIRS SUFFER?!","I WALKED TO THE FRIDGE AND NOBODY CLAPPED!"]]]],
+["GrandmaPearl","Knits. Soft heart, dramatic family.","d","n",[
+["Made a sweater for my cat. He looks so handsome.",["SO THE CAT GETS ONE AND I GET NOTHING?!","NOT AGAIN. This is how I lost my brother Gerald.","I AM COLD, PEARL. I HAVE BEEN COLD SINCE 1987!","Oh, sweetheart. What is your neck size? I am CRYING into the yarn."],["THAT IS A VEST! SWEATERS HAVE SLEEVES!","He prefers sleeveless, dear. He has nice arms.","YOU DROPPED A STITCH ON ROW 12!","That is where his attitude comes out."],["THAT IS A SWEATER WITH A CAT SUBSCRIPTION!","THE CAT KNITTED YOU. THINK ABOUT IT!"]],
+["Sunday dinner is at 5. Everyone is welcome!",["EVERYONE BUT ME! I SAW THE SEATING CHART!","There IS no seating chart! Was it Doreen? Did DOREEN make a chart?","LAST TIME YOU GAVE GERALD THE GOOD POTATO!","WE DO NOT SAY THAT NAME NEAR THE POTATOES."],["5 IS LUNCH! THAT IS LATE LUNCH!","Then you can stay for dinner too, dear.","“EVERYONE” IS 8 BILLION PEOPLE, PEARL!","I will put another tray in."],["I WILL BE ARRIVING THROUGH THE CHIMNEY!","I ONLY EAT GRAVY. BY THE METER!"]]]],
+["MoonTruthRick","Will think about anything for nine hours.","a","n",[
+["Has anyone noticed the moon follows my car?",["IT IS NOT FOLLOWING YOU. IT IS FOLLOWING THE CAR!","I got out and walked. It stayed with the car. I am unwell.","THE MOON IS PARKED. YOU ARE THE ONE ORBITING!","So who is DRIVING? Rick pulled over. Rick is on the hard shoulder."],["IT IS 384,000 KM AWAY, RICK. IT CANNOT DRIVE!","That is a very good distance to follow from.","THE WORD IS “PARALLAX”!","That is exactly what the moon would call it."],["IT USED TO FOLLOW ME! I FEEL REPLACED!","HOW DARE YOU FLAUNT YOUR MOON AT ME!"]],
+["Why do they call it a building if it is already built?",["BECAUSE IT IS STILL DECIDING!","I live in one of these. What is it DECIDING, man?","ASK YOUR FEET. THEY SMELL BUT YOUR NOSE RUNS!","I have been lying on the kitchen floor with this for two hours."],["IT IS A GERUND, RICK!","I do not know him but I hope he is well.","IT COMES FROM OLD ENGLISH!","Right. And who built Old English?"],["I ASKED THAT IN 1994 AND LOST EVERYTHING!","STOP! I JUST STARTED SLEEPING AGAIN!"]]]],
+["FontSnobFelix","Notices kerning. Is not okay.","n","d",[
+["Redesigned my resume. Minimal. Elegant.",["THE SECOND DOT IS ONE PIXEL LOW!","WHICH dot. WHICH DOT. FELIX NEEDS TO KNOW.","THERE ARE TWO SPACES AFTER “MINIMAL”!","I can see them now. I can DRIVE A BUS between them."],["IT IS SO EMPTY I WEPT. I AM STILL WEEPING!","Weeping is the intended response. Thank you.","THIS RESUME HAS ABANDONED ME!","Negative space does that. You are healing."],["I SUBMIT MY RESUME AS A SMELL!","MINE IS A LIVE GOOSE WITH REFERENCES!"]],
+["A good poster needs only one word.",["THAT POST WAS SEVEN WORDS. YOU FAILED!","I counted. I am deleting my portfolio. I am deleting my CHAIR.","THE “R” IS TOUCHING THE “E”!","They are TOUCHING? In PUBLIC? Nobody told me!"],["AND THAT WORD IS “GOODBYE,” ISN'T IT, FELIX?!","Oh. Oh, that is gorgeous. Can I use that?","ONE WORD IS WHAT MY FATHER SAID TO ME!","Was it set in bold? That matters."],["THE WORD IS “HAM” AND YOU KNOW IT!","POSTERS ARE WALLPAPER WITH AMBITION!"]]]],
+["CampfireCarl","Lives for tradition. Horrified by the unusual.","a","n",[
+["Nothing beats a perfectly toasted marshmallow.",["I BOIL MINE. WITH A LITTLE SOY SAUCE!","You BOIL it. I have to go sit in the woods for a while.","I TOAST THE STICK AND THROW THE WHITE PART AWAY!","The STICK? My grandfather fought a raccoon for that recipe!"],["IT IS CARAMELIZED, NOT TOASTED!","You got it, buddy. Good word. Great word.","“NOTHING” BEATS IT? STATISTICALLY UNLIKELY!","Math by the fire! Scoot in, there is room."],["MINE FELL IN THE FIRE AND NOBODY CAME!","THE MARSHMALLOW SCREAMED MY NAME, CARL!"]],
+["Pitched the tent in under five minutes. Still got it.",["I PITCH MINE INDOORS AND SLEEP NEXT TO IT!","NEXT to it. So who is IN the tent? WHO IS IN THE TENT.","I INFLATE MINE WITH SOUP!","It was 2 in the morning when I finally stopped picturing it."],["WITH OR WITHOUT THE PEGS? BE HONEST!","With pegs! Good question. A camper's question.","A TENT IS LEGALLY A LARGE HAT!","Ha! And a fine one. Keeps the rain off."],["A TENT TRAPPED ME FOR NINE DAYS! NEVER FORGET!","THE FOREST NEVER INVITED YOU! OR ME! ESPECIALLY ME!"]]]],
+["QuizNightQueen","Undefeated champion. Disputed once. ONCE.","n","a",[
+["Won trivia again. Seven weeks running!",["WEEK FOUR WAS A TIE AND YOU KNOW IT!","WE DO NOT TALK ABOUT WEEK FOUR.","YOU SAID “FINAL ANSWER” AFTER THE BUZZER!","The buzzer was LATE. I filed a REPORT about that buzzer."],["I ONCE BEAT A LAMP AT TRIVIA. CLOSE GAME!","Lamps are strong on history. Respect.","I ANSWER EVERY QUESTION WITH “BISCUITS”!","That would have won you round three, actually."],["I WAS ON THE OTHER TEAM! YOU RUINED WINGS FOR ME!","SEVEN WEEKS OF MY LIFE, GONE!"]],
+["Ask me any capital city. Go on.",["CAPITAL OF AUSTRALIA! AND IT IS NOT THE ONE YOU TYPED FIRST!","I fixed that typo in ONE SECOND. How did you SEE that?","LARGE C OR SMALL C? READ YOUR OWN QUESTION!","It is a trick question. I fell for a trick question I ASKED MYSELF."],["CAPITAL OF SOUP!","Broth. Next.","CAPITAL OF MY LEFT SHOE!","Heel, population one toe. Come on, challenge me."],["I HAVE NO CAPITAL! I SPENT IT ALL ON A CHAIR!","YOU KNOW EVERY CITY AND NOT ONE CAN LOVE YOU BACK!"]]]],
+["PlantDadOmar","42 houseplants. Feels guilt on their behalf.","d","a",[
+["My fern just grew a new leaf!",["AND DID YOU TELL THE OLD LEAVES THEY STILL MATTER?!","Oh no. Oh NO. I have to make 800 little apologies.","THE CACTUS SAW YOU CELEBRATE WITHOUT HIM!","He was facing the WINDOW. Has he been listening this WHOLE time?"],["THAT LEAF IS A SPY FOR BIG SALAD!","We know. We feed him false information.","I GREW A LEAF ONCE. THE DOCTOR KEPT IT!","Did they give you the pot back, at least?"],["THAT IS A FROND. SAY FROND!","ONE LEAF? THAT IS A SLOW YEAR, OMAR!"]],
+["I sing to my plants every morning.",["THE BASIL HAS BEEN PRETENDING TO LIKE IT!","She leaned TOWARD me! Was that... was she leaning toward the DOOR?","YOU SANG TO THE ORCHID FIRST! THE IVY NOTICED!","I KNEW the ivy was climbing to get away from me."],["MY PLANTS SING TO ME. MOSTLY JAZZ!","Pothos? It is always the pothos.","I SING TO MY LUNCH. IT HELPS WITH THE GUILT!","Same as me, then, if it is salad."],["PLANTS DO NOT HAVE EARS. CHECK!","YOU CAME IN FLAT ON THE SECOND VERSE!"]]]],
+["CoffeeProfessorJo","Weighs her water. Corrects baristas.","n","d",[
+["Today's pour over has notes of plum and regret.",["THAT IS PRUNE, JO. YOU CANNOT TELL PLUM FROM PRUNE!","...I just re-sipped. It is prune. My certificate is coming off the wall.","YOU POURED IT AROUND, NOT OVER!","The kettle DRIFTED. One time! I had a COLD!"],["I REGRET THINGS TOO, JO! SO MANY THINGS!","Lovely finish. Let it breathe.","MY HEART IS A COLD MUG NOBODY WASHED!","That builds a patina. Very sought after."],["I CHEW THE BEANS AND DRINK THE BAG!","MY COFFEE HAS NOTES OF COFFEE AND A BEE!"]],
+["Please never put ice in my single origin.",["“SINGLE ORIGIN”? IT SAYS BLEND ON THE BACK!","The back? There is a BACK? I only ever framed the front!","ICE IS WATER. YOU ALREADY RUINED IT WITH WATER!","It is 98 percent water. It was ALWAYS water. What am I doing with my life."],["THE ICE JUST WANTED TO BELONG!","Then it may watch. From over there.","YOU ARE COLDER THAN THE ICE, JO!","93 degrees Celsius, actually, but thank you."],["I PUT MY COFFEE IN THE ICE. CHECKMATE!","I ONLY DRINK IT FROM A BOOT!"]]]],
+["NeighborhoodNed","Watches the street all day. Panics beautifully.","d","a",[
+["Unfamiliar van on Maple Street. Stay alert.",["NED, THE VAN SAYS IT HAS BEEN WATCHING YOU!","I KNEW it. I waved at it. It has my WAVE.","THAT VAN CAME TO SAY GOODBYE AND YOU REPORTED IT!","It was LEAVING? And I wrote “suspicious”? What have I become?"],["THAT IS NOT A VAN, IT IS A BUS CUB!","That explains the beeping. Updating my log.","I AM THE VAN!","Copy that. Please signal on the corner."],["MAPLE STREET IS A CRESCENT. READ THE SIGN!","DEFINE “UNFAMILIAR.” HAVE YOU EVEN ASKED ITS NAME?"]],
+["Whoever moved my bin 4 feet to the left: I know.",["THE BIN MOVED ITSELF, NED! IT IS LEAVING YOU!","I wash that bin. I wash it by HAND. Come BACK.","TODAY THE BIN. TOMORROW, YOUR PORCH!","I am sitting on the porch. I am HOLDING the porch."],["THE BIN IS FINE. YOUR HOUSE MOVED!","Already ruled out. I chalk the foundation.","I ONLY BORROWED IT FOR A HAT!","Understood. Return it by Thursday, it is recycling."],["IT WAS 3 FEET 10. I HAVE THE TAPE!","YOUR LEFT OR THE BIN'S LEFT?"]]]],
+["ChefGregory","Classically trained. Strongly against whatever you do.","a","n",[
+["The secret to pasta is restraint.",["I COOK MINE IN THE DISHWASHER WITH THE FORKS ALREADY ON!","Which CYCLE? No. I do not want to know. WHICH CYCLE?","I GLUE IT BACK INTO ONE BIG NOODLE!","For WHAT PURPOSE. Gregory has removed his hat. Gregory is outside."],["HOW MANY GRAMS OF RESTRAINT?","Forty. At last, a serious cook.","YOU MEANT “SALT.” IT IS SALT!","Salt is merely restraint in crystal form."],["PASTA NEVER SHOWED ME ANY RESTRAINT! LOOK AT ME!","I LOVED A LASAGNA ONCE! IT HAD LAYERS!"]],
+["A soup should tell a story.",["MINE KEEPS SAYING “GET OUT”!","That is... not one of the stories. How long has it been OUT of the fridge?","I DRINK IT THROUGH A FLUTE. IT TELLS A SONG!","You have put bisque in a WOODWIND. I trained in Lyon for this."],["WHAT GENRE? BE SPECIFIC!","Leek and potato is a mystery. Obviously.","THE SOUP HAS A PLOT HOLE. I CAN SEE THE BOWL!","That is called an ending, my friend."],["THE SOUP TOLD EVERYONE MY SECRET!","I DIED IN THAT SOUP'S STORY! CHAPTER ONE!"]]]],
+["SpreadsheetSam","Color-codes his weekends. Trusts only formulas.","n","a",[
+["Planned our whole vacation in one spreadsheet!",["CELL C14 SAYS THE BEACH CLOSES BEFORE IT OPENS!","It is a NEGATIVE BEACH. We have been to a NEGATIVE BEACH.","YOU SORTED ONE COLUMN AND NOT THE OTHERS!","So Grandma is booked for SCUBA? Nobody sit down. Nobody MOVE."],["I PLANNED MINE ON A HAM!","Portable, and you can eat it. Solid workflow.","I AM A SPREADSHEET. FEEL MY GRID!","Nice freeze panes, buddy."],["DID THE SPREADSHEET INVITE ME? I THINK NOT!","I WAS ONCE DELETED FROM A ROW! IT CHANGED ME!"]],
+["Our kitchen chores now have a pivot table.",["IT COUNTS THE DISHES TWICE! LOOK AT THE TOTAL!","I have been doing DOUBLE DISHES? For a YEAR?","THAT IS JUST A REGULAR TABLE AND YOU KNOW IT!","It does not pivot. I tried to pivot it. My marriage is built on this."],["MY KITCHEN TABLE PIVOTS. IT HAS THREE LEGS!","Conditional seating. I like it.","I DO THE CHORES IN ROMAN NUMERALS!","Formatting is a personal journey."],["AND WHERE IS THE COLUMN FOR MY FEELINGS?!","THE SPONGE DESERVED BETTER THAN A DROPDOWN!"]]]],
+["VintageVera","Antique collector. Deeply attached to a spoon.","d","n",[
+["Found a 1920s spoon at the flea market today!",["THAT IS MY FAMILY'S SPOON! WE HAVE BEEN EATING WITH OUR HANDS!","Since the TWENTIES? I cannot give it back. I already NAMED it.","THE FORK IS STILL OUT THERE, VERA! LOOKING FOR IT!","They were SEPARATED? Someone start the car!"],["THE STAMP SAYS 1931!","Ooh, good eye! Come see the other 600.","THAT IS A LADLE FOR COWARDS!","A sauce spoon, technically! Common mix-up."],["I HAVE A SPOON FROM NEXT TUESDAY. BEAT THAT!","I ONLY COLLECT NEW THINGS AND THEN WAIT!"]],
+["They do not make chairs like they used to.",["BECAUSE THE LAST CHAIR MAKER DIED WAITING FOR YOUR CALL!","I was going to ring him on TUESDAY. I had it written DOWN.","A CHAIR FROM 1890 HELD ME ONCE! NOTHING HAS SINCE!","Was it oak? Do not tell me it was oak. I SOLD an oak one. Oh no."],["CHAIRS USED TO HAVE FOUR LEGS. THEY STILL DO!","And yet, the joinery! Pull up a stool, I will explain.","CITE A CHAIR!","Ladder-back, 1840, ash and rush. Shall I continue?"],["I AM SITTING ON A CHAIR THAT IS SITTING ON A CHAIR!","CHAIRS ARE TABLES FOR PEOPLE!"]]]],
+];
+// Bystanders wander into the thread. Flavor only.
+const BY=["ToastOfficial: DING.","Guy_In_Comments: first","LurkerLou: I have been here the whole time.","Todd: wrong thread, sorry, but also yes","MomOfGrumble: Is this what you do all day?","BotNumber7: I too enjoy human argument.","RandomRhonda: I agree with whoever is louder.","GooseAttorney: My client has no comment. Honk.","SilentSteve: ...","HistoryHank: This is how the last website ended.","PopcornPat: Nobody stop. I just sat down.","Moderator_Mo: I am on lunch. Keep it down.","LostLarry: Is this the line for the bakery?","TechSupportTia: Have you both tried turning off?","DramaLlama: I am a llama and even I think this is a lot.","NightShiftNia: Reading this to the security cameras."];
+const MEH=["Okay, that was a bit rude.","Who let this guy online?","Sir, this is a public website.","I am choosing to be only slightly annoyed.","I read that twice and it got worse.","Cool. Cool cool cool. Muting you for one hour.","My eyebrow went up. That is all you get.","Do you need a snack?","This is the third weirdest thing anyone has said to me today.","I sighed so loudly that my dog left.","Not your best work, is it?","I was having such a normal evening."];
+const DD=["AND ANOTHER THING!","I HAVE PREPARED A 40-SLIDE PRESENTATION!","I AM TYPING THIS WITH MY FEET!","MY LAWYER IS A GOOSE AND HE IS FURIOUS!","I WILL DIE ON THIS HILL! I LIVE ON THIS HILL!","I HAVE PRINTED YOUR POST AND I AM SHOWING IT TO PEOPLE AT THE BUS STOP!","PART TWO OF MY COMPLAINT, IN SONG!","I ASKED A MIRROR AND HE AGREES WITH ME!","I HAVE CAPS LOCK AND NO BEDTIME!","MY NEXT REPLY WILL HAVE FOOTNOTES!","I HAVE DRAWN A DIAGRAM! IT IS MOSTLY TEETH!","I CALLED YOUR WIFI AND IT IS DISAPPOINTED IN YOU!","I AM NOT SHOUTING! THIS IS MY INDOOR FONT!","MY OTHER ACCOUNT AGREES WITH ME! SO DO I!"];
+const DY=["STOP REPLYING. My soup is getting cold.","I have screenshotted this for my therapist.","I threw my phone. I am typing from the floor.","My whole family is reading this now. They are also mad.","I just yelled in a library. I WORK in this library.","I have missed my bus. I have missed FOUR buses.","I wrote nine replies and deleted them all. This is the tenth. AAAARGH.","I am going to bed angry at 2 in the afternoon.","My smartwatch just asked if I fell down.","I bit a pencil in half. It was not my pencil.","I am telling the group chat about you. All three group chats."];
+const DN=["Honestly? You made me laugh today. Thank you.","Someone made a Grumble fan club. They bake.","Aw, sounds like you need a friend. Adding you!","This got turned into an inspirational poster.","My kid drew a picture of you. You are holding hands with the sun.","I read that at a wedding. Everyone cried. Thank you.","You remind me of my grandpa. I miss him. Never change.","We named the new puppy after you.","You are right. I called my sister. We are talking again.","This is the most anyone has ever cared about my post."];
+const NICE=["Nice post. Have a... good... day. BLEGH.","I respect this. I need to lie down.","Great work. My tongue is burning.","You seem... pleasant. There. I said it.","Keep it up. Ow. OW. My chest is warm.","I smiled at this. Tell NO ONE.","What a lovely... hrrk... contribution.","I hope your evening is adequate. GOOD. Good. I meant good."];
+const THX=["Oh! That is so kind of you!","Best comment I have had all week!","Aww, I knew you were a softie.","You just made my day!","Screenshotting this for a rainy day."];
+const SAY={hit:["HA! CRUMBLE BEFORE ME!","DIRECT HIT!","I AM THE KING OF COMMENTS!","TASTE MY VOCABULARY!","RIGHT IN THE OPINIONS!","I FELT THAT ONE FROM HERE!","FRAME IT! HANG IT IN THE CAVE!","MOTHER WOULD BE SO ASHAMED! PERFECT!","ANOTHER KEYBOARD DIES A HERO!"],flop:["WHY ARE THEY BEING FINE ABOUT IT?","THAT USUALLY WORKS!","I HAVE BEEN POLITELY DESTROYED.","THEY... LIKED IT? EW.","QUICK, DELETE IT! WHERE IS DELETE?!","I PRACTICED THAT IN THE SHOWER!","MY OWN WORDS HAVE BETRAYED ME."],meh:["EH. I HAVE DONE WORSE.","A SMALL ANNOYANCE. STILL COUNTS.","WARMING UP. STILL WARMING UP.","THAT WAS MY B MATERIAL.","A FROWN IS A FROWN.","I AM SAVING THE GOOD ONES."],dy:["I CANNOT BE STOPPED. EXCEPT BY BEDTIME.","GREED IS GOOD. GREED IS GREEN. LIKE ME.","I SHOULD STOP. I WILL NOT STOP.","POETRY! VIOLENT POETRY!"],dn:["NO! STOP ENJOYING ME!","A FAN CLUB?! UNACCEPTABLE!","MY REPUTATION! IT IS ADORABLE NOW!","WHO TOLD THEM I HAVE A HEART?!"],nice:["I FEEL SICK. WAS THAT KINDNESS?","BLEGH. IT TASTES LIKE SUNSHINE.","WASH MY HANDS. WASH THEM AGAIN.","THE CAVE MUST NEVER KNOW."],next:["NEXT VICTIM, PLEASE.","WHO ELSE IS WRONG TODAY?","FRESH OPINIONS. DISGUSTING.","*slurps energy drink*","OH, THIS ONE LOOKS HAPPY. NOT FOR LONG.","*cracks all eleven knuckles*","I CAN SMELL A HOT TAKE.","SCROLLING... SCROLLING... AHA.","MY SLIPPER IS COLD AND SO IS MY HEART."],ban:["BANNED?! ME?! I AM A DELIGHT!","THIS IS CENSORSHIP OF A VERY SPECIAL BOY!","I WANT TO SPEAK TO THE INTERNET'S MANAGER!"]};
+const SHRUG=["lol ok","Fair enough, man.","Nice. Anyway, I made soup.","Hope your day gets better, bud.","haha good one","That is a cool way to see it.","You do you, big guy.","Ha. My cat liked that one.","All good over here.","I can see you put work into that."];
+const BAIT=[[85,["k.","Cool, cool.","Alright then."]],[65,["You still there, man?","Did your wifi drop?","Quiet night, huh."]],[48,["No worries if not. Just checking.","Take your time. I am not waiting or anything.","I refreshed the page. Just for fun."]],[32,["Did I say something? Be honest.","Was it the soup thing? It was the soup thing.","I typed “lol” and I did not even laugh."]],[16,["HELLO? I can see that you READ this.","Say ANYTHING. Call me a SOCK.","I have been calm since 2009 and you are RUINING it."]]];
+const CRACK=["WHY WON'T YOU REPLY TO ME?! I AM SO BOTHERED RIGHT NOW!!!","I THREW MY SOUP! I LOVED THAT SOUP! ANSWER ME!!!","FINE! I CARE! I HAVE ALWAYS CARED! ABOUT EVERYTHING!!!"];
+const CALM=["Saw you were upset. Hope everything is okay, man.","Beautiful evening. No notes.","Some people online seem stressed. Anyway, hi.","I like every website equally."];
+const BOSSR={a:["YOUR VIBE IS A DAMP SOCK!","I WILL REPLACE YOUR DOORS WITH SLIGHTLY SMALLER DOORS!","A THOUSAND GEESE KNOW YOUR NAME!","YOU ARE A BEIGE WALL'S FAVORITE WALL!","I HOPE BOTH SIDES OF YOUR PILLOW ARE THE MEDIUM SIDE!","YOUR SHADOW IS ONLY HERE FOR THE MONEY!"],n:["“UNBOTHERED” IS A FEELING, SO YOU ARE BOTHERED!","YOU FORGOT A COMMA IN 2014!","SOUP IS JUST WET SALAD!","IT IS “THE” UNBOTHERED GUY? NAME THE OTHERS!","YOUR RESTING HEART RATE IS A ROUNDING ERROR!","CALM HAS A SILENT L AND SO SHOULD YOU!"],d:["I HAVE BEEN THINKING ABOUT YOU FOR SIX HOURS!","LOOK AT ME WHEN I AM SCREAMING!","PLEASE. PLEASE BE MAD. JUST A LITTLE!","I GAVE YOU THE BEST INSULTS OF MY LIFE!","I TOLD MY MOTHER ABOUT YOU!","WE COULD HAVE BEEN ENEMIES! REAL ENEMIES!"]};
+// [id, slot, name, blurb, price, Grumble's line]. Room items stack; wall, fit, hat, face and skin hold one each.
+const I=[
+['mic','pow','Screaming mic','+3 rage on every hit',250,'TESTING. TESTING. EVERYONE IS WRONG.'],
+['keys','pow','Thunder keyboard','+50% troll points',350,'CLACK CLACK CLACK. MUSIC.'],
+['chair','pow','Throne of Rage','Double downs fail less',450,'MY BACK! IT IS SUPPORTED!'],
+['lights','room','Fairy lights','',200,'THEY ARE NOT CUTE. THEY ARE TACTICAL.'],
+['soda','room','Soda pyramid','',250,'THE ANCIENTS BUILT IT. LAST TUESDAY.'],
+['lamp','room','Lava lamp','',300,'IT IS THE ONLY ONE WHO LISTENS.'],
+['rock','room','Pet rock','',400,'GRANDMA SENT HIM. HE HAS OPINIONS.'],
+['disco','room','Disco ball','',500,'I DANCE ALONE. BY CHOICE. MOSTLY.'],
+['neon','room','Neon sign','',550,'FINALLY, MY FAMILY MOTTO IN LIGHTS.'],
+['window','room','Window','',600,'WHAT IS THAT? OUTSIDE? DISGUSTING. KEEP IT.'],
+['toilet','room','RGB toilet','',600,'IT IS BEAUTIFUL. I WILL NEVER USE IT.'],
+['goose','room','Goose attorney','',1200,'HE BILLS BY THE HONK.'],
+['cup','room','Bothered Cup','',-1,'I WON THIS BY DOING NOTHING. STORY OF MY LIFE.'],
+['moss','wall','Mossy walls','',300,'IT IS DAMP. IT IS HOME.'],
+['lava','wall','Volcano walls','',500,'THE WALLS ARE ANGRY TOO. WE MATCH.'],
+['star','wall','Starry walls','',700,'ONE STAR FOR EVERY COMMENT I REGRET. SO, NONE.'],
+['suit','fit','Business suit','',450,'PER MY LAST SCREAM...'],
+['hero','fit','Captain Comment','',800,'WITH GREAT WIFI COMES NO RESPONSIBILITY!'],
+['dino','fit','Dino onesie','',1000,'RAWR MEANS “ACTUALLY” IN DINOSAUR.'],
+['crown','hat','Paper crown','',150,'KING OF THE COMMENTS. BOW OR SCROLL.'],
+['cone','hat','Traffic cone','',300,'CAUTION: OPINIONS AHEAD.'],
+['top','hat','Tiny top hat','',400,'I AM A GENTLEMAN. AN AWFUL ONE.'],
+['wiz','hat','Wizard hat','',600,'I CAST MUTE!'],
+['shades','face','Cool shades','',300,'I CANNOT SEE THE SCREEN. WORTH IT.'],
+['mono','face','Monocle and tash','',400,'INDUBITABLY, YOUR POST IS RUBBISH.'],
+['teal','skin','Swamp teal','',250,'FRESH FROM THE BOG.',['#9deed8','#3fb5a5','#1f7474','#e98aa8']],
+['plum','skin','Grape','',350,'I AM FRUIT NOW. FEAR THE FRUIT.',['#dcb0ff','#a56fd6','#663c96','#e98aa8']],
+['red','skin','Boiling red','',450,'THIS IS JUST MY RESTING COLOR.',['#ffab8a','#e8573f','#96271f','#e98aa8']],
+['gold','skin','Solid gold','',2000,'TOO EXPENSIVE TO BE THIS UGLY.',['#fff3ad','#f0bc33','#a86c12','#e98aa8']]];
+const GREEN=['#b4e46d','#82c44f','#4f8a3a'],SLEEVE={suit:'#34405f',hero:'#6a4bc4',dino:'#ff8a3d'},WALL={moss:['#5c8a6b','#1f3d33','#142a24'],lava:['#7a2b22','#2c0d12','#1b070b'],star:['#3b3a8c','#191640','#100d2c']};
+const TABS=[['Power',['pow']],['Room',['room','wall']],['Style',['fit','hat','face']],['Skin',['skin']]],ONE=['wall','fit','hat','face','skin'];
+const NAMES=['Grumble','Grumble2','DefinitelyNotGrumble'];
+// The cave outlives a run: unspent points, purchases and what is switched on
+let G={bank:0,own:[],on:[]},sel=null,tab=0,box={};try{const g=JSON.parse(localStorage.trollCave||'null');if(g&&g.own&&g.on)G=g}catch(e){}
+const keep=()=>{try{localStorage.trollCave=JSON.stringify(G)}catch(e){}},has=i=>G.own.includes(i),item=i=>I.find(x=>x[0]===i);
+const put=(a,i)=>{const s=item(i)[1];return[...(ONE.includes(s)?a.filter(x=>item(x)[1]!==s):a.filter(x=>x!==i)),i]};
+function dress(){const a=sel?put(G.on,sel):G.on,v=$('scene').style,k=a.find(x=>item(x)[1]==='skin'),w=a.find(x=>WALL[x]),f=a.find(x=>item(x)[1]==='fit');
+for(const[i]of I)for(const e of[$('u-'+i),$('u-'+i+'-b')])if(e)e.style.display=a.includes(i)?'':'none';$('u-robe').style.display=f?'none':'';
+(k?item(k)[6]:GREEN).slice(0,3).forEach((c,n)=>v.setProperty('--s'+(n+1),c));(WALL[w]||['#8a3f74','#43193b','#2d1029']).forEach((c,n)=>v.setProperty('--w'+(n+1),c));v.setProperty('--cl',SLEEVE[f]||'#e98aa8')}
+function icon(x){if(x[6])return`<svg viewBox="0 0 40 40" aria-hidden="true"><circle cx="20" cy="20" r="16" fill="${x[6][1]}" stroke="#2a1620" stroke-width="2.5"/><path d="M10 16q3-8 11-9" stroke="${x[6][0]}" stroke-width="4" stroke-linecap="round" fill="none"/></svg>`;
+if(WALL[x[0]])return`<svg viewBox="0 0 520 260" preserveAspectRatio="xMidYMid slice" style="background:${WALL[x[0]][0]}" aria-hidden="true"><use href="#it-${x[0]}"/></svg>`;
+const b=box[x[0]];return`<svg viewBox="${b}" style="--s1:#b4e46d;--s2:#82c44f;--s3:#4f8a3a" aria-hidden="true"><use href="#${$('it-'+x[0])?'it-':'u-'}${x[0]}"${$('it-'+x[0])?'':' style="display:block"'}/></svg>`}
+function shop(){$('pts').textContent=G.bank+' points';
+$('tabs').innerHTML=TABS.map(([n],i)=>`<button id="t${i}" aria-pressed="${i===tab}">${n}</button>`).join('');
+$('items').innerHTML=I.filter(x=>TABS[tab][1].includes(x[1])).map(x=>{const[i,s,n,d,q]=x,o=has(i),on=G.on.includes(i);
+return`<button id="i-${i}" class="${sel===i?'sel ':''}${on?'on ':''}${o?'':'no'}"${s==='pow'&&o?' disabled':''}${o&&s!=='pow'?` aria-pressed="${on}"`:''}>${icon(x)}<b>${n}</b>${d}<span class="stat">${o?(s==='pow'?'Installed':on?'On':'Off'):q<0?'Beat the boss':q+' points'}</span></button>`}).join('');
+const x=sel&&item(sel),lack=x?x[4]-G.bank:0;$('buy').disabled=!x||x[4]<0||lack>0;
+$('buy').textContent=!x?'Tap something to try it on':x[4]<0?'Beat The Unbothered Guy to win this':lack>0?'You need '+lack+' more points':'Buy '+x[2]+' for '+x[4];
+$('cave').textContent="Grumble's cave: "+G.bank+' points';$('cave').classList.toggle('can',I.some(x=>!has(x[0])&&x[4]>0&&x[4]<=G.bank));dress()}
+function look(i){const x=item(i);$('quip').textContent=x[5];if(has(i)){sel=null;G.on=G.on.includes(i)?G.on.filter(y=>y!==i):put(G.on,i);keep()}else sel=sel===i?null:i;shop();$('i-'+i).focus({preventScroll:true})}
+function buy(){const x=item(sel);if(!x||x[4]<0||x[4]>G.bank)return;G.bank-=x[4];G.own.push(sel);G.on=put(G.on,sel);sel=null;keep();yell(6,0);mood('smug',x[5]);$('say').textContent=x[5];$('quip').textContent='Bought! '+x[5];shop()}
+// Phones crop the webcam to his face; the cave view shows the whole room
+function frame(){const m=innerWidth<680,o=$('shop').classList.contains('open');$('scene').setAttribute('viewBox',m&&!o?'84 92 352 262':'0 0 520 400')}
+let drawn=-999,S,sound=true,ac,timer;
+const RUN=15;
+// Least-seen first, so repeat runs surface new posts and lines before old ones
+let seen={};try{seen=JSON.parse(localStorage.trollSeen||'{}')||{}}catch(e){}
+const rare=(key,n)=>{const o=shuf([...Array(n).keys()]).sort((x,y)=>(seen[key+x]||0)-(seen[key+y]||0))[0];seen[key+o]=(seen[key+o]||0)+1;return o};
+function deal(){const i=S.deck[Math.min(S.k,S.deck.length-1)],q=P[i],h=q[0],v=rare(h+'.',q[4].length),l={};for(const t of'and')l[t]=rare(h+'.'+v+t,2);S.cur={v,l};try{localStorage.trollSeen=JSON.stringify(seen)}catch(e){}}
+function cur(){const q=P[S.deck[Math.min(S.k,S.deck.length-1)]],o=q[4][S.cur.v],m=[...'and'].find(t=>t!==q[2]&&t!==q[3]),l=S.cur.l;
+return{h:q[0],b:q[1],w:q[2],i:q[3],t:o[0],[q[2]]:o[1][l[q[2]]*2],hit:o[1][l[q[2]]*2+1],[q[3]]:o[2][l[q[3]]*2],flop:o[2][l[q[3]]*2+1],[m]:o[3][l[m]]}}
+const fresh=()=>({ph:'post',deck:shuf(P.map((_,i)=>i)).slice(0,RUN),k:0,ord:shuf(['a','n','d']),rage:0,fame:0,ban:0,acc:0,combo:0,best:0,hits:0,log:[],th:0,dd:0,mood:'idle',say:'THE INTERNET IS WRONG. I MUST ACT.',comp:100,quiet:0,att:0,win:0});
+
+// Gibberish voice: sawtooth syllables through a vowel filter
+function yell(n,mad){if(!sound)return;try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume();let t=ac.currentTime+.02;
+for(let i=0;i<n;i++){const o=ac.createOscillator(),f=ac.createBiquadFilter(),g=ac.createGain(),d=.07+Math.random()*.08,p=(mad?125:85)+Math.random()*60;
+o.type='sawtooth';o.frequency.setValueAtTime(p*1.2,t);o.frequency.linearRampToValueAtTime(p*.8,t+d);f.type='bandpass';f.Q.value=3;f.frequency.setValueAtTime(pick([400,700,1100]),t);f.frequency.linearRampToValueAtTime(pick([500,900,1400]),t+d);
+g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(mad?.4:.25,t+.015);g.gain.linearRampToValueAtTime(0,t+d);o.connect(f).connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02);t+=d+.02}}catch(e){}}
+function mood(m,s){S.mood=m;S.say=s;const c=$('scene');c.classList.remove('idle','smug','shout','panic','tantrum');void c.offsetWidth;c.classList.add(m)}
+const say=(c,t)=>S.log.push([c,t]);
+const odds=()=>Math.round(clamp(22+S.ban*.35+S.dd*15-(has('chair')?14:0),8,80));
+function gain(f,r){f=Math.round(f*(has('keys')?1.5:1));S.fame+=f;G.bank+=f;S.th+=f;S.rage=clamp(S.rage+r,0,100);return f}
+function checkBan(){if(S.ban<100)return false;S.ban=0;S.combo=0;S.acc++;yell(22,1);
+if(S.acc>2){mood('tantrum','MY LAST ACCOUNT! NOOOOO!');S.ph='end';S.win=0;say('sys','Banned for the third time. Screecher has changed the locks.')}
+else{mood('tantrum',pick(SAY.ban));S.ph='banned';say('sys','BANNED. Grumble throws a slipper, then makes a new account: '+NAMES[S.acc]+'.')}return true}
+
+function reply(t){const p=cur();S.th=0;S.dd=0;say('me',p[t]);yell(9,1);
+if(t===p.w){S.combo++;S.hits++;S.best=Math.max(S.best,S.combo);const f=gain(100*S.combo,13+(has('mic')?3:0));S.ban+=13;say('',p.hit);say('sys','Weak spot! +'+f+' points'+(S.combo>1?', '+S.combo+'x combo':''));mood('shout',pick(SAY.hit))}
+else if(t===p.i){S.combo=0;S.ban+=15;say('',p.flop);say('sys','Total flop. No points, and somebody reported you.');mood('panic',pick(SAY.flop))}
+else{S.combo=0;const f=gain(40,6);S.ban+=9;say('',pick(MEH));say('sys','Mildly irritated. +'+f+' points');mood('smug',pick(SAY.meh))}
+if(Math.random()<.4)S.log.splice(-1,0,['by',pick(BY.filter(b=>!b.startsWith(p.h)))]);
+S.ph='after';checkBan();draw(1)}
+function nice(){const p=pick(NICE);S.th=0;S.combo=0;S.ban=clamp(S.ban-35,0,100);say('me',p);say('',pick(THX));say('sys','Ban risk down 35. Combo lost. Dignity lost.');yell(3,0);mood('panic',pick(SAY.nice));S.ph='after';S.dd=9;draw(1)}
+function double(){const o=odds();say('me',pick(DD));yell(14,1);S.dd++;
+if(Math.random()*100<o){S.fame-=S.th;G.bank=Math.max(0,G.bank-S.th);const l=S.th;S.th=0;S.combo=0;S.ban+=12;S.dd=9;say('',pick(DN));say('sys','BACKFIRED. Wholesome. You lose '+l+' points.');mood('panic',pick(SAY.dn))}
+else{const t=S.th;S.th=0;const f=gain(t/(has('keys')?1.5:1),6);S.th=t+f;S.ban+=8;say('',pick(DY));say('sys','It worked! Another +'+f+' points');mood('smug',pick(SAY.dy))}
+checkBan();draw(1)}
+function next(){S.log=[];S.th=0;S.dd=0;S.k++;S.ord=shuf(S.ord);
+if(S.rage>=100){boss();return}
+if(S.k>=S.deck.length){S.ph='end';S.win=2;mood('tantrum','NOBODY EVEN NOTICED ME!')}else{S.ph='post';deal();mood('idle',pick(SAY.next))}draw(1)}
+function bossLines(){S.bl={a:pick(BOSSR.a),n:pick(BOSSR.n),d:pick(BOSSR.d)}}
+function boss(){S.ph='boss';S.calm=pick(CALM);bossLines();S.log=[];S.comp=100;S.att=0;S.quiet=0;yell(6,0);mood('idle','FINALLY. A WORTHY OPPONENT.');draw(1)}
+function hitBoss(t){say('me',S.bl[t]);say('',pick(SHRUG));bossLines();S.att++;S.comp=100;S.quiet=0;yell(8+S.att*2,1);
+mood('shout',['WHY IS HE FINE?!','REACT! REACT, YOU PUDDLE!','MY EYE IS TWITCHING. BOTH EYES.','IF I STOPPED TYPING I WOULD EXPLODE. OR... WOULD HE?','AAAAAAAAAAAAA!','...'][Math.min(S.att-1,5)]);
+if(S.att>=6){S.ph='end';S.win=3;yell(24,1);mood('tantrum','I HAVE EATEN THE KEYBOARD!')}draw(1)}
+function tick(){if(!S||S.ph!=='boss'||!S.att||document.hidden)return;S.quiet+=.25;if(S.quiet<3.5)return;const was=S.comp;S.comp=Math.max(0,S.comp-1.6);
+for(const[v,t]of BAIT)if(was>v&&S.comp<=v){say('',pick(t));mood(S.comp<40?'smug':'panic',S.comp<20?'HOLD... HOOOOLD...':S.comp<40?'IS HE... BOTHERED?':'MUST... NOT... TYPE...');draw(1);return}
+if(S.comp<=0){S.ph='end';S.win=1;S.fame+=1500;G.bank+=1500;if(!has('cup')){G.own.push('cup');G.on.push('cup')}yell(16,1);mood('smug','HE BLINKED! I WIN THE INTERNET!');say('',pick(CRACK));draw(1);return}comp()}
+function comp(){$('cv').textContent=Math.round(S.comp)+'%';$('ci').style.width=S.comp+'%'}
+function rank(f){return f<400?'Lurker':f<1200?'Nuisance':f<2800?'Menace':f<5500?'Local legend':'Final form'}
+function head(n,b,t,c,col){$('nm').textContent=n;$('bio').textContent=b;$('txt').textContent=t;$('cnt').textContent=c;$('av').textContent=n[0];$('av').style.background=col}
+function acts(a){$('act').innerHTML=a.map(([id,l,s,c])=>`<button id="${id}" class="${c||''}">${l?`<b>${l}</b>`:''}${s}</button>`).join('')}
+
+function draw(move){const p=cur(),c=$('scene');
+if(!c.classList.contains(S.mood)){c.classList.remove('idle');c.classList.add(S.mood)}
+$('say').textContent=S.say;
+$('rv').textContent=S.ph==='boss'?'Full':Math.round(S.rage)+' / 100';$('fv').textContent=rank(S.fame)+', '+S.fame;$('bv').textContent=Math.min(99,Math.round(S.ban))+'%, '+Math.max(0,3-S.acc)+(S.acc===2?' account':' accounts');
+$('rb').firstElementChild.style.width=S.rage+'%';$('fb').firstElementChild.style.width=Math.min(100,S.fame/55)+'%';$('bb').firstElementChild.style.width=S.ban+'%';
+keep();shop();
+$('comp').hidden=S.ph!=='boss'||!S.att;comp();$('act').className='';
+if(S.ph==='post'||S.ph==='after'||S.ph==='banned')head(p.h,p.b,p.t,'Post '+(S.k+1)+' of '+S.deck.length+(S.k?'':'. Their bio hints at what gets to them.'),['#ff9fb2','#7fd3e8','#ffd76b','#c9a6ee','#ffb27a'][S.deck[S.k]%5]);
+if(S.ph==='post')acts([...S.ord.map(t=>['r_'+t,T[t],p[t]]),['nice','Say something nice','Ban risk -35, combo lost','nice']]);
+if(S.ph==='after'||S.ph==='banned'){const a=[];if(S.ph==='after'&&S.th>0&&S.dd<2)a.push(['dbl','Double down','Win another '+S.th+' points. '+odds()+'% chance it backfires.','go']);a.push(['next','',S.rage>=100?'Rage is full. Somebody calm is approaching...':S.ph==='banned'?'Log in as '+NAMES[S.acc]:'Next post','big']);acts(a)}
+if(S.ph==='boss'){head('The Unbothered Guy','Boss. Just vibing.',S.calm,S.att?'Grumble has '+(6-S.att)+' outburst'+(S.att===5?'':'s')+' left in him.':'Final boss. Break his composure.','#bfe3c0');acts(S.ord.map(t=>['b_'+t,T[t],S.bl[t]]));if(S.comp<90)$('act').className='itch'}
+if(S.ph==='end'){let best=0;try{best=+localStorage.trollBest||0;if(S.fame>best)localStorage.trollBest=S.fame}catch(e){}
+const E=[['Permanently banned','Three accounts, three bans. You will be remembered by the moderation team.'],['You bothered The Unbothered Guy','The secret was saying nothing. Grumble will never recover from learning this.'],['Mildly annoying','The whole feed went by and the Rage meter never filled. Screecher has already forgotten you.'],['Out-calmed','Grumble ran out of outbursts. The Unbothered Guy sent him some soup.']][S.win];
+head(S.win===1||S.win===3?'The Unbothered Guy':'Screecher',S.win===1?'Extremely bothered.':'Doing fine, thanks.',E[0],E[1],'#ffd76b');
+$('log').innerHTML='';const sh=S.log.slice(-2);sh.push(['sys',`Fame ${S.fame} (${rank(S.fame)}). Weak spots hit: ${S.hits}. Best combo: ${S.best}x. Best ever: ${Math.max(best,S.fame)}.`]);logs(sh);
+acts([...(S.win===3?[['rematch','','Rematch him','go']]:[]),['again','','Play again',S.win===3?'':'go']])}else logs(S.log.slice(-6));
+const m=$('mid');m.scrollTop=S.log.length&&S.ph!=='end'?m.scrollHeight:0;
+if(move){if(S.ph!=='boss'||!S.quiet)drawn=performance.now();$('act').focus({preventScroll:true});if(innerWidth<680){if(S.ph==='post')scrollTo(0,0);else if(innerHeight<=640)$('act').scrollIntoView({block:'end'});return}const r=$('act').getBoundingClientRect();if(r.bottom>innerHeight)$('act').scrollIntoView({block:'end'});}}
+function logs(a){$('log').replaceChildren(...a.map(([c,t])=>{const e=document.createElement('p');e.className=c;e.textContent=t;return e}))}
+
+$('act').onclick=e=>{const b=e.target.closest('button');if(!b||e.isTrusted&&performance.now()-drawn<280)return;sel=null;$('quip').textContent='';const[i,t]=b.id.split('_');
+({r:()=>reply(t),b:()=>hitBoss(t),nice,dbl:double,next,rematch:boss,again:()=>{S=fresh();deal();mood('idle',S.say);draw(1)}})[i]()};
+const sheet=o=>{sel=null;$('quip').textContent=o?'WIPE YOUR FEET. ACTUALLY, DO NOT.':'';$('shop').classList.toggle('open',o);document.body.classList.toggle('shopping',o);o?$('stage').append($('scene')):$('cam').prepend($('scene'));frame();shop();$('cave').setAttribute('aria-expanded',o);(o?$('shut'):$('cave')).focus({preventScroll:true})};
+$('cave').onclick=()=>sheet(true);$('shut').onclick=()=>sheet(false);
+$('items').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)look(b.id.slice(2))};
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(!b)return;tab=+b.id[1];sel=null;shop();$('items').scrollTop=0;$('t'+tab).focus({preventScroll:true})};
+$('buy').onclick=buy;addEventListener('resize',()=>{if(innerWidth>=680&&$('shop').classList.contains('open'))sheet(false);frame()});
+$('snd').onclick=$('snd2').onclick=()=>{sound=!sound;for(const i of['snd','snd2']){$(i).textContent=sound?'Sound on':'Sound off';$(i).setAttribute('aria-pressed',sound)}if(!sound&&ac){ac.close();ac=null}};
+addEventListener('keydown',e=>{if(document.body.classList.contains('shopping')){if(e.key==='Escape')sheet(false);return}if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const b=$('act').children[+e.key-1];if(b)b.click()});
+for(const[i]of I){const e=$('u-'+i);if(e){const b=e.getBBox();box[i]=[b.x-4,b.y-4,b.width+8,b.height+8].join(' ')}}
+const start=d=>{S=d&&d.deck?d:fresh();if(S.G){G=S.G;delete S.G}else if(S.own){for(const n of S.own){const i=['mic','keys','chair','toilet'][n];if(!has(i)){G.own.push(i);G.on.push(i)}}G.bank+=S.pts||0;delete S.own;delete S.pts}frame();if(!S.cur)deal();if(!S.bl){bossLines();S.calm=CALM[0]}draw();if(!timer)timer=setInterval(tick,250)};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>({...S,G}));
+hot?.ready?hot.ready(start):start(hot?.data);
+}
+</script></body></html>
