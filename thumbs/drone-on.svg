@@ -1,0 +1,43 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#10151c"/>
+      <stop offset="1" stop-color="#26313a"/>
+    </linearGradient>
+    <radialGradient id="glow" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#5fe1d9" stop-opacity=".5"/>
+      <stop offset="1" stop-color="#5fe1d9" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="480" height="360" fill="url(#sky)"/>
+  <!-- ruined skyline -->
+  <path d="M0 270V214h40v-30h34v44h26v-62h40v54h30v-24h36v40h30v-70h44v58h28v-36h40v52h36v-22h44v24h52v52Z" fill="#1a222b"/>
+  <path d="M0 360V270H480V360Z" fill="#0d1116"/>
+  <!-- hero walking, not looking back -->
+  <g transform="translate(150 282)" fill="#0b0f14">
+    <circle cx="0" cy="-74" r="11"/>
+    <path d="M-14-60h28l4 38h-8l-4 32h-6l-1-30h-2l-1 30h-6l-4-32h-8z"/>
+    <path d="M14-56l36-6v6l-34 10z"/>
+  </g>
+  <rect x="140" y="219" width="14" height="5" fill="#ff8a1f"/>
+  <!-- drone -->
+  <g transform="translate(318 132)">
+    <circle r="70" fill="url(#glow)"/>
+    <g stroke="#5fe1d9" stroke-width="5" stroke-linecap="round">
+      <path d="M-40-14L40 14M-40 14L40-14"/>
+    </g>
+    <g fill="none" stroke="#e9ece6" stroke-width="3" opacity=".8">
+      <ellipse cx="-44" cy="-16" rx="20" ry="5"/><ellipse cx="44" cy="-16" rx="20" ry="5"/>
+      <ellipse cx="-44" cy="16" rx="20" ry="5"/><ellipse cx="44" cy="16" rx="20" ry="5"/>
+    </g>
+    <rect x="-16" y="-10" width="32" height="20" rx="6" fill="#e9ece6"/>
+    <circle cx="0" cy="0" r="5" fill="#ff8a1f"/>
+  </g>
+  <!-- signal tether -->
+  <path d="M296 160C260 190 210 196 172 208" fill="none" stroke="#5fe1d9" stroke-width="2" stroke-dasharray="4 7" opacity=".8"/>
+  <!-- HUD brackets -->
+  <g fill="none" stroke="#ff8a1f" stroke-width="3" opacity=".9">
+    <path d="M18 44V18H44M436 18H462V44M18 316V342H44M436 342H462V316"/>
+  </g>
+  <text x="30" y="72" font-family="system-ui, sans-serif" font-weight="700" font-size="14" letter-spacing="2" fill="#5fe1d9">SIGNAL 100%</text>
+</svg>

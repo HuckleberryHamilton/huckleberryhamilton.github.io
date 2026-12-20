@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360">
+  <defs>
+    <radialGradient id="screen" cx=".5" cy=".7" r=".6">
+      <stop offset="0" stop-color="#9fe0ff" stop-opacity=".45"/>
+      <stop offset="1" stop-color="#9fe0ff" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="480" height="360" fill="#2b1526"/>
+  <!-- cave wall -->
+  <path d="M0 0H480V60C430 40 400 90 350 70S260 20 200 50 90 30 40 70 0 60 0 60Z" fill="#1d0e1a"/>
+  <path d="M0 360V250C60 230 120 244 180 236" fill="none"/>
+  <rect width="480" height="360" fill="url(#screen)"/>
+  <!-- troll -->
+  <g transform="translate(240 230)">
+    <path d="M-70 130C-74 60-60 30 0 30S74 60 70 130Z" fill="#4e8a3a"/>
+    <path d="M-62-30Q-66-110 0-112Q66-110 62-30Q66 12 40 26Q20 36 0 36Q-20 36-40 26Q-66 12-62-30Z" fill="#6fae4f"/>
+    <!-- ears -->
+    <path d="M-60-50L-96-70L-66-24Z" fill="#6fae4f"/><path d="M60-50L96-70L66-24Z" fill="#6fae4f"/>
+    <!-- angry brows and eyes -->
+    <path d="M-42-58L-12-46M42-58L12-46" stroke="#2a1620" stroke-width="8" stroke-linecap="round"/>
+    <circle cx="-24" cy="-30" r="8" fill="#ffeccb"/><circle cx="24" cy="-30" r="8" fill="#ffeccb"/>
+    <circle cx="-22" cy="-28" r="4" fill="#2a1620"/><circle cx="22" cy="-28" r="4" fill="#2a1620"/>
+    <!-- tusks + grimace -->
+    <path d="M-26 4H26" stroke="#2a1620" stroke-width="6" stroke-linecap="round"/>
+    <path d="M-20 4L-16-10L-12 4ZM20 4L16-10L12 4Z" fill="#ffeccb"/>
+    <!-- tiny headset -->
+    <path d="M-62-46Q-60-122 0-122Q60-122 62-46" fill="none" stroke="#2a1620" stroke-width="7"/>
+    <rect x="-72" y="-54" width="16" height="26" rx="6" fill="#d9263a"/>
+    <path d="M-64-30Q-60 0-30 8" fill="none" stroke="#2a1620" stroke-width="4"/>
+    <circle cx="-28" cy="8" r="5" fill="#2a1620"/>
+  </g>
+  <!-- keyboard / desk -->
+  <rect x="0" y="322" width="480" height="38" fill="#4b2145"/>
+  <rect x="150" y="310" width="180" height="16" rx="4" fill="#86577d"/>
+  <!-- rage bubble -->
+  <g transform="translate(360 76)">
+    <path d="M-80-30H80V24H8L-6 42L-10 24H-80Z" fill="#ffeccb"/>
+    <text x="0" y="8" text-anchor="middle" font-family="Impact, system-ui, sans-serif" font-weight="900" font-size="26" fill="#d9263a">WRONG!!</text>
+  </g>
+</svg>

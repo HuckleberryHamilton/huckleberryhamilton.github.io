@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 360">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0c1a14"/>
+      <stop offset="1" stop-color="#22382c"/>
+    </linearGradient>
+    <radialGradient id="lamp" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#ffd25e" stop-opacity=".75"/>
+      <stop offset="1" stop-color="#ffd25e" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="480" height="360" fill="url(#sky)"/>
+  <g fill="#eef0e6" opacity=".7">
+    <circle cx="60" cy="40" r="1.5"/><circle cx="140" cy="70" r="1.2"/><circle cx="260" cy="30" r="1.6"/>
+    <circle cx="380" cy="56" r="1.3"/><circle cx="440" cy="24" r="1.5"/>
+  </g>
+  <!-- far hills, town lights -->
+  <path d="M0 170C70 140 150 150 220 136S380 120 480 150V220H0Z" fill="#163024"/>
+  <g fill="#ffd25e"><circle cx="402" cy="138" r="2"/><circle cx="410" cy="140" r="2"/><circle cx="418" cy="136" r="2"/></g>
+  <!-- near hills -->
+  <path d="M0 360V210C80 190 160 200 240 214S400 200 480 220V360Z" fill="#0f2219"/>
+  <!-- the road -->
+  <path d="M190 360C210 320 300 300 280 270S200 240 250 214S360 170 404 142" fill="none" stroke="#aebcae" stroke-opacity=".35" stroke-width="22" stroke-linecap="round"/>
+  <path d="M190 360C210 320 300 300 280 270S200 240 250 214S360 170 404 142" fill="none" stroke="#eef0e6" stroke-opacity=".25" stroke-width="2" stroke-dasharray="6 10"/>
+  <!-- pines -->
+  <g fill="#081510">
+    <path d="M60 300L84 230L108 300Z"/><path d="M90 310L118 220L146 310Z"/>
+    <path d="M360 300L382 236L404 300Z"/><path d="M400 312L426 234L452 312Z"/>
+  </g>
+  <!-- the party: keeper with lantern, two walkers -->
+  <g transform="translate(232 300)">
+    <circle cx="26" cy="-46" r="46" fill="url(#lamp)"/>
+    <g fill="#050c09">
+      <circle cx="0" cy="-48" r="8"/><path d="M-10-38h20l4 38h-28z"/>
+      <path d="M8-36l20 8-2 5-20-6z"/>
+      <circle cx="-40" cy="-40" r="7"/><path d="M-48-31h16l3 31h-22z"/>
+      <circle cx="-70" cy="-36" r="6"/><path d="M-77-28h14l3 28h-20z"/>
+    </g>
+    <path d="M28-28v-6" stroke="#050c09" stroke-width="2"/>
+    <rect x="22" y="-28" width="12" height="14" rx="3" fill="#ffd25e"/>
+  </g>
+  <!-- red danger marker on the road ahead -->
+  <path d="M318 248l8-14 8 14z" fill="#e5533d"/>
+</svg>
