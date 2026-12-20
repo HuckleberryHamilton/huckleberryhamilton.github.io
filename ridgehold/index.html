@@ -169,7 +169,7 @@ h2{font-size:17px;margin:18px 0 8px;font-weight:600}
       <li><b>Select:</b> tap a unit, tap a chip at the bottom, or long-press and drag for a box. Double-tap a unit to grab every unit of that design.</li>
       <li><b>Orders:</b> with units selected, tap the ground to move or tap an enemy to attack it. Attack and Patrol arm the next tap. Hold and Stop act at once.</li>
       <li><b>Camera:</b> drag to pan, pinch or use + and − to zoom, tap the minimap to jump.</li>
-      <li><b>Parts:</b> every unit has a chassis, drive, power plant and utility slots. Power caps how many utilities run, and each part's tier costs supply. A second pulse gun on one unit draws 3 power and a third draws 5, so even a Dynamo runs 2 at most. Your squad gets 60 supply.</li>
+      <li><b>Parts:</b> every unit has a chassis, drive, power plant and utility slots. Power caps how many utilities run, and each part's tier costs supply, except big chassis: Bastion costs 4, Monolith 8 and Juggernaut 9. A second pulse gun on one unit draws 3 power and a third draws 5, so even a Dynamo runs 2 at most. Your squad gets 60 supply.</li>
       <li><b>Vision:</b> you only see enemies near your units, and bots play by the same rule. Scanners and the hilltop extend sight, which long-range guns need. A faded outline marks where an enemy was last seen.</li>
       <li><b>Cover:</b> units standing in rubble patches take 40% less damage from direct fire. Walls and rocks block movement and direct shots. Mortars and missile salvos fire over both and ignore cover.</li>
       <li><b>Unlocks:</b> tier 1 and 2 parts are open from the start. Each win opens the next tier 3, 4 or 5 part, and bots draw from the same parts you have.</li>
@@ -243,9 +243,9 @@ function lineClear(ax,ay,bx,by){
 const CHASSIS=[
   {name:'Wisp',tier:1,hp:70,slots:1,r:9,spd:1.15},
   {name:'Strider',tier:2,hp:110,slots:2,r:11,spd:1},
-  {name:'Bastion',tier:3,hp:170,slots:3,r:13,spd:.86},
-  {name:'Monolith',tier:4,hp:260,slots:4,r:15,spd:.72},
-  {name:'Juggernaut',tier:5,hp:360,slots:5,r:17,spd:.62}];
+  {name:'Bastion',tier:3,cost:4,hp:170,slots:3,r:13,spd:.86},
+  {name:'Monolith',tier:4,cost:8,hp:260,slots:4,r:15,spd:.72},
+  {name:'Juggernaut',tier:5,cost:9,hp:360,slots:5,r:17,spd:.62}];
 const DRIVES=[
   {name:'Treads',tier:1,spd:50,armor:.15,note:'+15% hull'},
   {name:'Wheels',tier:2,spd:60,armor:0,note:'balanced'},
@@ -298,7 +298,7 @@ function copyBuild(b){return {name:b.name,chassis:b.chassis,drive:b.drive,power:
 function fitUtils(b){const n=CHASSIS[b.chassis].slots;const u=b.utils.slice(0,n);while(u.length<n)u.push(null);b.utils=u;return b}
 function stats(b){
   const c=CHASSIS[b.chassis],d=DRIVES[b.drive],p=POWERS[b.power];
-  let draw=0,cost=c.tier+d.tier+p.tier,sight=BASE_SIGHT,heal=0,healR=0,shield=0,regen=0,dps=0,range=0,minR=0;
+  let draw=0,cost=(c.cost||c.tier)+d.tier+p.tier,sight=BASE_SIGHT,heal=0,healR=0,shield=0,regen=0,dps=0,range=0,minR=0;
   const online=[],weapons=[],needs=[],copies={};
   const utils=b.utils.slice(0,c.slots);
   utils.forEach(k=>{
@@ -822,7 +822,7 @@ function renderEditor(){
   $('edStats').innerHTML=[['Hull',s.hp],['Shield',s.shield],['Speed',s.speed],['Sight',s.sight],['Range',s.range],['Damage/s',s.dps],['Power',s.draw+'/'+s.cap],['Supply',s.cost]].map(([k,v])=>`<div class="${k==='Supply'&&s.cost>SUPPLY-squadOthers()?'bad':''}"><b>${v}</b>${k}</div>`).join('');
   const lockTxt=(t,k)=>isOpen(t,k,WINS())?null:`Locked: unlocks at ${unlockIndex(t,k)+1} wins`;
   const rows=[
-    ['Chassis','chassis',CHASSIS[ED.chassis].name,CHASSIS[ED.chassis].tier,lockTxt('chassis',ED.chassis)||`${CHASSIS[ED.chassis].hp} hull · ${CHASSIS[ED.chassis].slots} slot${CHASSIS[ED.chassis].slots>1?'s':''}`,!!lockTxt('chassis',ED.chassis)],
+    ['Chassis','chassis',CHASSIS[ED.chassis].name,CHASSIS[ED.chassis].tier,lockTxt('chassis',ED.chassis)||`${CHASSIS[ED.chassis].hp} hull · ${CHASSIS[ED.chassis].slots} slot${CHASSIS[ED.chassis].slots>1?'s':''}${CHASSIS[ED.chassis].cost?` · ${CHASSIS[ED.chassis].cost} supply`:''}`,!!lockTxt('chassis',ED.chassis)],
     ['Drive','drive',DRIVES[ED.drive].name,DRIVES[ED.drive].tier,lockTxt('drive',ED.drive)||`${DRIVES[ED.drive].spd} base speed · ${DRIVES[ED.drive].note}`,!!lockTxt('drive',ED.drive)],
     ['Power','power',POWERS[ED.power].name,POWERS[ED.power].tier,lockTxt('power',ED.power)||`${POWERS[ED.power].cap} power`,!!lockTxt('power',ED.power)]];
   ED.utils.forEach((k,i)=>{const u=UTILS[k],lt=u&&lockTxt('util',k);rows.push(['Slot '+(i+1),'u'+i,u?u.name:'Empty',u?u.tier:0,lt||(u?(s.online[i]?`uses ${s.needs[i]} power · ${u.note}`:`offline: needs ${s.needs[i]} power`):'tap arrows to fit a utility'),!!lt||(u&&!s.online[i])])});
