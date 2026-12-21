@@ -827,7 +827,7 @@ function drawDecal(d,pal){const[sx,sy]=P(d.x,d.y);if(sy<-10||sy>H+10)return;cons
 function drawMud(m){const[sx,sy]=P(m.x,m.y);if(sy<-40||sy>H+40)return;const k=PK,c=PC,snow=G.pal.pine,wet=G.wx==='rain'||G.wx==='storm',rx=m.rx*k,ry=m.ry*k*c;
   if(snow){C.fillStyle='rgba(140,160,180,.45)';ell(sx+2*k,sy+2*k,rx,ry);const g=C.createLinearGradient(0,sy-ry,0,sy+ry);g.addColorStop(0,'#ffffff');g.addColorStop(1,'#d5e0e8');C.fillStyle=g;ell(sx,sy-1*k,rx*.95,ry*.9);return}
   C.fillStyle='#3e2f1f';ell(sx,sy+1.5*k,rx,ry);const g=C.createRadialGradient(sx-4*k,sy-2*k,2*k,sx,sy,rx);g.addColorStop(0,'#6b5236');g.addColorStop(1,'#4a3826');C.fillStyle=g;ell(sx,sy,rx*.92,ry*.88);
-  if(wet){C.fillStyle='rgba(170,195,215,.35)';ell(sx-3*k,sy-1*k,rx*.55,ry*.45);C.strokeStyle='rgba(220,235,245,.4)';C.lineWidth=.8*k;for(let i=0;i<2;i++){const ph=(G.t*.9+i*.5+m.x*.01)%1;C.globalAlpha=1-ph;C.beginPath();C.ellipse(sx+(i?6:-6)*k,sy,(2+ph*7)*k,(2+ph*7)*k*c,0,0,6.283);C.stroke()}C.globalAlpha=1}}
+  if(wet){C.fillStyle='rgba(170,195,215,.35)';ell(sx-3*k,sy-1*k,rx*.55,ry*.45);C.strokeStyle='rgba(220,235,245,.4)';C.lineWidth=.8*k;for(let i=0;i<2;i++){const ph=((G.t*.9+i*.5+m.x*.01)%1+1)%1;C.globalAlpha=1-ph;C.beginPath();C.ellipse(sx+(i?6:-6)*k,sy,(2+ph*7)*k,(2+ph*7)*k*c,0,0,6.283);C.stroke()}C.globalAlpha=1}}
 function drawTree(t,pal,imp){const[sx,sy]=P(t.x,t.y);S=PK;if(sy<-90*S||sy>H+30*S||sx<-70*S||sx>W+70*S)return;const s=t.s,lx=(sx-W/2)*.06*s,ly=(sy-H*.5)*.03*s;const sp=treeSprites(t,pal);
   if(sp.one){blit(sp.one,sx,sy,s);return}
   blit(sp.trunk,sx,sy,s);
@@ -1271,10 +1271,11 @@ addEventListener('keydown',e=>{if(e.key==='Escape'&&G&&!G.idle)setPause(!paused)
 
 /* ---------- loop ---------- */
 let last=0;
-function loop(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
-  if(G){if(!paused)update(dt);if(screen!=='map'&&screen!=='gear')draw();hud(dt)}
-  if(screen==='map')drawMap(dt);if(screen==='gear')drawDoll(dt);
-  requestAnimationFrame(loop)}
+let loopErr=0;
+function loop(ts){requestAnimationFrame(loop);const dt=Math.min(.05,(ts-last)/1000||0);last=ts;
+  try{if(G){if(!paused)update(dt);if(screen!=='map'&&screen!=='gear')draw();hud(dt)}
+  if(screen==='map')drawMap(dt);if(screen==='gear')drawDoll(dt)}
+  catch(e){C=CV;try{C.setTransform(1,0,0,1,0,0);C.globalAlpha=1}catch(_){}if(loopErr++<3)console.error(e)}}
 function start(d){if(d&&typeof d.standing==='number')Object.assign(save,d);fixSave();if(save.pend>0){const pd=Math.round(save.pend);save.coin+=pd;save.pend=0;persist();setTimeout(()=>toast('Banked '+pd+' coin from your last run','good'),400)}save.scars=save.scars.filter(s=>s.until>calendar().td);showLodge();requestAnimationFrame(loop)}
 window.claude?.hot?.snapshot?.(()=>save);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
