@@ -177,9 +177,10 @@ h2{font-size:17px;margin:18px 0 8px;font-weight:600}
       <li><b>Vision:</b> you only see enemies near your units, and bots play by the same rule. Scanners and the hilltop extend sight, which long-range guns need. A faded outline marks where an enemy was last seen.</li>
       <li><b>Cover:</b> units standing in rubble patches take 40% less damage from direct fire. Walls and rocks block movement and direct shots. Mortars and missile salvos fire over both and ignore cover.</li>
       <li><b>Unlocks:</b> tier 1 and 2 parts are open from the start. Each win opens the next tier 3, 4 or 5 part, and bots draw from the same parts you have.</li>
-      <li><b>Flying:</b> Hover carries a load of 14 and Thrusters 12. Load is the chassis weight (Wisp 2, Strider 4, Bastion 7, Monolith 10) plus the tiers of its utilities. A Juggernaut can't fly at all.</li>
+      <li><b>Flying:</b> Hover carries a load of 14 and Thrusters 12, and both cost 20% hull. Load is the chassis weight (Wisp 2, Strider 4, Bastion 7, Monolith 10) plus the tiers of its utilities. A Juggernaut can't fly at all.</li>
       <li><b>Mines:</b> a Minelayer drops 2 hidden mines in front of a unit that stays still, and rearms one every 20 seconds. Wheels and treads always set them off, Crawler legs half the time, and hover and thrusters fly over them. Scanners reveal enemy mines.</li>
       <li><b>Crawler legs:</b> climb over rocks and turn fast, but can't cross mud (brown) or grating (metal grids). Mud slows wheels and treads by 40%.</li>
+      <li><b>Counters:</b> the Flak cannon does double damage to hover and thrusters but half to ground units. Mortar, missile and mine blasts do 25% more to wheels and treads, the Rail lance does 25% more to Bastion and bigger hulls, and fliers get no cover from rubble.</li>
       <li><b>Water:</b> on Saddle Pass and Riverbend, wheels and treads cross water only on grating bridges or mud fords, Crawler legs only over rocks, and hover and thrusters fly straight over.</li>
       <li>Destroyed units rebuild at your base after 8 seconds, and bases repair units standing on them.</li>
     </ul>
@@ -328,9 +329,9 @@ const CHASSIS=[
 const DRIVES=[
   {name:'Treads',tier:1,spd:50,armor:.15,note:'+15% hull'},
   {name:'Wheels',tier:2,spd:60,armor:0,note:'balanced'},
-  {name:'Hover',tier:3,spd:72,armor:0,fly:1,maxLoad:14,note:'fast, carries 14 load'},
-  {name:'Thrusters',tier:4,spd:86,armor:0,fly:1,maxLoad:12,note:'fastest, carries 12 load'},
-  {name:'Crawler',tier:3,spd:68,armor:0,crawl:1,note:'legs, climbs rocks, no mud or grating'}];
+  {name:'Hover',tier:3,spd:72,armor:-.2,fly:1,maxLoad:14,note:'fast, -20% hull, carries 14 load'},
+  {name:'Thrusters',tier:4,spd:86,armor:-.2,fly:1,maxLoad:12,note:'fastest, -20% hull, carries 12 load'},
+  {name:'Crawler',tier:3,spd:56,armor:0,crawl:1,note:'legs, climbs rocks, no mud or grating'}];
 const POWERS=[{name:'Cell',tier:1,cap:2},{name:'Reactor',tier:2,cap:3},{name:'Fusion',tier:3,cap:4},{name:'Core',tier:4,cap:6},{name:'Dynamo',tier:5,cap:8}];
 const UTILS={
   pulse:{name:'Pulse gun',tier:1,draw:1,stack:2,kind:'gun',range:150,dmg:7,cd:.5,spd:380,col:'#fff3a0',note:'light gun'},
@@ -341,10 +342,15 @@ const UTILS={
   rail:{name:'Rail lance',tier:3,draw:3,kind:'rail',range:290,dmg:40,cd:2.4,note:'long range'},
   mortar:{name:'Mortar',tier:3,draw:3,kind:'mortar',range:320,min:70,dmg:24,splash:48,cd:2.8,note:'splash, slow shell'},
   arc:{name:'Arc caster',tier:4,draw:4,kind:'arc',range:170,dmg:16,cd:1.3,chain:2,hop:80,note:'chains to 3'},
-  mines:{name:'Minelayer',tier:2,draw:2,kind:'mine',count:2,dmg:30,rad:22,rearm:20,note:'2 hidden mines'},
+  mines:{name:'Minelayer',tier:2,draw:2,kind:'mine',count:2,dmg:40,rad:22,rearm:20,note:'2 hidden mines'},
+  flak:{name:'Flak cannon',tier:2,draw:2,kind:'gun',range:210,dmg:6,cd:.28,spd:560,col:'#ffe08a',note:'double vs fliers, half vs ground'},
   missile:{name:'Missile salvo',tier:3,draw:3,kind:'missile',range:300,dmg:5,count:4,splash:26,cd:1.9,note:'4 homing missiles, over walls'}};
 // mortar shells and missiles fly over walls and rocks and ignore cover
 const INDIRECT={mortar:1,missile:1};
+// light counters: flak hits fliers hard and ground units softly, splash hurts wheels and treads more, the rail hurts big hulls more
+const COUNTER={flakAir:2,flakGround:.5,splash:1.25,rail:1.25};
+function counterMod(wk,e){if(!wk)return 1;const s=e.s;if(wk==='flak')return s.fly?COUNTER.flakAir:COUNTER.flakGround;
+  if((wk==='mortar'||wk==='missile'||wk==='mine')&&!s.fly&&!s.crawl)return COUNTER.splash;if(wk==='rail'&&e.b.chassis>=2)return COUNTER.rail;return 1}
 const UKEYS=Object.keys(UTILS);
 const BASE_SIGHT=170,HILL_SIGHT=80,SUPPLY=60,TARGET=100,LIMIT=360,RESPAWN=8;
 // weight classes: the squad supply cap for both sides. A lighter squad may enter a heavier class ("punch up").
@@ -361,6 +367,7 @@ const PRESETS=[
   {name:'Siege',chassis:2,drive:0,power:2,utils:['mortar','pulse',null]},
   {name:'Stormcaller',chassis:1,drive:2,power:3,utils:['arc','pulse']},
   {name:'Bulwark',chassis:3,drive:0,power:3,utils:['auto','auto','shield',null]},
+  {name:'Skyguard',chassis:1,drive:1,power:1,utils:['flak','scan']},
   {name:'Sapper',chassis:1,drive:0,power:1,utils:['mines','pulse']},
   {name:'Skitter',chassis:1,drive:4,power:1,utils:['auto','pulse']},
   {name:'Hellfire',chassis:2,drive:1,power:2,utils:['missile','pulse',null]},
@@ -455,8 +462,8 @@ function makeGame(cfg){
   const byId=id=>G.units.find(u=>u.id===id);
 
   function event(text,kind){G.events.push({t:G.t,text,kind})}
-  function damage(e,amt,src,direct){
-    if(e.dead)return;
+  function damage(e,amt,src,direct,wk){
+    if(e.dead)return;amt*=counterMod(wk,e);
     if(direct&&e.cover)amt*=1-COVER_CUT;
     e.dmgAcc=(e.dmgAcc||0)+amt;
     if(e.shield>0){const a=Math.min(e.shield,amt);e.shield-=a;amt-=a;if(a>0)e.shieldHit=.2}
@@ -476,12 +483,13 @@ function makeGame(cfg){
   function visible(team,x,y){const v=G.vision[team];for(let i=0;i<v.length;i++){const a=v[i],dx=a[0]-x,dy=a[1]-y;if(dx*dx+dy*dy<a[2]*a[2])return true}return false}
   function onHill(u){return d2(u,HILL)<HILL.r*HILL.r}
   function canHit(u,e,range,minR,lof){if(e.dead||e.team===u.team||!e.vis[u.team])return false;const dd=d2(u,e);return dd<=range*range&&dd>=minR*minR&&(!lof||lineClear(u.x,u.y,e.x,e.y))}
-  function bestEnemy(u,range,minR,lof){
+  function bestEnemy(u,range,minR,lof,wk){
     const s=S[u.sq];let best=null,bs=1e18;
     for(const e of G.units){
       if(!canHit(u,e,range,minR||0,lof))continue;
       let sc=d2(u,e);
       if(s.ai){sc=(e.hp+e.shield)*40+Math.sqrt(sc)*3;if(s.focus===e.id)sc-=1e6}
+      if(wk==='flak'&&e.s.fly)sc=sc<0?sc*4:sc*.15-1e7;
       if(sc<bs){bs=sc;best=e}
     }
     return best;
@@ -575,19 +583,19 @@ function makeGame(cfg){
     if(w.kind==='gun'){
       const d=dist(u,e),t=d/w.spd;const tx=e.x+e.vx*t*.8+(rand()-.5)*8,ty=e.y+e.vy*t*.8+(rand()-.5)*8;
       const a=Math.atan2(ty-sy,tx-sx);
-      G.shots.push({k:'b',x:sx,y:sy,vx:Math.cos(a)*w.spd,vy:Math.sin(a)*w.spd,life:w.range/w.spd*1.2,dmg:w.dmg,team:u.team,col:w.col,r:key==='auto'?1.8:2.4,pv:u.vis[0],w:key,ig1:rockAt(u.x,u.y),ig2:rockAt(e.x,e.y)});
+      G.shots.push({k:'b',x:sx,y:sy,vx:Math.cos(a)*w.spd,vy:Math.sin(a)*w.spd,life:w.range/w.spd*1.2,dmg:w.dmg,team:u.team,col:w.col,r:key==='auto'||key==='flak'?1.8:2.4,pv:u.vis[0],w:key,ig1:rockAt(u.x,u.y),ig2:rockAt(e.x,e.y)});
       G.fx.push({k:'muzzle',id:u.id,wi:i,x:sx,y:sy,a:u.aim,w:key,t:0,life:.1,pv:u.vis[0]});
     }else if(w.kind==='rail'){
-      damage(e,w.dmg,u.team,1);G.fx.push({k:'rail',x1:sx,y1:sy,x2:e.x,y2:e.y,t:0,life:.45,col:SKINS[S[u.sq].skin].line,pv:u.vis[0]||e.vis[0]});G.fx.push({k:'muzzle',id:u.id,wi:i,x:sx,y:sy,a:u.aim,w:key,t:0,life:.12,pv:u.vis[0]});
+      damage(e,w.dmg,u.team,1,'rail');G.fx.push({k:'rail',x1:sx,y1:sy,x2:e.x,y2:e.y,t:0,life:.45,col:SKINS[S[u.sq].skin].line,pv:u.vis[0]||e.vis[0]});G.fx.push({k:'muzzle',id:u.id,wi:i,x:sx,y:sy,a:u.aim,w:key,t:0,life:.12,pv:u.vis[0]});
     }else if(w.kind==='mortar'){
       const d=dist(u,e),T=.55+d/380;const tx=e.x+e.vx*T*.5,ty=e.y+e.vy*T*.5;
-      G.shots.push({k:'m',x0:sx,y0:sy,x1:tx,y1:ty,t:0,T,dmg:w.dmg,splash:w.splash,team:u.team});G.fx.push({k:'muzzle',id:u.id,wi:i,x:sx,y:sy,a:u.aim,w:key,t:0,life:.12,pv:u.vis[0]});
+      G.shots.push({k:'m',x0:sx,y0:sy,x1:tx,y1:ty,t:0,T,dmg:w.dmg,splash:w.splash,team:u.team,w:'mortar'});G.fx.push({k:'muzzle',id:u.id,wi:i,x:sx,y:sy,a:u.aim,w:key,t:0,life:.12,pv:u.vis[0]});
     }else if(w.kind==='missile'){
       const T=.75+dist(u,e)/360;
       for(let m=0;m<w.count;m++)G.shots.push({k:'h',x0:sx,y0:sy,x:sx,y:sy,t:-m*.09,T,tid:e.id,tx:e.x,ty:e.y,side:(m%2?1:-1)*(1+(m>>1)*.7),dmg:w.dmg,splash:w.splash,team:u.team,life:1});
       G.fx.push({k:'muzzle',id:u.id,wi:i,x:sx,y:sy,a:u.aim,w:key,t:0,life:.12,pv:u.vis[0]});
     }else if(w.kind==='arc'){
-      const hit=[e];let cur=e,dmg=w.dmg;damage(e,dmg,u.team,1);
+      const hit=[e];let cur=e,dmg=w.dmg;damage(e,dmg,u.team,1,'arc');
       for(let c=0;c<w.chain;c++){
         let nb=null,nd=w.hop*w.hop;
         for(const o of G.units){if(o.dead||o.team===u.team||hit.includes(o)||!o.vis[u.team])continue;const dd=d2(o,cur);if(dd<nd){nd=dd;nb=o}}
@@ -605,7 +613,7 @@ function makeGame(cfg){
     for(const s of S)G.vision[s.team].push([s.base.x,s.base.y,190]);
     for(const u of G.units)if(!u.dead)G.vision[u.team].push([u.x,u.y,u.s.sight+(onHill(u)?HILL_SIGHT:0)]);
     for(const u of G.units){for(let t=0;t<nTeams;t++)u.vis[t]=t===u.team||(!u.dead&&visible(t,u.x,u.y));
-      u.cover=!u.dead&&COVER.some(c=>d2(u,c)<c.r*c.r);
+      u.cover=!u.dead&&!u.s.fly&&COVER.some(c=>d2(u,c)<c.r*c.r);
       if(u.dmgAcc>0&&G.t-(u.numT||0)>.35){u.numT=G.t;if(u.dmgAcc>=1)G.fx.push({k:'num',x:u.x+(rand()-.5)*10,y:u.y-u.s.r,v:Math.round(u.dmgAcc),t:0,life:.8,pv:u.vis[0],cov:u.cover});u.dmgAcc=0}
       if(u.shieldHit>0)u.shieldHit-=dt}
     // AI
@@ -665,7 +673,7 @@ function makeGame(cfg){
         const gd=Math.hypot(goal.x-u.x,goal.y-u.y);
         if(gd>stopAt*.5){const wp=pathWay(u,goal);let dx=wp.x-u.x,dy=wp.y-u.y;const d=Math.hypot(dx,dy)||1;dx/=d;dy/=d;const a=avoid(u,dx,dy,d),sp=s.speed*(inMudSlow(s,u.x,u.y)?.6:1);mx=a[0]*sp;my=a[1]*sp}
       }
-      const ac=s.crawl?13:8;u.vx+=(mx-u.vx)*Math.min(1,dt*ac);u.vy+=(my-u.vy)*Math.min(1,dt*ac);
+      const ac=s.crawl?10:8;u.vx+=(mx-u.vx)*Math.min(1,dt*ac);u.vy+=(my-u.vy)*Math.min(1,dt*ac);
       u.lx=u.x;u.ly=u.y;u.x+=u.vx*dt;u.y+=u.vy*dt;
       if(u.vx*u.vx+u.vy*u.vy>25){const ta=Math.atan2(u.vy,u.vx);let da=ta-u.ang;da=Math.atan2(Math.sin(da),Math.cos(da));u.ang+=da*Math.min(1,dt*(s.crawl?11:7))}
       // weapons
@@ -674,8 +682,8 @@ function makeGame(cfg){
         const w=UTILS[k],lof=!INDIRECT[w.kind];u.cds[i]-=dt;
         let e=null;
         const pref=u.engage?byId(u.engage):null;
-        if(pref&&canHit(u,pref,w.range,w.min||0,lof))e=pref;
-        else{const cur=u.wt[i]?byId(u.wt[i]):null;e=cur&&canHit(u,cur,w.range,w.min||0,lof)?cur:bestEnemy(u,w.range,w.min||0,lof)}
+        if(pref&&canHit(u,pref,w.range,w.min||0,lof)&&!(k==='flak'&&!pref.s.fly&&G.units.some(o=>o.s.fly&&canHit(u,o,w.range,0,lof))))e=pref;
+        else{const cur=u.wt[i]?byId(u.wt[i]):null;e=cur&&canHit(u,cur,w.range,w.min||0,lof)&&!(k==='flak'&&!cur.s.fly)?cur:bestEnemy(u,w.range,w.min||0,lof,k)}
         u.wt[i]=e?e.id:null;
         if(e){if(!aimT)aimT=e;if(u.cds[i]<=0){u.cds[i]=w.cd*(.92+rand()*.16);fire(u,i,k,e)}}
       });
@@ -693,7 +701,7 @@ function makeGame(cfg){
         if(!inside){delete m.skip[e.id];continue}if(m.skip[e.id])continue;
         if(e.s.crawl&&rand()<.5){m.skip[e.id]=1;continue}
         m.gone=1;const mw=UTILS.mines;
-        for(const o of G.units){if(o.dead||o.team===m.team||o.s.fly)continue;const dd=(o.x-m.x)**2+(o.y-m.y)**2;if(o===e)damage(o,mw.dmg,m.team,0);else if(dd<(mw.rad*2+o.s.r)**2)damage(o,mw.dmg*.4,m.team,0)}
+        for(const o of G.units){if(o.dead||o.team===m.team||o.s.fly)continue;const dd=(o.x-m.x)**2+(o.y-m.y)**2;if(o===e)damage(o,mw.dmg,m.team,0,'mine');else if(dd<(mw.rad*2+o.s.r)**2)damage(o,mw.dmg*.4,m.team,0,'mine')}
         G.fx.push({k:'boom',x:m.x,y:m.y,r:mw.rad*1.4,t:0,life:.45,col:'#ffb24a',pv:1,shell:1});if(e.sq===0)event('Your '+(e.b.name||'unit')+' hit a mine','loss');break}}
     G.mines=G.mines.filter(m=>!m.gone);
     // collisions
@@ -716,7 +724,7 @@ function makeGame(cfg){
     for(const b of G.shots){
       if(b.k==='b'){
         b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
-        for(const e of L){if(e.dead||e.team===b.team)continue;const rr=e.s.r+2;if((e.x-b.x)**2+(e.y-b.y)**2<rr*rr){damage(e,b.dmg,b.team,1);b.life=0;G.fx.push({k:'spark',x:b.x,y:b.y,t:0,life:.15,col:b.col,pv:e.vis[0]});break}}
+        for(const e of L){if(e.dead||e.team===b.team)continue;const rr=e.s.r+2;if((e.x-b.x)**2+(e.y-b.y)**2<rr*rr){damage(e,b.dmg,b.team,1,b.w);b.life=0;G.fx.push({k:'spark',x:b.x,y:b.y,t:0,life:.15,col:b.col,pv:e.vis[0]});break}}
         for(let ri=0;ri<ROCKS.length;ri++){const k=ROCKS[ri];if(ri!==b.ig1&&ri!==b.ig2&&(k.x-b.x)**2+(k.y-b.y)**2<k.r*k.r){b.life=0;G.fx.push({k:'spark',x:b.x,y:b.y,t:0,life:.12,col:'#9aa39f',pv:b.pv});break}}
         for(const w of WALLS){if(segPt(b.x,b.y,w)[0]<w.r*w.r){b.life=0;G.fx.push({k:'spark',x:b.x,y:b.y,t:0,life:.12,col:'#9aa39f',pv:b.pv});break}}
       }else if(b.k==='h'){
@@ -724,9 +732,9 @@ function makeGame(cfg){
         const e=byId(b.tid);if(e&&!e.dead){b.tx=e.x;b.ty=e.y}
         const p=Math.min(1,b.t/b.T),dx=b.tx-b.x0,dy=b.ty-b.y0,L=Math.hypot(dx,dy)||1,wob=Math.sin(Math.PI*p)*(1-p)*18*b.side;
         b.x=b.x0+dx*p-dy/L*wob;b.y=b.y0+dy*p+dx/L*wob;b.p=p;
-        if(p>=1){b.life=0;for(const o of L2){if(o.dead||o.team===b.team)continue;if(o===e){damage(o,b.dmg,b.team,0);continue}const dd=(o.x-b.tx)**2+(o.y-b.ty)**2;if(dd<(b.splash+o.s.r)**2)damage(o,b.dmg*.5,b.team,0)}G.fx.push({k:'boom',x:b.tx,y:b.ty,r:b.splash,t:0,life:.35,col:'#ff9a4a',pv:1,shell:1,mini:1})}
+        if(p>=1){b.life=0;for(const o of L2){if(o.dead||o.team===b.team)continue;if(o===e){damage(o,b.dmg,b.team,0,'missile');continue}const dd=(o.x-b.tx)**2+(o.y-b.ty)**2;if(dd<(b.splash+o.s.r)**2)damage(o,b.dmg*.5,b.team,0,'missile')}G.fx.push({k:'boom',x:b.tx,y:b.ty,r:b.splash,t:0,life:.35,col:'#ff9a4a',pv:1,shell:1,mini:1})}
       }else{
-        b.t+=dt;if(b.t>=b.T){b.life=0;for(const e of L){if(e.dead||e.team===b.team)continue;const dd=(e.x-b.x1)**2+(e.y-b.y1)**2;if(dd<(b.splash+e.s.r)**2){damage(e,b.dmg*(1-.5*Math.sqrt(dd)/(b.splash+e.s.r)),b.team,0)}}G.fx.push({k:'boom',x:b.x1,y:b.y1,r:b.splash,t:0,life:.45,col:'#ffb24a',pv:1,shell:1})}else b.life=1;
+        b.t+=dt;if(b.t>=b.T){b.life=0;for(const e of L){if(e.dead||e.team===b.team)continue;const dd=(e.x-b.x1)**2+(e.y-b.y1)**2;if(dd<(b.splash+e.s.r)**2){damage(e,b.dmg*(1-.5*Math.sqrt(dd)/(b.splash+e.s.r)),b.team,0,'mortar')}}G.fx.push({k:'boom',x:b.x1,y:b.y1,r:b.splash,t:0,life:.45,col:'#ffb24a',pv:1,shell:1})}else b.life=1;
       }
     }
     G.shots=G.shots.filter(b=>b.life>0);
@@ -839,6 +847,7 @@ function drawUnit3D(c,P,u,skin,gh,t,opt){
       scr(c);c.lineCap='round';
       const rec=(u.rec&&u.rec[i])||0;
       if(k==='pulse'){seg(0,r*1.05-rec,3,'#3a4542');seg(0,r*1.05-rec,1.8,'#e8efe9',.6);seg(r*.85-rec,r*1.08-rec,2.6,'#7fd8ff',.6)}
+      else if(k==='flak'){for(const s2 of [-2.4,0,2.4]){const sx=-sa*s2,sy=ca*s2;const a=P3(P,ox+sx,oy+sy,bz+1),e=P3(P,ox+sx+ca*(r*.95-rec),oy+sy+sa*(r*.95-rec),bz+3.5);c.strokeStyle='#2a3331';c.lineWidth=2.8*P.z;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(e[0],e[1]);c.stroke();c.strokeStyle='#e6d48a';c.lineWidth=1.1*P.z;c.stroke()}}
       else if(k==='auto'){for(const s of [-1.8,1.8]){const sx=-sa*s,sy=ca*s;const a=P3(P,ox+sx,oy+sy,bz),e=P3(P,ox+sx+ca*(r*1.15-rec),oy+sy+sa*(r*1.15-rec),bz);c.strokeStyle='#2a3331';c.lineWidth=2.4*P.z;c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(e[0],e[1]);c.stroke();c.strokeStyle='#d7dfda';c.lineWidth=1.2*P.z;c.stroke()}}
       else if(k==='rail'){seg(-r*.2,r*1.7-rec,3.2,'#2a3331');seg(-r*.2,r*1.7-rec,1.8,'#e8efe9',.6);const gl=.5+.5*Math.sin(t*6+(u.id||0));seg(r*.35,r*1.45-rec,1.2,rgba(skin.line,.55+.45*gl),1.4)}
       else if(k==='mortar'){seg(0,r*.55,6,'#2a3331',0,r*.55);seg(0,r*.5,4,'#9aa59f',.4,r*.6);const m=P3(P,ox+ca*r*.55,oy+sa*r*.55,bz+r*.6);c.fillStyle='#111';c.beginPath();c.arc(m[0],m[1],1.6*P.z,0,7);c.fill()}
@@ -1143,7 +1152,7 @@ function updateUI(force){
 
 // ---------- effects ----------
 let PARTS=[],DECALS=[],SHAKE=0;
-const WCOL={pulse:'#7fdcff',auto:'#ffcf6a',rail:'#e6f6ff',mortar:'#ffb24a',missile:'#ff9a4a',arc:'#c9a6ff',base:'#ffffff'};
+const WCOL={pulse:'#7fdcff',auto:'#ffcf6a',flak:'#ffe08a',rail:'#e6f6ff',mortar:'#ffb24a',missile:'#ff9a4a',arc:'#c9a6ff',base:'#ffffff'};
 const R=(a,b)=>a+Math.random()*(b-a);
 function addP(o){if(PARTS.length<900)PARTS.push(Object.assign({t:0,vx:0,vy:0,vz:0,g:0},o))}
 function seen0(x,y){const v=G.vision&&G.vision[0];if(!v)return true;for(const a of v){const dx=a[0]-x,dy=a[1]-y;if(dx*dx+dy*dy<a[2]*a[2])return true}return false}
