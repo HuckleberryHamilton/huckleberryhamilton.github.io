@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Moonbrew Hollow</title>
-<meta name="claude:search" content="A cozy witch's hut game hub with seven themed mini games: potion bottle sort, a potion spill that colored motes sip away one drop at a time, shattered picture swap, fae arrow unblock, a hidden object seek and find, hexing a shouting heckler from the window, and a crystal ball you tune ring by ring before tracing the constellation it reveals. Winning earns moonstones that grow and decorate the hut, and backfired spells leave clutter to tap away. Shown as a slowly turning 3D round hut interior on a little forest island, where you tap the potion shelf, a goo puddle, a cracked painting, fae at the window or a magnifying glass to play, like a cozy casual puzzle collection.">
+<meta name="claude:search" content="A cozy witch's hut game hub with seven themed mini games: potion bottle sort, a potion spill that colored motes sip away one drop at a time, shattered picture swap, fae arrow unblock, a hidden object seek and find, hexing a night of hecklers from the window while ducking their turnips, and a crystal ball you tune ring by ring before tracing the constellation it reveals. Winning earns moonstones that grow and decorate the hut, and backfired spells leave clutter to tap away. Shown as a slowly turning 3D round hut interior on a little forest island, where you tap the potion shelf, a goo puddle, a cracked painting, fae at the window or a magnifying glass to play, like a cozy casual puzzle collection.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fondamento&family=Nunito:wght@400;600;800&display=swap" rel="stylesheet">
@@ -172,7 +172,7 @@ button.mt[data-hint]{box-shadow:0 0 0 3px var(--gold);animation:pulse2 1s infini
 .mt.sm{opacity:.75}.mt.empty{width:62px;height:62px}
 /* heckler */
 .hkw{width:min(100%,820px)}
-.heck{width:100%;height:auto;display:block;border-radius:18px;touch-action:manipulation;cursor:crosshair}
+.heck{width:100%;height:auto;display:block;border-radius:18px;touch-action:none;cursor:crosshair;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
 /* crystal gaze */
 .ball{width:min(92vw,440px);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#5a4a7a,#2a1f3a 60%,#1a1222);border:3px solid #8fa0c8;box-shadow:0 0 40px #9d7bff55,inset 0 0 30px #000;transition:box-shadow .6s}
 .ball.vision{box-shadow:0 0 90px #3ef2d0,inset 0 0 30px #3ef2d0}
@@ -959,87 +959,233 @@ function spillTap(li){if(G.done||G.f[li]>=G.lanes[li].length)return;G.hintL=null
 function spillHint(){const s=spillSolveFrom(G.g,G.n,G.lanes,G.perchMax,G.f,G.perch);G.hints++;if(s&&s.length){G.hintL=s[0];drawSpill()}else info('No sure path from here. Try undo, or start the spill again.')}
 function spillSolveFrom(g,n,lanes,pm,f,perch){return spillSolve(g,n,lanes,pm,40000,f,perch)}
 
-// ---------- hex a heckler
+// ---------- hex a heckler: a night shift at the window
 const HECKLINES=['Begone, witch!','Your cat glared at me!','Stop glowing at night!','My turnips turned purple!','Who keeps singing to the moon?','Your chimney smells like toffee!','Give back my left boot!','That owl owes me money!','Your toads ate my lettuce!','I saw a broom in my well!'];
+const HKL={ears:['Hee-haw! I mean, HEY!','Are these... ears?','Hee... haw?!'],tiny:['Put me back!','Eep! Not fair!','I am NOT small!'],turnip:['Have a turnip!','Catch, witch!','Turnip time!','Fresh from the patch!'],lid:['Can\'t hex me!','Lid\'s up!','Clang clang!'],friend:['You frogged my mate!','Where\'s Barnaby?!','Right, that does it!','Oi! Turn him back!'],miss:['Missed me!','Ha! Too slow!','Eek!','Nearly!'],home:['Home time!','Bed, then.','Same time tomorrow!'],drop:['My turnip!','Ow, my turnip!']};
 const heckHere=()=>!S.heck||Date.now()>=S.heck.t;
-const hkY=z=>296+z*104,hkS=z=>.46+z*.6;
-function heckDiff(){return (S.lv.heck-1)+(S.heckScares||0)*.5}
-function heckScene(){let roofs='',stars='';const r=RNG(7);for(let i=0;i<60;i++)stars+=`<circle cx="${(r()*800).toFixed(0)}" cy="${(r()*200).toFixed(0)}" r="${(.6+r()*1.4).toFixed(1)}" fill="#fff" opacity="${(.3+r()*.7).toFixed(2)}"${i%4==0?` class="tw" style="animation-delay:-${(r()*3).toFixed(1)}s"`:''}/>`;
- for(let i=0;i<8;i++){const x=10+i*104,h=26+(i*37)%40,b=248;roofs+=`<path d="M${x} ${b}V${b-h}L${x+36} ${b-h-30}L${x+72} ${b-h}V${b}Z" fill="#141f36"/><path d="M${x+52} ${b-h-14}v-20h9v26z" fill="#141f36"/><rect x="${x+14}" y="${b-h+10}" width="12" height="13" rx="2" fill="${i%3?'#ffcf6b':'#26365a'}" class="${i%3?'flk':''}" style="animation-delay:-${i*.7}s"/>${i%2?`<rect x="${x+44}" y="${b-h+14}" width="10" height="11" rx="2" fill="#ffb84d" class="flk" style="animation-delay:-${i*.4}s"/>`:''}`}
- return `<svg class="heck" id="hk" viewBox="0 0 800 480" role="img" aria-label="The lane outside the window">
+const HK={f:600,hy:190,cam:1.9};
+const hkP=(X,Y,Z,ox=0)=>({x:400+HK.f*X/Z+ox,y:HK.hy+HK.f*(HK.cam-Y)/Z,s:HK.f/Z});
+const hkPick=a=>a[Math.random()*a.length|0];
+const hkTouch=()=>!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches);
+function heckDiff(){return S.lv.heck-1}
+function hkPath(pts,fill,ex=''){return `<path d="M${pts.map(p=>p.x.toFixed(1)+' '+p.y.toFixed(1)).join('L')}Z" fill="${fill}"${ex}/>`}
+function hkWin(sd,X,y1,y2,za,zb,lit,k){const P=(y,z)=>hkP(X,y,z);return hkPath([P(y1,za),P(y2,za),P(y2,zb),P(y1,zb)],lit?'#ffc861':'#1e2944',lit?` class="flk" style="animation-delay:-${(k*.7%3).toFixed(1)}s"`:'')}
+function hkHouse(sd,z1,z2,h,c1,c2,k){const X=sd*4.2,D=sd*7.6,mx=(X+D)/2,rh=h+1.4,P=(x,y,z)=>hkP(x,y,z);let o='';
+ o+=hkPath([P(X,h,z1),P(mx,rh,z1),P(mx,rh,z2),P(X,h,z2)],'#2b2238');
+ o+=hkPath([P(X,0,z1),P(X,h,z1),P(X,h,z2),P(X,0,z2)],c1);
+ const n=Math.max(1,Math.round((z2-z1)/1.6));for(let i=0;i<n;i++){const za=z1+(z2-z1)*(i+.3)/n,zb=za+(z2-z1)*.36/n;if(i==(k%n)&&n>1)o+=hkPath([P(X,0,za),P(X,1.9,za),P(X,1.9,zb),P(X,0,zb)],'#3a2418');else o+=hkWin(sd,X,1.05,1.75,za,zb,(i+k)%3!=0,i+k)}
+ o+=hkPath([P(X,0,z1),P(D,0,z1),P(D,h,z1),P(mx,rh,z1),P(X,h,z1)],c2);
+ const wx=mx-.35,wx2=mx+.35;o+=hkPath([P(wx,1.1,z1),P(wx2,1.1,z1),P(wx2,1.8,z1),P(wx,1.8,z1)],(k%2)?'#ffcf6b':'#26365a',(k%2)?` class="flk" style="animation-delay:-${k*.4}s"`:'');
+ const cx=mx+sd*.5;o+=hkPath([P(cx-.22,rh-.5,z1+.8),P(cx+.22,rh-.5,z1+.8),P(cx+.22,rh+.7,z1+.8),P(cx-.22,rh+.7,z1+.8)],'#241d2e');
+ return o}
+function hkLamp(sd,z){const b=hkP(sd*3.5,0,z),t=hkP(sd*3.5,2.6,z),w=Math.max(1.5,.08*b.s);return `<path d="M${b.x.toFixed(1)} ${b.y.toFixed(1)}V${t.y.toFixed(1)}" stroke="#1d1826" stroke-width="${w.toFixed(1)}"/><circle cx="${t.x.toFixed(1)}" cy="${t.y.toFixed(1)}" r="${(1.1*t.s).toFixed(1)}" fill="url(#hkt)" class="flk" style="animation-delay:-${z.toFixed(1)}s"/><rect x="${(t.x-.13*t.s).toFixed(1)}" y="${(t.y-.2*t.s).toFixed(1)}" width="${(.26*t.s).toFixed(1)}" height="${(.3*t.s).toFixed(1)}" rx="2" fill="#ffd98a"/>`}
+function hkScene(){let st='';const r=RNG(7);for(let i=0;i<70;i++)st+=`<circle cx="${(r()*800).toFixed(0)}" cy="${(r()*175).toFixed(0)}" r="${(.6+r()*1.4).toFixed(1)}" fill="#fff" opacity="${(.3+r()*.7).toFixed(2)}"${i%4==0?` class="tw" style="animation-delay:-${(r()*3).toFixed(1)}s"`:''}/>`;
+ const P=hkP;let w='';
+ // grass and lane
+ w+=`<rect x="-200" y="${HK.hy}" width="1200" height="400" fill="url(#hkf)"/>`;
+ w+=hkPath([P(-3,0,24),P(3,0,24),P(3,0,3.4),P(-3,0,3.4)],'url(#hkr)');
+ for(let z=3.8;z<22;z*=1.11){const a=P(-3,0,z),b=P(3,0,z);w+=`<path d="M${a.x.toFixed(1)} ${a.y.toFixed(1)}H${b.x.toFixed(1)}" stroke="#4a3c2c" stroke-width="${Math.max(.6,9/z).toFixed(1)}" opacity=".45"/>`}
+ for(const x of[-1.5,0,1.5]){const a=P(x,0,24),b=P(x,0,3.4);w+=`<path d="M${a.x.toFixed(1)} ${a.y.toFixed(1)}L${b.x.toFixed(1)} ${b.y.toFixed(1)}" stroke="#4a3c2c" stroke-width="2" opacity=".35"/>`}
+ for(const s of[-1,1]){const a=P(s*3,0,24),b=P(s*3,0,3.4);w+=`<path d="M${a.x.toFixed(1)} ${a.y.toFixed(1)}L${b.x.toFixed(1)} ${b.y.toFixed(1)}" stroke="#8f7a5c" stroke-width="3"/>`}
+ // tavern at the end of the lane
+ const tz=21,T=(x,y)=>P(x,y,tz);w+=hkPath([T(-3.6,0),T(3.6,0),T(3.6,3.2),T(0,5),T(-3.6,3.2)],'#3a3046')+hkPath([T(-3.9,3.1),T(0,5.2),T(3.9,3.1),T(3.9,3.5),T(0,5.6),T(-3.9,3.5)],'#241d2e');
+ w+=`<circle cx="${T(0,1).x}" cy="${T(0,1).y.toFixed(1)}" r="70" fill="url(#hkt)"/>`+hkPath([T(-.5,0),T(.5,0),T(.5,1.9),T(-.5,1.9)],'#ffb84d',' class="flk"')+hkPath([T(-2.6,1.2),T(-1.4,1.2),T(-1.4,2),T(-2.6,2)],'#ffcf6b')+hkPath([T(1.4,1.2),T(2.6,1.2),T(2.6,2),T(1.4,2)],'#ffcf6b',' class="flk" style="animation-delay:-1.3s"');
+ const sg=T(1,2.4);w+=`<rect x="${sg.x.toFixed(1)}" y="${sg.y.toFixed(1)}" width="16" height="10" rx="2" fill="#7a5638"/><circle cx="${(sg.x+8).toFixed(1)}" cy="${(sg.y+5).toFixed(1)}" r="3" fill="#c79be0"/>`;
+ // houses, far first
+ const HS=[[-1,15.5,19.5,2.7,'#4a3a4e','#3b2e40',1],[1,16,19.5,2.9,'#45404f','#37323f',2],[-1,10.5,14.5,2.8,'#523e44','#413137',3],[1,10.8,14.8,2.6,'#4d4048','#3d333a',4],[-1,5.6,9.6,2.6,'#56443e','#463630',5],[1,5.4,9.8,2.9,'#4b3f50','#3c3241',6]];
+ HS.forEach(h=>w+=hkHouse(...h));
+ // fences and lamps
+ for(const s of[-1,1]){for(let z=4;z<15;z+=1.25){const b=P(s*3.25,0,z),t=P(s*3.25,.7,z);w+=`<path d="M${b.x.toFixed(1)} ${b.y.toFixed(1)}V${t.y.toFixed(1)}" stroke="#2e2219" stroke-width="${Math.max(1.5,.12*b.s).toFixed(1)}" stroke-linecap="round"/>`}
+  const a=P(s*3.25,.55,15),b=P(s*3.25,.55,4),c=P(s*3.25,.28,15),d=P(s*3.25,.28,4);w+=`<path d="M${a.x.toFixed(1)} ${a.y.toFixed(1)}L${b.x.toFixed(1)} ${b.y.toFixed(1)}M${c.x.toFixed(1)} ${c.y.toFixed(1)}L${d.x.toFixed(1)} ${d.y.toFixed(1)}" stroke="#2e2219" stroke-width="3"/>`;
+  [16,11,6.4].forEach(z=>w+=hkLamp(s,z))}
+ return `<svg class="heck" id="hk" viewBox="0 0 800 480" role="img" aria-label="The lane outside the window, looking down toward the tavern">
 <defs><linearGradient id="hks" x2="0" y2="1"><stop offset="0" stop-color="#070d22"/><stop offset=".6" stop-color="#1f2d55"/><stop offset="1" stop-color="#3a3f6b"/></linearGradient>
+<linearGradient id="hkdw" x2="0" y2="1"><stop offset="0" stop-color="#ff9a5a" stop-opacity="0"/><stop offset=".75" stop-color="#ffb070" stop-opacity=".55"/><stop offset="1" stop-color="#ffd59a" stop-opacity=".8"/></linearGradient>
 <radialGradient id="hkt"><stop offset="0" stop-color="#ffd98a" stop-opacity=".9"/><stop offset=".4" stop-color="#ff9a3d" stop-opacity=".35"/><stop offset="1" stop-color="#ff7a2f" stop-opacity="0"/></radialGradient>
 <radialGradient id="hkg"><stop offset="0" stop-color="#ffb35a" stop-opacity=".45"/><stop offset="1" stop-color="#ffb35a" stop-opacity="0"/></radialGradient>
-<linearGradient id="hkr" x2="0" y2="1"><stop offset="0" stop-color="#5a4a3a"/><stop offset="1" stop-color="#7d6850"/></linearGradient>
-<linearGradient id="hkf" x2="0" y2="1"><stop offset="0" stop-color="#244a3a"/><stop offset="1" stop-color="#16302a"/></linearGradient>
+<linearGradient id="hkr" x2="0" y2="1"><stop offset="0" stop-color="#3a3028"/><stop offset="1" stop-color="#7d6850"/></linearGradient>
+<linearGradient id="hkf" x2="0" y2="1"><stop offset="0" stop-color="#16241f"/><stop offset=".4" stop-color="#1e3a2e"/><stop offset="1" stop-color="#244a3a"/></linearGradient>
 <pattern id="stone" width="120" height="60" patternUnits="userSpaceOnUse"><rect width="120" height="60" fill="#4d4858"/><path d="M0 0H120M0 30H120M40 0V30M100 0V30M10 30V60M70 30V60" stroke="#2e2a36" stroke-width="4"/><path d="M4 4h32v6M44 4h52v5M14 34h52v6M74 34h42v5" stroke="#625c70" stroke-width="3" opacity=".6"/></pattern>
 <radialGradient id="hkv" cx=".5" cy=".55" r=".7"><stop offset=".6" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient>
+<radialGradient id="hkspl"><stop offset="0" stop-color="#fff4fb"/><stop offset=".55" stop-color="#e9c6e4"/><stop offset="1" stop-color="#a65a9c"/></radialGradient>
 <linearGradient id="hkm" x2="0" y2="1"><stop offset="0" stop-color="#fff9e0"/><stop offset="1" stop-color="#f0d890"/></linearGradient></defs>
-<rect width="800" height="480" fill="url(#hks)"/>${stars}<circle cx="640" cy="96" r="110" fill="url(#glow)" opacity=".28"/><circle cx="640" cy="96" r="36" fill="url(#hkm)"/><circle cx="628" cy="86" r="7" fill="#e6cf8a" opacity=".6"/><circle cx="652" cy="108" r="5" fill="#e6cf8a" opacity=".6"/>
-<path d="M0 214Q160 170 330 206T640 190T800 200V260H0Z" fill="#101a30"/>${roofs}
-<path d="M0 248Q200 236 400 252T800 246V480H0Z" fill="url(#hkf)"/><path d="M0 288Q400 268 800 290L800 480H0Z" fill="url(#hkr)"/><path d="M0 288Q400 268 800 290" stroke="#8f7a5c" stroke-width="3" fill="none"/>
-${[...Array(40)].map((_,i)=>{const x=(i*97)%800,y=300+((i*53)%110);return `<ellipse cx="${x}" cy="${y}" rx="${3+i%4}" ry="${1.5+i%2}" fill="#4a3c2c" opacity=".55"/>`}).join('')}
-${[...Array(12)].map((_,i)=>`<rect x="${i*70+8}" y="252" width="7" height="34" rx="2" fill="#2e2219"/>`).join('')}<path d="M0 260H800M0 274H800" stroke="#2e2219" stroke-width="3.5"/>
-<g id="hkworld"></g><g id="hkfx"></g>
-${[...Array(9)].map((_,i)=>`<circle class="ffly" style="animation-delay:-${i*1.3}s;--dx:${(i%3-1)*30}px" cx="${90+i*80}" cy="${230+(i*37)%60}" r="2.2" fill="#fff59a"/>`).join('')}
+<g id="hkpar"><rect x="-200" width="1200" height="480" fill="url(#hks)"/>${st}<g id="hkmoon"></g>
+<path d="M-200 196Q100 150 330 184T640 168T1000 178V240H-200Z" fill="#101a30"/><path d="M-200 200Q200 186 400 196T1000 192V240H-200Z" fill="#0d1626"/>
+${w}<g id="hkworld"></g>
+${[...Array(9)].map((_,i)=>`<circle class="ffly" style="animation-delay:-${i*1.3}s;--dx:${(i%3-1)*30}px" cx="${90+i*80}" cy="${240+(i*37)%70}" r="2.2" fill="#fff59a"/>`).join('')}
+<rect id="hkdawn" x="-200" width="1200" height="480" fill="url(#hkdw)" opacity="0" pointer-events="none"/></g>
+<g id="hkfx"></g>
 <rect width="800" height="480" fill="url(#hkv)" pointer-events="none"/>
-<path fill-rule="evenodd" d="M0 0H800V480H0ZM70 480V150Q70 40 400 34Q730 40 730 150V480Z" fill="url(#stone)"/><path d="M70 480V150Q70 40 400 34Q730 40 730 150V480" fill="none" stroke="#24202b" stroke-width="10"/><path d="M78 480V152Q80 50 400 44Q720 50 722 152V480" fill="none" stroke="#000" stroke-opacity=".35" stroke-width="10"/>
-<rect x="40" y="446" width="720" height="40" fill="#5a3d2c"/><rect x="40" y="446" width="720" height="6" fill="#7a5638"/><path d="M60 460H300M340 468H700" stroke="#46301f" stroke-width="2"/>
+<g id="hkfr"><path fill-rule="evenodd" d="M-700-60H1500V560H-700ZM70 446V150Q70 40 400 34Q730 40 730 150V446Z" fill="url(#stone)"/>
+<path d="M70 446V150Q70 40 400 34Q730 40 730 150V446" fill="none" stroke="#24202b" stroke-width="12"/><path d="M80 446V152Q82 52 400 46Q718 52 720 152V446" fill="none" stroke="#000" stroke-opacity=".38" stroke-width="12"/>
+<path d="M70 446V150Q70 40 400 34" fill="none" stroke="#7a7486" stroke-opacity=".35" stroke-width="3"/>
+<path d="M-40 60H62V430H-40Z" fill="#3a2a22"/><path d="M-30 72H52M-30 150H52M-30 230H52M-30 310H52M-30 390H52" stroke="#2a1d17" stroke-width="5"/><path d="M738 60H840V430H738Z" fill="#3a2a22"/><path d="M748 72H830M748 150H830M748 230H830M748 310H830M748 390H830" stroke="#2a1d17" stroke-width="5"/>
+<rect x="30" y="440" width="740" height="46" fill="#5a3d2c"/><rect x="30" y="440" width="740" height="7" fill="#8a6440"/><path d="M60 462H300M340 470H700" stroke="#46301f" stroke-width="2"/>
+<g transform="translate(560 438)"><rect x="-8" y="-34" width="16" height="34" rx="3" fill="#f2e4c6"/><path d="M0-34v-6" stroke="#2a1f3a" stroke-width="2"/><g class="flk"><circle cy="-46" r="20" fill="url(#hkt)"/><path d="M0-54q-5 6 0 12q5-6 0-12z" fill="#ffd36b"/></g><ellipse cy="2" rx="16" ry="4" fill="#3a2418"/></g>
 <path d="M600 490Q610 440 650 432Q690 428 700 490Z" fill="#33244a"/><path d="M624 470Q640 452 660 452" stroke="#4a3566" stroke-width="5" fill="none"/>
 <g transform="translate(660 470) rotate(-35)"><rect x="-6" y="-120" width="12" height="120" rx="5" fill="#3a2218"/><path d="M-3-116V-10" stroke="#6b4530" stroke-width="2"/><circle cy="-124" r="8" fill="#ffd36b"/><circle cy="-124" r="24" fill="url(#glow)" opacity=".85" class="pulse"/></g>
-<circle cx="652" cy="440" r="14" fill="#e8c9a8"/><g id="hkaim"></g>
+<circle cx="652" cy="440" r="14" fill="#e8c9a8"/></g>
+<g id="hktop" pointer-events="none"></g><g id="hkhud" pointer-events="none" font-family="Nunito,sans-serif" font-weight="800"></g>
 </svg>`}
-function baleSVG(b){const s=hkS(b.z),y=hkY(b.z);return `<g transform="translate(${b.x} ${y}) scale(${s.toFixed(3)})"><ellipse cy="4" rx="58" ry="9" fill="#000" opacity=".3"/><rect x="-52" y="-62" width="104" height="66" rx="14" fill="#d9b45a"/><rect x="-52" y="-62" width="104" height="22" rx="12" fill="#e8c878"/><path d="M-46-44H46M-48-26H48M-46-10H46" stroke="#b08a3a" stroke-width="3"/><path d="M-20-62V4M20-62V4" stroke="#7a5a22" stroke-width="5"/><path d="M-40-60l-6-8M-10-62l-2-9M30-61l5-8" stroke="#e8c878" stroke-width="2.5"/></g>`}
-function manSVG(f){const s=hkS(G.z),y=hkY(G.z),run=G.state=='run'||G.state=='flee',leg=run?Math.sin(f*16)*24:0,bob=run?Math.abs(Math.sin(f*16))*4:0,fl=1+Math.sin(f*31)*.12,duck=G.duck>0?.62:1;
- return `<g transform="translate(${G.x.toFixed(1)} ${y.toFixed(1)}) scale(${(s*G.dir).toFixed(3)} ${s.toFixed(3)})"><ellipse cx="20" cy="4" rx="90" ry="22" fill="url(#hkg)"/><ellipse cy="4" rx="28" ry="7" fill="#000" opacity=".35"/><g transform="translate(0 ${(-bob).toFixed(1)}) scale(1 ${duck})">
-<path d="M-6-34L${(-6+Math.sin(leg*DEG)*30).toFixed(1)} 2M6-34L${(6-Math.sin(leg*DEG)*30).toFixed(1)} 2" stroke="#3a2a4a" stroke-width="10" stroke-linecap="round"/>
-<path d="M-21-36Q-23-82 0-88Q23-82 21-36Z" fill="#8a4530"/><path d="M-21-36Q-23-82 0-88Q4-60 2-36Z" fill="#a85a3c"/><path d="M-21-56H21" stroke="#5a2a1a" stroke-width="5"/><rect x="-5" y="-60" width="10" height="8" rx="2" fill="#d9b45a"/>
-<path d="M14-70L38-${(96+Math.sin(f*14)*4).toFixed(1)}" stroke="#e8c9a8" stroke-width="7" stroke-linecap="round"/><rect x="34" y="-142" width="7" height="56" rx="3" fill="#6b4a32" transform="rotate(8 38 -100)"/><g transform="translate(40 -144) scale(1 ${fl.toFixed(2)})"><circle r="34" fill="url(#hkt)"/><path d="M-9 4Q-11-14 0-28Q5-14 11-16Q11 0 7 4Z" fill="#ff6a1f"/><path d="M-5 4Q-5-8 1-15Q5-5 5 4Z" fill="#ffd36b"/></g>
-<path d="M-14-68L-40-60" stroke="#e8c9a8" stroke-width="7" stroke-linecap="round"/><path d="M-44-132V-8" stroke="#8a6a4a" stroke-width="5"/><path d="M-57-150V-130H-31V-150M-44-152V-130" stroke="#c9c9d9" stroke-width="4" fill="none" stroke-linecap="round"/>
-<circle cy="-106" r="20" fill="#e8c9a8"/><path d="M-20-100a20 20 0 0 0 40 0" fill="#d9a888" opacity=".5"/><path d="M-22-114Q-20-136 0-136Q20-136 22-114Z" fill="#5a4a32"/><path d="M-27-114H27" stroke="#4a3a22" stroke-width="5" stroke-linecap="round"/>
-<path d="M-10-112l7 3M10-112l-7 3" stroke="#3a2a1a" stroke-width="3" stroke-linecap="round"/><circle cx="-6" cy="-104" r="2.6" fill="#1a1222"/><circle cx="6" cy="-104" r="2.6" fill="#1a1222"/><ellipse cx="2" cy="-94" rx="7" ry="${(4+Math.abs(Math.sin(f*9))*3).toFixed(1)}" fill="#5a1a2a"/><circle cx="0" cy="-100" r="3" fill="#d9a07a"/><circle cx="-13" cy="-98" r="3.5" fill="#ff8a8a" opacity=".45"/><circle cx="13" cy="-98" r="3.5" fill="#ff8a8a" opacity=".45"/></g></g>`}
-function bubbleSVG(){if(!G.say||G.state=='frog')return '';const s=hkS(G.z),y=hkY(G.z)-170*s-34,w=Math.max(70,G.say.length*5.4+24),x=Math.max(w+104,Math.min(716-w,G.x));
- return `<g transform="translate(${x.toFixed(0)} ${Math.max(70,y).toFixed(0)})"><path d="M${-w}-30H${w}Q${w+12}-30 ${w+12}-18V8Q${w+12} 20 ${w} 20H14L0 38-10 20H${-w}Q${-w-12} 20 ${-w-12} 8V-18Q${-w-12}-30 ${-w}-30Z" fill="#f4ecff" stroke="#c8bad9" stroke-width="2"/><text y="0" text-anchor="middle" font-size="19" font-weight="800" fill="#2a1f3a">${G.say}</text></g>`}
-function frogSVG(x,y,s=1){return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s})"><ellipse cy="2" rx="26" ry="6" fill="#000" opacity=".3"/><ellipse cy="-14" rx="26" ry="18" fill="#5faa5a"/><ellipse cx="-6" cy="-22" rx="14" ry="7" fill="#7fc87a" opacity=".6"/><circle cx="-12" cy="-30" r="9" fill="#5faa5a"/><circle cx="12" cy="-30" r="9" fill="#5faa5a"/><circle cx="-12" cy="-31" r="4" fill="#1a1222"/><circle cx="12" cy="-31" r="4" fill="#1a1222"/><circle cx="-11" cy="-32.5" r="1.3" fill="#fff"/><circle cx="13" cy="-32.5" r="1.3" fill="#fff"/><path d="M-12-12Q0-4 12-12" stroke="#2e5a2a" stroke-width="3" fill="none"/><ellipse cy="-8" rx="15" ry="9" fill="#9fd88a"/><path d="M-14-36L-8-48 0-38 8-48 14-36" fill="#5a4a32"/></g>`}
-function startHeck(L){const d=heckDiff();G={id:'heck',L,d,shots:0,misses:0,x:-60,z:.35,vz:0,dir:1,state:'run',say:'',pauseT:2+Math.random()*2,jukeT:1,f:0,bolts:[],parts:[],duck:0,react:[],away:!heckHere(),
-  bales:L>=2?[{x:250,z:.62},{x:560,z:.3}].concat(d>=5?[{x:690,z:.85}]:[]):[]};tools(0,0);
- board.innerHTML=`<div class="hkw">${heckScene()}</div>`;
- if(G.away){const m=Math.max(1,Math.ceil((S.heck.t-Date.now())/60000)),fr=S.frogs||0;$('#hkworld').innerHTML=G.bales.map(baleSVG).join('')+(fr?[...Array(Math.min(fr,6))].map((_,i)=>frogSVG(180+i*90,hkY(.5+(i%2)*.2),.9)).join(''):'');info(`All quiet out there. The heckler will be back in about ${m} minute${m>1?'s':''}.${fr?` Frogs hopping about the lane: <b>${fr}</b>`:''}`);return}
- heckInfo();const me=G;let last=performance.now();
+function frogSVG(x,y,s=1){return `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${s.toFixed(3)})"><ellipse cy="2" rx="26" ry="6" fill="#000" opacity=".3"/><ellipse cy="-14" rx="26" ry="18" fill="#5faa5a"/><ellipse cx="-6" cy="-22" rx="14" ry="7" fill="#7fc87a" opacity=".6"/><circle cx="-12" cy="-30" r="9" fill="#5faa5a"/><circle cx="12" cy="-30" r="9" fill="#5faa5a"/><circle cx="-12" cy="-31" r="4" fill="#1a1222"/><circle cx="12" cy="-31" r="4" fill="#1a1222"/><circle cx="-11" cy="-32.5" r="1.3" fill="#fff"/><circle cx="13" cy="-32.5" r="1.3" fill="#fff"/><path d="M-12-12Q0-4 12-12" stroke="#2e5a2a" stroke-width="3" fill="none"/><ellipse cy="-8" rx="15" ry="9" fill="#9fd88a"/><path d="M-14-36L-8-48 0-38 8-48 14-36" fill="#5a4a32"/></g>`}
+function hkTurnipSVG(r){return `<path d="M0 ${-r*.8}Q${-r*.7} ${-r*2} ${-r*.9} ${-r*2.1}M0 ${-r*.8}Q0 ${-r*2.2} ${r*.2} ${-r*2.3}M0 ${-r*.8}Q${r*.6} ${-r*1.9} ${r*1} ${-r*1.9}" stroke="#4f9a3a" stroke-width="${(r*.32).toFixed(1)}" fill="none" stroke-linecap="round"/><circle r="${r}" fill="#f3e9f0"/><path d="M${-r} 0A${r} ${r} 0 0 1 ${r} 0Q0 ${r*.35} ${-r} 0Z" fill="#9b4a9a"/><path d="M0 ${r}l0 ${r*.5}" stroke="#d9c9d6" stroke-width="${(r*.15).toFixed(1)}"/>`}
+function hkBarrel(p,ox){const q=hkP(p.x,0,p.z,ox),k=q.s/100;return `<g transform="translate(${q.x.toFixed(1)} ${q.y.toFixed(1)}) scale(${k.toFixed(3)})"><ellipse cy="2" rx="44" ry="9" fill="#000" opacity=".35"/><path d="M-36 0Q-44-46-36-92H36Q44-46 36 0Z" fill="#7a5132"/><path d="M-41-26H41M-42-66H42" stroke="#3a3440" stroke-width="7"/><path d="M-14 0V-92M14 0V-92" stroke="#5a3a22" stroke-width="3"/><ellipse cy="-92" rx="36" ry="9" fill="#8f6440"/></g>`}
+function hkScale(h){return h.stage>=2?.58:1}
+function hkManSVG(h,ox){const q=hkP(h.x,0,h.z,ox),sc=hkScale(h),k=q.s*1.7/152*sc,f=h.f,run=h.state=='walk'||h.state=='enter'||h.state=='leave',leg=run?Math.sin(f*16)*24:0,bob=run?Math.abs(Math.sin(f*16))*4:0,fl=1+Math.sin(f*31)*.12,duck=h.duck>0?.62:1,jit=h.stage>=2?Math.sin(f*47)*2.5:0,
+  an=h.anger,skin=an>=2?'#f0a88e':an>=1?'#eeb89a':'#e8c9a8',ty=h.type,shirt=ty=='lid'?['#36507e','#46659a']:ty=='turnip'?['#46703a','#5a8a48']:['#8a4530','#a85a3c'],wind=h.state=='wind',wk=wind?Math.min(1,(h.windD-h.windT)/h.windD*1.6):0;
+ let s=`<g transform="translate(${(q.x+jit*k).toFixed(1)} ${q.y.toFixed(1)}) scale(${(k*h.dir).toFixed(4)} ${k.toFixed(4)})" opacity="${Math.min(1,h.a).toFixed(2)}">${ty=='shout'?'<ellipse cx="20" cy="4" rx="90" ry="22" fill="url(#hkg)"/>':''}<ellipse cy="4" rx="28" ry="7" fill="#000" opacity=".35"/><g transform="translate(0 ${(-bob).toFixed(1)}) scale(1 ${duck})">`;
+ if(ty=='turnip')s+=`<path d="M-18-40Q-40-46-36-74Q-30-92-12-84Z" fill="#8a6a3e"/><circle cx="-30" cy="-84" r="6" fill="#f3e9f0"/><circle cx="-22" cy="-88" r="5" fill="#9b4a9a"/>`;
+ s+=`<path d="M-6-34L${(-6+Math.sin(leg*DEG)*30).toFixed(1)} 2M6-34L${(6-Math.sin(leg*DEG)*30).toFixed(1)} 2" stroke="#3a2a4a" stroke-width="10" stroke-linecap="round"/>
+<path d="M-21-36Q-23-82 0-88Q23-82 21-36Z" fill="${shirt[0]}"/><path d="M-21-36Q-23-82 0-88Q4-60 2-36Z" fill="${shirt[1]}"/><path d="M-21-56H21" stroke="#3a1e14" stroke-width="5"/><rect x="-5" y="-60" width="10" height="8" rx="2" fill="#d9b45a"/>`;
+ if(ty=='shout')s+=`<path d="M14-70L38-${(96+Math.sin(f*14)*4).toFixed(1)}" stroke="${skin}" stroke-width="7" stroke-linecap="round"/><rect x="34" y="-142" width="7" height="56" rx="3" fill="#6b4a32" transform="rotate(8 38 -100)"/><g transform="translate(40 -144) scale(1 ${fl.toFixed(2)})"><circle r="34" fill="url(#hkt)"/><path d="M-9 4Q-11-14 0-28Q5-14 11-16Q11 0 7 4Z" fill="#ff6a1f"/><path d="M-5 4Q-5-8 1-15Q5-5 5 4Z" fill="#ffd36b"/></g>
+<path d="M-14-68L-40-60" stroke="${skin}" stroke-width="7" stroke-linecap="round"/><path d="M-44-132V-8" stroke="#8a6a4a" stroke-width="5"/><path d="M-57-150V-130H-31V-150M-44-152V-130" stroke="#c9c9d9" stroke-width="4" fill="none" stroke-linecap="round"/>`;
+ else if(ty=='turnip'){const hx=14+wk*4,hy=-70,ex=wind?24:36,ey=wind?-70-wk*96:-90;s+=`<path d="M${hx}${hy}L${ex.toFixed(1)} ${ey.toFixed(1)}" stroke="${skin}" stroke-width="7" stroke-linecap="round"/><g transform="translate(${ex.toFixed(1)} ${(ey-8).toFixed(1)})">${hkTurnipSVG(wind?13:9)}</g><path d="M-14-68L-30-46" stroke="${skin}" stroke-width="7" stroke-linecap="round"/>`}
+ else s+=`<path d="M14-70L30-48" stroke="${skin}" stroke-width="7" stroke-linecap="round"/>`;
+ // head
+ s+=`<circle cy="-106" r="20" fill="${skin}"/><path d="M-20-100a20 20 0 0 0 40 0" fill="#d9a888" opacity=".5"/>`;
+ if(h.stage>=1){const wg=Math.sin(f*9)*6;s+=[-1,1].map(k=>`<g transform="rotate(${(k*(48+wg*k)).toFixed(1)} ${k*12} -120)"><path d="M${k*12}-118Q${k*12-11}-142 ${k*12}-162Q${k*12+11}-142 ${k*12}-118Z" fill="#8a7f78"/><path d="M${k*12}-124Q${k*12-5}-140 ${k*12}-152Q${k*12+5}-140 ${k*12}-124Z" fill="#c9a99a"/><path d="M${k*12-4}-156Q${k*12}-165 ${k*12+4}-156Z" fill="#3a3030"/></g>`).join('')}
+ if(ty=='turnip')s+=`<ellipse cy="-118" rx="34" ry="7" fill="#d9b45a"/><path d="M-18-118Q-16-138 0-138Q16-138 18-118Z" fill="#e8c878"/><path d="M-18-121H18" stroke="#9b4a3a" stroke-width="3"/>`;
+ else if(ty=='lid')s+=`<path d="M-21-112Q-20-132 0-132Q20-132 21-112Z" fill="#2e3c5a"/><path d="M0-112H28" stroke="#2e3c5a" stroke-width="6" stroke-linecap="round"/>`;
+ else s+=`<path d="M-22-114Q-20-136 0-136Q20-136 22-114Z" fill="#5a4a32"/><path d="M-27-114H27" stroke="#4a3a22" stroke-width="5" stroke-linecap="round"/>`;
+ const bw=an>=1?5:3;s+=`<path d="M-11-${an>=1?115:112}l8 ${an>=1?5:3}M11-${an>=1?115:112}l-8 ${an>=1?5:3}" stroke="#3a2a1a" stroke-width="${bw}" stroke-linecap="round"/><circle cx="-6" cy="-104" r="2.6" fill="#1a1222"/><circle cx="6" cy="-104" r="2.6" fill="#1a1222"/><ellipse cx="2" cy="-94" rx="7" ry="${(h.say?4+Math.abs(Math.sin(f*9))*3:2.5).toFixed(1)}" fill="#5a1a2a"/><circle cx="0" cy="-100" r="3" fill="#d9a07a"/><circle cx="-13" cy="-98" r="3.5" fill="#ff8a8a" opacity="${an>=1?.8:.45}"/><circle cx="13" cy="-98" r="3.5" fill="#ff8a8a" opacity="${an>=1?.8:.45}"/>`;
+ if(an>=2)for(let i=0;i<2;i++){const p=(f*1.3+i*.5)%1;s+=`<circle cx="${(i?16:-16)+Math.sin(f*3+i)*4}" cy="${(-130-p*40).toFixed(1)}" r="${(4+p*6).toFixed(1)}" fill="#fff" opacity="${(.5*(1-p)).toFixed(2)}"/>`}
+ if(ty=='lid'){const a=h.lidA,cx=-30+a*34,cy=-55-a*40,rx=10+a*34,ry=30+a*14;s+=`<g transform="translate(${cx.toFixed(1)} ${cy.toFixed(1)})"><ellipse rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" fill="#8f6440"/><ellipse rx="${(rx*.82).toFixed(1)}" ry="${(ry*.82).toFixed(1)}" fill="none" stroke="#3a3440" stroke-width="5"/>${a>.3?`<path d="M${(-rx*.6).toFixed(1)} -8H${(rx*.6).toFixed(1)}M${(-rx*.7).toFixed(1)} 10H${(rx*.7).toFixed(1)}" stroke="#6b4a2e" stroke-width="3"/><circle r="5" fill="#3a3440"/>`:''}</g>`}
+ if(wind)s+=`<g transform="translate(0 -${(190+Math.sin(f*20)*4).toFixed(1)}) scale(${h.dir} 1)"><circle r="16" fill="#ff5f5f"/><path d="M0-9V3" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cy="9" r="2.8" fill="#fff"/></g>`;
+ if(h.flash>0)s+=`<circle cy="-80" r="${(60+(1-h.flash)*40).toFixed(1)}" fill="#c6ff9a" opacity="${(h.flash*.6).toFixed(2)}"/>`;
+ return s+`</g></g>`}
+function hkBubble(h,ox){if(!h.say||h.state=='frog')return '';const q=hkP(h.x,0,h.z,ox),top=q.y-q.s*1.95*hkScale(h)-26,w=Math.max(60,h.say.length*5.2+20),x=Math.max(w+100,Math.min(700-w,q.x));
+ return `<g transform="translate(${x.toFixed(0)} ${Math.max(76,top).toFixed(0)})"><path d="M${-w}-28H${w}Q${w+12}-28 ${w+12}-16V6Q${w+12} 18 ${w} 18H14L0 34-10 18H${-w}Q${-w-12} 18 ${-w-12} 6V-16Q${-w-12}-28 ${-w}-28Z" fill="#f4ecff" stroke="#c8bad9" stroke-width="2"/><text y="0" text-anchor="middle" font-size="18" font-weight="800" fill="#2a1f3a">${h.say}</text></g>`}
+function startHeck(L){const d=heckDiff(),waves=L<3?3:L<6?4:5,wl=L<3?20:L<6?17:15;
+ G={id:'heck',L,d,f:0,phase:'night',time:0,waves,waveLen:wl,night:waves*wl,wave:-1,hk:[],queue:[],tn:[],lf:[],bolts:[],parts:[],ft:[],nid:0,
+  pouch:L<3?8:L<6?7:6,cap:10,streak:0,best:0,hits:0,misses:0,bonks:0,ducks:0,frogsN:0,cov:0,covGoal:0,covT:0,lastT:-1,splat:0,ban:null,zMin:4.9,zMax:Math.min(7.6+d*.25,9.5),
+  props:d>=2?[{x:-1.7,z:6.3},{x:1.4,z:7.7}].concat(d>=5?[{x:.3,z:5.5}]:[]):[],away:!heckHere(),saidTurnip:0};tools(0,0);
+ board.innerHTML=`<div class="hkw">${hkScene()}</div>`;hkBind();
+ if(G.away){const m=Math.max(1,Math.ceil((S.heck.t-Date.now())/60000)),fr=S.frogs||0,r=RNG(fr+3);
+  for(let i=0;i<Math.min(fr,8);i++)G.lf.push({x:(i%2?1:-1)*(1.6+r()*1.3),z:5+r()*4,y:0,hT:0,ht:1+r()*2,dx:0,dz:0});
+  G.phase='away';info(`All quiet out there. The hecklers will be back in about ${m} minute${m>1?'s':''}.${fr?` Frogs hopping about the lane: <b>${fr}</b>`:''}`);
+ }else info(hkTouch()?'Tap to throw a hex, and aim where they\'re going. Swipe left or right to duck behind the wall when a turnip flies.':'Click to throw a hex, and aim where they\'re going. Press the left or right arrow, or drag sideways, to duck behind the wall when a turnip flies.');
+ const me=G;let last=performance.now();
  const step=now=>{if(G!==me||me.over)return;const dt=Math.min(.05,(now-last)/1000);last=now;me.f+=dt;heckTick(dt);requestAnimationFrame(step)};requestAnimationFrame(step)}
-function heckInfo(){info(`Tap to throw a hex. Hexes take a moment to fly, so aim where he's going. <b>${3-G.shots} hex${3-G.shots==1?'':'es'} left</b>`)}
-function heckJuke(kind){const d=G.d;if(kind=='rev'||kind=='any'&&Math.random()<.5){G.dir*=-1;G.burst=.5}else if(kind=='depth'||kind=='any'){G.vz=(G.z>.5?-1:1)*(.5+Math.random()*.4)*(1+d*.06);G.zT=.45}
- if(kind=='duck'){G.duck=.7}}
-function heckTick(dt){const d=G.d,base=Math.min(120+d*20,340),spd=base*(G.scared>0?1.5:1)*(G.burst>0?1.6:1);G.scared=Math.max(0,(G.scared||0)-dt);G.burst=Math.max(0,(G.burst||0)-dt);G.duck=Math.max(0,G.duck-dt);
- G.react=G.react.filter(r=>{r.t-=dt;if(r.t<=0){heckJuke(r.k);return false}return true});
- if(G.state=='run'){const s=hkS(G.z);G.x+=G.dir*spd*s*dt;
-  if(G.zT>0){G.zT-=dt;G.z+=G.vz*dt}else{G.z+=Math.sin(G.f*(.7+d*.05))*dt*(.08+d*.02)}G.z=Math.max(.05,Math.min(.95,G.z));
-  if(G.x>745&&G.dir>0||G.x<55&&G.dir<0&&G.f>1.5)G.dir*=-1;
-  G.jukeT-=dt;if(G.jukeT<=0&&d>=1){G.jukeT=Math.max(.6,2.6-d*.22)*(.6+Math.random()*.8);if(Math.random()<Math.min(.25+d*.08,.85))heckJuke(d>=3&&Math.random()<.35?'depth':'rev')}
-  G.pauseT-=dt;if(G.pauseT<=0&&G.x>110&&G.x<690){G.state='stand';G.standT=Math.max(.35,1.4-d*.12);G.say=HECKLINES[Math.random()*HECKLINES.length|0];if(d>=2&&Math.random()<.4)G.fake=1}}
- else if(G.state=='stand'){G.standT-=dt;if(G.standT<=0){G.state='run';G.pauseT=Math.max(1,3-d*.15)+Math.random()*2;if(G.fake||Math.random()<.5)G.dir*=-1;if(G.fake){G.burst=.7;G.fake=0}G.say=''}}
- else if(G.state=='flee'){G.x+=G.dir*480*dt;G.z=Math.max(.05,G.z-dt*.3);if(G.x<-160||G.x>960){G.over=1;heckScared();return}}
- else if(G.state=='frog'){G.frogT+=dt;const k=G.frogT;G.x+=G.dir*170*hkS(G.z)*dt;if(k>2){G.over=1;heckFrog();return}}
- const items=G.bales.map(b=>({z:b.z,h:baleSVG(b)}));
- items.push({z:G.z+.001,h:G.state=='frog'?frogSVG(G.x,hkY(G.z)-Math.abs(Math.sin(G.frogT*5))*46*hkS(G.z),hkS(G.z)*1.3):manSVG(G.f)});items.sort((a,b)=>a.z-b.z);
- $('#hkworld').innerHTML=items.map(x=>x.h).join('')+bubbleSVG();heckBolts(dt)}
-function heckBolts(dt){const fx=$('#hkfx');if(!fx)return;let h='';
- G.bolts=G.bolts.filter(b=>{b.t+=dt/b.dur;if(b.t>=1){heckLand(b);return false}const e=b.t,x=589+(b.x-589)*e,y=368+(b.y-368)*e-Math.sin(e*Math.PI)*70;if(Math.random()<.9)G.parts.push({x,y,vx:(Math.random()-.5)*40,vy:(Math.random()-.5)*40,l:.5,c:Math.random()<.5?'#ff9be0':'#ffe9fb',r:3});
-  h+=`<circle cx="${b.x}" cy="${b.y}" r="${(16-e*8).toFixed(1)}" fill="none" stroke="#ff9be0" stroke-width="2" stroke-dasharray="4 4" opacity=".7"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="22" fill="url(#glow)"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="7" fill="#ffd6f0"/>`;return true});
- G.parts=G.parts.filter(p=>{p.l-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=(p.g||0)*dt;if(p.l<=0)return false;h+=`<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${(p.r*Math.min(1,p.l*2)).toFixed(1)}" fill="${p.c}" opacity="${Math.min(1,p.l*2).toFixed(2)}"/>`;return true});
- fx.innerHTML=h}
-function burstP(x,y,cols,n,sp=160,r=5){for(let i=0;i<n;i++){const a=Math.random()*6.28,v=sp*(.3+Math.random()*.7);G.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,g:120,l:.6+Math.random()*.5,c:cols[i%cols.length],r:r*(.5+Math.random())})}}
-function heckShoot(e){if(G.away||G.over||G.state=='frog'||G.state=='flee'||G.shots>=3)return;const svg=$('#hk'),pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());
- if(p.y>440||p.x<70||p.x>730)return;G.shots++;sfx(520,.3,'triangle',.06,2.2);const dist=Math.hypot(p.x-589,p.y-368);G.bolts.push({x:p.x,y:p.y,t:0,dur:.38+dist/1500+Math.min(G.d*.012,.12)});heckInfo();
- const d=G.d;if(G.state!='flee'&&Math.random()<Math.min(.1+d*.08,.65)){const kinds=['rev','depth','duck'],k=d<2?'rev':kinds[Math.random()*(d>=4?3:2)|0];G.react.push({t:Math.max(.12,.32-d*.02)+Math.random()*.1,k})}}
-function heckLand(b){if(G.state=='frog'||G.state=='flee'){burstP(b.x,b.y,['#ff9be0','#ffd6f0'],8,100,3);return}const s=hkS(G.z),gy=hkY(G.z),top=gy-(G.duck>0?100:152)*s,hw=(24+6)*s+4,cover=G.bales.some(bl=>bl.z>G.z&&Math.abs(bl.x-G.x)<58*hkS(bl.z)&&b.y>hkY(bl.z)-62*hkS(bl.z)&&Math.abs(b.x-bl.x)<54*hkS(bl.z)),
-  hit=!cover&&G.state!='flee'&&G.state!='frog'&&Math.abs(b.x-G.x)<hw&&b.y>top&&b.y<gy+6;
- if(hit){SFX.find();burstP(b.x,b.y,['#aef05a','#3ef2d0','#fff59a','#9d7bff'],34,220,6);G.state='frog';G.frogT=0;G.say='';{const sv=board.querySelector('.heck');if(sv){sv.classList.remove('jolt');void sv.getBoundingClientRect();sv.classList.add('jolt')}}G.dir=G.x<400?-1:1;return}
- burstP(b.x,b.y,['#ff9be0','#ffd6f0','#b58cff'],14,120,4);SFX.bad();G.misses++;G.scared=1.2;G.say=['Eek!','Missed me!','Ha! Too slow!'][G.misses-1]||'Eek!';if(G.state=='stand')G.state='run';G.pauseT=1.2;
- if(G.shots>=3&&G.bolts.every(x=>x===b||x.t>=1)){G.state='flee';G.say="I'll be back!";G.dir=G.x<400?-1:1}}
-function heckFrog(){S.heck={t:Date.now()+15*60000};S.frogs=(S.frogs||0)+1;S.heckScares=0;win(4-G.shots)}
-function heckScared(){S.heck={t:Date.now()+3*60000};S.heckScares=Math.min((S.heckScares||0)+1,6);S.stones+=2;save();SFX.tap();
- modal(`<h3>Scared off</h3><p>He ran off yelling, and he'll be back in a few minutes, a little quicker on his feet. Hit him next time and he'll be a frog for a good while.</p><p><b style="color:var(--gold)">+2 moonstones</b> for the peace and quiet</p><div class="row"><button class="btn" id="mhub">Back to the hut</button></div>`)}
+function hkBind(){const sv=$('#hk');if(!sv)return;let st=null;
+ sv.addEventListener('pointerdown',e=>{if(!G||G.id!='heck')return;st={x:e.clientX,y:e.clientY,t:performance.now(),id:e.pointerId,done:0};try{sv.setPointerCapture(e.pointerId)}catch(_){}if(e.pointerType!='mouse')e.preventDefault()});
+ sv.addEventListener('pointermove',e=>{if(!st||st.done||e.pointerId!==st.id)return;const dx=e.clientX-st.x,dy=e.clientY-st.y;if(Math.abs(dx)>=30&&Math.abs(dx)>Math.abs(dy)*1.3){st.done=1;heckCover(dx<0?-1:1)}});
+ sv.addEventListener('pointerup',e=>{if(!st||e.pointerId!==st.id)return;const s=st;st=null;if(s.done||!G||G.id!='heck')return;const dx=e.clientX-s.x,dy=e.clientY-s.y,ad=Math.abs(dx);
+  if(ad>=30&&ad>Math.abs(dy)*1.3)return heckCover(dx<0?-1:1);
+  if(Math.hypot(dx,dy)<24&&performance.now()-s.t<800)heckTap(s.x,s.y)});
+ sv.addEventListener('pointercancel',()=>{st=null});sv.addEventListener('contextmenu',e=>e.preventDefault())}
+document.addEventListener('keydown',e=>{if(!G||G.id!='heck'||!document.body.classList.contains('playing')||$('#modal').classList.contains('on'))return;const k=e.key;
+ if(k=='ArrowLeft'||k=='a'||k=='A'){e.preventDefault();heckCover(-1)}else if(k=='ArrowRight'||k=='d'||k=='D'){e.preventDefault();heckCover(1)}else if(k=='ArrowUp'||k=='w'||k=='W'){e.preventDefault();hkLean()}});
+function hkLean(){if(G.covGoal){G.covGoal=0;G.covT=0}}
+function heckCover(dir){if(!G||G.over||G.phase=='away')return;if(G.covGoal&&dir==-G.covGoal)return hkLean();if(!G.covGoal)sfx(300,.12,'sine',.04,.6);G.covGoal=dir;G.covT=1.05}
+function heckTap(cx,cy){if(!G||G.over||G.phase!='night')return;if(G.covGoal||Math.abs(G.cov)>.25)return hkLean();
+ const svg=$('#hk'),pt=svg.createSVGPoint();pt.x=cx;pt.y=cy;const p=pt.matrixTransform(svg.getScreenCTM().inverse());heckShoot(p.x,p.y)}
+function heckShoot(x,y){if(!G||G.phase!='night'||G.pouch<=0||G.f-G.lastT<.16)return;if(y>440||x<74||x>726||y<40)return;
+ G.lastT=G.f;G.pouch--;sfx(520,.3,'triangle',.06,2.2);const dist=Math.hypot(x-589,y-368);G.bolts.push({x,y,t:0,dur:.34+dist/1600});
+ const d=G.d;G.hk.forEach(h=>{if(h.state!='walk'&&h.state!='stand')return;if(h.type=='lid'&&!h.lidUp&&Math.random()<.75){h.lidReact=Math.max(.16,.3-d*.02)}
+  else if(Math.random()<Math.min(.1+d*.05+h.anger*.05,.5)){const k=d<2?'rev':hkPick(d>=4?['rev','depth','duck']:['rev','depth']);h.react.push({t:Math.max(.12,.32-d*.02)+Math.random()*.1,k})}})}
+function hkWavePool(w){const d=G.d,p=['shout'];if(w>=1||d>=2)p.push('turnip');if(w>=2||d>=3)p.push('lid');return p}
+function hkWaveMax(w){return Math.min(3,1+Math.floor((w+Math.min(G.d,3))/2))}
+function hkCount(){return G.hk.filter(h=>h.state!='frog'&&h.state!='leave').length+G.queue.length}
+function hkWave(w){G.wave=w;const last=w==G.waves-1,feat=w==0?'shout':w==1?'turnip':w==2?'lid':hkPick(['shout','turnip','lid']);
+ G.ban={t:2.6,a:last?'Last wave':`Wave ${w+1} of ${G.waves}`,b:w==1&&!G.saidTurnip?(hkTouch()?'Turnip throwers! Swipe to duck behind the wall':'Turnip throwers! Arrow keys duck behind the wall'):w==2?'A barrel lid! Hex him while it\'s down':last?'They\'re cross now. Keep that streak going':w==0?'Hex them three times to make a frog':'More of them, and quicker'};
+ if(w==1)G.saidTurnip=1;const ang=(last&&w>=2?1:0)+Math.floor(G.d/3),pool=hkWavePool(w);let need=hkWaveMax(w)-hkCount(),k=0;
+ if(hkCount()<4&&!G.hk.some(h=>h.type==feat&&h.state!='frog'&&h.state!='leave')){G.queue.push({t:.6,type:feat,anger:ang});need--;k++}
+ while(need-->0){G.queue.push({t:.6+k*1.4,type:hkPick(pool),anger:ang});k++}}
+function hkSpawn(type,anger,friend){const h={id:++G.nid,type,anger:Math.min(anger||0,4),x:(Math.random()-.5)*.8,z:13,pz:G.zMin+Math.random()*(G.zMax-G.zMin),tx:(Math.random()-.5)*4,dir:Math.random()<.5?-1:1,state:'enter',stage:0,f:Math.random()*9,a:0,
+  jukeT:1+Math.random(),pauseT:2+Math.random()*2,throwT:1.8+Math.random()*1.4,lidA:0,lidUp:0,lidT:1.2+Math.random(),lidReact:0,react:[],say:friend?hkPick(HKL.friend):'',sayT:friend?1.8:0,duck:0,burst:0,flash:0,zT:0,vz:0};
+ G.hk.push(h);sfx(friend?240:330,.15,'square',.02,1.3)}
+function hkSpeed(h){const d=G.d;return Math.min(.8+d*.07,1.6)*(h.stage==1?.6:h.stage>=2?1.3:1)*(1+.12*h.anger)*(h.burst>0?1.6:1)}
+function hkSay(h,t,dur=1.4){h.say=t;h.sayT=dur}
+function hkJuke(h,kind){const d=G.d;if(kind=='rev'){h.dir*=-1;h.burst=.5}else if(kind=='depth'){h.vz=(h.z>(G.zMin+G.zMax)/2?-1:1)*(.9+Math.random()*.7)*(1+d*.06);h.zT=.45}else if(kind=='duck')h.duck=.7}
+function hkCanWind(){const n=G.tn.length+G.hk.filter(h=>h.state=='wind').length;return n<(G.d>=4?2:1)}
+function hkMove(h,dt){const d=G.d;h.f+=dt;h.flash=Math.max(0,h.flash-dt*2);h.burst=Math.max(0,h.burst-dt);h.duck=Math.max(0,h.duck-dt);if(h.sayT>0){h.sayT-=dt;if(h.sayT<=0)h.say=''}
+ h.react=h.react.filter(r=>{r.t-=dt;if(r.t<=0){if(h.state=='walk')hkJuke(h,r.k);return false}return true});
+ if(h.type=='lid'){if(h.lidReact>0){h.lidReact-=dt;if(h.lidReact<=0&&h.state!='stand'){h.lidUp=1;h.lidT=Math.max(.8,1.4-d*.05);hkSay(h,hkPick(HKL.lid),1)}}
+  h.lidT-=dt;if(h.lidT<=0){h.lidUp=h.lidUp?0:1;h.lidT=h.lidUp?Math.min(1.1+d*.08,1.8):Math.max(1.1,2-d*.1)}if(h.state=='stand'||h.state=='frog'||h.state=='leave')h.lidUp=0;
+  h.lidA+=((h.lidUp?1:0)-h.lidA)*Math.min(1,dt*12)}
+ if(h.state=='enter'){h.a+=dt*1.8;h.z-=dt*2.3*(1+h.anger*.1);h.x+=(h.tx-h.x)*Math.min(1,dt*.9);if(h.z<=h.pz){h.z=h.pz;h.state='walk'}return}
+ if(h.state=='leave'){h.a-=dt*.8;h.z+=dt*1.6;h.x+=(h.x<0?-1:1)*dt*.4;if(h.a<=0)h.gone=1;return}
+ if(h.state=='frog'){h.frogT+=dt;h.x+=h.dir*.9*dt;h.x=Math.max(-2.8,Math.min(2.8,h.x));if(h.frogT>1.6)hkFrogDone(h);return}
+ if(h.state=='walk'){const s=hkSpeed(h);h.x+=h.dir*s*dt;if(h.x>2.5&&h.dir>0||h.x<-2.5&&h.dir<0)h.dir*=-1;
+  const pz=h.stage>=2?Math.min(h.pz,G.zMin+.9):h.pz;if(h.zT>0){h.zT-=dt;h.z+=h.vz*dt}else h.z+=(pz-h.z)*dt*.7+Math.sin(h.f*(.7+d*.05))*dt*(.15+d*.03);h.z=Math.max(G.zMin-.2,Math.min(G.zMax+.4,h.z));
+  const fr=h.stage>=2?.5:1,jk=d>=1||h.anger||h.stage>=2;h.jukeT-=dt;if(h.jukeT<=0&&jk){h.jukeT=Math.max(.7,2.6-d*.15-h.anger*.18)*fr*(.6+Math.random()*.8);if(Math.random()<Math.min(.3+d*.06+h.anger*.05+(h.stage>=2?.2:0),.8))hkJuke(h,d>=3&&Math.random()<.35?'depth':'rev')}
+  if(h.type=='turnip'){h.throwT-=dt;if(h.throwT<=0&&Math.abs(h.x)<2.4){if(hkCanWind()&&G.phase=='night'){h.state='wind';h.windD=h.windT=Math.max(.7,1.2-d*.05-h.anger*.06);sfx(200,.25,'sine',.05,1.6)}else h.throwT=.8}}
+  else{h.pauseT-=dt;if(h.pauseT<=0&&Math.abs(h.x)<2.2){h.state='stand';h.standT=Math.max(.45,1.5-d*.12-h.anger*.1);hkSay(h,hkPick(HECKLINES),h.standT+.2);if(d>=2&&Math.random()<.4)h.fake=1}}}
+ else if(h.state=='stand'){h.standT-=dt;if(h.standT<=0){h.state='walk';h.pauseT=Math.max(1.2,3.2-d*.15)+Math.random()*2;if(h.fake||Math.random()<.5)h.dir*=-1;if(h.fake){h.burst=.7;h.fake=0}h.say=''}}
+ else if(h.state=='wind'){h.windT-=dt;if(h.windT<=0){hkThrow(h);h.state='walk';h.throwT=Math.max(2.2,4.6-d*.3-h.anger*.4)*(.8+Math.random()*.4)}}}
+function hkThrow(h){const sc=hkScale(h);G.tn.push({x0:h.x+h.dir*.3*sc,y0:1.9*sc,z0:h.z,x1:(Math.random()-.5)*.5,t:0,dur:Math.max(.6,.95-G.d*.03-h.anger*.04),spin:Math.random()*6});hkSay(h,hkPick(HKL.turnip),1.1);sfx(260,.5,'sine',.05,2.6)}
+function hkTurnipPos(t){const e=t.t,z=t.z0+(1-t.z0)*e,x=t.x0+(t.x1-t.x0)*e,y=t.y0+(1.8-t.y0)*e+Math.sin(e*Math.PI)*.3;return{x,y,z}}
+function hkTurnipLand(t){if(G.phase!='night')return;if(Math.abs(G.cov)<.45){G.pouch=Math.max(0,G.pouch-1);G.streak=0;G.bonks++;G.splat=2.2;hkFloat('Bonk! -1 hex',400,250,'#ffb0b0',1.4);SFX.bad();sfx(110,.3,'sawtooth',.05,.5);hkJolt()}
+ else{G.ducks++;sfx(140,.12,'square',.04,.7);hkFloat('Ducked!',G.cov<0?640:160,200,'#c6ff9a')}}
+function hkFloat(s,x,y,c='#fff5d6',dur=1){G.ft.push({s,x,y,c,t:dur,d:dur})}
+function hkJolt(){if(Q.calm)return;const sv=board.querySelector('.heck');if(sv){sv.classList.remove('jolt');void sv.getBoundingClientRect();sv.classList.add('jolt')}}
+function hkTarget(bx,by){const ox=-G.cov*110;let best=null;
+ for(const p of G.props){const q=hkP(p.x,0,p.z,ox),w=.42*q.s,hh=.95*q.s;if(Math.abs(bx-q.x)<w&&by>q.y-hh&&by<q.y+4&&(!best||p.z<best.z))best={z:p.z,prop:p}}
+ for(const h of G.hk){if(h.state=='frog'||h.state=='leave'||h.state=='enter'&&h.a<.6)continue;const q=hkP(h.x,0,h.z,ox),sc=hkScale(h),H=1.62*sc*q.s*(h.duck>0?.65:1),W=.34*sc*q.s+7;if(Math.abs(bx-q.x)<W&&by>q.y-H-6&&by<q.y+8&&(!best||h.z<best.z))best={z:h.z,h}}
+ return best}
+function heckLand(b){const tg=G.phase=='night'?hkTarget(b.x,b.y):null,h=tg&&tg.h;
+ if(h&&!(h.type=='lid'&&h.lidA>.55)){h.stage++;h.flash=1;G.hits++;G.streak++;G.best=Math.max(G.best,G.streak);G.pouch=Math.min(G.cap,G.pouch+1);
+  if(G.streak%3==0&&G.pouch<G.cap){G.pouch++;hkFloat(`Streak of ${G.streak}! +1 hex`,b.x,b.y-60,'#ffd36b',1.3);SFX.buy()}
+  if(h.state=='wind'){h.state='walk';h.throwT=2+Math.random();hkSay(h,hkPick(HKL.drop),1)}
+  if(h.stage>=3){SFX.find();burstP(b.x,b.y,['#aef05a','#3ef2d0','#fff59a','#9d7bff'],34,220,6);h.state='frog';h.frogT=0;h.say='';h.dir=h.x<0?-1:1;G.frogsN++;G.pouch=Math.min(G.cap,G.pouch+1);hkFloat(`Ribbit! Frog ${G.frogsN}, +1 hex`,b.x,b.y-40,'#aef05a',1.3);hkJolt()}
+  else{sfx(h.stage==1?380:900,.2,'triangle',.06,h.stage==1?.6:1.6);burstP(b.x,b.y,h.stage==1?['#c9c9d9','#f2a6c0','#fff']:['#9d7bff','#3ef2d0','#fff'],20,170,5);hkSay(h,hkPick(h.stage==1?HKL.ears:HKL.tiny),1.3);h.burst=.4;h.duck=0}
+  return}
+ G.streak=0;G.misses++;
+ if(h){sfx(1200,.12,'square',.04,.5);burstP(b.x,b.y,['#ffd36b','#fff','#c9c9d9'],16,160,3);hkFloat('Clang!',b.x,b.y-30,'#ffd36b');hkSay(h,hkPick(HKL.lid),1);return}
+ if(tg&&tg.prop){sfx(160,.15,'square',.04,.7);burstP(b.x,b.y,['#ff9be0','#b58cff'],12,110,4);hkFloat('Thunk',b.x,b.y-30);return}
+ burstP(b.x,b.y,['#ff9be0','#ffd6f0','#b58cff'],14,120,4);if(G.phase=='night')SFX.bad();
+ let n=null,nd=1e9;const ox=-G.cov*110;G.hk.forEach(x=>{if(x.state!='walk'&&x.state!='stand')return;const q=hkP(x.x,0,x.z,ox),dd=Math.abs(q.x-b.x);if(dd<nd){nd=dd;n=x}});if(n&&nd<160){hkSay(n,hkPick(HKL.miss),1);if(n.state=='stand'){n.state='walk';n.pauseT=1.2}n.burst=Math.max(n.burst,.4)}}
+function hkFrogDone(h){h.gone=1;G.lf.push({x:h.x,z:h.z,y:0,hT:0,ht:.5+Math.random(),dx:0,dz:0});if(G.lf.length>8)G.lf.shift();
+ if(G.phase=='night'){const pool=hkWavePool(G.wave);G.queue.push({t:1.1,type:Math.random()<.4?h.type:hkPick(pool),anger:h.anger+1,friend:1})}}
+function hkEndNight(kind){if(G.phase!='night')return;G.phase=kind;G.endT=2.6;G.tn=[];G.queue=[];G.covGoal=0;G.covT=0;
+ G.ban=kind=='dawn'?{t:2.6,a:'Dawn!',b:'The rooster crows and the lane goes home'}:{t:2.6,a:'Out of hexes',b:'Your pouch is empty for tonight'};
+ G.hk.forEach(h=>{if(h.state!='frog'){h.state='leave';h.lidUp=0;hkSay(h,kind=='dawn'?hkPick(HKL.home):'Ha! Out of sparkles!',2)}});if(kind=='dawn')[392,494,588].forEach((q,i)=>setTimeout(()=>sfx(q,.3,'triangle',.05),i*160))}
+function heckTick(dt){const d=G.d;
+ if(G.covT>0){G.covT-=dt;if(G.covT<=0)G.covGoal=0}G.cov+=(G.covGoal-G.cov)*Math.min(1,dt*18);
+ if(G.phase=='night'){G.time+=dt;const w=Math.min(G.waves-1,Math.floor(G.time/G.waveLen));if(w!=G.wave)hkWave(w);
+  G.queue=G.queue.filter(q=>{q.t-=dt;if(q.t<=0){hkSpawn(q.type,q.anger,q.friend);return false}return true});if(G.time>=G.night)hkEndNight('dawn')}
+ G.hk.forEach(h=>hkMove(h,dt));G.hk=G.hk.filter(h=>!h.gone);
+ G.tn=G.tn.filter(t=>{t.t+=dt/t.dur;t.spin+=dt*9;if(t.t>=1){hkTurnipLand(t);return false}return true});
+ G.lf.forEach(fr=>{fr.hT-=dt;if(fr.hT>0){const k=1-fr.hT/.45;fr.x+=fr.dx*dt;fr.z+=fr.dz*dt;fr.y=Math.sin(k*Math.PI)*.35}else{fr.y=0;fr.ht-=dt;if(fr.ht<=0){fr.ht=1.2+Math.random()*2;fr.hT=.45;fr.dx=(Math.abs(fr.x)<2.7?(fr.x<0?-1:1)*(.6+Math.random()*.8):(Math.random()-.5)*1.2);fr.dz=(Math.random()-.5)*1.2;if(Math.abs(fr.x)>3)fr.dx=-Math.sign(fr.x)*.6;if(fr.z<4.9)fr.dz=.6;if(fr.z>10)fr.dz=-.6}}});
+ G.bolts=G.bolts.filter(b=>{b.t+=dt/b.dur;if(b.t>=1){heckLand(b);return false}return true});
+ G.splat=Math.max(0,G.splat-dt);if(G.ban){G.ban.t-=dt;if(G.ban.t<=0)G.ban=null}G.ft=G.ft.filter(x=>(x.t-=dt)>0);
+ if(G.phase=='night'&&G.pouch<=0&&!G.bolts.length)hkEndNight('out');
+ if(G.phase=='dawn'||G.phase=='out'){G.endT-=dt;if(G.endT<=0&&!G.over){G.over=1;heckEnd();return}}
+ hkDraw(dt)}
+function hkDraw(dt){const ox=-G.cov*110,fx=-G.cov*540,par=$('#hkpar');if(!par)return;par.setAttribute('transform',`translate(${ox.toFixed(1)} 0)`);$('#hkfr').setAttribute('transform',`translate(${fx.toFixed(1)} 0)`);
+ const p=G.phase=='away'?.5:Math.min(1,G.time/G.night),mx=120+560*p,my=118-Math.sin(p*Math.PI)*66;
+ $('#hkmoon').innerHTML=`<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="100" fill="url(#glow)" opacity=".26"/><circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="30" fill="url(#hkm)"/><circle cx="${(mx-10).toFixed(1)}" cy="${(my-8).toFixed(1)}" r="6" fill="#e6cf8a" opacity=".6"/><circle cx="${(mx+10).toFixed(1)}" cy="${(my+9).toFixed(1)}" r="4.5" fill="#e6cf8a" opacity=".6"/>`;
+ $('#hkdawn').setAttribute('opacity',(G.phase=='dawn'?1:Math.max(0,(p-.8)/.2)*.7).toFixed(2));
+ const items=G.props.map(b=>({z:b.z,h:hkBarrel(b,ox)}));
+ G.lf.forEach(fr=>{const q=hkP(fr.x,fr.y,fr.z,ox);items.push({z:fr.z,h:frogSVG(q.x,q.y,q.s*.5/52)})});
+ G.hk.forEach(h=>{if(h.state=='frog'){const q=hkP(h.x,Math.abs(Math.sin(h.frogT*5))*.5,h.z,ox);items.push({z:h.z,h:frogSVG(q.x,q.y,q.s*.8/52)})}else items.push({z:h.z,h:hkManSVG(h,ox)})});
+ items.sort((a,b)=>b.z-a.z);$('#hkworld').innerHTML=items.map(x=>x.h).join('')+G.hk.filter(h=>h.say&&h.state!='frog').sort((a,b)=>b.sayT-a.sayT).slice(0,1).map(h=>hkBubble(h,ox)).join('');
+ // bolts and sparkles
+ let fxh='';G.bolts.forEach(b=>{const e=b.t,x=589+(b.x-589)*e,y=368+(b.y-368)*e-Math.sin(e*Math.PI)*70,r=9-e*5;if(!Q.low||Math.random()<.5)G.parts.push({x,y,vx:(Math.random()-.5)*40,vy:(Math.random()-.5)*40,l:.5,c:Math.random()<.5?'#ff9be0':'#ffe9fb',r:3});
+  fxh+=`<circle cx="${b.x.toFixed(1)}" cy="${b.y.toFixed(1)}" r="${(14-e*8).toFixed(1)}" fill="none" stroke="#ff9be0" stroke-width="2" stroke-dasharray="4 4" opacity=".7"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(r*2.6).toFixed(1)}" fill="url(#glow)"/><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" fill="#ffd6f0"/>`});
+ G.parts=G.parts.filter(q=>{q.l-=dt;q.x+=q.vx*dt;q.y+=q.vy*dt;q.vy+=(q.g||0)*dt;if(q.l<=0)return false;fxh+=`<circle cx="${q.x.toFixed(1)}" cy="${q.y.toFixed(1)}" r="${(q.r*Math.min(1,q.l*2)).toFixed(1)}" fill="${q.c}" opacity="${Math.min(1,q.l*2).toFixed(2)}"/>`;return true});
+ $('#hkfx').innerHTML=fxh;
+ // turnips and splat, above the window frame
+ let top='';G.tn.forEach(t=>{const w=hkTurnipPos(t),q=hkP(w.x,w.y,w.z,-G.cov*540/w.z),r=Math.min(260,.16*q.s);top+=`<g transform="translate(${q.x.toFixed(1)} ${q.y.toFixed(1)}) rotate(${(t.spin*57).toFixed(0)})">${hkTurnipSVG(r)}</g>`});
+ if(G.splat>0){const o=Math.min(1,G.splat/.9);top+=`<g opacity="${(o*.92).toFixed(2)}"><circle cx="400" cy="250" r="120" fill="url(#hkspl)"/><circle cx="300" cy="200" r="50" fill="url(#hkspl)"/><circle cx="510" cy="300" r="62" fill="url(#hkspl)"/><circle cx="470" cy="160" r="34" fill="url(#hkspl)"/><circle cx="320" cy="330" r="40" fill="url(#hkspl)"/><path d="M380 360q6 40 2 70M440 350q4 30 0 52M330 260q-8 30-4 60" stroke="#e9c6e4" stroke-width="12" stroke-linecap="round" fill="none"/><path d="M360 150l-20-30M420 140l6-28M380 145l-4-24" stroke="#4f9a3a" stroke-width="9" stroke-linecap="round"/></g>`}
+ $('#hktop').innerHTML=top;
+ // hud
+ const T=(s,x,y,sz=18,a='start',c='#fff5d6')=>`<text x="${x}" y="${y}" font-size="${sz}" text-anchor="${a}" fill="${c}" stroke="#1a1222" stroke-width="5" paint-order="stroke" stroke-linejoin="round">${s}</text>`;
+ let hud='';if(G.phase!='away'){
+  hud+=frogSVG(30,44,.55)+T(`× ${G.frogsN}`,52,40,22)+T(G.phase=='night'?`Wave ${G.wave+1} of ${G.waves}`:'',14,66,14);
+  const left=Math.max(0,Math.ceil(G.night-G.time));hud+=T(G.phase=='night'?`Dawn in ${left/60|0}:${String(left%60).padStart(2,'0')}`:'',786,38,18,'end');
+  for(let i=0;i<G.cap;i++){const on=i<G.pouch,x=58+i*28;hud+=`<circle cx="${x}" cy="466" r="${on?10:7}" fill="${on?'#ff9be0':'#2a1f3a'}" stroke="${on?'#ffe9fb':'#5a4a72'}" stroke-width="2"/>${on?`<circle cx="${x}" cy="466" r="20" fill="url(#glow)" opacity=".35"/>`:''}`}
+  hud+=T('Hexes',58+G.cap*28-6,472,14);if(G.streak>=2)hud+=T(`Streak ${G.streak}`,58,438,15,'start','#ffd36b');
+  if(G.phase=='night'&&G.tn.length&&Math.abs(G.cov)<.45&&!G.covGoal)hud+=`<g opacity="${(.6+Math.sin(G.f*18)*.4).toFixed(2)}">${T(hkTouch()?'Swipe to duck!':'Duck! ← or →',400,425,24,'middle','#ffb0b0')}</g>`;
+  if(G.ban){const o=Math.min(1,G.ban.t/.5,(2.6-G.ban.t)/.3+.1);hud+=`<g opacity="${Math.max(0,o).toFixed(2)}">${T(G.ban.a,400,150,40,'middle','#ffd36b').replace('font-size','font-family="Fondamento,Georgia,serif" font-weight="400" font-size')}${T(G.ban.b,400,184,18,'middle')}</g>`}
+  G.ft.forEach(x=>{const k=1-x.t/x.d;hud+=`<g opacity="${Math.min(1,x.t*2.5).toFixed(2)}">${T(x.s,Math.max(90,Math.min(710,x.x)),(x.y-k*36).toFixed(0),20,'middle',x.c)}</g>`})}
+ $('#hkhud').innerHTML=hud}
+function burstP(x,y,cols,n,sp=160,r=5){if(Q.low)n=n*.6|0;for(let i=0;i<n;i++){const a=Math.random()*6.28,v=sp*(.3+Math.random()*.7);G.parts.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-40,g:120,l:.6+Math.random()*.5,c:cols[i%cols.length],r:r*(.5+Math.random())})}}
+function heckEnd(){const n=G.frogsN,L=G.L,T=Math.min(2+Math.ceil(L/2),8);
+ if(n>0){S.frogs=(S.frogs||0)+n;S.heck={t:Date.now()+12*60000};S.heckScares=0;const st=n>=T?3:n>=Math.max(2,Math.ceil(T*.6))?2:1;G.bonus=Math.min(n,10);
+  G.note=`${n} heckler${n>1?'s':''} turned into frog${n>1?'s':''} tonight${G.best>=3?`, with a best streak of ${G.best}`:''}. ${G.phase=='dawn'?'You lasted till dawn.':'Your pouch ran dry before dawn.'} The lane will stay quiet for a while. Frogs in the lane: ${S.frogs}`;win(st)}
+ else{S.heck={t:Date.now()+2*60000};S.stones+=1;save();SFX.tap();
+  modal(`<h3>The lane won tonight</h3><p>No frogs this time. ${G.phase=='out'?'Your pouch ran dry, so':'Dawn came, and'} the hecklers wandered home. Lead your aim a little, and wait for them to stop and shout. Hits give the hex back.</p><p><b style="color:var(--gold)">+1 moonstone</b> for standing your ground. They'll be back in a couple of minutes.</p><div class="row"><button class="btn" id="mhub">Back to the hut</button></div>`)}}
 
 // ---------- crystal gaze: tune the rings, then trace the constellation
 function gazeSpec(L){return{R:L<3?2:L<7?3:4,m:L<4?6:8,link:L>=4,N:Math.min(5+(L>>1),10),E:Math.min(5+L,16)}}
@@ -1108,7 +1254,7 @@ const GAMES=[
  {id:'pics',short:'Painting',name:'Shattered portraits',sub:'A hex pulled the paintings apart. Swap the pieces back',icon:'ic-pics'},
  {id:'fae',short:'Fae',name:'Fae flight',sub:'Send each fae out the way it faces, but only if the path is clear',icon:'ic-fae'},
  {id:'seek',short:'Seek',name:'Seek and find',sub:'Hunt for witchy things hidden around the hut',icon:'ic-seek'},
- {id:'heck',short:'Heckler',name:'Hex a heckler',sub:'Lean out the window and hex the shouting villager',icon:'ic-heck'},
+ {id:'heck',short:'Heckler',name:'Hex a heckler',sub:'Hold the window through a night of hecklers, and duck the turnips',icon:'ic-heck'},
  {id:'gaze',short:'Crystal',name:'Crystal gaze',sub:'Tune the crystal rings, then trace the stars it shows',icon:'ic-gaze'}];
 const UPG=[['Rekindled cauldron','A bubbling brew beside the hut'],['Lantern light','Warm windows and a hanging lantern'],['Flower boxes','Blooms under every window'],['Herb garden','Rows of sage, lavender and moonwort'],['Toadstool ring','A glowing fairy ring in the grass'],['Fairy lights','Twinkling lights along the eaves'],['Crooked tower','The hut grows a tower of its own'],['Moon pond','A still pond that holds the moon'],['Rose window','Stained glass for the tower'],['Greenhouse','A glass wing full of seedlings'],['Crystal spire','A glowing crystal tops the tower'],['Familiars','A cat on the fence, an owl on the chimney'],['Starlit path','Glowing stepping stones to the door'],['Wisteria','Lilac blossoms drape the roof'],['Aurora charm','Ribbons of light across the sky']];
 const COST=[8,12,16,20,25,30,36,42,50,58,66,75,85,95,110];
@@ -1268,14 +1414,14 @@ function seekHint(){const left=G.items.filter(x=>!x.f);if(!left.length)return;co
  const sk=board.querySelector('.sk'),svg=$('#room');sk.scrollLeft=Math.max(0,it.x/1000*svg.clientWidth-sk.clientWidth/2)}
 
 // ---------- results
-function win(st){const id=G.id,mess=G.mess;let rew=4+st*2+Math.min(G.L>>2,6),backfire=false;
+function win(st){const id=G.id,mess=G.mess;let rew=4+st*2+Math.min(G.L>>2,6)+(G.bonus||0),backfire=false;
  if(mess){rew=20;S.mess=[]}else{S.lv[id]++;S.stars[id]=(S.stars[id]||0)+st}
  S.stones+=rew;S.wins++;
  if(!mess&&id!='seek'&&!messOn()&&S.wins>=3&&S.hut>=1&&Math.random()<.22){S.mess=shuf([...Array(MESS3.length).keys()],RNG(S.wins*7+1)).slice(0,6);backfire=true}
  save();SFX.win();
  const n=S.hut,afford=n<UPG.length&&S.stones>=COST[n];
  const heck=id=='heck',title=heck?'Ribbit!':mess?'Spotless!':['Well brewed!','Wonderful!','Blessed be!','Splendid!'][Math.random()*4|0];
- modal(`<h3>${title}</h3><div class="stars">${[0,1,2].map(k=>`<svg class="${k<st?'sparkle':''}"><use href="#${k<st?'star':'star0'}"/></svg>`).join('')}</div><p><b style="color:var(--gold)">+${rew} moonstones</b>${mess?' for tidying the hut':''}</p>${heck?`<p>The heckler is a frog now, and he'll stay one for a good while. Frogs in the lane: ${S.frogs}</p>`:''}${afford?`<p>You can grow the hut now: ${UPG[n][0]}.</p>`:''}${backfire?'<p style="color:#bff59a">Oh dear. One of your practice spells backfired back at the hut. Tap the clutter around the hut to tidy it.</p>':''}<div class="row">${mess||heck?'':'<button class="btn" id="mnext">Next level</button>'}<button class="btn ${mess||heck?'':'ghost'}" id="mhub">Back to the hut</button></div>`);setTimeout(()=>sparkBurst(innerWidth/2,innerHeight*.34,st*14+12),150)}
+ modal(`<h3>${title}</h3><div class="stars">${[0,1,2].map(k=>`<svg class="${k<st?'sparkle':''}"><use href="#${k<st?'star':'star0'}"/></svg>`).join('')}</div><p><b style="color:var(--gold)">+${rew} moonstones</b>${mess?' for tidying the hut':''}</p>${heck&&G.note?`<p>${G.note}</p>`:''}${afford?`<p>You can grow the hut now: ${UPG[n][0]}.</p>`:''}${backfire?'<p style="color:#bff59a">Oh dear. One of your practice spells backfired back at the hut. Tap the clutter around the hut to tidy it.</p>':''}<div class="row">${mess||heck?'':'<button class="btn" id="mnext">Next level</button>'}<button class="btn ${mess||heck?'':'ghost'}" id="mhub">Back to the hut</button></div>`);setTimeout(()=>sparkBurst(innerWidth/2,innerHeight*.34,st*14+12),150)}
 function fail(t='Tangled fae',m='You ran out of hearts, so the fae have settled back into place. Look for the ones with a clear path first.'){modal(`<h3>${t}</h3><p>${m}</p><div class="row"><button class="btn" id="mretry">Try again</button><button class="btn ghost" id="mhub">Back to the hut</button></div>`)}
 function sparkBurst(x,y,n=36,cols=['#ffd36b','#ff5fb0','#3ef2d0','#b48bff','#fff']){const fx=$('#sparks');if(!fx||Q.calm)return;if(Q.low)n=n>>1;for(let i=0;i<n;i++){const e=document.createElement('i');const a=Math.random()*6.283,r=80+Math.random()*220;if(i%3==0)e.className='st';e.style.cssText=`--c:${cols[i%cols.length]};--x0:${x}px;--y0:${y}px;--x1:${x+Math.cos(a)*r}px;--y1:${y+Math.sin(a)*r+60}px;--t:${.7+Math.random()*.8}s`;fx.appendChild(e);setTimeout(()=>e.remove(),1600)}}
 function modal(h){$('#mcard').innerHTML=h;$('#modal').classList.add('on');setTimeout(()=>$('#mcard button')?.focus(),50)}
@@ -1301,7 +1447,6 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');const i
  if(G.id=='sort'&&b?.dataset.i)return sortTap(+b.dataset.i);
  if(G.id=='spill'&&b?.dataset.l)return spillTap(+b.dataset.l);
  if(G.id=='gaze'&&b?.dataset.z)return gazeTap(+b.dataset.z);
- if(G.id=='heck')return heckShoot(e);
  if(G.id=='fae'&&b?.dataset.i)return faeTap(+b.dataset.i);
  if(G.id=='pics'&&b?.dataset.t&&e.detail===0)return picTap(G.tileAt.indexOf(+b.dataset.t));
  if(G.id=='seek')return seekTap(e)});
