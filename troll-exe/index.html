@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TROLL.EXE</title>
-<meta name="claude:search" content="A playable comedy browser game. You are Grumble, a green cartoon troll in a bathrobe, picking ridiculous replies to posts on a made-up social site called Screecher. Fill the Rage meter, dodge bans, decorate his cave, dress him up and face The Unbothered Guy. Twenty characters with rotating posts and replies; on phones the buttons sit at the bottom for one-handed play. Mustard and plum cartoon look; also an internet troll simulator or push-your-luck choice game.">
+<meta name="claude:search" content="A playable comedy browser game. You are Grumble, a green cartoon troll in a bathrobe, picking ridiculous replies to posts on a made-up social site called Screecher. Fill the Rage meter, dodge bans, decorate his cave, dress him up, then troll four sites (Screecher, Hedgerow, Clipzy and Faceplace) and beat a boss on each: The Unbothered Guy, Doreen, Wade_Actually and Mom. Twenty characters with rotating posts and replies; on phones the buttons sit at the bottom for one-handed play. Mustard and plum cartoon look; also an internet troll simulator or push-your-luck choice game.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito+Sans:wght@400;700;900&display=swap">
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#ffc52e,#2b1526);--card:light-dark(#fff,#432540);--ink:light-dark(#2a1620,#ffeccb);--soft:light-dark(#6a4a58,#d9b7c6);--line:light-dark(#2a1620,#86577d);--red:#d9263a;--plum:#4b2145;--tint:light-dark(#ffeeb8,#5a3454)}
@@ -18,7 +18,7 @@ button:disabled{cursor:default;opacity:.6}
 </style></head><body>
 
 <style>
-header{background:var(--plum);color:#fff}
+header{background:var(--plum);color:#fff;transition:background .4s}
 .in{max-width:1180px;margin:auto;padding:10px 16px}
 header .in{display:flex;align-items:center;justify-content:space-between;gap:12px}
 header h1{font-size:32px;color:#ffc52e}
@@ -52,7 +52,7 @@ main{max-width:1180px;margin:auto;padding:14px 16px 40px;display:grid;gap:14px;g
 .rg{fill:#ff4d6d;animation:rgb 3s linear infinite}@keyframes rgb{0%,100%{fill:#ff4d6d}33%{fill:#48d8ff}66%{fill:#ffe14d}}
 .rk{stroke:#ff5a7c;animation:rks 3s linear infinite}@keyframes rks{0%,100%{stroke:#ff5a7c}33%{stroke:#48d8ff}66%{stroke:#ffe14d}}
 </style>
-<header><div class="in"><div><h1>TROLL.EXE</h1><p>Now trolling: Screecher</p></div><button id="snd" aria-pressed="true">Sound on</button></div></header>
+<header id="hdr"><div class="in"><div><h1>TROLL.EXE</h1><p id="site">Now trolling: Screecher</p></div><button id="snd" aria-pressed="true">Sound on</button></div></header>
 <main>
 <section id="cam" aria-label="Grumble's webcam">
 <svg id="scene" class="idle" viewBox="0 0 520 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Grumble, a green troll in a tiny headset, at the desk in his cave">
@@ -95,7 +95,10 @@ main{max-width:1180px;margin:auto;padding:14px 16px 40px;display:grid;gap:14px;g
 <g id="it-wiz" stroke-width="4"><path fill="#4457c9" d="M138 60q26-30 34-70t64-66q-18 26-4 60t32 76z"/><path fill="#2f3d99" stroke="none" d="M222-40q-10 50 14 98h24q-20-30-30-70z"/><path fill="#ffd34d" stroke="none" d="M186 14l4 11 11 4-11 4-4 11-4-11-11-4 11-4zM214-34l3 7 7 3-7 3-3 7-3-7-7-3 7-3z"/><path fill="#4457c9" d="M100 70q100-36 200 0-100-8-200 0z"/><path fill="#ffc52e" d="M140 58q60-18 120 0v-12q-60-16-116 0z"/></g>
 <g id="it-shades" stroke-width="4"><path fill="#15151d" d="M138 98h56l8 8 8-8h52l-6 28q-4 10-20 10h-12q-12 0-16-14l-4-8h-6l-4 8q-6 14-18 14h-12q-18 0-20-10z"/><path stroke="#fff" stroke-width="4" stroke-linecap="round" opacity=".8" d="M152 108l-5 12M164 106l-7 18M226 108l-5 12"/></g>
 <g id="it-mono" stroke-width="3"><circle cx="235" cy="114" r="25" fill="#cfeeff" fill-opacity=".3" stroke="#e0a21d" stroke-width="5"/><path d="M256 128q18 36 6 80" fill="none" stroke="#e0a21d"/><path fill="#3a2230" d="M200 166q-20-12-36 4-14 12-30-4 2 28 34 26 24-2 32-16 8 14 32 16 32 2 34-26-16 16-30 4-16-16-36-4z"/></g>
-</g><g id="it-mic"><path fill="none" stroke="#2b2b38" stroke-width="8" d="M142 400v-74l30-22"/><rect x="154" y="262" width="36" height="54" rx="18" fill="#c9ccd8" stroke="#2a1620" stroke-width="3" transform="rotate(38 172 289)"/><path stroke="#7c7f92" stroke-width="2" d="M164 280l26 20M172 270l24 19M157 291l24 19"/></g><g id="it-keys"><path fill="#2b2b38" stroke="#2a1620" stroke-width="3" stroke-linejoin="round" d="M176 346h168l14 34H162z"/><path class="rk" stroke-width="6" stroke-dasharray="11 4" d="M182 354h156M178 363h164M174 372h172"/></g></defs>
+</g><g id="it-sock" stroke="#2a1620" stroke-width="3" stroke-linejoin="round"><path fill="none" stroke-width="2" d="M408 168v14"/><circle cx="408" cy="167" r="3" fill="#c9ccd8"/><path fill="#f3a9c0" d="M394 182h28v56q0 22-22 22h-24q-12 0-12-12t12-12h18z"/><path fill="#fff" d="M394 182h28v10h-28z"/><path stroke="none" fill="#d9263a" d="M396 204h24v6h-24zM396 218h24v6h-24z"/><circle cx="371" cy="235" r="7" fill="#b9bdcc"/><circle cx="378" cy="243" r="5" fill="#fff"/><circle cx="389" cy="242" r="5" fill="#fff"/><circle cx="379" cy="244" r="2" fill="#2a1620" stroke="none"/><circle cx="390" cy="243" r="2" fill="#2a1620" stroke="none"/><path fill="none" stroke-width="2.5" stroke-linecap="round" d="M368 253q10 5 20 0"/></g>
+<g id="it-card" transform="translate(-10 -38)" stroke="#2a1620" stroke-width="3" stroke-linejoin="round"><g transform="rotate(-8 130 168)"><rect x="114" y="144" width="32" height="46" rx="5" fill="#48b5d8"/><rect x="119" y="149" width="22" height="36" rx="11" fill="#fff" stroke-width="2"/><path fill="none" stroke="#2a78a8" stroke-width="3" stroke-linecap="round" d="M124 163q2-7 10-7M136 173q-2 7-10 7"/><path fill="#2a78a8" stroke="none" d="M133 151l6 5-6 5zM127 175l-6 5 6 5z"/></g><circle cx="128" cy="146" r="3.5" fill="#ffc52e"/></g>
+<g id="it-mom" stroke="#2a1620" stroke-width="3" stroke-linejoin="round"><rect x="342" y="80" width="50" height="56" rx="6" fill="#ffd34d"/><rect x="348" y="86" width="38" height="44" fill="#ffeeb8"/><path fill="#e98aa8" d="M352 130q1-12 15-12t15 12z"/><circle cx="367" cy="108" r="11" fill="#82c44f"/><g fill="#ff8592"><circle cx="359" cy="97" r="4"/><circle cx="367" cy="95" r="4"/><circle cx="375" cy="97" r="4"/></g><circle cx="363" cy="107" r="1.8" fill="#2a1620" stroke="none"/><circle cx="371" cy="107" r="1.8" fill="#2a1620" stroke="none"/><path fill="none" stroke-width="2" stroke-linecap="round" d="M362 112q5 4 10 0"/><path fill="#d9263a" stroke-width="2" d="M386 86q3-5 7 0 3 5-7 11-10-6-7-11 4-5 7 0z"/></g>
+<g id="it-mic"><path fill="none" stroke="#2b2b38" stroke-width="8" d="M142 400v-74l30-22"/><rect x="154" y="262" width="36" height="54" rx="18" fill="#c9ccd8" stroke="#2a1620" stroke-width="3" transform="rotate(38 172 289)"/><path stroke="#7c7f92" stroke-width="2" d="M164 280l26 20M172 270l24 19M157 291l24 19"/></g><g id="it-keys"><path fill="#2b2b38" stroke="#2a1620" stroke-width="3" stroke-linejoin="round" d="M176 346h168l14 34H162z"/><path class="rk" stroke-width="6" stroke-dasharray="11 4" d="M182 354h156M178 363h164M174 372h172"/></g></defs>
 
 <path fill="url(#wg)" d="M0 0h520v400H0z"/>
 <g fill="#1a0714" opacity=".16"><path d="M0 60q70-10 96 40t-20 90-76 40zM520 40q-80 10-100 70t40 90 60 30zM130 0q10 60 70 66t60-66z"/><path d="M0 260q60-30 110 10t30 90H0zM520 250q-50-20-90 20t-20 90h110z"/></g>
@@ -104,7 +107,7 @@ main{max-width:1180px;margin:auto;padding:14px 16px 40px;display:grid;gap:14px;g
 <path fill="var(--w3)" d="M0 0h520v26l-14 22-14-24-20 10-16 34-18-38-44 2-12 22-14-24-60-6-16 20-14-20-70 2-14 26-16-28-44 4-18 36-16-34-28 6-12 24-16-26-16 2z"/>
 <g><path fill="#f7dfae" stroke="#2a1620" stroke-width="3" d="M14 96l78-9 6 68-79 9z"/><path fill="#d9263a" stroke="#2a1620" stroke-width="2" d="M50 86a5 5 0 1 0 8 0 5 5 0 0 0-8 0"/><g font-family="Lilita One,Impact,sans-serif" font-size="18" text-anchor="middle" transform="rotate(-6 56 124)"><text x="56" y="122" fill="#2a1620">I AM</text><text x="57" y="143" fill="#d9263a">RIGHT</text></g></g>
 <use href="#it-window" id="u-window"/><use href="#it-lights" id="u-lights"/><use href="#it-neon" id="u-neon"/><use href="#it-disco" id="u-disco"/>
-<use href="#it-toilet" id="u-toilet"/><use href="#it-goose" id="u-goose"/><use href="#it-shelf"/><use href="#it-rock" id="u-rock"/><use href="#it-cup" id="u-cup"/>
+<use href="#it-toilet" id="u-toilet"/><use href="#it-goose" id="u-goose"/><use href="#it-card" id="u-card"/><use href="#it-sock" id="u-sock" transform="translate(178 47) scale(.75)"/><use href="#it-mom" id="u-mom"/><use href="#it-shelf"/><use href="#it-rock" id="u-rock"/><use href="#it-cup" id="u-cup"/>
 <ellipse cx="260" cy="300" rx="250" ry="150" fill="url(#gl)"/>
 <g transform="translate(60 92)">
 <use href="#it-chair" id="u-chair"/>
@@ -156,6 +159,7 @@ main{max-width:1180px;margin:auto;padding:14px 16px 40px;display:grid;gap:14px;g
 .bar{height:15px;border:2px solid var(--line);border-radius:9px;overflow:hidden;background:var(--tint)}
 .bar i{display:block;height:100%;width:0;background:var(--red);transition:width .4s}
 #fb i{background:#e8961c}#bb i{background:#8a4fa0}
+#tm{height:9px;margin-top:8px}#tm i{background:#2f8fd8;transition:width .25s linear}#tm.low i{background:var(--red)}
 #shop{display:grid;gap:10px}
 #shop h2{font-size:24px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}#pts{font-size:19px;white-space:nowrap}
 #stage{display:none}#quip{font-weight:700;min-height:1.45em}
@@ -188,13 +192,13 @@ main{max-width:1180px;margin:auto;padding:14px 16px 40px;display:grid;gap:14px;g
 @keyframes it{25%{transform:rotate(-.7deg)}75%{transform:rotate(.7deg)}}
 </style>
 <section id="feed" aria-label="Screecher thread">
-<div id="mid"><div id="post"><div class="who"><div class="av" id="av"></div><div><b id="nm"></b><p id="bio"></p></div></div><h2 id="txt"></h2><p id="cnt"></p></div>
-<div id="comp" class="mt" hidden><div><span>His composure</span><span id="cv">100%</span></div><div class="bar"><i id="ci"></i></div></div>
+<div id="mid"><div id="post"><div class="who"><div class="av" id="av"></div><div><b id="nm"></b><p id="bio"></p></div></div><h2 id="txt"></h2><p id="cnt"></p><div id="tm" class="bar" hidden aria-hidden="true"><i></i></div></div>
+<div id="comp" class="mt" hidden><div><span id="cl">His composure</span><span id="cv">100%</span></div><div class="bar"><i id="ci"></i></div></div>
 <div id="log" aria-live="polite"></div></div>
 <div id="act" tabindex="-1"></div>
 </section>
 <section id="meters" aria-label="Meters">
-<div class="mt"><div><span>Rage</span><span id="rv"></span></div><div class="bar" id="rb"><i></i></div></div>
+<div class="mt"><div><span id="rl">Rage</span><span id="rv"></span></div><div class="bar" id="rb"><i></i></div></div>
 <div class="mt"><div><span>Troll fame</span><span id="fv"></span></div><div class="bar" id="fb"><i></i></div></div>
 <div class="mt"><div><span>Ban risk</span><span id="bv"></span></div><div class="bar" id="bb"><i></i></div></div>
 </section>
@@ -337,6 +341,9 @@ const I=[
 ['toilet','room','RGB toilet','',600,'IT IS BEAUTIFUL. I WILL NEVER USE IT.'],
 ['goose','room','Goose attorney','',1200,'HE BILLS BY THE HONK.'],
 ['cup','room','Bothered Cup','',-1,'I WON THIS BY DOING NOTHING. STORY OF MY LIFE.'],
+['sock','room','Doreen sock','',-1,'SHE MADE SEVEN ACCOUNTS. I KEPT ONE.'],
+['card','room','Reverse card','',-1,'NO U. FOREVER.'],
+['mom','room','Photo of Mom','',-1,'SHE PICKED THE FRAME. I AM NOT ALLOWED TO MOVE IT.'],
 ['moss','wall','Mossy walls','',300,'IT IS DAMP. IT IS HOME.'],
 ['lava','wall','Volcano walls','',500,'THE WALLS ARE ANGRY TOO. WE MATCH.'],
 ['star','wall','Starry walls','',700,'ONE STAR FOR EVERY COMMENT I REGRET. SO, NONE.'],
@@ -356,8 +363,123 @@ const I=[
 const GREEN=['#b4e46d','#82c44f','#4f8a3a'],SLEEVE={suit:'#34405f',hero:'#6a4bc4',dino:'#ff8a3d'},WALL={moss:['#5c8a6b','#1f3d33','#142a24'],lava:['#7a2b22','#2c0d12','#1b070b'],star:['#3b3a8c','#191640','#100d2c']};
 const TABS=[['Power',['pow']],['Room',['room','wall']],['Style',['fit','hat','face']],['Skin',['skin']]],ONE=['wall','fit','hat','face','skin'];
 const NAMES=['Grumble','Grumble2','DefinitelyNotGrumble'];
+// ===== Expansion: three more sites, each with its own feed, twist and boss =====
+// Hedgerow, the neighborhood app. Twist: some profiles are private.
+const P2=[
+["LawnRangerHal","Lawn kept at exactly 1.5 inches. Owns a laser level.","n","d",[
+["Mowed the lawn in perfect diagonal stripes this morning.",["THE THIRD STRIPE DRIFTS LEFT. I CAN SEE IT FROM SPACE!","I got the laser level out. It drifts. It DRIFTS. I have to mow it again in the dark.","THOSE ARE NOT DIAGONAL. THAT IS 44 DEGREES, HAL!","Forty-four. FORTY-FOUR. My father mowed at forty-five and he would be ashamed."],["YOUR STRIPES REMIND ME OF MY CHILDHOOD AND I AM SOBBING!","Grass does that. Come sit on it. Not on the stripes.","I CANNOT LOOK AT YOUR LAWN WITHOUT FEELING SMALL!","That is the point of a good lawn, friend."],["I MOW MY LAWN WITH A HAIRDRYER AND A PROMISE!","MY GRASS IS JUST A TALL CARPET THAT GOT OUT!"]],
+["Reminder: leaf blowers only between 9 and 5. I will be timing.",["9 AND 5 WHAT, HAL? AM OR PM? YOU HAVE LEGALIZED MIDNIGHT!","I did not specify. Kowalski blew leaves at 4am and I could not even cite myself.","“BETWEEN” MEANS 9 AND 5 DO NOT COUNT. YOU OWE THE STREET TWO HOURS!","Inclusive or exclusive. I never decided. The whole street is LAWLESS."],["THE LEAVES HAVE NOWHERE TO GO AT NIGHT, HAL! THEY ARE SCARED!","Leaves are fine. They have each other.","MY LEAF BLOWER IS MY ONLY FRIEND AND YOU CANNOT TIME FRIENDSHIP!","I can, and I will. Nine to five."],["I BLOW MY LEAVES INTO THE PAST. NO RULES THERE!","I HIRED A GOOSE TO BLOW THEM. HE WORKS NIGHTS!"]]]],
+["CraftyCarol","Makes candles for the craft fair. Cries at wax.","d","n",[
+["New candle scent just dropped: Grandma's Attic!",["MY GRANDMA'S ATTIC HAD A RACCOON IN IT AND NOW I HAVE TO RELIVE IT!","I didn't KNOW about the raccoon! I'll make you a coupon! Is the raccoon okay?!","YOU PUT MY GRANDMA IN A JAR, CAROL! HOW DO I VISIT HER NOW?!","It's just a SMELL! It's mostly cedar! Oh no, I'm crying into the wick."],["HOW MUCH GRANDMA IS IN IT? BY WEIGHT?","Two percent grandma, ninety-eight percent soy! Lovely question.","THE LABEL SAYS 40 HOURS OF BURN TIME. I GOT 39!","Trim your wick to a quarter inch, sweetie! I'll send a chart."],["I LIT IT AND A GHOST ASKED FOR HIS ATTIC BACK!","CAN I EAT IT? I AM ASKING FOR MY MOUTH!"]],
+["Someone took a free sample at my stall and didn't even sniff it.",["THAT WAS ME. I HAD A COLD. I HAVE CARRIED THIS FOR THREE WEEKS!","You had a COLD? And I glared at you? I owe you a candle. I owe you SIX candles.","THE SAMPLE TOLD ME IT FELT UNLOVED. I HAD TO TAKE IT HOME!","Is it okay? Is it getting enough wick time? I'm coming over."],["WAS IT A SAMPLE OR A TESTER? THEY ARE DIFFERENT!","A tester! You get it! Booth 14, come by!","“DIDN'T EVEN” MEANS A SNIFF WAS LEGALLY REQUIRED!","The sign on the booth says “please sniff.” Section 2, sweetie."],["I SNIFF CANDLES WITH MY ELBOWS. THE NOSE IS FOR EMERGENCIES!","I ATE IT AND NOW I SMELL LIKE A COZY CABIN!"]]]],
+["CorgiDadDerek","Three corgis. Everything on a schedule. Calm as a lake.","a","d",[
+["The corgis had their 4pm walk. Biscuit sniffed a hydrant for 11 minutes.",["BISCUIT IS SNIFFING HIS WAY INTO ANOTHER DIMENSION, DEREK. LET HIM GO!","He came home and stared at the wall for an hour. What did he SEE?","THAT HYDRANT IS BISCUIT'S EX. THEY HAVE UNFINISHED BUSINESS!","He did look sad after. Is that why he won't eat the turkey kibble?"],["ELEVEN MINUTES?! NOBODY HAS EVER SNIFFED ME THAT LONG!","Breathe in. Breathe out. Biscuit believes in you.","I WAS THAT HYDRANT IN A PAST LIFE AND I FEEL SO EXPOSED!","Shh. It's okay. Have a treat."],["ELEVEN MINUTES AT HOW MANY SNIFFS PER SECOND?","4PM IS NOT A WALK. THAT IS A STROLL AT BEST!"]],
+["Reminder: please do not feed my corgis. They are on a plan.",["THEY TOLD ME THE PLAN IS TO RISE UP, DEREK!","Pudding has been looking at me differently. I thought it was a squint.","I DID NOT FEED THEM. I FED THEIR SHADOWS. LOOPHOLE!","Can a shadow get FAT? I have to call the vet. I have to call TWO vets."],["YOU WOULD STARVE A SWEET BABY ANGEL?! HOW DO YOU SLEEP?!","On a dog bed, usually. Biscuit takes the pillow.","THEY LOOKED AT ME WITH THOSE EYES AND I LOST EVERYTHING!","They do that. Stay strong. Pockets closed."],["WHAT KIND OF PLAN? MACRO OR MICRO?","“MY” CORGIS? DID THEY SIGN SOMETHING?"]]]],
+["BakeSaleBev","Runs the bake sale. Laminated recipes. No surprises, ever.","a","n",[
+["Bake sale Saturday! Lemon bars are 2 dollars, as always.",["I WILL PAY YOU IN LEMONS. WHOLE LEMONS. YOU DO THE MATH!","The math? I would have to make MORE lemon bars. It never ends. It NEVER ENDS.","MY LEMON BAR HAD A TINY DOOR IN IT. WHERE DOES THE DOOR GO, BEV?","There is no door. There has NEVER been a door. Which tray? WHICH TRAY?"],["IS THAT TWO DOLLARS PER BAR OR PER SQUARE INCH?","Per bar! Two by three inches. The laminated chart is at the table.","“AS ALWAYS” IS FALSE. IN 2019 THEY WERE 1.75!","Inflation, dear. Good memory, though. You get a corner piece."],["LEMON BARS MAKE ME CRY AND I DO NOT KNOW WHY!","YOU NEVER SAVE ME A CORNER PIECE, BEV! NEVER!"]],
+["Please label your nuts. Every year someone forgets.",["I LABELED MY NUTS. NOW THEY HAVE NAMES AND I CANNOT EAT THEM!","You NAMED them. What am I supposed to put on the CARD?","MY CASSEROLE IS 40 PERCENT NUTS AND 60 PERCENT FORGETTING!","That is not a casserole. That is a confession. I need a new label maker."],["WHICH NUTS? PEANUTS ARE LEGUMES, BEV!","Exactly right! Legumes get a yellow sticker. You get it.","“EVERY YEAR” IS ONLY THREE YEARS. I HAVE THE MINUTES!","Four with the cancelled one. Good records, though."],["LABELS ARE HOW NUTS GET FAMOUS AND LEAVE YOU!","I FORGOT ONCE AND NOBODY HAS LOOKED AT ME SINCE!"]]]],
+["NewNeighborNina","Just moved in. Wants everyone to like her so, so much.","d","a",[
+["Hi everyone! Just moved into number 12. Little welcome party on Friday!",["YOU INVITED THE WHOLE STREET AND MY INVITE IS JUST VIBES?!","I put one under EVERY door! Was your door closed? I'll bring it by HAND! I'll bring a CAKE!","I WAS GOING TO HOST A PARTY ON FRIDAY! NOW NOBODY WILL COME TO MINE!","Oh no! We can COMBINE them! I'll move mine! I'll move my HOUSE!"],["I WILL ARRIVE AS THREE RACCOONS IN A COAT!","Love that! Coat check is in the hall!","CAN I BRING MY PET CLOUD? HE IS MOSTLY QUIET!","Absolutely! He can sit by the window!"],["IT IS “NUMBER TWELVE.” SPELL IT OUT, NINA!","“LITTLE” PARTY? HOW LITTLE? GIVE ME A HEADCOUNT!"]],
+["Made banana bread for the whole street! Hope nobody minds walnuts!",["I MIND, NINA! MY WHOLE FAMILY MINDS! WE HAVE ALWAYS MINDED!","I didn't KNOW! I'll bake another one! I'll bake one for every member of your family!","YOU MADE IT FOR EVERYONE AND IT FEELS LIKE YOU MADE IT FOR NO ONE!","Is it the shape? I can do muffins! Please tell me it's the shape!"],["I SPEAK FLUENT BANANA. IT SAYS THANK YOU!","Aww! Tell it I said you're welcome!","WALNUTS ARE TINY BRAINS. NOW I KNOW WHAT THE BREAD IS THINKING!","Ha! Hopefully it's thinking “yum”!"],["TECHNICALLY A WALNUT IS A SEED, NINA!","THE STREET HAS 46 HOUSES. THAT IS ONE LOAF!"]]]],
+["GarageBandGlen","Drums in the garage at 7am. Believes he is in time.","n","a",[
+["New song dropped! Recorded it in the garage. 11 minutes of pure rock.",["YOUR SOLO IS IN 4/4 BUT YOU ARE PLAYING IN 4/5!","There is no 4/5. Is there? Have I invented a time signature? Is that BAD?","IT IS 10 MINUTES 52. YOU ROUNDED UP YOUR ROCK, GLEN!","I have been telling people eleven for a WEEK. My whole persona is built on eleven."],["I PLAYED IT FOR MY TOASTER AND IT POPPED IN RHYTHM!","YES! Toast rock! New genre! Can it tour?","YOUR SNARE DRUM IS A VERY ANGRY PIE TIN!","That's a sound, man. Write it down."],["MY HOUSE SHOOK AND ALL SIX OF GRANDMA'S PLATES FELL!","I HAVE NOT SLEPT SINCE YOUR FIRST ALBUM, GLEN!"]],
+["Band practice tomorrow at 7am. Earplugs available at the garage door!",["THE SIGN SAYS “EARPLUG.” ONE EAR SUFFERS, GLEN!","I made that sign at 6am. I only had one marker and one... oh no. Oh no, the sign.","YOUR “BAND” IS YOU AND A METRONOME. THAT IS A DUO AT BEST!","The metronome IS a member. We split everything. I can't hear this."],["I WILL ATTEND AS A COWBELL!","We NEED more cowbell. Seven sharp.","MY EARS ARE GOING ON A CRUISE THAT DAY!","Bring them back a shirt."],["7AM IS WHEN MY DREAMS ARE AT THEIR MOST BEAUTIFUL!","YOU WOKE MY BABY AND MY BABY IS 34!"]]]]];
+// Clipzy, the short video app. Twist: every post is live and scrolls away.
+const P3=[
+["GlowUpSkye","Eleven-step skincare. Serene, until something makes no sense.","a","n",[
+["Morning routine! Step one: double cleanse.",["I TRIPLE CLEANSE WITH A SPONGE THAT KNOWS MY SECRETS!","What secrets? Wait. Do sponges... I'm throwing out all my sponges.","MY FACE IS SELF-CLEANING. LIKE AN OVEN. IT GETS HOT!","That is not how... how hot? HOW HOT? I need to sit with this."],["DOUBLE CLEANSE MEANS STEP ONE IS TWO STEPS. THAT IS TWELVE, SKYE!","Omg, you're right, it's twelve! Pinning this!","THE TOWEL IS NOT 100% COTTON. I CAN SEE THE BLEND!","Eagle eyes! It's bamboo. Link in bio!"],["MY PORES SAW THIS AND CLOSED FOREVER!","I HAVE NEVER BEEN SO MOISTURIZED BY JEALOUSY!"]],
+["Rate my glow out of 10!",["8 BANANAS OUT OF A HEDGEHOG!","Is that good? What's the scale? Is the hedgehog the maximum?","YOUR GLOW IS VISIBLE FROM THE MOON. THE MOON HAS COMPLAINED!","The MOON? I wear SPF fifty! Am I reflecting? Am I a satellite now?"],["6.8. YOUR LEFT CHEEK IS DOING LESS!","Ooh, an extra pump on the left. So helpful!","OUT OF 10 WHAT? LUMENS?","Lumens! Love it! I'll measure next time!"],["I RATED IT 10 AND THEN CRIED BECAUSE I AM A 4!","WHY DOES NOBODY RATE ME, SKYE?! WHY?!"]]]],
+["UnboxingUri","Unboxes things. Never uses them. Feels for every one.","d","a",[
+["Unboxing the new blender! The packaging is so satisfying.",["YOU OPENED IT WITHOUT ASKING! THE BOX WANTED TO STAY CLOSED!","Did it? I heard a little sigh. I thought it was the tape. Was it the BOX?","YOU NEVER BLEND ANYTHING, URI. YOUR BLENDERS ARE SO LONELY!","There are 31 of them in the garage. They can see each other. Oh no, they talk."],["I UNBOXED A BOX AND FOUND A SMALLER ME!","Classic! Did the smaller you come with a manual?","I BLEND MY BOXES AND DRINK THE CARDBOARD!","Fiber! Respect."],["THAT IS NOT A BLENDER. THAT IS A JUICER. READ THE LID!","YOU SAID “NEW” BUT THE BOX SAYS 2022!"]],
+["Day 400 of unboxing. I'm running out of room.",["THE STUFF IN YOUR GARAGE HAS STARTED A SUPPORT GROUP!","I can't go in there anymore. I can hear them sharing.","YOU HAVE 400 THINGS AND NOT ONE OF THEM HAS EVER BEEN HUGGED!","I hugged the toaster once! It was... was it once? It was once."],["I LIVE INSIDE A BOX NOW. VERY ROOMY!","Room tour! Do a room tour!","UNBOX YOUR HOUSE. SEE WHAT IS INSIDE!","Omg. Day 401 idea. Thank you!"],["DAY 400 IS DAY 399. YOU SKIPPED A LEAP DAY!","ROOM IS MEASURED IN CUBIC FEET, URI. HOW MANY?"]]]],
+["DanceTrendDeja","Learns every dance in one take. Do not ask about take two.","d","n",[
+["Learned the new trend in ONE take! No cuts!",["I SAW TAKE TWO, DEJA. I HAVE CARRIED IT ALONE FOR DAYS!","Who LEAKED take two? Was it my sister? I KNEW it was my sister!","YOU DANCED WITH SUCH JOY AND I HAVE NEVER FELT JOY!","Oh no, do you need a hug? I can't stop dancing but I can hug while dancing!"],["YOUR LEFT FOOT IS HALF A BEAT LATE AT 0:07!","Good eye! That's called style, babe.","THERE IS A CUT AT 0:12. THE LAMP MOVED!","The lamp moved ITSELF. Haunted lamp. Next video!"],["I DO THAT DANCE TO SUMMON MY CAT. IT WORKS!","MY LEGS SAW THIS AND DECLARED INDEPENDENCE!"]],
+["Duet me if you can keep up!",["I DUETTED YOU AND YOU NEVER WATCHED IT! I DANCED FOR NOBODY!","I'll watch it! I'm watching it NOW! You were... you were so brave!","MY KNEES CAN NEVER KEEP UP AND NOW THEY KNOW IT!","Oh no, your poor knees! I'll make a knee-friendly version! Just for your knees!"],["“KEEP UP” MEANS YOU ARE AHEAD. YOU ARE LATE ON BEAT 3!","I'm early on beat four, so it averages out!","THAT IS NOT A DUET. YOU ARE ASKING FOR A STITCH!","Duet or stitch, I'm not picky!"],["I DUETTED YOU WITH A MOP. THE MOP WON!","I CAN KEEP UP. I CANNOT KEEP DOWN!"]]]],
+["FramePerfectSol","Speedruns games. Every frame counted. Feels nothing.","n","d",[
+["New world record! Beat the whole game in 14 minutes 2 seconds!",["THE TIMER STARTED ON THE WRONG FRAME. IT IS 14:03!","Rewatching frame by frame. ...It's 14:03. I have to call my mom back. She was so proud.","YOU USED A GLITCH IN THE GLITCHLESS CATEGORY, SOL!","Is the door clip a glitch? I need to read the rules again. All four hundred pages."],["14 MINUTES?! THE CHARACTERS NEVER GOT TO SAY GOODBYE!","Cutscenes are skippable. So are feelings.","YOU SKIPPED THE PRINCESS AND SHE WAS WAITING FOR YOU!","The princess costs three seconds. She understands."],["I BEAT IT IN 2 MINUTES BY UNPLUGGING IT!","I PLAY IT SO SLOWLY THAT I NOW LIVE THERE!"]],
+["Reset 3,000 times today. Almost had it.",["THAT IS 2,986 RESETS. YOUR COUNTER IS BROKEN!","My counter... I've been TRUSTING my counter. I trusted the COUNTER.","“ALMOST” IS NOT A TIME, SOL. GIVE ME DIGITS!","Fourteen... point... I don't have it. I don't HAVE it."],["THREE THOUSAND?! YOUR POOR THUMBS! THINK OF THEIR FAMILIES!","Thumbs are fine. Reset.","I WATCHED ALL 3,000 AND I AM A DIFFERENT PERSON NOW!","Nice. Reset."],["I RESET MY WHOLE LIFE ONCE. STILL LOADING!","RESET THE SUN. IT IS TOO BRIGHT!"]]]],
+["WhisperAri","Whispers into a microphone. Cannot stand nonsense in her comments.","a","d",[
+["*whispering* Today we are gently tapping on a wooden spoon.",["THE SPOON IS TAPPING BACK, ARI. IN CODE. IT SAYS “HELP”!","*not whispering* WHAT DOES IT SAY? WHAT DOES THE SPOON SAY?","I LISTENED UNDERWATER AND NOW I AM A FISH!","*whispering* You are not a... *normal voice* ARE you a fish? Please answer."],["THIS TAPPING IS SO BEAUTIFUL THAT I WILL NEVER RECOVER!","*whispering* Shhh. Let it hold you.","I SCREAMED THROUGH THE WHOLE THING. THE SPOON WAS SO LOUD!","*whispering* That's okay. Scream softly next time."],["THAT IS NOT WOOD. THAT IS BAMBOO, ARI!","IT IS A LADLE. A SPOON IS SMALLER!"]],
+["*whispering* Please, no loud comments today.",["THIS COMMENT IS WHISPERED. THE LETTERS ARE JUST VERY TALL!","*whispering* They are very tall. Why are they tall? I need to lie down on the mat.","MY CAPS LOCK IS A SMALL HORSE AND HE IS GALLOPING!","*whispering* Please calm your horse. Please. Why is there a horse."],["I CANNOT BE QUIET! I HAVE TOO MANY FEELINGS FOR INDOORS!","*whispering* Then let them out slowly. Like steam.","NO LOUD COMMENTS? AFTER EVERYTHING WE HAVE BEEN THROUGH?!","*whispering* We'll get through this too."],["“NO LOUD COMMENTS” IN BOLD IS ITSELF LOUD!","YOU SAID “TODAY.” SO TOMORROW IS FAIR GAME!"]]]],
+["HackLarry","Life hacks, mostly tape. Has never checked if one works.","n","a",[
+["Life hack: freeze your grapes and they become tiny ice cubes!",["THEN THEY ARE FROZEN GRAPES, LARRY. THAT IS JUST THE NAME!","So I didn't invent... I put it on a T-SHIRT. I printed four hundred T-shirts.","ICE CUBES ARE WATER. GRAPES ARE 81% WATER. HALF A HACK!","Eighty-one... so nineteen percent of this hack is a LIE?"],["I FREEZE MY SOCKS. NOW MY FEET ARE SNACKS!","Ooh. Frozen sock snacks. Filming it tonight.","I TAPED A GRAPE TO MY FOREHEAD. NOW I THINK COLDER!","Tape solves everything. Respect."],["MY GRAPES TRUSTED ME AND I FROZE THEM!","I FROZE MY HEART YEARS AGO AND NOBODY CALLED IT A HACK!"]],
+["Hack: put tape on your phone screen so it never breaks.",["THE TAPE IS THE SCREEN NOW. YOU HAVE A TAPE PHONE, LARRY!","A tape phone. I have been calling people on TAPE.","AT 0:03 YOU CAN SEE THE SCREEN IS ALREADY CRACKED!","That crack was there BEFORE. That's why I needed... that's... cut. CUT."],["I TAPED MY PHONE TO MY DOG. NOW HE TEXTS!","What does he text? Asking for content.","I TAPED MY TAPE TO MORE TAPE. INFINITE TAPE!","Tape loop. Legendary."],["MY PHONE BROKE AND SO DID I! NO TAPE CAN FIX THIS!","YOU TAPED IT AND IT LOOKED AT ME LIKE A HOSTAGE!"]]]]];
+// Faceplace, where the relatives live. Twist: a relative may jump in after a hit.
+const P4=[
+["CoachDonnie","Little league coach. Believes in hustle, laps and nothing weird.","a","d",[
+["Proud of my team today. We lost 14 to 2 but we hustled.",["YOUR OUTFIELD WAS THREE KIDS AND A GOOSE IN A HAT!","That was Tyler. That was... no, Tyler is shorter. Who was in right field? WHO WAS IN RIGHT FIELD?","I COACH A TEAM OF SPOONS. WE BEAT YOU 15 TO 2!","Spoons? When? Did we forfeit against SPOONS?"],["14 TO 2?! I HAVE NEVER RECOVERED FROM A SCORE LIKE THAT! NEVER!","Walk it off, champ. Two laps.","YOU BENCHED ME IN 1998 AND I THINK ABOUT IT EVERY NIGHT!","And look at you now. Still on the bench. Laps."],["THE SECOND RUN WAS A WALK, DONNIE. THAT IS 14 TO 1!","YOU SPELLED HUSTLE WITH THREE S'S IN THE TEAM CHAT!"]],
+["Practice is at 6am. Champions don't sleep in.",["CHAMPIONS SLEEP IN A NEST MADE OF TROPHIES, DONNIE!","Is that a real thing? Do the pros? I've been sleeping on a REGULAR BED like a CHUMP?","I WILL BE THERE AT 6PM AS A HORSE. SAME ENERGY!","A horse? Is that allowed? I don't think there's a rule. Why isn't there a rule?"],["6AM?! THE SUN IS NOT EVEN AWAKE AND YOU ARE YELLING AT IT!","The sun respects hustle.","MY SON CRIES EVERY MORNING BECAUSE OF YOU, DONNIE!","Crying is just sweat from the eyes. Good work."],["“CHAMPIONS” IS PLURAL. YOU HAVE WON ONE GAME!","SUNRISE IS AT 6:14. THAT IS SLEEPING IN WITH EXTRA STEPS!"]]]],
+["ShareItPatricia","Shares everything. Has never once checked if it is true.","n","a",[
+["SHARE if you love your mother! 99% won't share this!",["IT HAS 40,000 SHARES. THAT IS NOT 1%, PATRICIA!","Forty THOUSAND? Then who is the one percent? Am I the one percent? Did I share it right?","THAT PICTURE IS FROM 2009 AND IT IS NOT A MOTHER. IT IS A LAMP!","A lamp? I said I loved that lamp. I said it to 300 people."],["I SHARED IT WITH MY TOASTER. IT LOVES ITS MOTHER TOO!","That's so sweet! Toasters have hearts!","MY MOTHER IS A CLOUD. I SHARED IT UPWARD!","Beautiful. Amen."],["I SHARED IT AND MY MOTHER STILL DID NOT CALL ME!","WHY WOULD 99% NOT LOVE THEIR MOTHER?! WHAT HAPPENED TO THEM?!"]],
+["Just read that eating cheese at night gives you superpowers!",["THE ARTICLE SAYS “SUPER POOR SLEEP,” PATRICIA. YOU MISREAD IT!","Super poor... I ate a whole brie. I sat up all night waiting for my powers.","THAT WEBSITE IS CALLED TOTALLYREALFACTS.LOL!","It looked so official! It had a little blue checkmark! Did I draw the checkmark?"],["I ATE CHEESE AND NOW I CAN TALK TO PIGEONS!","I KNEW it! What do they say?","MY POWER IS SMELLING LIKE CHEESE FROM THREE TOWNS AWAY!","Amazing! Sharing this too!"],["I HAVE EATEN CHEESE EVERY NIGHT FOR 30 YEARS AND NOTHING!","YOU KNEW ABOUT THE POWERS AND DID NOT TELL ME?!"]]]],
+["DadJokeDennis","Dad jokes since 1979. Laughs first. Soft as a pillow.","d","a",[
+["Why did the scarecrow win an award? He was outstanding in his field!",["MY DAD TOLD ME THAT JOKE THE DAY HE WENT OUT FOR MILK!","Oh no. Oh, buddy. I'm buying you a milk. I'm buying you ALL the milk.","I LAUGHED SO HARD THAT I GOT FIRED FROM THE LIBRARY. THANKS, DENNIS!","I didn't mean for that! Do they need a joke guy? I can do quiet ones."],["MY SCARECROW WON HIS DIVORCE. HE WAS OUTSTANDING IN COURT!","HA! Ha ha! I'm stealing that!","THE CROWS FORMED A UNION. THE SCARECROW IS MANAGEMENT NOW!","Ha ha! Corporate ladder! Good one, kid!"],["SCARECROWS ARE NOT ELIGIBLE FOR AWARDS. I CHECKED THE RULES!","THAT JOKE IS FROM 1961. CITE YOUR SOURCES, DENNIS!"]],
+["I'm reading a book about anti-gravity. Can't put it down!",["YOU TOLD ME THAT EVERY NIGHT AND I NEVER GOT A REAL BEDTIME STORY!","You wanted a STORY? I thought you liked the bits! I'll write you a book. With a REAL ending.","EVERY TIME YOU TELL A JOKE, A PART OF ME QUIETLY DIES, DENNIS!","Which part? Is it the funny part? Please tell me it's not the funny part."],["I READ A BOOK ON GLUE. I CANNOT PUT THAT ONE DOWN EITHER!","HA! Glue book! Classic!","MY BOOK IS ABOUT CEILINGS. IT GOES OVER MY HEAD!","Ha ha! That's a good one, sport!"],["THAT IS NOT HOW ANTI-GRAVITY WORKS, DENNIS!","THAT BOOK IS A PAMPHLET. I CAN SEE THE STAPLE!"]]]],
+["OilsElaine","Has an essential oil for that. Science makes her nervous.","n","d",[
+["A drop of lavender oil cures everything! Ask me how!",["THE BOTTLE SAYS “NOT FOR DRINKING.” WHY IS IT IN YOUR TEA?","It says WHAT? Where? On the BACK? Why does everything have a BACK?","“EVERYTHING” INCLUDES A FLAT TIRE, ELAINE. I TRIED!","Did you rub it in clockwise? You didn't. It's still flat? It's still FLAT?"],["I HAVE BEEN SAD SINCE 2003 AND NOTHING CAN HELP ME!","Oh, hun. Peppermint. Behind each ear. You'll see.","LAVENDER MADE ME CRY IN A GROCERY STORE!","That's the toxins leaving. Beautiful."],["I RUBBED IT ON MY CAR AND NOW IT PURRS!","I DRANK THE BOTTLE AND NOW I AM A FIELD IN FRANCE!"]],
+["My diffuser runs 24 hours a day. Never been healthier!",["YOUR DIFFUSER HAS AN 8-HOUR TANK. WHO IS REFILLING IT, ELAINE?","...Gary? Gary, is that YOU at night? GARY?","THE PHOTO SHOWS IT IS NOT EVEN PLUGGED IN!","It's not plugged... then what have I been breathing? WHAT HAVE I BEEN BREATHING?"],["I SMELLED YOUR HOUSE FROM THE STREET AND WEPT!","Those are cleansing tears, hun.","MY NOSE HAS LEFT ME AND MOVED IN WITH YOU!","It's welcome here. I have an oil for noses."],["MY DIFFUSER DIFFUSES ME. I AM EVERYWHERE NOW!","I DIFFUSE SOUP. MY HOUSE SMELLS LIKE A HUG!"]]]],
+["ReunionRita","Planning the class reunion. Remembers everyone. Takes it all to heart.","d","n",[
+["Class of 1998 reunion is booked! Who's coming?!",["YOU INVITED EVERYONE BUT THE KID WHO SAT BEHIND YOU! THAT KID WAS ME!","Was it you? I'm adding you. I'm adding you to EVERY list.","I PEAKED IN 1998 AND YOU WANT ME TO GO BACK AND LOOK AT IT?!","Oh, honey. We ALL peaked. That's what the snack table is for."],["THE BANNER SAYS “CLASS OF 98.” WHICH CENTURY, RITA?","Ha! I'll add the 19! You were always so thorough!","THE HALL HOLDS 80. THERE WERE 82 OF US!","Two are in Portugal. I checked! Thank you!"],["I WILL ATTEND AS MY YEARBOOK PHOTO!","I AM BRINGING THE GYM TEACHER'S WHISTLE. HE KNOWS WHY!"]],
+["Found my old yearbook! Who remembers Mr. Hendrix?!",["MR. HENDRIX GAVE ME A C AND I HAVE NOT BEEN THE SAME SINCE!","A C? From HENDRIX? He gave everyone a B! What did you DO? I'm so sorry!","YOU SIGNED MY YEARBOOK “STAY COOL” AND I DID NOT STAY COOL!","Oh no. I signed SO many. I meant it for you! I meant it MOST for you!"],["THE CAPTION SPELLS IT HENDRICKS. PAGE 40!","Oh my gosh, you're right! Such a good memory!","THAT PHOTO IS FROM 1997. HE STILL HAD THE MUSTACHE!","He kept it until 1999, actually! Great detail!"],["MR. HENDRIX STILL OWES ME A PENCIL. TELL HIM I AM COMING!","I WAS MR. HENDRIX THE WHOLE TIME. SURPRISE!"]]]],
+["CruiseKeith","Retired. On his ninth cruise this year. Likes things normal.","a","n",[
+["Day 6 at sea! The buffet has 14 kinds of shrimp!",["THE 15TH SHRIMP IS THE CAPTAIN IN DISGUISE, KEITH!","I've been looking at the captain all week. He IS pink. Oh no. Oh no.","THE OCEAN CALLED. IT WANTS ITS SHRIMP BACK. ALL OF THEM!","Can the ocean call? I left my phone in the cabin. Was that the ocean?"],["14 KINDS? I COUNT 13. ONE OF THEM IS A PRAWN!","Good eye! The prawn station is by the ice swan.","DAY 6 IS DAY 5. YOU BOARDED AFTER MIDNIGHT!","Ha! By ship time it's six. Great catch, though."],["WHILE YOU EAT SHRIMP, I EAT REGRET!","YOU NEVER BRING ME BACK A SHRIMP! NOT ONCE!"]],
+["Ninth cruise this year. Thinking about just living on the ship!",["THE SHIP IS THINKING ABOUT LIVING ON YOU, KEITH!","On me? Where would it... I have been feeling heavy. I thought it was the shrimp.","I LIVE ON A RAFT MADE OF CRUISE BROCHURES. ROOM FOR TWO!","Made of... what holds it together? Is it safe? Is it BETTER?"],["NINE CRUISES BUT THREE WERE THE SAME BOAT. THAT IS SEVEN BOATS!","Seven, and two are sister ships! Love a detail person.","LEGALLY YOU NEED A FIXED ADDRESS. IS IT CABIN 4B?","4C, actually. Ocean view!"],["WHO WILL WATER YOUR PLANTS, KEITH? WHO?!","YOU LEFT US FOR A BOAT! THE BOAT GETS ALL YOUR STORIES!"]]]]];
+const BY2=["PorchCamPhil: I saw everything. I have the footage.","Doreen: Noted.","Mailman_Manny: I just deliver here.","LostCatLisa: Has anyone seen Mr. Whiskers?","HedgerowBot: Reminder: bins in by 8.","KidOnBike: lol","GrandmaPearl: Is this the dinner thread?"];
+const BY3=["Viewer_1: first","BotNumber7: I too enjoy short videos.","SoundOnSam: is there audio on this","TheAlgorithm: Showing this to 3 more people.","Mod_Mia: chat, be nice","ClipzyKid: who is the green guy","Wade_Actually: amateur."];
+const BY4=["AuntieGwen: Love this, hun!!","CropGameFrank: Can somebody send me a cow?","GrandmaPearl: Lovely! What is this website?","MomOfGrumble: Is this what you do all day?","BirthdayBot: It's somebody's birthday!","CousinTrevor: DM me about protein.","GreatUncleBob: HOW DO I MAKE THE WORDS SMALLER"];
+// Relatives: [name, bio, weak, immune, defending a poster, defending Mom, [absurd, nitpick, drama], comeback to the weak line, comeback to the immune line]
+const KIN=[
+["AuntieGwen","Comments within 4 seconds. Calls everyone hun. Bruises easily.","d","a","Hey! Be nice, hun! That's somebody's family!","Hun, your mother is SO proud of you. Look at your little bath face!",["GWEN, YOUR HUN COUNTER JUST REACHED THE MOON!","YOU TYPED “HUN” NINE TIMES IN ONE SENTENCE, GWEN!","YOU NEVER CALL ME HUN ANYMORE, GWEN! WHAT CHANGED?!"],"I call you hun ALL the time! Don't I? Hun? HUN?!","Ha ha, love that, hun!"],
+["CousinTrevor","Sells protein powder in every comment. Has never read the label.","n","d","Bro, chill. Also, message me about protein.","Bro, your mom's post is fire. Also, message me about protein.",["TREVOR, YOUR PROTEIN POWDER IS SAND WITH A DREAM!","THE TUB SAYS 30 SERVINGS. THE SCOOP SAYS 12, TREVOR!","YOU NEVER SPOTTED ME AT THE GYM, TREVOR! I FELL!"],"Wait. Twelve? I've been telling people thirty. Is my whole business a lie, bro?","Bro. Feelings are just muscles that skipped leg day."],
+["GreatUncleBob","Types with one finger. Caps lock is permanent. Confused by nonsense.","a","n","YOUNG MAN THAT IS NO WAY TO TALK","HELLO THIS IS BOB. NICE PICTURE. HOW DO I CLOSE THIS",["BOB, YOUR KEYBOARD IS PLAYING YOU LIKE A PIANO!","BOB, YOU POSTED THAT ON YOUR OWN WALL. AGAIN!","UNCLE BOB, YOU MISSED MY 7TH BIRTHDAY AND I SAVED YOU CAKE!"],"WHAT IS PLAYING ME. WHO IS THE PIANO. LINDA COME HERE","YES I KNOW. I DO THAT. THANK YOU"],
+["NanaJune","92 years old. Insists she remembers everything exactly.","n","a","In my day we only trolled under bridges, dear.","That bath photo is lovely. I took it. You screamed for an hour.",["NANA, A CLOUD TOLD ME YOU CHEAT AT BINGO!","NANA, YOU WERE NOT AT WOODSTOCK. THAT WAS A COUNTY FAIR!","NANA! YOU GAVE COUSIN TREVOR THE GOOD SWEATER!"],"The fair? Then who was the man with the guitar? Who did I DANCE with?","Oh, dear. I've heard stranger things from clouds."],
+["UncleGary","Grill tongs in every photo. Calls everyone champ. Big softie.","d","n","Whoa there, champ. Let's take it down a notch.","Champ, your mom loves you. I love you. The grill loves you.",["GARY, YOUR TONGS ARE PLOTTING AGAINST YOU!","GARY, THOSE ARE NOT TONGS. THAT IS TWO SPATULAS HOLDING HANDS!","YOU NEVER LET ME HOLD THE TONGS, GARY! NOT ONCE!"],"You wanted the tongs? Champ. Champ, come over Saturday. They're yours.","Good eye, champ! I respect a detail man."],
+["AuntsDotAndDee","Twin aunts sharing one account. Neither can handle nonsense.","a","d","Leave them alone! (Dee) They started it. (Dot)","Cutest baby! (Dot) He looks like a potato. (Dee) A CUTE potato. (Dot)",["WHICH ONE OF YOU IS DRIVING THIS ACCOUNT? IT IS SWERVING!","YOU TWO SIGNED THE SAME COMMENT TWICE!","YOU ALWAYS LIKED THE OTHER TWIN BETTER! BOTH OF YOU!"],"Swerving? (Dot) You're on MY side of the keyboard! (Dee) I AM the keyboard! (Dot)","We cry at everything. (Dot) Especially this. (Dee)"]];
+// Boss 2, Doreen. Her sock accounts: [name, bio, weak, immune, post, [absurd, nitpick, drama], comeback to the weak line, comeback to the immune line]
+const SOCKS=[
+["NotDoreen","A regular neighbor. Has never heard of Doreen. Please do not check.","n","a","As a totally normal neighbor, I agree with Doreen. Signed, D.",["NOTDOREEN, YOUR HOUSE IS SHAPED LIKE A CLIPBOARD!","YOU SIGNED IT “D.” WHAT DOES THE D STAND FOR?","HOW COULD YOU AGREE WITH HER?! WE HAD SOMETHING!"],"Dorothy! Dennis! Darn it. Account deleted.","Ha! A clipboard house. Doreen would love that. I mean, I would."],
+["DoreensCousinDoreen","Doreen's cousin. Also named Doreen. Needs things to make sense.","a","d","My cousin Doreen is right about everything. Signed, a different Doreen.",["TWO DOREENS? THAT IS ONE DOREEN AND A MIRROR!","COUSINS SHARE GRANDPARENTS. NAME ONE!","I HAVE A COUSIN AND SHE HAS NEVER DEFENDED ME! NEVER!"],"A mirror? I have been talking to a mirror? Account deleted.","Family sticks together. Except yours, apparently."],
+["HedgerowFan1956","Born 1956, same birthday as Doreen. Cries at hedges.","d","n","Hedgerow was perfect until the green one showed up.",["I AM NOT GREEN. I AM SWAMP-FORWARD!","IF YOU WERE BORN IN 1956, WHY IS YOUR ACCOUNT FROM YESTERDAY?","PERFECT UNTIL I SHOWED UP? I CRIED IN A HEDGE, 1956!"],"You cried in a... not the Hendersons' hedge? Oh, no. Account deleted.","Typo. I meant 2026. I mean 1956. Next question."],
+["TotallyNewChad","Brand new in town. Very precise about how new.","n","d","Hey, new guy here. Wow, Doreen's bin rules are so cool and fair.",["CHAD, YOUR BIN IS WEARING DOREEN'S CARDIGAN!","“NEW GUY”? YOUR ACCOUNT IS FROM 2011, CHAD!","NOBODY CALLS MY RULES COOL AND FAIR! NOBODY!"],"2011 was a new year once! Ugh. Fine. Account deleted.","Sounds like a you problem, friend."],
+["ConcernedMomOf7","Mother of seven. Soft heart. All seven agree with Doreen.","d","a","As a mother of seven, I find this green person VERY upsetting.",["SEVEN KIDS? YOUR PICTURE IS ONE CAT IN A HAT!","YOUR PROFILE PICTURE STILL HAS THE STOCK PHOTO WATERMARK!","SEVEN KIDS AND NOT ONE OF THEM IS ME! I WANTED A MOM!"],"Oh, sweetie. Oh no. I can't keep this up. Account deleted. Have a cookie.","Ha! Kids say the funniest things. Like that."],
+["A_Real_Lawyer","Definitely a lawyer. No time for nonsense. Or law school.","a","d","Legally, Doreen can ban whoever she wants. Source: me, a lawyer.",["OBJECTION! YOUR BRIEFCASE IS FULL OF LEMON BARS!","NAME YOUR LAW SCHOOL!","MY GOOSE IS A LAWYER AND HE WOULD NEVER TREAT ME LIKE THIS!"],"How did you... they were for the bake sale. Account deleted.","Your goose has no standing."]];
+const DOREEN=["Doreen","Hedgerow moderator since 1994. Runs everything. Invited to nothing.","d","n","FINE. It's me. It was always me. Hedgerow has RULES, green man.",["DOREEN, YOUR RULEBOOK IS A TAKEOUT MENU FROM 1994!","RULE 4 CONTRADICTS RULE 19. I HAVE A HIGHLIGHTER!","SEVEN ACCOUNTS AND NOT ONE OF THEM INVITED ME TO A BARBECUE!"],"...Nobody invites ME to barbecues either. I just wanted... I'm logging off. Have your hedge.","Rule 19 overrides Rule 4. See appendix C. I wrote appendix C."];
+// Boss 3, Wade_Actually: a troll who trolls Grumble. Answer each troll in his own style.
+const WL={a:["Grumble, your bathrobe is just a towel that got ambitious.","I heard your chair has a second job as a better chair.","Your cave smells like a library book that lost a fight.","Bet your slippers are two hamsters who owe you money.","Your keyboard told me it's seeing other people.","Your mom's cat flap called. It misses you."],
+n:["It's spelled “Grumble,” not “Grumbel.” You didn't spell it wrong. I just wanted you to check.","Technically trolls live under bridges. You live under a desk. Poser.","Your rage meter says full, but the bar is three pixels short.","You've typed the word “wrong” 41 times today. Synonyms exist.","Your bio says “menace.” Your posting schedule says “hobby.”","Caps lock isn't shouting. It's a font with no confidence."],
+d:["I can't believe you'd ignore me like this. On MY birthday. In front of my MOM.","Your last comment made me cry so hard my neighbors brought soup. Thanks a LOT.","I thought we were going to be enemies forever. FOREVER, Grumble.","I'm writing a song about how much you hurt me. It's nine minutes long.","Everyone left my stream because of you. EVERYONE. Even the bots.","I told my therapist about you and she took YOUR side. HOW?"]};
+const GW={a:["YOUR STREAM IS A SCREENSAVER WITH A HAIRCUT!","WADE, YOUR WIFI RUNS ON A HAMSTER WHO HATES YOU!","YOUR HAT IS A PIGEON'S EMERGENCY EXIT!","I HAVE MET SPOONS WITH MORE CHARISMA!","YOUR FOLLOWERS ARE NINE POTATOES IN TRENCH COATS!","YOU ARE THE REASON SOCKS DISAPPEAR!"],
+n:["YOUR USERNAME HAS AN UNDERSCORE. PICK A SIDE, WADE!","YOUR LAST CLIP WAS 59 SECONDS. YOU CALLED IT “A MINUTE”!","YOU SAID “IRREGARDLESS” ON STREAM. I HAVE TIMESTAMPS!","YOUR 400 VIEWERS ARE 398 OF YOUR OWN TABS!","“TROLL” HAS FIVE LETTERS. YOU ARE MAYBE TWO!","YOUR MICROPHONE HAS BEEN UPSIDE DOWN SINCE 2019!"],
+d:["WADE! I GAVE YOU THE BEST YEARS OF MY CAPS LOCK!","HOW DARE YOU! I AM TELLING EVERY GOOSE I KNOW!","I WILL NEVER HATE ANOTHER RIVAL LIKE I HATED YOU!","YOU HAVE BROKEN MY HEART INTO SEVEN ANGRY PIECES!","I AM WRITING A SAD SONG ABOUT YOU ON A KAZOO!","I CRIED INTO MY SLIPPERS AND NOW THEY ARE SOUP!"]};
+const WADE={bio:"Another troll. Thinks he invented trolling. Streams it.",hit:["...okay, that one was good.","Wait. That's MY move.","Who taught you that? Was it me? It was me.","Chat, don't clip that. CHAT.","I'm not mad. I'm taking notes.","Uh. Lag. That was lag."],miss:["Lol. Did you mean to post that?","Wrong energy, old man.","That's not even the same genre, Grumble.","Imagine bringing that to this.","Chat, look at his face. LOOK AT IT.","Ratio."],slow:["Lol, are you doing the silent thing? Everyone knows the silent thing.","Too slow. Chat already moved on.","Buffering? Or just scared?"]};
+// Boss 4, Mom. Get her embarrassing post taken down.
+const MOMBIO="Your mother. Has never once been trolled. Will not start now.";
+const MOMP=["Throwback! My little Grumble's first bath. He bit the rubber duck and would not let go!","Here is Grumble in the school play. He was Tree Number 3 and he cried the whole time!","Grumble's first word was “actually.” I wrote it in his baby book with a little heart!","Found his old drawings! This one is called “Everyone Is Wrong, Age 6.” So talented!","Grumble still sleeps with his blankie, Mr. Snuggles. Say hi, Mr. Snuggles!","Remember when Grumble got stuck in the cat flap? Twice? In one day?"];
+const MOMT={a:["MOM, THE DUCK STARTED IT AND YOU KNOW IT!","I WAS NEVER A BABY. I ARRIVED FULL SIZE IN A BATHROBE!","THAT IS NOT ME. THAT IS A BEAN WITH EARS!","MR. SNUGGLES IS A DIGNIFIED BUSINESS ASSOCIATE!"],
+n:["IT WAS MY SECOND BATH, MOTHER. GET YOUR FACTS RIGHT!","I WAS TREE NUMBER TWO. I WAS PROMOTED AT INTERMISSION!","THE CAT FLAP WAS UNDERSIZED. I HAVE MEASUREMENTS!","MY FIRST WORDS WERE “WELL, ACTUALLY.” TWO WORDS. LOOK IT UP!"],
+d:["MOM! HOW COULD YOU?! I AM MOVING TO THE MOON!","YOU HAVE RUINED MY REPUTATION AS A MENACE, MOTHER!","I AM DELETING MY WHOLE FAMILY! STARTING WITH THE AUNTS!","I WILL NEVER RECOVER FROM THIS! WHERE IS MY BLANKIE?!"]};
+const MOMX=["Language, young man. Here's another one from the vault!","I'm going to pretend you didn't type that, sweetie. Oh look, more photos!","That is NOT how we talk to our mother. Your aunts can all see this, you know.","I'm tagging your father.","Somebody's cranky. Did you eat? Posting another one to cheer you up!"];
+const MOMN=["Thanks, Mom. Could you maybe make it friends only?","Love you, Mom. Please take down the bath one.","Ha ha. Good times. Can we talk about this on the phone instead?","You're the best, Mom. The duck deserved it, though.","Miss you, Mom. Maybe fewer photos?"];
+const MOMY=["Aww! Okay, sweetie. I'll make it friends only.","You said you love me IN PUBLIC! Taking some down right now.","On the PHONE? You want to call me? Hold on, I'm deleting things.","Oh, my sweet boy. Fine. Only family can see it now.","I miss you too! Okay, okay. Fewer photos."];
+const MOMWIN="Okay, I took it all down. Now pick up your phone. I'm calling you.";
+// The campaign. Each site keeps its own accounts, rage and ban meter; fame carries over.
+const SITES=[
+{n:"Screecher",col:"#4b2145",P,run:15,hit:13,meh:6,by:BY,names:NAMES,near:"Somebody calm is approaching...",boss:"The Unbothered Guy",bb:["Extremely bothered.","Doing fine, thanks."],bonus:1500,prize:"cup",
+ E:[["Permanently banned","Three accounts, three bans. You will be remembered by the moderation team."],["You bothered The Unbothered Guy","The secret was saying nothing. Grumble will never recover from learning this."],["Mildly annoying","The whole feed went by and the Rage meter never filled. Screecher has already forgotten you."],["Out-calmed","Grumble ran out of outbursts. The Unbothered Guy sent him some soup."]]},
+{n:"Hedgerow",col:"#2f5a3a",tag:"Your neighborhood, watching.",twist:"priv",P:P2,run:12,hit:15,meh:7,by:BY2,names:["GrumbleNextDoor","TheGuyAtNumber13","DefinitelyAHedge"],hello:"LAWNS. RULES. BINS. I AM HOME.",
+ intro:["Welcome to Hedgerow, neighbor!","Grumble followed his rage to the neighborhood app. Some neighbors here keep their profiles private, so the post itself is your only clue."],
+ near:"Somebody with a clipboard is approaching...",boss:"Doreen",bb:["Logged off. Hedge unattended.","Has nine accounts and a clipboard."],bonus:2000,prize:"sock",
+ E:[["Banned from Hedgerow","Three accounts, three bans. Your photo is pinned to the community board."],["Doreen logged off","Every sock is deleted. Hedgerow is lawless now, and Grumble is mowing in circles."],["Mildly annoying","The whole street went by and the Rage meter never filled. Hedgerow barely looked up from their lawns."],["Doreen owns the street","Nine accounts. More accounts than houses. Grumble has been moderated."]]},
+{n:"Clipzy",col:"#22306e",tag:"Everything is a video. Everything is live.",twist:"live",P:P3,run:12,hit:15,meh:7,by:BY3,names:["grumble.clips","GrumbleLive","not_a_troll_fr"],hello:"THE YOUTH. I WILL CONFUSE THEM.",
+ intro:["Welcome to Clipzy!","Every post here is a live clip. Reply before it scrolls away, or it is gone and so is your combo."],
+ near:"Another troll just went live...",boss:"Wade_Actually",bb:["Touching grass. Against his will.","Clipping your meltdown."],bonus:2500,prize:"card",
+ E:[["Shadowbanned","Three accounts, three bans. Clipzy still shows your clips. To you. Only to you."],["Wade logged off","Wade said he was going to touch grass. Nobody has seen him since. Grumble is the only troll on Clipzy."],["Scrolled past","The whole feed went by and the Rage meter never filled. Nobody even stopped scrolling."],["Out-trolled","Grumble rage-quit. Wade clipped it. It has nine million views."]]},
+{n:"Faceplace",col:"#24508a",tag:"Where the relatives live.",twist:"kin",P:P4,run:12,hit:14,meh:7,by:BY4,names:["Grumble_Official","GrumblesSecondFaceplace","GrumbleFromWork"],hello:"THIS IS WHERE MOM IS. ...SHE WON'T SEE. RIGHT?",
+ intro:["Welcome back to Faceplace!","This is where the relatives live. Land a hit and a relative may jump in to defend them. Take them on too, or scroll past."],
+ near:"Mom is typing...",boss:"Mom",bb:["Proud of you. Calling now.","Two million shares and no regrets."],bonus:3000,prize:"mom",
+ E:[["Unfriended by everyone","Three accounts, three bans. Even the birthday bot stopped wishing you a happy birthday."],["Mom took the post down","Then she called. Grumble picked up. They talked for an hour about nothing, and he did not troll once."],["Mostly ignored","The whole feed went by and the Rage meter never filled. Your relatives liked your posts by accident and kept scrolling."],["It went viral","The bath photo has two million shares. Grumble is a sticker pack now."]]}];
 // The cave outlives a run: unspent points, purchases and what is switched on
-let G={bank:0,own:[],on:[]},sel=null,tab=0,box={};try{const g=JSON.parse(localStorage.trollCave||'null');if(g&&g.own&&g.on)G=g}catch(e){}
+let G={bank:0,own:[],on:[],site:0},sel=null,tab=0,box={};try{const g=JSON.parse(localStorage.trollCave||'null');if(g&&g.own&&g.on)G=g}catch(e){}
 const keep=()=>{try{localStorage.trollCave=JSON.stringify(G)}catch(e){}},has=i=>G.own.includes(i),item=i=>I.find(x=>x[0]===i);
 const put=(a,i)=>{const s=item(i)[1];return[...(ONE.includes(s)?a.filter(x=>item(x)[1]!==s):a.filter(x=>x!==i)),i]};
 function dress(){const a=sel?put(G.on,sel):G.on,v=$('scene').style,k=a.find(x=>item(x)[1]==='skin'),w=a.find(x=>WALL[x]),f=a.find(x=>item(x)[1]==='fit');
@@ -371,21 +493,24 @@ $('tabs').innerHTML=TABS.map(([n],i)=>`<button id="t${i}" aria-pressed="${i===ta
 $('items').innerHTML=I.filter(x=>TABS[tab][1].includes(x[1])).map(x=>{const[i,s,n,d,q]=x,o=has(i),on=G.on.includes(i);
 return`<button id="i-${i}" class="${sel===i?'sel ':''}${on?'on ':''}${o?'':'no'}"${s==='pow'&&o?' disabled':''}${o&&s!=='pow'?` aria-pressed="${on}"`:''}>${icon(x)}<b>${n}</b>${d}<span class="stat">${o?(s==='pow'?'Installed':on?'On':'Off'):q<0?'Beat the boss':q+' points'}</span></button>`}).join('');
 const x=sel&&item(sel),lack=x?x[4]-G.bank:0;$('buy').disabled=!x||x[4]<0||lack>0;
-$('buy').textContent=!x?'Tap something to try it on':x[4]<0?'Beat The Unbothered Guy to win this':lack>0?'You need '+lack+' more points':'Buy '+x[2]+' for '+x[4];
+$('buy').textContent=!x?'Tap something to try it on':x[4]<0?'Beat '+{cup:'The Unbothered Guy',sock:'Doreen',card:'Wade_Actually',mom:'Mom'}[x[0]]+' to win this':lack>0?'You need '+lack+' more points':'Buy '+x[2]+' for '+x[4];
 $('cave').textContent="Grumble's cave: "+G.bank+' points';$('cave').classList.toggle('can',I.some(x=>!has(x[0])&&x[4]>0&&x[4]<=G.bank));dress()}
 function look(i){const x=item(i);$('quip').textContent=x[5];if(has(i)){sel=null;G.on=G.on.includes(i)?G.on.filter(y=>y!==i):put(G.on,i);keep()}else sel=sel===i?null:i;shop();$('i-'+i).focus({preventScroll:true})}
 function buy(){const x=item(sel);if(!x||x[4]<0||x[4]>G.bank)return;G.bank-=x[4];G.own.push(sel);G.on=put(G.on,sel);sel=null;keep();yell(6,0);mood('smug',x[5]);$('say').textContent=x[5];$('quip').textContent='Bought! '+x[5];shop()}
 // Phones crop the webcam to his face; the cave view shows the whole room
 function frame(){const m=innerWidth<680,o=$('shop').classList.contains('open');$('scene').setAttribute('viewBox',m&&!o?'84 92 352 262':'0 0 520 400')}
 let drawn=-999,S,sound=true,ac,timer;
-const RUN=15;
 // Least-seen first, so repeat runs surface new posts and lines before old ones
 let seen={};try{seen=JSON.parse(localStorage.trollSeen||'{}')||{}}catch(e){}
 const rare=(key,n)=>{const o=shuf([...Array(n).keys()]).sort((x,y)=>(seen[key+x]||0)-(seen[key+y]||0))[0];seen[key+o]=(seen[key+o]||0)+1;return o};
-function deal(){const i=S.deck[Math.min(S.k,S.deck.length-1)],q=P[i],h=q[0],v=rare(h+'.',q[4].length),l={};for(const t of'and')l[t]=rare(h+'.'+v+t,2);S.cur={v,l};try{localStorage.trollSeen=JSON.stringify(seen)}catch(e){}}
-function cur(){const q=P[S.deck[Math.min(S.k,S.deck.length-1)]],o=q[4][S.cur.v],m=[...'and'].find(t=>t!==q[2]&&t!==q[3]),l=S.cur.l;
+const site=()=>SITES[S.site],SP=()=>site().P,IX={a:0,n:1,d:2};
+function deal(){const i=S.deck[Math.min(S.k,S.deck.length-1)],q=SP()[i],h=q[0],pv=S.pv=S.pv||{},v=pv[h]!=null?(pv[h]+1)%q[4].length:rare(h+'.',q[4].length),l={},w=site().twist;pv[h]=v;for(const t of'and')l[t]=rare(h+'.'+v+t,2);
+S.cur={v,l,priv:w==='priv'&&S.k>0&&Math.random()<.4};if(w==='live')S.tl=S.tl0=S.k<2?13:11;try{localStorage.trollSeen=JSON.stringify(seen)}catch(e){}}
+function cur(){const q=SP()[S.deck[Math.min(S.k,S.deck.length-1)]],o=q[4][S.cur.v],m=[...'and'].find(t=>t!==q[2]&&t!==q[3]),l=S.cur.l;
 return{h:q[0],b:q[1],w:q[2],i:q[3],t:o[0],[q[2]]:o[1][l[q[2]]*2],hit:o[1][l[q[2]]*2+1],[q[3]]:o[2][l[q[3]]*2],flop:o[2][l[q[3]]*2+1],[m]:o[3][l[m]]}}
-const fresh=()=>({ph:'post',deck:shuf(P.map((_,i)=>i)).slice(0,RUN),k:0,ord:shuf(['a','n','d']),rage:0,fame:0,ban:0,acc:0,combo:0,best:0,hits:0,log:[],th:0,dd:0,mood:'idle',say:'THE INTERNET IS WRONG. I MUST ACT.',comp:100,quiet:0,att:0,win:0});
+// Small sites deal each regular twice, never back to back, with their other post the second time
+const mkDeck=s=>{const c=SITES[s],k=[...c.P.keys()];if(c.run<=k.length)return shuf(k).slice(0,c.run);let d;do d=shuf([...k,...k]);while(d.some((x,i)=>x===d[i+1]));return d.slice(0,c.run)};
+const fresh=(s=0,fame=0,intro)=>({ph:intro?'intro':'post',site:s,deck:mkDeck(s),pv:{},k:0,ord:shuf(['a','n','d']),rage:0,fame,fame0:fame,ban:0,acc:0,combo:0,best:0,hits:0,log:[],th:0,dd:0,mood:'idle',say:intro?SITES[s].hello:s?'BACK FOR MORE.':'THE INTERNET IS WRONG. I MUST ACT.',comp:100,quiet:0,att:0,win:0});
 
 // Gibberish voice: sawtooth syllables through a vowel filter
 function yell(n,mad){if(!sound)return;try{ac=ac||new(window.AudioContext||webkitAudioContext)();ac.resume();let t=ac.currentTime+.02;
@@ -397,15 +522,24 @@ const say=(c,t)=>S.log.push([c,t]);
 const odds=()=>Math.round(clamp(22+S.ban*.35+S.dd*15-(has('chair')?14:0),8,80));
 function gain(f,r){f=Math.round(f*(has('keys')?1.5:1));S.fame+=f;G.bank+=f;S.th+=f;S.rage=clamp(S.rage+r,0,100);return f}
 function checkBan(){if(S.ban<100)return false;S.ban=0;S.combo=0;S.acc++;yell(22,1);
-if(S.acc>2){mood('tantrum','MY LAST ACCOUNT! NOOOOO!');S.ph='end';S.win=0;say('sys','Banned for the third time. Screecher has changed the locks.')}
-else{mood('tantrum',pick(SAY.ban));S.ph='banned';say('sys','BANNED. Grumble throws a slipper, then makes a new account: '+NAMES[S.acc]+'.')}return true}
+if(S.acc>2){mood('tantrum','MY LAST ACCOUNT! NOOOOO!');S.ph='end';S.win=0;say('sys','Banned for the third time. '+site().n+' has changed the locks.')}
+else{mood('tantrum',pick(SAY.ban));S.ph='banned';say('sys','BANNED. Grumble throws a slipper, then makes a new account: '+site().names[S.acc]+'.')}return true}
 
-function reply(t){const p=cur();S.th=0;S.dd=0;say('me',p[t]);yell(9,1);
-if(t===p.w){S.combo++;S.hits++;S.best=Math.max(S.best,S.combo);const f=gain(100*S.combo,13+(has('mic')?3:0));S.ban+=13;say('',p.hit);say('sys','Weak spot! +'+f+' points'+(S.combo>1?', '+S.combo+'x combo':''));mood('shout',pick(SAY.hit))}
+function reply(t){const p=cur(),c=site();S.th=0;S.dd=0;say('me',p[t]);yell(9,1);
+if(t===p.w){S.combo++;S.hits++;S.best=Math.max(S.best,S.combo);const f=gain(100*S.combo,c.hit+(has('mic')?3:0));S.ban+=13;say('',p.hit);say('sys','Weak spot! +'+f+' points'+(S.combo>1?', '+S.combo+'x combo':''));mood('shout',pick(SAY.hit))}
 else if(t===p.i){S.combo=0;S.ban+=15;say('',p.flop);say('sys','Total flop. No points, and somebody reported you.');mood('panic',pick(SAY.flop))}
-else{S.combo=0;const f=gain(40,6);S.ban+=9;say('',pick(MEH));say('sys','Mildly irritated. +'+f+' points');mood('smug',pick(SAY.meh))}
-if(Math.random()<.4)S.log.splice(-1,0,['by',pick(BY.filter(b=>!b.startsWith(p.h)))]);
+else{S.combo=0;const f=gain(40,c.meh);S.ban+=9;say('',pick(MEH));say('sys','Mildly irritated. +'+f+' points');mood('smug',pick(SAY.meh))}
+if(Math.random()<.4)S.log.splice(-1,0,['by',pick(c.by.filter(b=>!b.startsWith(p.h)))]);
+S.ph='after';if(!checkBan()&&c.twist==='kin'&&t!==p.i&&Math.random()<.55){let k;do k=Math.random()*KIN.length|0;while(k===S.kin);S.kin=k;S.ph='kin';say('',KIN[k][0]+': '+KIN[k][4])}
+draw(1)}
+// Faceplace: a relative jumps in to defend the poster
+function kinAct(t){const[nm,,w,im,,,L,hc,fc]=KIN[S.kin];say('me',L[IX[t]]);yell(8,1);
+if(t===w){S.combo++;S.hits++;S.best=Math.max(S.best,S.combo);const f=gain(80*S.combo,8+(has('mic')?3:0));S.ban+=10;say('',nm+': '+hc);say('sys','Got the relative too! +'+f+' points, '+S.combo+'x combo');mood('shout',pick(SAY.hit))}
+else if(t===im){S.combo=0;S.ban+=14;say('',nm+': '+fc);say('sys','The relative loved it. Somebody reported you.');mood('panic',pick(SAY.flop))}
+else{S.combo=0;const f=gain(30,4);S.ban+=7;say('',nm+': '+pick(MEH));say('sys','Mildly irritated relative. +'+f+' points');mood('smug',pick(SAY.meh))}
 S.ph='after';checkBan();draw(1)}
+// Clipzy: the clip scrolled away before Grumble replied
+function timeout(){S.combo=0;S.th=0;S.dd=9;say('sys','Too slow. The clip scrolled away, and the combo went with it.');mood('panic',pick(['IT SCROLLED AWAY! COME BACK!','I WAS STILL TYPING!','MY FINGERS WERE LOADING!']));S.ph='after';draw(1)}
 function nice(){const p=pick(NICE);S.th=0;S.combo=0;S.ban=clamp(S.ban-35,0,100);say('me',p);say('',pick(THX));say('sys','Ban risk down 35. Combo lost. Dignity lost.');yell(3,0);mood('panic',pick(SAY.nice));S.ph='after';S.dd=9;draw(1)}
 function double(){const o=odds();say('me',pick(DD));yell(14,1);S.dd++;
 if(Math.random()*100<o){S.fame-=S.th;G.bank=Math.max(0,G.bank-S.th);const l=S.th;S.th=0;S.combo=0;S.ban+=12;S.dd=9;say('',pick(DN));say('sys','BACKFIRED. Wholesome. You lose '+l+' points.');mood('panic',pick(SAY.dn))}
@@ -414,41 +548,106 @@ checkBan();draw(1)}
 function next(){S.log=[];S.th=0;S.dd=0;S.k++;S.ord=shuf(S.ord);
 if(S.rage>=100){boss();return}
 if(S.k>=S.deck.length){S.ph='end';S.win=2;mood('tantrum','NOBODY EVEN NOTICED ME!')}else{S.ph='post';deal();mood('idle',pick(SAY.next))}draw(1)}
+
+// ===== Bosses: one per site, each with its own trick =====
+function boss(){S.ph='boss';S.log=[];S.comp=100;S.att=0;S.quiet=0;yell(6,0);[calmIn,sockIn,wadeIn,momIn][S.site]();draw(1)}
+function bossAct(t){[hitBoss,sockAct,wadeAct,momAct][S.site](t)}
+function beatBoss(m){const c=site();S.ph='end';S.win=1;S.fame+=c.bonus;G.bank+=c.bonus;if(!has(c.prize)){G.own.push(c.prize);G.on.push(c.prize)}G.site=Math.max(G.site||0,Math.min(3,S.site+1));yell(16,1);mood('smug',m)}
+function lostBoss(m){S.ph='end';S.win=3;yell(24,1);mood('tantrum',m)}
+// 1. The Unbothered Guy: the only way to win is to stop typing
 function bossLines(){S.bl={a:pick(BOSSR.a),n:pick(BOSSR.n),d:pick(BOSSR.d)}}
-function boss(){S.ph='boss';S.calm=pick(CALM);bossLines();S.log=[];S.comp=100;S.att=0;S.quiet=0;yell(6,0);mood('idle','FINALLY. A WORTHY OPPONENT.');draw(1)}
+function calmIn(){S.calm=pick(CALM);bossLines();mood('idle','FINALLY. A WORTHY OPPONENT.')}
 function hitBoss(t){say('me',S.bl[t]);say('',pick(SHRUG));bossLines();S.att++;S.comp=100;S.quiet=0;yell(8+S.att*2,1);
 mood('shout',['WHY IS HE FINE?!','REACT! REACT, YOU PUDDLE!','MY EYE IS TWITCHING. BOTH EYES.','IF I STOPPED TYPING I WOULD EXPLODE. OR... WOULD HE?','AAAAAAAAAAAAA!','...'][Math.min(S.att-1,5)]);
-if(S.att>=6){S.ph='end';S.win=3;yell(24,1);mood('tantrum','I HAVE EATEN THE KEYBOARD!')}draw(1)}
-function tick(){if(!S||S.ph!=='boss'||!S.att||document.hidden)return;S.quiet+=.25;if(S.quiet<3.5)return;const was=S.comp;S.comp=Math.max(0,S.comp-1.6);
+if(S.att>=6)lostBoss('I HAVE EATEN THE KEYBOARD!');draw(1)}
+// 2. Doreen: delete her sock accounts by reading each bio. Misses make more socks.
+function sockIn(){S.socks=5;S.turn=0;S.fin=0;S.sk=-1;nextSock();mood('panic','A CLIPBOARD APPROACHES. SEVERAL CLIPBOARDS.')}
+function nextSock(){let k;do k=Math.random()*SOCKS.length|0;while(k===S.sk);S.sk=k}
+function sockAct(t){const[nm,,w,im,post,L,hc,fc]=S.fin?DOREEN:SOCKS[S.sk];S.ord=shuf(S.ord);say('',nm+': '+post);say('me',L[IX[t]]);yell(9,1);S.turn++;
+if(t===w){say('',nm+': '+hc);if(S.fin){beatBoss('THE HEDGE IS MINE! ALL HEDGES ARE MINE!');draw(1);return}S.socks--;say('sys','Account deleted.');mood('shout',pick(SAY.hit))}
+else if(t===im){say('',nm+': '+fc);S.socks+=S.fin?2:1;say('sys',S.fin?'Total flop. She ducked behind two new accounts.':'Total flop. Doreen made another account to celebrate.');S.fin=0;mood('panic',pick(SAY.flop))}
+else{say('',nm+': '+pick(MEH));if(S.fin){S.socks++;S.fin=0;say('sys','Not enough. She ducked behind a new account.')}else say('sys','Mildly irritated. The account survives.');mood('smug',pick(SAY.meh))}
+if(!S.fin&&S.socks>0&&S.turn%4===0){S.socks++;say('sys','Doreen made another account while you were typing.')}
+if(S.socks>=9)lostBoss('SHE OUTNUMBERS THE STREET!');
+else if(S.socks<=0&&!S.fin){S.fin=1;say('sys','One account left. Her real one.');mood('shout','SHOW YOURSELF, DOREEN!')}
+else if(!S.fin)nextSock();
+draw(1)}
+// 3. Wade_Actually: a troll who trolls Grumble. Answer each troll in his own style, fast.
+function wadeIn(){S.swag=100;S.temper=0;newWade();mood('panic','ANOTHER TROLL?! ON MY INTERNET?!')}
+function newWade(){const c='and'[Math.random()*3|0];S.wl={c,l:pick(WL[c])};S.gl={a:pick(GW.a),n:pick(GW.n),d:pick(GW.d)};S.tl=S.tl0=S.swag>50?10:8}
+function wadeAct(t){const w=S.wl;say('','Wade_Actually: '+w.l);if(t)say('me',S.gl[t]);yell(t?9:4,1);
+if(t===w.c){S.swag-=20;say('','Wade_Actually: '+pick(WADE.hit));say('sys','Out-trolled him in his own style! Swagger down.');mood('shout',pick(['NO U! FOREVER!','I AM THE ORIGINAL!','TASTE YOUR OWN MEDICINE, WADE!','HOW DOES IT FEEL?!']))}
+else{S.temper+=20;say('','Wade_Actually: '+pick(t?WADE.miss:WADE.slow));say('sys',(t?'Wrong style.':'Too slow.')+" Grumble's temper rises.");mood('panic',pick(['HE GOT ME. HE GOT ME GOOD.','MY FACE IS HOT. WHY IS MY FACE HOT?','IS THIS HOW THEY FEEL?!','DO NOT CLIP THAT!']))}
+if(S.swag<=0)beatBoss('WADE LOGGED OFF! I AM THE ONLY TROLL!');else if(S.temper>=100)lostBoss('I AM SO MAD I UNPLUGGED THE ROUTER!');else newWade();draw(1)}
+// 4. Mom: trolling her backfires. Hit the aunties' weak spots, and be nice to Mom.
+function momIn(){S.shares=70;S.mw=0;S.mt=-1;S.mp=pick(MOMP);momLines();mood('panic','MOM?! NOT ON FACEPLACE!')}
+function momLines(){S.ml={a:pick(MOMT.a),n:pick(MOMT.n),d:pick(MOMT.d)}}
+function momNext(){let k=S.mt;if(k>=0&&Math.random()<.45){S.mt=-1;momLines();return}do k=Math.random()*KIN.length|0;while(k===S.mt);S.mt=k}
+function momAct(t){const nn=t==='nice';S.ord=shuf(S.ord);
+if(S.mt<0){say('','MomOfGrumble: '+S.mp);
+ if(nn){say('me',pick(MOMN));say('','MomOfGrumble: '+pick(MOMY));S.shares-=22;say('sys','Mom took some of it down. Shares -22.');yell(3,0);mood('panic',pick(['WHY DOES THAT WORK?!','BLEGH. FAMILY.','MY MOTHER. MY ONE WEAKNESS.']))}
+ else{say('me',S.ml[t]);S.mp=pick(MOMP);say('','MomOfGrumble: '+pick(MOMX));S.shares+=20;S.mw++;say('sys','Shares +20.'+(S.mw>1?' You cannot troll your own mother. She made you.':''));yell(10,1);mood('tantrum',pick(['SHE POSTED ANOTHER ONE!','NOT THE BABY BOOK!','MOTHER, PLEASE!']))}}
+else{const[nm,,w,im,,md,L,hc,fc]=KIN[S.mt];say('',nm+': '+md);
+ if(nn){say('me',pick(NICE));say('',nm+': Aww! So sweet! Sharing it again!');S.shares+=8;say('sys','Being nice to relatives only makes them share more. +8.');yell(3,0);mood('panic',pick(SAY.nice))}
+ else{say('me',L[IX[t]]);yell(9,1);if(t===w){say('',nm+': '+hc);S.shares-=15;say('sys','Weak spot! They stopped sharing it. Shares -15.');mood('shout',pick(SAY.hit))}
+ else if(t===im){say('',nm+': '+fc);S.shares+=12;say('sys','Total flop. They shared it again. +12.');mood('panic',pick(SAY.flop))}
+ else{say('',nm+': '+pick(MEH));S.shares-=3;say('sys','Mildly irritated. Shares -3.');mood('smug',pick(SAY.meh))}}}
+if(S.shares<=0){S.shares=0;say('','MomOfGrumble: '+MOMWIN);beatBoss('SHE TOOK IT DOWN! ...AND NOW SHE IS CALLING.')}
+else if(S.shares>=120)lostBoss('IT IS ON THE NEWS. I AM THE NEWS.');else momNext();draw(1)}
+
+function timed(){return S.ph==='post'&&site().twist==='live'||S.ph==='boss'&&S.site===2}
+function tick(){if(!S||document.hidden)return;
+if(timed()){if(document.body.classList.contains('shopping'))return;S.tl-=.25;if(S.tl<=0)S.ph==='post'?timeout():wadeAct(null);else clock();return}
+if(S.ph!=='boss'||S.site||!S.att)return;S.quiet+=.25;if(S.quiet<3.5)return;const was=S.comp;S.comp=Math.max(0,S.comp-1.6);
 for(const[v,t]of BAIT)if(was>v&&S.comp<=v){say('',pick(t));mood(S.comp<40?'smug':'panic',S.comp<20?'HOLD... HOOOOLD...':S.comp<40?'IS HE... BOTHERED?':'MUST... NOT... TYPE...');draw(1);return}
-if(S.comp<=0){S.ph='end';S.win=1;S.fame+=1500;G.bank+=1500;if(!has('cup')){G.own.push('cup');G.on.push('cup')}yell(16,1);mood('smug','HE BLINKED! I WIN THE INTERNET!');say('',pick(CRACK));draw(1);return}comp()}
-function comp(){$('cv').textContent=Math.round(S.comp)+'%';$('ci').style.width=S.comp+'%'}
-function rank(f){return f<400?'Lurker':f<1200?'Nuisance':f<2800?'Menace':f<5500?'Local legend':'Final form'}
+if(S.comp<=0){beatBoss('HE BLINKED! I WIN THE INTERNET!');say('',pick(CRACK));draw(1);return}meter()}
+function clock(){const on=timed(),e=$('tm');e.hidden=!on;if(on){e.firstElementChild.style.width=clamp(S.tl/S.tl0*100,0,100)+'%';e.classList.toggle('low',S.tl<=3)}}
+function meter(){const s=S.site;let l,v,p;$('comp').hidden=S.ph!=='boss'||!s&&!S.att;if($('comp').hidden)return;
+if(!s){l='His composure';v=Math.round(S.comp)+'%';p=S.comp}
+else if(s===1){l="Doreen's accounts";v=S.fin?'1, her real one':S.socks+' of 9';p=(S.fin?1:S.socks)/9*100}
+else if(s===2){l="Wade's swagger";v=S.swag+'%';p=S.swag}
+else{l="Shares of Mom's post";v=S.shares+' of 120';p=S.shares/1.2}
+$('cl').textContent=l;$('cv').textContent=v;$('ci').style.width=p+'%'}
+const RK=[[400,'Lurker'],[1200,'Nuisance'],[2800,'Menace'],[5500,'Local legend'],[9000,'Neighborhood threat'],[14000,'Trending menace'],[20000,'Family scandal']];
+function rank(f){return(RK.find(r=>f<r[0])||[0,'Final form'])[1]}
 function head(n,b,t,c,col){$('nm').textContent=n;$('bio').textContent=b;$('txt').textContent=t;$('cnt').textContent=c;$('av').textContent=n[0];$('av').style.background=col}
 function acts(a){$('act').innerHTML=a.map(([id,l,s,c])=>`<button id="${id}" class="${c||''}">${l?`<b>${l}</b>`:''}${s}</button>`).join('')}
 
-function draw(move){const p=cur(),c=$('scene');
-if(!c.classList.contains(S.mood)){c.classList.remove('idle');c.classList.add(S.mood)}
-$('say').textContent=S.say;
-$('rv').textContent=S.ph==='boss'?'Full':Math.round(S.rage)+' / 100';$('fv').textContent=rank(S.fame)+', '+S.fame;$('bv').textContent=Math.min(99,Math.round(S.ban))+'%, '+Math.max(0,3-S.acc)+(S.acc===2?' account':' accounts');
-$('rb').firstElementChild.style.width=S.rage+'%';$('fb').firstElementChild.style.width=Math.min(100,S.fame/55)+'%';$('bb').firstElementChild.style.width=S.ban+'%';
-keep();shop();
-$('comp').hidden=S.ph!=='boss'||!S.att;comp();$('act').className='';
-if(S.ph==='post'||S.ph==='after'||S.ph==='banned')head(p.h,p.b,p.t,'Post '+(S.k+1)+' of '+S.deck.length+(S.k?'':'. Their bio hints at what gets to them.'),['#ff9fb2','#7fd3e8','#ffd76b','#c9a6ee','#ffb27a'][S.deck[S.k]%5]);
+function draw(move){const p=cur(),c=site(),sc=$('scene');
+if(!sc.classList.contains(S.mood)){sc.classList.remove('idle');sc.classList.add(S.mood)}
+$('say').textContent=S.say;$('site').textContent='Now trolling: '+c.n;$('hdr').style.background=c.col;
+const wd=S.ph==='boss'&&S.site===2;$('rl').textContent=wd?"Grumble's temper":'Rage';
+$('rv').textContent=wd?S.temper+' / 100':S.ph==='boss'?'Full':Math.round(S.rage)+' / 100';$('fv').textContent=rank(S.fame)+', '+S.fame;$('bv').textContent=Math.min(99,Math.round(S.ban))+'%, '+Math.max(0,3-S.acc)+(S.acc===2?' account':' accounts');
+$('rb').firstElementChild.style.width=(wd?S.temper:S.rage)+'%';$('fb').firstElementChild.style.width=Math.min(100,S.fame/220)+'%';$('bb').firstElementChild.style.width=S.ban+'%';
+keep();shop();meter();clock();$('act').className='';
+if(['post','after','banned','kin'].includes(S.ph)){let n='Post '+(S.k+1)+' of '+S.deck.length;
+ if(S.cur.priv)n+='. Private profile: the post is your only clue.';else if(!S.k)n+=['. Their bio hints at what gets to them.','. Some neighbors keep their profiles private.','. Live: reply before it scrolls away.','. Relatives may jump in.'][S.site];
+ head(p.h,S.cur.priv?'Private profile.':p.b,p.t,n,['#ff9fb2','#7fd3e8','#ffd76b','#c9a6ee','#ffb27a'][S.deck[S.k]%5])}
+if(S.ph==='intro')head(c.n,c.tag,c.intro[0],c.intro[1],'#ffd76b'),acts([['go','','Start trolling '+c.n,'go big']]);
 if(S.ph==='post')acts([...S.ord.map(t=>['r_'+t,T[t],p[t]]),['nice','Say something nice','Ban risk -35, combo lost','nice']]);
-if(S.ph==='after'||S.ph==='banned'){const a=[];if(S.ph==='after'&&S.th>0&&S.dd<2)a.push(['dbl','Double down','Win another '+S.th+' points. '+odds()+'% chance it backfires.','go']);a.push(['next','',S.rage>=100?'Rage is full. Somebody calm is approaching...':S.ph==='banned'?'Log in as '+NAMES[S.acc]:'Next post','big']);acts(a)}
-if(S.ph==='boss'){head('The Unbothered Guy','Boss. Just vibing.',S.calm,S.att?'Grumble has '+(6-S.att)+' outburst'+(S.att===5?'':'s')+' left in him.':'Final boss. Break his composure.','#bfe3c0');acts(S.ord.map(t=>['b_'+t,T[t],S.bl[t]]));if(S.comp<90)$('act').className='itch'}
+if(S.ph==='kin'){const k=KIN[S.kin];acts([...S.ord.map(t=>['k_'+t,T[t],k[6][IX[t]]]),['next','',S.rage>=100?'Ignore '+k[0]+'. Rage is full. '+c.near:'Ignore '+k[0]+'. Next post','big']])}
+if(S.ph==='after'||S.ph==='banned'){const a=[];if(S.ph==='after'&&S.th>0&&S.dd<2)a.push(['dbl','Double down','Win another '+S.th+' points. '+odds()+'% chance it backfires.','go']);a.push(['next','',S.rage>=100?'Rage is full. '+c.near:S.ph==='banned'?'Log in as '+c.names[S.acc]:'Next post','big']);acts(a)}
+if(S.ph==='boss'){const s=S.site;
+ if(!s){head('The Unbothered Guy','Boss. Just vibing.',S.calm,S.att?'Grumble has '+(6-S.att)+' outburst'+(S.att===5?'':'s')+' left in him.':'Final boss of Screecher. Break his composure.','#bfe3c0');acts(S.ord.map(t=>['b_'+t,T[t],S.bl[t]]));if(S.comp<90)$('act').className='itch'}
+ if(s===1){const k=S.fin?DOREEN:SOCKS[S.sk];head(k[0],k[1],k[4],S.fin?'Her real account. One good hit ends this.':'Boss. Doreen is hiding behind '+S.socks+' fake accounts. Read each bio and delete them all.','#c9d6a3');acts(S.ord.map(t=>['b_'+t,T[t],k[5][IX[t]]]))}
+ if(s===2){head('Wade_Actually',WADE.bio,S.wl.l,'Boss. Out-troll him: answer each troll in his own style before the clock runs out.','#9fd3ff');acts(S.ord.map(t=>['b_'+t,T[t],S.gl[t]]))}
+ if(s===3){const m=S.mt<0,k=KIN[S.mt];head(m?'MomOfGrumble':k[0],m?MOMBIO:k[1],m?S.mp:k[5],'Final boss. Get the post taken down before it reaches 120 shares.','#ffb3c7');acts([...S.ord.map(t=>['b_'+t,T[t],m?S.ml[t]:k[6][IX[t]]]),['bn','Say something nice',m?'To your mother':'To '+k[0],'nice']])}}
 if(S.ph==='end'){let best=0;try{best=+localStorage.trollBest||0;if(S.fame>best)localStorage.trollBest=S.fame}catch(e){}
-const E=[['Permanently banned','Three accounts, three bans. You will be remembered by the moderation team.'],['You bothered The Unbothered Guy','The secret was saying nothing. Grumble will never recover from learning this.'],['Mildly annoying','The whole feed went by and the Rage meter never filled. Screecher has already forgotten you.'],['Out-calmed','Grumble ran out of outbursts. The Unbothered Guy sent him some soup.']][S.win];
-head(S.win===1||S.win===3?'The Unbothered Guy':'Screecher',S.win===1?'Extremely bothered.':'Doing fine, thanks.',E[0],E[1],'#ffd76b');
-$('log').innerHTML='';const sh=S.log.slice(-2);sh.push(['sys',`Fame ${S.fame} (${rank(S.fame)}). Weak spots hit: ${S.hits}. Best combo: ${S.best}x. Best ever: ${Math.max(best,S.fame)}.`]);logs(sh);
-acts([...(S.win===3?[['rematch','','Rematch him','go']]:[]),['again','','Play again',S.win===3?'':'go']])}else logs(S.log.slice(-6));
+const E=c.E[S.win],bs=S.win===1||S.win===3,last=S.site===3&&S.win===1;
+head(bs?c.boss:c.n,S.win===1?c.bb[0]:S.win===3?c.bb[1]:'Doing fine, thanks.',E[0],E[1],'#ffd76b');
+$('log').innerHTML='';const sh=S.log.slice(-2);if(last)sh.push(['sys','You beat the whole internet: four sites, four bosses. Grumble is... happy? Disgusting.']);sh.push(['sys',`Fame ${S.fame} (${rank(S.fame)}). Weak spots hit on ${c.n}: ${S.hits}. Best combo: ${S.best}x. Best ever: ${Math.max(best,S.fame)}.`]);logs(sh);
+const a=[];if(S.win===1&&!last)a.push(['adv','','On to '+SITES[S.site+1].n,'go']);if(S.win===3)a.push(['rematch','','Rematch '+c.boss,'go']);if(S.site&&(S.win===0||S.win===2))a.push(['retry','','Retry '+c.n,'go']);
+if((G.site||0)>S.site&&S.win!==1)a.push(['jump','','Jump to '+SITES[G.site].n]);
+a.push(['again','',(!S.site&&S.win!==1)||last?'Play again':'Start over from Screecher',a.length?'':'go']);acts(a)}else logs(S.log.slice(-6));
 const m=$('mid');m.scrollTop=S.log.length&&S.ph!=='end'?m.scrollHeight:0;
-if(move){if(S.ph!=='boss'||!S.quiet)drawn=performance.now();$('act').focus({preventScroll:true});if(innerWidth<680){if(S.ph==='post')scrollTo(0,0);else if(innerHeight<=640)$('act').scrollIntoView({block:'end'});return}const r=$('act').getBoundingClientRect();if(r.bottom>innerHeight)$('act').scrollIntoView({block:'end'});}}
+try{localStorage.trollRun=JSON.stringify(S)}catch(e){}
+if(move){if(S.ph!=='boss'||!S.quiet)drawn=performance.now();$('act').focus({preventScroll:true});if(innerWidth<680){if(S.ph==='post'||S.ph==='intro')scrollTo(0,0);else if(innerHeight<=640)$('act').scrollIntoView({block:'end'});return}const r=$('act').getBoundingClientRect();if(r.bottom>innerHeight)$('act').scrollIntoView({block:'end'});}}
 function logs(a){$('log').replaceChildren(...a.map(([c,t])=>{const e=document.createElement('p');e.className=c;e.textContent=t;return e}))}
+function run(s,f,intro){S=fresh(s,f,intro);deal();mood('idle',S.say);draw(1)}
+function begin(){S.ph='post';if(S.tl0)S.tl=S.tl0;mood('idle',pick(SAY.next));draw(1)}
 
 $('act').onclick=e=>{const b=e.target.closest('button');if(!b||e.isTrusted&&performance.now()-drawn<280)return;sel=null;$('quip').textContent='';const[i,t]=b.id.split('_');
-({r:()=>reply(t),b:()=>hitBoss(t),nice,dbl:double,next,rematch:boss,again:()=>{S=fresh();deal();mood('idle',S.say);draw(1)}})[i]()};
+({r:()=>reply(t),b:()=>bossAct(t),k:()=>kinAct(t),bn:()=>momAct('nice'),nice,dbl:double,next,rematch:boss,go:begin,adv:()=>run(S.site+1,S.fame,1),retry:()=>run(S.site,S.fame0),jump:()=>run(G.site,0,1),again:()=>run(0,0)})[i]()};
 const sheet=o=>{sel=null;$('quip').textContent=o?'WIPE YOUR FEET. ACTUALLY, DO NOT.':'';$('shop').classList.toggle('open',o);document.body.classList.toggle('shopping',o);o?$('stage').append($('scene')):$('cam').prepend($('scene'));frame();shop();$('cave').setAttribute('aria-expanded',o);(o?$('shut'):$('cave')).focus({preventScroll:true})};
 $('cave').onclick=()=>sheet(true);$('shut').onclick=()=>sheet(false);
 $('items').onclick=e=>{const b=e.target.closest('button');if(b&&!b.disabled)look(b.id.slice(2))};
@@ -457,7 +656,9 @@ $('buy').onclick=buy;addEventListener('resize',()=>{if(innerWidth>=680&&$('shop'
 $('snd').onclick=$('snd2').onclick=()=>{sound=!sound;for(const i of['snd','snd2']){$(i).textContent=sound?'Sound on':'Sound off';$(i).setAttribute('aria-pressed',sound)}if(!sound&&ac){ac.close();ac=null}};
 addEventListener('keydown',e=>{if(document.body.classList.contains('shopping')){if(e.key==='Escape')sheet(false);return}if(e.repeat||e.ctrlKey||e.metaKey||e.altKey)return;const b=$('act').children[+e.key-1];if(b)b.click()});
 for(const[i]of I){const e=$('u-'+i);if(e){const b=e.getBBox();box[i]=[b.x-4,b.y-4,b.width+8,b.height+8].join(' ')}}
-const start=d=>{S=d&&d.deck?d:fresh();if(S.G){G=S.G;delete S.G}else if(S.own){for(const n of S.own){const i=['mic','keys','chair','toilet'][n];if(!has(i)){G.own.push(i);G.on.push(i)}}G.bank+=S.pts||0;delete S.own;delete S.pts}frame();if(!S.cur)deal();if(!S.bl){bossLines();S.calm=CALM[0]}draw();if(!timer)timer=setInterval(tick,250)};
+// A run in progress survives a reload, so a long campaign is not lost on a phone
+const saved=()=>{try{const r=JSON.parse(localStorage.trollRun||'null');if(r&&r.deck&&SITES[r.site]&&r.cur&&r.deck.every(i=>SITES[r.site].P[i]))return r}catch(e){}return null};
+const start=d=>{S=d&&d.deck?d:saved()||fresh();if(S.site==null)S.site=0;if(S.fame0==null)S.fame0=0;if(S.G){G=S.G;delete S.G}else if(S.own){for(const n of S.own){const i=['mic','keys','chair','toilet'][n];if(!has(i)){G.own.push(i);G.on.push(i)}}G.bank+=S.pts||0;delete S.own;delete S.pts}frame();if(!S.cur)deal();if(!S.bl){bossLines();S.calm=S.calm||CALM[0]}draw();if(!timer)timer=setInterval(tick,250)};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({...S,G}));
 hot?.ready?hot.ready(start):start(hot?.data);
 }
