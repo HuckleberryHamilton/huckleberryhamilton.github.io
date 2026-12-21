@@ -175,12 +175,12 @@ h2{font-size:17px;margin:18px 0 8px;font-weight:600}
       <li><b>Parts:</b> every unit has a chassis, drive, power plant and utility slots. Power caps how many utilities run, and each part's tier costs supply, except big chassis: Bastion costs 4, Monolith 8 and Juggernaut 9. A second pulse gun on one unit draws 3 power and a third draws 5, so even a Dynamo runs 2 at most. Your squad's supply cap comes from its weight class.</li>
       <li><b>Weight classes:</b> Light allows up to 45 supply, Middle 60 and Heavy 100, and the bots build to the same cap. A lighter squad can enter a heavier class to punch up, but a heavy squad can't drop down.</li>
       <li><b>Vision:</b> you only see enemies near your units, and bots play by the same rule. Scanners and the hilltop extend sight, which long-range guns need. A faded outline marks where an enemy was last seen.</li>
-      <li><b>Cover:</b> units standing in rubble patches take 40% less damage from direct fire. Walls and rocks block movement and direct shots. Mortars and missile salvos fire over both and ignore cover.</li>
+      <li><b>Cover:</b> units standing in rubble patches take 40% less damage from direct fire. Walls and rocks block movement and direct shots, except for thrusters, which fly above them. Mortars and missile salvos fire over both and ignore cover.</li>
       <li><b>Unlocks:</b> tier 1 and 2 parts are open from the start. Each win opens the next tier 3, 4 or 5 part, and bots draw from the same parts you have.</li>
-      <li><b>Flying:</b> Hover carries a load of 14 and Thrusters 12, and both cost 20% hull. Load is the chassis weight (Wisp 2, Strider 4, Bastion 7, Monolith 10) plus the tiers of its utilities. A Juggernaut can't fly at all.</li>
+      <li><b>Flying:</b> Hover flies low: it keeps rubble cover and has to go around walls and rocks, and costs 25% hull. Thrusters fly high: straight over walls and rocks and see 50 farther, but with no cover, since nothing blocks shots between a high flyer and anyone else, and they cost 10% hull. Both fly over water, mud and mines. Hover carries a load of 14 and Thrusters 12. Load is the chassis weight (Wisp 2, Strider 4, Bastion 7, Monolith 10) plus the tiers of its utilities. A Juggernaut can't fly at all.</li>
       <li><b>Mines:</b> a Minelayer drops 2 hidden mines in front of a unit that stays still, and rearms one every 20 seconds. Wheels and treads always set them off, Crawler legs half the time, and hover and thrusters fly over them. Scanners reveal enemy mines.</li>
       <li><b>Crawler legs:</b> climb over rocks and turn fast, but can't cross mud (brown) or grating (metal grids). Mud slows wheels and treads by 40%.</li>
-      <li><b>Counters:</b> the Flak cannon does double damage to hover and thrusters but half to ground units. Mortar, missile and mine blasts do 25% more to wheels and treads, the Rail lance does 25% more to Bastion and bigger hulls, and fliers get no cover from rubble.</li>
+      <li><b>Counters:</b> the Flak cannon does double damage to thrusters, 25% more to hover and half to ground units. Mortar, missile and mine blasts do 25% more to wheels and treads, and the Rail lance does 25% more to Bastion and bigger hulls.</li>
       <li><b>Water:</b> on Saddle Pass and Riverbend, wheels and treads cross water only on grating bridges or mud fords, Crawler legs only over rocks, and hover and thrusters fly straight over.</li>
       <li>Destroyed units rebuild at your base after 8 seconds, and bases repair units standing on them.</li>
     </ul>
@@ -257,9 +257,9 @@ function useMap(id){MAPDEF=MAPS.find(m=>m.id===id)||MAPS[0];HILL=MAPDEF.hill;ROC
   MAP.w=MAPDEF.w||1000;MAP.h=MAPDEF.h||1600;
   SOFT=MUD.map(m=>({x:m.x,y:m.y,r:m.r})).concat(GRATES.map(g=>({x:g.x,y:g.y,r:Math.hypot(g.w,g.h)/2,g})));buildGrids();return MAPDEF}
 // ---------- terrain and grid pathfinding ----------
-// movement classes: 0 wheels and treads, 1 crawler legs, 2 hover and thrusters
+// movement classes: 0 wheels and treads, 1 crawler legs, 2 hover (flies low: around walls and rocks), 3 thrusters (flies high over everything)
 const CELL=25,PATH_M=14;let GW=0,GH=0,GRID=[];
-const mcls=s=>s.fly?2:s.crawl?1:0;
+const mcls=s=>s.high?3:s.fly?2:s.crawl?1:0;
 const inCirc=(L,x,y,pad)=>L.some(k=>(k.x-x)**2+(k.y-y)**2<(k.r+pad)**2);
 const inGrate=(x,y,pad)=>GRATES.some(g=>Math.abs(x-g.x)<g.w/2+pad&&Math.abs(y-g.y)<g.h/2+pad);
 const inWater=(x,y,pad)=>WATER.some(w=>segPt(x,y,w)[0]<(w.r+pad)**2);
@@ -267,15 +267,15 @@ const inWater=(x,y,pad)=>WATER.some(w=>segPt(x,y,w)[0]<(w.r+pad)**2);
 function terrainBlocks(x,y,cls,pad){
   // for planning (pad>0) water is wider and bridges, fords and stepping rocks count a little smaller, so routes stay well inside them
   const sh=pad>0?-12:0;
-  if(cls!==2&&inWater(x,y,pad*.5)){if(cls===0&&!(inGrate(x,y,sh)||inCirc(MUD,x,y,sh)))return true;if(cls===1&&!inCirc(ROCKS,x,y,sh))return true}
+  if(cls<2&&inWater(x,y,pad*.5)){if(cls===0&&!(inGrate(x,y,sh)||inCirc(MUD,x,y,sh)))return true;if(cls===1&&!inCirc(ROCKS,x,y,sh))return true}
   return false;
 }
 const inMudSlow=(s,x,y)=>!s.fly&&!s.crawl&&MUD.length&&inCirc(MUD,x,y,0);
 function buildGrids(){
-  GW=Math.ceil(MAP.w/CELL);GH=Math.ceil(MAP.h/CELL);GRID=[0,1,2].map(cls=>{const g=new Uint8Array(GW*GH);
+  GW=Math.ceil(MAP.w/CELL);GH=Math.ceil(MAP.h/CELL);GRID=[0,1,2,3].map(cls=>{const g=new Uint8Array(GW*GH);
     for(let j=0;j<GH;j++)for(let i=0;i<GW;i++){const x=(i+.5)*CELL,y=(j+.5)*CELL,M=PATH_M;let b=x<M||y<M||x>MAP.w-M||y>MAP.h-M;
-      if(!b)for(const w of WALLS)if(segPt(x,y,w)[0]<(w.r+M)**2){b=true;break}
-      if(!b&&cls!==1&&inCirc(ROCKS,x,y,M))b=true;
+      if(!b&&cls<3)for(const w of WALLS)if(segPt(x,y,w)[0]<(w.r+M)**2){b=true;break}
+      if(!b&&(cls===0||cls===2)&&inCirc(ROCKS,x,y,M))b=true;
       if(!b&&cls===1&&(inCirc(MUD,x,y,M*.6)||inGrate(x,y,M*.6)))b=true;
       if(!b&&terrainBlocks(x,y,cls,M))b=true;
       g[j*GW+i]=b?1:cls===0&&inCirc(MUD,x,y,0)?2:0}
@@ -285,7 +285,7 @@ const cellOf=(x,y)=>[Math.max(0,Math.min(GW-1,Math.floor(x/CELL))),Math.max(0,Ma
 function nearestOpen(g,cx,cy){if(g[cy*GW+cx]!==1)return [cx,cy];for(let r=1;r<30;r++)for(let dy=-r;dy<=r;dy++)for(let dx=-r;dx<=r;dx++){if(Math.max(Math.abs(dx),Math.abs(dy))!==r)continue;const x=cx+dx,y=cy+dy;if(x>=0&&y>=0&&x<GW&&y<GH&&g[y*GW+x]!==1)return [x,y]}return [cx,cy]}
 // straight line stays on open cells (strict: mud counts as blocked so wheels and treads keep to the A* route)
 function losGrid(cls,ax,ay,bx,by,strict){const g=GRID[cls];if(!g)return true;const d=Math.hypot(bx-ax,by-ay),n=Math.ceil(d/(CELL*.4));
-  const wet=cls!==2&&WATER.length;
+  const wet=cls<2&&WATER.length;
   for(let k=0;k<=n;k++){const t=n?k/n:0,x=ax+(bx-ax)*t,y=ay+(by-ay)*t,c=cellOf(x,y),v=g[c[1]*GW+c[0]];if(v===1||(strict&&v===2))return false;if(wet&&k&&terrainBlocks(x,y,cls,8))return false}return true}
 function findPath(cls,sx,sy,gx,gy){
   const g=GRID[cls];const a=nearestOpen(g,...cellOf(sx,sy)),b=nearestOpen(g,...cellOf(gx,gy));
@@ -329,8 +329,8 @@ const CHASSIS=[
 const DRIVES=[
   {name:'Treads',tier:1,spd:50,armor:.15,note:'+15% hull'},
   {name:'Wheels',tier:2,spd:60,armor:0,note:'balanced'},
-  {name:'Hover',tier:3,spd:72,armor:-.2,fly:1,maxLoad:14,note:'fast, -20% hull, carries 14 load'},
-  {name:'Thrusters',tier:4,spd:86,armor:-.2,fly:1,maxLoad:12,note:'fastest, -20% hull, carries 12 load'},
+  {name:'Hover',tier:3,spd:72,armor:-.25,fly:1,maxLoad:14,note:'flies low: keeps cover, goes around walls, -25% hull, carries 14 load'},
+  {name:'Thrusters',tier:4,spd:86,armor:-.1,fly:1,high:1,sight:50,maxLoad:12,note:'flies high over walls and rocks, sees farther, no cover, -10% hull, carries 12 load'},
   {name:'Crawler',tier:3,spd:56,armor:0,crawl:1,note:'legs, climbs rocks, no mud or grating'}];
 const POWERS=[{name:'Cell',tier:1,cap:2},{name:'Reactor',tier:2,cap:3},{name:'Fusion',tier:3,cap:4},{name:'Core',tier:4,cap:6},{name:'Dynamo',tier:5,cap:8}];
 const UTILS={
@@ -348,8 +348,8 @@ const UTILS={
 // mortar shells and missiles fly over walls and rocks and ignore cover
 const INDIRECT={mortar:1,missile:1};
 // light counters: flak hits fliers hard and ground units softly, splash hurts wheels and treads more, the rail hurts big hulls more
-const COUNTER={flakAir:2,flakGround:.5,splash:1.25,rail:1.25};
-function counterMod(wk,e){if(!wk)return 1;const s=e.s;if(wk==='flak')return s.fly?COUNTER.flakAir:COUNTER.flakGround;
+const COUNTER={flakAir:2,flakLow:1.25,flakGround:.5,splash:1.25,rail:1.25};
+function counterMod(wk,e){if(!wk)return 1;const s=e.s;if(wk==='flak')return s.high?COUNTER.flakAir:s.fly?COUNTER.flakLow:COUNTER.flakGround;
   if((wk==='mortar'||wk==='missile'||wk==='mine')&&!s.fly&&!s.crawl)return COUNTER.splash;if(wk==='rail'&&e.b.chassis>=2)return COUNTER.rail;return 1}
 const UKEYS=Object.keys(UTILS);
 const BASE_SIGHT=170,HILL_SIGHT=80,SUPPLY=60,TARGET=100,LIMIT=360,RESPAWN=8;
@@ -391,7 +391,7 @@ function copyBuild(b){return {name:b.name,chassis:b.chassis,drive:b.drive,power:
 function fitUtils(b){const n=CHASSIS[b.chassis].slots;const u=b.utils.slice(0,n);while(u.length<n)u.push(null);b.utils=u;return b}
 function stats(b){
   const c=CHASSIS[b.chassis],d=DRIVES[b.drive],p=POWERS[b.power];
-  let mineN=0,draw=0,cost=(c.cost||c.tier)+d.tier+p.tier,sight=BASE_SIGHT,heal=0,healR=0,shield=0,regen=0,dps=0,range=0,minR=0;
+  let mineN=0,draw=0,cost=(c.cost||c.tier)+d.tier+p.tier,sight=BASE_SIGHT+(d.sight||0),heal=0,healR=0,shield=0,regen=0,dps=0,range=0,minR=0;
   const online=[],weapons=[],needs=[],copies={};
   const utils=b.utils.slice(0,c.slots);
   utils.forEach(k=>{
@@ -408,7 +408,7 @@ function stats(b){
   });
   // load = chassis weight + tiers of fitted utilities; flying drives have a limit and the Juggernaut can't fly
   const load=(c.wt||0)+utils.reduce((a,k)=>a+(k&&UTILS[k]?UTILS[k].tier:0),0),maxLoad=d.maxLoad||0,tooHeavy=!!d.fly&&(!!c.noFly||load>maxLoad);
-  return {load,maxLoad,tooHeavy,fly:!!d.fly,mines:mineN,crawl:!!d.crawl,hp:Math.round(c.hp*(1+d.armor)),speed:Math.round(d.spd*c.spd),sight,cap:p.cap,draw,online,needs,cost,weapons,heal,healR,shield,regen,r:c.r,dps:Math.round(dps),range,minR,slots:c.slots};
+  return {load,maxLoad,tooHeavy,fly:!!d.fly,high:!!d.high,mines:mineN,crawl:!!d.crawl,hp:Math.round(c.hp*(1+d.armor)),speed:Math.round(d.spd*c.spd),sight,cap:p.cap,draw,online,needs,cost,weapons,heal,healR,shield,regen,r:c.r,dps:Math.round(dps),range,minR,slots:c.slots};
 }
 function presetByName(n){return copyBuild(PRESETS.find(p=>p.name===n)||PRESETS[0])}
 function mulberry(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -482,14 +482,16 @@ function makeGame(cfg){
   }
   function visible(team,x,y){const v=G.vision[team];for(let i=0;i<v.length;i++){const a=v[i],dx=a[0]-x,dy=a[1]-y;if(dx*dx+dy*dy<a[2]*a[2])return true}return false}
   function onHill(u){return d2(u,HILL)<HILL.r*HILL.r}
-  function canHit(u,e,range,minR,lof){if(e.dead||e.team===u.team||!e.vis[u.team])return false;const dd=d2(u,e);return dd<=range*range&&dd>=minR*minR&&(!lof||lineClear(u.x,u.y,e.x,e.y))}
+  // shots to or from a high flyer pass over walls and rocks
+  function shotClear(u,e){return u.s.high||e.s.high||lineClear(u.x,u.y,e.x,e.y)}
+  function canHit(u,e,range,minR,lof){if(e.dead||e.team===u.team||!e.vis[u.team])return false;const dd=d2(u,e);return dd<=range*range&&dd>=minR*minR&&(!lof||shotClear(u,e))}
   function bestEnemy(u,range,minR,lof,wk){
     const s=S[u.sq];let best=null,bs=1e18;
     for(const e of G.units){
       if(!canHit(u,e,range,minR||0,lof))continue;
       let sc=d2(u,e);
       if(s.ai){sc=(e.hp+e.shield)*40+Math.sqrt(sc)*3;if(s.focus===e.id)sc-=1e6}
-      if(wk==='flak'&&e.s.fly)sc=sc<0?sc*4:sc*.15-1e7;
+      if(wk==='flak'&&e.s.fly)sc=sc<0?sc*4:sc*.15-(e.s.high?2e7:1e7);
       if(sc<bs){bs=sc;best=e}
     }
     return best;
@@ -524,7 +526,7 @@ function makeGame(cfg){
       if((healthy>=Math.max(2,us.length-1))||(G.t-s.since>12&&alive.length>=2)){set('push');s.hillPt=null;
         // big maps: pick a route; slow squads favour cover, fliers go straight
         s.via=null;s.viaI=0;s.viaKey=-1;const RT=MAPDEF.routes&&MAPDEF.routes[s.base.y>MAP.h/2?'bottom':'top'];
-        if(RT&&alive.filter(u=>u.s.fly).length<=alive.length/2){const avg=alive.reduce((a,u)=>a+u.s.speed,0)/alive.length,want=avg<52?'cover':rand()<.5?'fast':'cover';s.via=(RT.find(r=>r.kind===want)||RT[0]).pts;s.route=want}}
+        if(RT&&alive.filter(u=>u.s.high).length<=alive.length/2){const avg=alive.reduce((a,u)=>a+u.s.speed,0)/alive.length,want=avg<52?'cover':rand()<.5?'fast':'cover';s.via=(RT.find(r=>r.kind===want)||RT[0]).pts;s.route=want}}
     }else if(s.state==='push'||s.state==='hold'){
       if(str<.33||alive.length<=1){set('retreat');s.via=null;alive.forEach(u=>{const p=basePos(s,u.slot);order(u,{type:'move',x:p.x,y:p.y})});return}
       hillOrders();
@@ -540,7 +542,7 @@ function makeGame(cfg){
 
   function avoid(u,dx,dy,d){
     let best=null,bd=1e9;
-    for(const k of (u.s.crawl?SOFT:ROCKS)){
+    for(const k of (u.s.high?[]:u.s.crawl?SOFT:ROCKS)){
       const rx=k.x-u.x,ry=k.y-u.y,t=rx*dx+ry*dy;
       if(t<0||t>d+k.r)continue;
       const px=rx-dx*t,py=ry-dy*t,pd=Math.sqrt(px*px+py*py),need=k.r+u.s.r+8;
@@ -583,7 +585,7 @@ function makeGame(cfg){
     if(w.kind==='gun'){
       const d=dist(u,e),t=d/w.spd;const tx=e.x+e.vx*t*.8+(rand()-.5)*8,ty=e.y+e.vy*t*.8+(rand()-.5)*8;
       const a=Math.atan2(ty-sy,tx-sx);
-      G.shots.push({k:'b',x:sx,y:sy,vx:Math.cos(a)*w.spd,vy:Math.sin(a)*w.spd,life:w.range/w.spd*1.2,dmg:w.dmg,team:u.team,col:w.col,r:key==='auto'||key==='flak'?1.8:2.4,pv:u.vis[0],w:key,ig1:rockAt(u.x,u.y),ig2:rockAt(e.x,e.y)});
+      G.shots.push({k:'b',x:sx,y:sy,vx:Math.cos(a)*w.spd,vy:Math.sin(a)*w.spd,life:w.range/w.spd*1.2,dmg:w.dmg,team:u.team,col:w.col,r:key==='auto'||key==='flak'?1.8:2.4,pv:u.vis[0],w:key,hi:u.s.high||e.s.high?1:0,ig1:rockAt(u.x,u.y),ig2:rockAt(e.x,e.y)});
       G.fx.push({k:'muzzle',id:u.id,wi:i,x:sx,y:sy,a:u.aim,w:key,t:0,life:.1,pv:u.vis[0]});
     }else if(w.kind==='rail'){
       damage(e,w.dmg,u.team,1,'rail');G.fx.push({k:'rail',x1:sx,y1:sy,x2:e.x,y2:e.y,t:0,life:.45,col:SKINS[S[u.sq].skin].line,pv:u.vis[0]||e.vis[0]});G.fx.push({k:'muzzle',id:u.id,wi:i,x:sx,y:sy,a:u.aim,w:key,t:0,life:.12,pv:u.vis[0]});
@@ -613,7 +615,7 @@ function makeGame(cfg){
     for(const s of S)G.vision[s.team].push([s.base.x,s.base.y,190]);
     for(const u of G.units)if(!u.dead)G.vision[u.team].push([u.x,u.y,u.s.sight+(onHill(u)?HILL_SIGHT:0)]);
     for(const u of G.units){for(let t=0;t<nTeams;t++)u.vis[t]=t===u.team||(!u.dead&&visible(t,u.x,u.y));
-      u.cover=!u.dead&&!u.s.fly&&COVER.some(c=>d2(u,c)<c.r*c.r);
+      u.cover=!u.dead&&!u.s.high&&COVER.some(c=>d2(u,c)<c.r*c.r);
       if(u.dmgAcc>0&&G.t-(u.numT||0)>.35){u.numT=G.t;if(u.dmgAcc>=1)G.fx.push({k:'num',x:u.x+(rand()-.5)*10,y:u.y-u.s.r,v:Math.round(u.dmgAcc),t:0,life:.8,pv:u.vis[0],cov:u.cover});u.dmgAcc=0}
       if(u.shieldHit>0)u.shieldHit-=dt}
     // AI
@@ -642,7 +644,7 @@ function makeGame(cfg){
       const o=u.order;let goal=null,stopAt=6;
       const acq=s.range?s.range+50:0,eng=s.range*.85;
       const direct=s.weapons.some(k=>!INDIRECT[UTILS[k].kind]);
-      const tooFar=e=>d2(u,e)>eng*eng||(direct&&!lineClear(u.x,u.y,e.x,e.y));
+      const tooFar=e=>d2(u,e)>eng*eng||(direct&&!shotClear(u,e));
       const engageNear=(lim)=>{
         let e=u.engage?byId(u.engage):null;
         if(e&&(e.dead||!e.vis[u.team]||d2(u,e)>(acq+60)**2))e=null;
@@ -655,7 +657,7 @@ function makeGame(cfg){
       else if(o.type==='attack'){
         const e=byId(o.id);
         if(!e||e.dead||!e.vis[u.team]){order(u,{type:'idle'})}
-        else{u.engage=e.id;if(d2(u,e)>(Math.max(eng,30))**2||(direct&&!lineClear(u.x,u.y,e.x,e.y)))goal=e;else stopAt=1e9}
+        else{u.engage=e.id;if(d2(u,e)>(Math.max(eng,30))**2||(direct&&!shotClear(u,e)))goal=e;else stopAt=1e9}
       }else if(o.type==='amove'||o.type==='patrol'){
         const e=engageNear(0);
         if(e){if(tooFar(e))goal=e}
@@ -710,10 +712,10 @@ function makeGame(cfg){
       for(let j=i+1;j<L.length;j++){const b=L[j];const dx=b.x-a.x,dy=b.y-a.y,rr=a.s.r+b.s.r+2,dd=dx*dx+dy*dy;
         if(dd<rr*rr&&dd>1e-6){const d=Math.sqrt(dd),p=(rr-d)/2,nx=dx/d,ny=dy/d;const wa=a.order.type==='hold'?.2:1,wb=b.order.type==='hold'?.2:1;a.x-=nx*p*wa;a.y-=ny*p*wa;b.x+=nx*p*wb;b.y+=ny*p*wb}
         else if(dd<=1e-6){a.x-=1}}
-      if(!a.s.crawl){for(const k of ROCKS){const dx=a.x-k.x,dy=a.y-k.y,rr=k.r+a.s.r,dd=dx*dx+dy*dy;if(dd<rr*rr){const d=Math.sqrt(dd)||1;a.x=k.x+dx/d*rr;a.y=k.y+dy/d*rr}}}
+      if(a.s.high){}else if(!a.s.crawl){for(const k of ROCKS){const dx=a.x-k.x,dy=a.y-k.y,rr=k.r+a.s.r,dd=dx*dx+dy*dy;if(dd<rr*rr){const d=Math.sqrt(dd)||1;a.x=k.x+dx/d*rr;a.y=k.y+dy/d*rr}}}
       else{for(const k of MUD){const dx=a.x-k.x,dy=a.y-k.y,rr=k.r+a.s.r*.6,dd=dx*dx+dy*dy;if(dd<rr*rr){const d=Math.sqrt(dd)||1;a.x=k.x+dx/d*rr;a.y=k.y+dy/d*rr}}
         for(const g of GRATES){const hw=g.w/2+a.s.r*.6,hh=g.h/2+a.s.r*.6,dx=a.x-g.x,dy=a.y-g.y;if(Math.abs(dx)<hw&&Math.abs(dy)<hh){if(hw-Math.abs(dx)<hh-Math.abs(dy))a.x=g.x+Math.sign(dx||1)*hw;else a.y=g.y+Math.sign(dy||1)*hh}}}
-      for(const w of WALLS){const q=segPt(a.x,a.y,w),rr=w.r+a.s.r;if(q[0]<rr*rr){const d=Math.sqrt(q[0])||1;let nx=(a.x-q[1])/d,ny=(a.y-q[2])/d;if(!q[0]){nx=0;ny=1}a.x=q[1]+nx*rr;a.y=q[2]+ny*rr}}
+      if(!a.s.high)for(const w of WALLS){const q=segPt(a.x,a.y,w),rr=w.r+a.s.r;if(q[0]<rr*rr){const d=Math.sqrt(q[0])||1;let nx=(a.x-q[1])/d,ny=(a.y-q[2])/d;if(!q[0]){nx=0;ny=1}a.x=q[1]+nx*rr;a.y=q[2]+ny*rr}}
       // water: slide along the bank instead of entering it
       if(!a.s.fly&&WATER.length&&a.lx!==undefined){const c=mcls(a.s),bl=(x,y)=>terrainBlocks(x,y,c,-8);
         if(bl(a.x,a.y)&&!bl(a.lx,a.ly)){if(!bl(a.x,a.ly)){a.y=a.ly;a.vy=0}else if(!bl(a.lx,a.y)){a.x=a.lx;a.vx=0}else{a.x=a.lx;a.y=a.ly;a.vx*=.3;a.vy*=.3}if(a.pth)a.pth.t=-9}}
@@ -725,8 +727,8 @@ function makeGame(cfg){
       if(b.k==='b'){
         b.x+=b.vx*dt;b.y+=b.vy*dt;b.life-=dt;
         for(const e of L){if(e.dead||e.team===b.team)continue;const rr=e.s.r+2;if((e.x-b.x)**2+(e.y-b.y)**2<rr*rr){damage(e,b.dmg,b.team,1,b.w);b.life=0;G.fx.push({k:'spark',x:b.x,y:b.y,t:0,life:.15,col:b.col,pv:e.vis[0]});break}}
-        for(let ri=0;ri<ROCKS.length;ri++){const k=ROCKS[ri];if(ri!==b.ig1&&ri!==b.ig2&&(k.x-b.x)**2+(k.y-b.y)**2<k.r*k.r){b.life=0;G.fx.push({k:'spark',x:b.x,y:b.y,t:0,life:.12,col:'#9aa39f',pv:b.pv});break}}
-        for(const w of WALLS){if(segPt(b.x,b.y,w)[0]<w.r*w.r){b.life=0;G.fx.push({k:'spark',x:b.x,y:b.y,t:0,life:.12,col:'#9aa39f',pv:b.pv});break}}
+        if(!b.hi)for(let ri=0;ri<ROCKS.length;ri++){const k=ROCKS[ri];if(ri!==b.ig1&&ri!==b.ig2&&(k.x-b.x)**2+(k.y-b.y)**2<k.r*k.r){b.life=0;G.fx.push({k:'spark',x:b.x,y:b.y,t:0,life:.12,col:'#9aa39f',pv:b.pv});break}}
+        if(!b.hi)for(const w of WALLS){if(segPt(b.x,b.y,w)[0]<w.r*w.r){b.life=0;G.fx.push({k:'spark',x:b.x,y:b.y,t:0,life:.12,col:'#9aa39f',pv:b.pv});break}}
       }else if(b.k==='h'){
         b.t+=dt;if(b.t<0)continue;
         const e=byId(b.tid);if(e&&!e.dead){b.tx=e.x;b.ty=e.y}
@@ -793,7 +795,7 @@ const HULLS=[
   circ(6,1,0),circ(8,1,Math.PI/8),
   [[1.08,-.42],[1.08,.42],[.78,.98],[-.62,.98],[-1.05,.62],[-1.05,-.62],[-.62,-.98],[.78,-.98]]];
 const HULLH=[.55,.7,.82,.92,.98],TOPS=[.78,.8,.8,.82,.76];
-function bodyDims(b,t,id){const r=CHASSIS[b.chassis].r;let hd=b.drive===0?.5*r:b.drive===1?.55*r:b.drive===2?.75*r+Math.sin(t*4+id)*.12*r:b.drive===3?.6*r+Math.sin(t*7+id)*.06*r:.78*r;return {r,hd,top:hd+HULLH[b.chassis]*r}}
+function bodyDims(b,t,id){const r=CHASSIS[b.chassis].r;let hd=b.drive===0?.5*r:b.drive===1?.55*r:b.drive===2?.75*r+Math.sin(t*4+id)*.12*r:b.drive===3?1.5*r+Math.sin(t*7+id)*.08*r:.78*r;return {r,hd,top:hd+HULLH[b.chassis]*r}}
 const GLOWS={};
 function glowSprite(col){let g=GLOWS[col];if(g)return g;g=document.createElement('canvas');g.width=g.height=64;const x=g.getContext('2d'),gr=x.createRadialGradient(32,32,0,32,32,32);gr.addColorStop(0,rgba(col,1));gr.addColorStop(.35,rgba(col,.45));gr.addColorStop(1,rgba(col,0));x.fillStyle=gr;x.fillRect(0,0,64,64);return GLOWS[col]=g}
 function glow(c,x,y,rad,col,a){if(rad<=.5||a<=0)return;const ga=c.globalAlpha;c.globalAlpha=ga*Math.min(1,a);c.drawImage(glowSprite(col),x-rad,y-rad,rad*2,rad*2);c.globalAlpha=ga}
