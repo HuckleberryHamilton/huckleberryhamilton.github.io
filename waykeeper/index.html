@@ -770,6 +770,7 @@ function fs(fill){C.fillStyle=fill;C.fill();C.stroke()}
 function shadowAt(x,y,sc,ox=0){const[sx,sy]=P(x,y);const s=shadowSpr(),k=PK,c=Math.min(1,PC/.6);C.drawImage(s.c,sx+ox*k-22*k*sc,sy-11*k*sc*c,44*k*sc,22*k*sc*c)}
 function draw(){
   const g=G,pal=g.pal;S=SS;
+  C.setTransform(1,0,0,1,0,0);C.fillStyle=pal.ground;C.fillRect(0,0,cv.width,cv.height);
   C.setTransform(DPR,0,0,DPR,0,0);
   const sh=g.shake;if(sh>0)C.translate((Math.random()-.5)*sh*SS,(Math.random()-.5)*sh*SS);
   const yF=yAt(0)-80,yN=yAt(H)+60;
@@ -804,9 +805,11 @@ function draw(){
   if(!g.idle){for(const e of g.ents)drawBars(e);edgeMarks();for(const b of g.bubbles)drawBubble(b);
     C.textAlign='center';for(const f of g.floats){const[sx,sy]=P(f.x,f.y,f.z);const a=1-f.life/.8,sc=a<.15?.8+a*2:1.1-a*.1;C.font=`800 ${Math.round(14*sc)}px 'Alegreya Sans',sans-serif`;C.globalAlpha=Math.min(1,f.life*2);C.lineWidth=3.5;C.strokeStyle='rgba(10,6,4,.75)';C.lineJoin='round';C.strokeText(f.t,sx,sy);C.fillStyle=f.c;C.fillText(f.t,sx,sy);C.globalAlpha=1}
     drawStick()}}
+/* source rows of the ground tile for one screen strip, always inside the tile: a source rect that runs past the tile's edge makes the browser shrink the strip, leaving a gap line */
+function tileRows(y0,y1,T){const raw=y1-y0;let v=((y0%T)+T)%T,dv=Math.min(raw,T-v);if(dv<raw*.5){v=0;dv=raw-dv}dv=Math.max(.3,dv);if(v+dv>T)v=Math.max(0,T-dv);return[v,dv]}
 function groundStrips(pal){const g=G,T=200,gt=groundTile(pal,false),tt=groundTile(pal,true),step=5,R1=gt.res,R2=tt.res;
   for(let sy=0;sy<H;sy+=step){const f0=VIEW.Kv/(sy-VIEW.hy),f1=VIEW.Kv/(sy+step-VIEW.hy),y0=g.camY+VIEW.ff-f0,y1=g.camY+VIEW.ff-f1,k=VIEW.Kh/((f0+f1)/2);
-    const v=((y0%T)+T)%T,dv=Math.max(.3,Math.min(y1-y0,T-v)),tw=T*k;
+    const[v,dv]=tileRows(y0,y1,T),tw=T*k;
     const xL=g.camX-(W/2)/k;let x=-(((xL%T)+T)%T)*k;
     for(;x<W;x+=tw)C.drawImage(gt.c,0,v*R1,T*R1,dv*R1,x,sy,tw+.6,step+.6);
     const c=cx((y0+y1)/2),l=c-TW,lx=(l-g.camX)*k+W/2,u=((l%T)+T)%T,w=2*TW;
@@ -1152,7 +1155,7 @@ function buildMapBase(){if(MW<2){mapResize();if(MW<2)return}MBdirty=false;
   const C0=C,S0=S;C=MB;C.setTransform(DPR,0,0,DPR,0,0);C.clearRect(0,0,MW,MH);
   const T=200,GU=6,gt=groundTile(pal,false),R=gt.res;
   for(let sy=0;sy<MH;sy+=4){const f0=MV.Kv/(sy-MV.hy),f1=MV.Kv/(sy+4-MV.hy),y0=(124-(f0-1)*124/.6)*GU,y1=(124-(f1-1)*124/.6)*GU,kg=MV.Kh/((f0+f1)/2)/GU;
-    const v=((y0%T)+T)%T,dv=Math.max(.3,Math.min(y1-y0,T-v));const xL=50*GU-(MW/2)/kg;for(let x=-(((xL%T)+T)%T)*kg;x<MW;x+=T*kg)C.drawImage(gt.c,0,v*R,T*R,dv*R,x,sy,T*kg+.6,4.6)}
+    const[v,dv]=tileRows(y0,y1,T);const xL=50*GU-(MW/2)/kg;for(let x=-(((xL%T)+T)%T)*kg;x<MW;x+=T*kg)C.drawImage(gt.c,0,v*R,T*R,dv*R,x,sy,T*kg+.6,4.6)}
   {const[sx,sy]=MP(80,97),k=MK;C.save();C.translate(sx,sy);C.scale(1,.7);const gr=C.createRadialGradient(0,0,0,0,0,18*k);gr.addColorStop(0,'rgba(34,30,24,.92)');gr.addColorStop(.7,'rgba(34,30,24,.6)');gr.addColorStop(1,'rgba(34,30,24,0)');C.fillStyle=gr;C.beginPath();C.arc(0,0,18*k,0,6.283);C.fill();C.restore()}
   const ice=pal.pine;
   for(const[w,col]of[[5.6,ice?'#8aa6b4':'#1e4252'],[3.8,ice?'#c4dce6':'#2c6176'],[1.1,ice?'rgba(255,255,255,.7)':'rgba(120,180,200,.6)']]){C.strokeStyle=col;C.lineCap='round';for(let i=0;i<RIVER.length-1;i++){const[a,b]=MP(...RIVER[i]);const k=MK;const[c,d]=MP(...RIVER[i+1]);C.lineWidth=w*k*.6;C.beginPath();C.moveTo(a,b);C.lineTo(c,d);C.stroke()}}
