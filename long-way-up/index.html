@@ -18,7 +18,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavi
 'use strict';
 /* LONG WAY UP — a stranded greenie climbs a pyramid the humans built wrong.
    One canvas. Everything (world, HUD, menus) is drawn on it so it can be tested headless. */
-const REV='rev 3';
+const REV='rev 4';
 const HERO="Yn'Dhíaana Ø'Qhønnël", NICK="Yn'Dhí";
 const TAU=Math.PI*2, clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -355,7 +355,8 @@ cv.addEventListener('pointercancel',e=>{handleUp(e.pointerId,-999,-999)});
 window.addEventListener('keydown',e=>{const k=e.key.toLowerCase();input.keys.add(k);if(k===' '){input.zapKey=1;e.preventDefault()}if(k==='shift')input.dash=1;
  if(k==='escape'||k==='p'){if(mode==='play')mode='pause';else if(mode==='pause'||mode==='map')mode='play'}
  if(k==='m'){if(mode==='play')mode='map';else if(mode==='map')mode='play'}
- if((k==='enter'||k===' ')&&mode==='dialog'){nextDialog()}audioOn()});
+ if((k==='enter'||k===' ')&&mode==='dialog'){nextDialog()}
+ if(k==='enter'&&!e.repeat){const prim={title:S&&(S.f>0||S.intro)&&!S.won?'cont':'new',help:'back',camp:'climb',dead:'camp',win:'again',pause:'resume',map:'resume'}[mode];if(prim)onUI(prim)}audioOn()});
 window.addEventListener('keyup',e=>{const k=e.key.toLowerCase();input.keys.delete(k);if(k===' ')input.zapKey=0});
 window.addEventListener('blur',()=>{input.keys.clear();input.stick=null;input.zap=null;input.zapKey=0;if(mode==='play')mode='pause'});
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&mode==='play')mode='pause'});
