@@ -14,7 +14,7 @@ html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:15px/1
 button{font:inherit;color:inherit;background:var(--panel2);border:1px solid var(--line);border-radius:10px;min-height:44px;padding:0 12px;cursor:pointer;touch-action:manipulation}
 button:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 button:disabled{opacity:.4}
-#app{display:flex;flex-direction:column;height:100dvh;height:100vh;height:100dvh}
+#app{position:fixed;left:0;right:0;top:0;display:flex;flex-direction:column;height:100vh;height:100dvh}
 #top{display:flex;align-items:center;gap:8px;padding:6px 8px;background:var(--panel);border-bottom:1px solid var(--line)}
 #scores{flex:1;display:grid;gap:3px}
 .sc{display:grid;grid-template-columns:52px minmax(0,1fr) 30px;align-items:center;gap:6px;font-size:12px}
@@ -1447,6 +1447,7 @@ const hot=window.claude?.hot;
 if(hot&&hot.ready)hot.ready(boot);else boot(hot?.data||{});
 requestAnimationFrame(frame);
 addEventListener('resize',()=>{if($('hangar').classList.contains('show'))drawHero()});
+addEventListener('scroll',()=>{if(scrollX||scrollY)scrollTo(0,0)});
 }
 </script>
 </body>
