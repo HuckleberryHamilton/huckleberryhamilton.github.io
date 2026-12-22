@@ -1270,13 +1270,17 @@ const bend=b=>{const x=bdays(b);return x[x.length-1]||b.a};
 const B=id=>S.bk.find(b=>b.id===id);
 function calMap(){const M={};for(const b of S.bk)for(const d of bdays(b))(M[d]=M[d]||{})[b.k]=b;return M}
 const FROM=()=>S.inDay?S.day+1:S.day;
+/* a trade counts as finished once only a sliver is left (a quarter of a unit, or half a percent), so the calendar and the trades always agree */
+const nearDone=(k,p=S.prog[k])=>p>=S.units[k]-Math.max(.25,S.units[k]*.005)-1e-6;
+const pctOf=k=>S.done[k]?100:Math.min(99,Math.floor(clamp(S.prog[k]/S.units[k],0,1)*100));
+function settle(){if(S.phase!=='build')return;for(const s of STAGES)if(!S.done[s.k]&&nearDone(s.k))complete(s.k)}
 const fav=id=>S.fav[id]||0;
 const favTxt=f=>f>0?`owes you ${f}`:f<0?`you owe ${-f}`:'even';
 const spdOf=(id,k)=>BASE[k]*mOf(id)*fatMult(id)*morMult(id)*(id==='temp2'&&k==='roof'?.5:1);
 const expOf=(id,k)=>BASE[k]*(CB[id].nw&&!known(id)?1:mOf(id))*(OUTK[k]?.9:1)*(id==='temp2'&&k==='roof'?.5:1);
 const visible=id=>!!CB[id]&&(!CB[id].hidden||!!S.fl[id]);
 const span=b=>{const ds=bdays(b);return ds.length>1?`days ${ds[0]}–${ds[ds.length-1]}`:`day ${ds[0]}`};
-const finNow=()=>{const f={};STAGES.forEach(s=>{if(S.done[s.k])f[s.k]=0});return f};
+const finNow=()=>{const f={};STAGES.forEach(s=>{if(S.done[s.k]||nearDone(s.k))f[s.k]=0});return f};
 function rdy(k,d,fin,rough){return DEP[k].every(x=>fin[x]!=null&&fin[x]<d)&&(k!=='insul'||(rough!=null&&rough<=d))}
 /* project the schedule forward at expected pace: when each trade finishes, and which booked days stand idle */
 function proj(){
@@ -1289,7 +1293,7 @@ function proj(){
   for(const s of STAGES){const k=s.k,b=M[d][k];if(!b||fin[k]!=null)continue;
    if(!S.go[k]&&first[k]==null&&!rdy(k,d,fin,rough)){idle.push({k,d,b});continue}
    if(first[k]==null)first[k]=d;
-   p[k]+=expOf(b.sub,k);if(p[k]>=S.units[k]-1e-6)fin[k]=d}
+   p[k]+=expOf(b.sub,k);if(nearDone(k,p[k]))fin[k]=d}
  }
  return{p,fin,idle,first,rough};
 }
@@ -1484,7 +1488,7 @@ const N20=[
 function startDay(){
  if(S.inDay||S.phase!=='build')return;
  while(isOff(S.day)){S.hist[S.day]=S.hist[S.day]||{};const wd=!isWkend(S.day);for(const k in S.ppl)S.ppl[k].f=Math.max(0,S.ppl[k].f-30);if(wd)bump(crewIds(),4);log(wd?`${dname(S.day)}. Everyone got the day off. Site costs only.`:`${dname(S.day)}. Site closed.`);tick()}
- S.started=1;S.wkAuto=1;S.sel=0;S.note='';
+ settle();S.started=1;S.wkAuto=1;S.sel=0;S.note='';
  const t=S.fc[0],M=calMap()[S.day]||{};S.inDay=1;S.lastT=t.t;S.luck='';S.luckBad=0;S.lost=0;
  const T={t:t.t,tp:t.tp,st:{you:'on'},wk:{},pace:{},rl:{},halt:0,mult:1,youOut:0};S.today=T;
  const later=[];
@@ -1564,7 +1568,7 @@ function finishDay(){
  log(`${W[T.t]}, ${T.tp}°F. ${notes.join(' ')||'Nobody booked today.'}${dq?` Quality ${dq}%.`:''}${pay?` Payroll ${money(pay)}.`:''}`,Object.keys(T.wk).length?'':'bad');
  if(T.t==='rain'&&S.go.frame&&!S.done.roof&&R()<(1-S.dried)*.6){S.q=clamp(S.q-4,0,100);S.spent+=600;log('The rain soaked the open framing. $600 for fans and new subfloor panels.','bad');story('Rain soaked the open framing.')}
  if(!T.halt)for(const id in T.st)if(id!=='you'&&WORKS.includes(T.st[id])&&R()<.0045*(1.6-S.s/100)*(OUTK[T.wk[id]]?1.6:1)*(1+PS(id).f/80)*(CB[id].firm?.5:1))hurt(id);
- for(const s of STAGES)if(!S.done[s.k]&&S.prog[s.k]>=S.units[s.k]-1e-6)complete(s.k);
+ settle();
  /* a crew whose booking runs out before the work does stays on, if they are free */
  for(const s of STAGES){const k=s.k;if(S.done[k]||!S.go[k])continue;const bs=S.bk.filter(b=>b.k===k);if(!bs.length||bs.some(b=>bend(b)>S.day))continue;
   const b=bs.find(b=>bend(b)===S.day&&WORKS.includes(T.st[b.sub]));if(!b)continue;const nd=nextWork(S.day+1),bz=(S.busy[b.sub]||[]).find(w=>nd>=w[0]&&nd<=w[1]),why=bz?`${CB[b.sub].n} is on another job days ${bz[0]}–${bz[1]}.`:'';
@@ -1578,9 +1582,9 @@ function finishDay(){
  checkFail();next();
 }
 function complete(k){
- S.done[k]=1;S.stDone[k]=S.day;log(`${STAGES.find(s=>s.k===k).n} is done.`,'good');
+ S.done[k]=1;S.prog[k]=Math.max(S.prog[k],S.units[k]);S.stDone[k]=FROM()-1;log(`${STAGES.find(s=>s.k===k).n} is done.`,'good');
  const subs=[...new Set(S.bk.filter(b=>b.k===k).map(b=>b.sub))];
- S.bk.forEach(b=>{if(b.k===k){const keep=bdays(b).filter(d=>d<=S.day).length;b.n=keep}});S.bk=S.bk.filter(b=>b.n>0);
+ S.bk.forEach(b=>{if(b.k===k){const keep=bdays(b).filter(d=>d<FROM()).length;b.n=keep}});S.bk=S.bk.filter(b=>b.n>0);
  subs.forEach(id=>{const fr=CB[id].fail;if(fr)addRisk([k==='insul'?'Gaps in the insulation':`${CB[id].n} ${TW[k]} out of code`,fr,1400,1,k==='insul'?'final':'rough'],id)});
  if(k==='roof')S.dried=1;
  if(['plumb','elec','hvac'].every(x=>S.done[x])&&!S.roughQ){S.roughQ=1;S.queue.push('insp:rough')}
@@ -1602,11 +1606,12 @@ function apply(e){
  if(e.$)S.spent+=e.$;if(e.fee)S.fees+=e.fee;
  if(e.q)S.q=clamp(S.q+e.q,0,100);if(e.s)S.s=clamp(S.s+e.s,0,100);if(e.r)S.rep=clamp(S.rep+e.r,0,100);
  if(e.risk)addRisk(e.risk,S.cardBy);if(e.dried)S.dried=Math.max(S.dried,e.dried);if(e.dl)S.deadline+=e.dl;
- if(e.u)for(const k in e.u){S.units[k]=Math.max(1,S.units[k]+e.u[k]);if(S.done[k]&&S.prog[k]<S.units[k]){S.done[k]=0;S.stage=Math.min(S.stage,STAGES.findIndex(s=>s.k===k));log(`${TN[k]} has more work now. It needs booking again.`,'bad')}}
+ if(e.u)for(const k in e.u){S.units[k]=Math.max(1,S.units[k]+e.u[k]);if(S.done[k]&&!nearDone(k)){S.done[k]=0;S.stage=Math.min(S.stage,STAGES.findIndex(s=>s.k===k));log(`${TN[k]} has more work now. It needs booking again.`,'bad')}}
  if(e.hire){S.fl[e.hire]=1;S.fl.gusHired=1;S.fl.crew=1;if(S.today){const k=CB[e.hire].ks.includes(S.focus)?S.focus:CB[e.hire].ks[0];S.today.st[e.hire]='helper';S.today.wk[e.hire]=k}}
  if(e.insp)S.inspMod+=e.insp;if(e.fl)S.fl[e.fl]=1;if(e.m)bump(crewIds(),e.m);
  if(e.boost){const k=e.bk||S.focus;S.prog[k]=Math.min(S.units[k],S.prog[k]+S.units[k]*e.boost)}
  if(S.today){if(e.halt)S.today.halt=1;if(e.slow)S.today.mult*=e.slow;if(e.youOut)S.today.youOut=1}
+ settle();
  if(e.d)loseDays(e.d);
  if(e.inj){let who=e.inj[0];if(who==='cheap'){const c=S.today?Object.keys(S.today.st).filter(i=>i!=='you'&&WORKS.includes(S.today.st[i])).sort((a,b)=>rate(a)-rate(b)):[];who=c[0]||'you'}
   if(who!=='you'&&!CB[who])who='you';const fail=Math.ceil(e.inj[1]*20),nm=who==='you'?'You':CB[who].n;mkRoll({k:'inj',who,need:fail+1,mod:safeMod(),modTxt:'site safety',tag:e.inj[2]||'Icy roof',title:e.inj[3]||`${who==='you'?'You climb':CB[who].n+' climbs'} onto the iced roof`,ok:`${nm} came down fine. This time.`,no:e.inj[2]?`${nm} got hurt.`:`${nm} slipped.`})}
@@ -2271,8 +2276,8 @@ function warns(P){const out=[],seen={};
 function calH(){
  tidy();const P=proj(),M=calMap(),d0=S.wk*7+1,days=Array.from({length:7},(_,i)=>d0+i),idle=new Set(P.idle.map(x=>x.k+':'+x.d)),from=FROM(),W=warns(P),sel=B(S.sel),F=forecast();
  const head=days.map(d=>{const past=d<from,off=isOff(d),wk=isWkend(d);const due=d===S.deadline,late=d>S.deadline;return`<button class="ch${off?' off':''}${d===S.day?' now':''}${past?' past':''}${due?' due':''}${late?' late':''}${S.dayS===d?' on':''}" data-a="daysh" data-d="${d}" ${past?'disabled':''} aria-label="Job day ${d}, ${dname(d)}${due?', your deadline':late?`, ${d-S.deadline} past your deadline`:''}. ${off?(wk?'Weekend.':'Day off for everyone.'):'Work day.'} Tap for day off, weekend work, or to book this day."><span>${d}</span><b>${due?'Due':dname(d)}</b></button>`}).join('');
- const rows=STAGES.map(s=>{const k=s.k,done=S.done[k],pct=Math.round(clamp(S.prog[k]/S.units[k],0,1)*100);
-  const lab=`<button class="rl${done?' done':''}" data-a="tt" data-v="${k}" aria-label="${TN[k]}: ${done?'done':S.go[k]?pct+' percent done':P.fin[k]!=null?'ends day '+P.fin[k]:'not fully booked'}. Open the ${TN[k]} trades."><b>${TN[k]}</b><small>${done?'Done':S.go[k]?pct+'%':P.fin[k]!=null?'ends '+P.fin[k]:'not booked'}</small><i style="width:${pct}%"></i></button>`;
+ const rows=STAGES.map(s=>{const k=s.k,done=S.done[k],pct=pctOf(k),gap=S.go[k]&&!done&&!S.bk.some(b=>b.k===k&&bend(b)>=from);
+  const lab=`<button class="rl${done?' done':''}" data-a="tt" data-v="${k}" aria-label="${TN[k]}: ${done?'done':S.go[k]?pct+' percent done'+(gap?', nobody booked to finish':''):P.fin[k]!=null?'ends day '+P.fin[k]:'not fully booked'}. Open the ${TN[k]} trades."><b>${TN[k]}</b><small>${done?'Done':S.go[k]?(gap?'not booked':pct+'%'):P.fin[k]!=null?'ends '+P.fin[k]:'not booked'}</small><i style="width:${pct}%"></i></button>`;
   const cells=days.map(d=>{const b=M[d]&&M[d][k],h=S.hist[d]&&S.hist[d][k],past=d<from,off=isOff(d),dl=(d===S.deadline?' due':'')+(d>S.deadline?' late':'');
    if(!b)return past||done?`<div class="cc${off?' off':''}${past?' past':''}${dl}" data-d="${d}" data-k="${k}"></div>`:`<button class="cc ep${off?' off':''}${dl}${inPick(k,d)?' pk':''}" data-a="cpick" data-k="${k}" data-d="${d}" aria-label="${TN[k]}, job day ${d}, ${dname(d)}: open${off?', day off':''}. Tap to book someone from here."></button>`;
    const c=CB[b.sub]||{n:'Gone',col:'#888',ab:'?'},first=bdays(b)[0]===d||d===d0,cl=idle.has(k+':'+d),wasted=P.fin[k]!=null&&d>P.fin[k],rest=S.offT[b.sub]===d;
@@ -2331,7 +2336,7 @@ function subH(c,k){const id=c.id,r=rate(id),f=fav(id),bz=(S.busy[id]||[]).filter
 function tradesH(){const k=S.tt||'frame',P=proj(),rd=readyDay(k,P),mine=S.bk.filter(b=>b.k===k&&bend(b)>=FROM());
  const L=SUBL().filter(c=>c.ks&&c.ks.includes(k)&&visible(c.id)&&!(c.id==='temp2'&&k==='roof')),ord=c=>c.temp?4:c.nw?3:c.reg?0:c.firm?1:2;L.sort((a,b)=>ord(a)-ord(b)||rate(a.id)-rate(b.id));
  return`<div class="ttabs" role="tablist">${STAGES.map(s=>`<button role="tab" class="${S.done[s.k]?'done':''}" data-a="tt" data-v="${s.k}" aria-selected="${s.k===k}">${TN[s.k]}${(S.nc||[]).some(c=>c.ks.includes(s.k)&&!booked(c.id))?'<span class="dot" aria-label="someone new in town"></span>':''}</button>`).join('')}</div>
- <div class="thead"><h2>${TN[k]}</h2><p>${S.done[k]?'Done.':mine.length?`Booked: ${mine.map(b=>`${CB[b.sub].n}, ${span(b)}`).join('; ')}.${P.fin[k]!=null?` Should finish day ${P.fin[k]}.`:' Not enough days booked to finish.'}`:`Nobody booked yet. ${TN[k]} can start about day ${rd.d}${rd.guess?', a guess until the trades before it are booked':''}.`} ${S.go[k]&&!S.done[k]?`${Math.round(S.prog[k]/S.units[k]*100)}% done.`:''}</p>
+ <div class="thead"><h2>${TN[k]}</h2><p>${S.done[k]?'Done.':mine.length?`Booked: ${mine.map(b=>`${CB[b.sub].n}, ${span(b)}`).join('; ')}.${P.fin[k]!=null?` Should finish day ${P.fin[k]}.`:' Not enough days booked to finish.'}`:`Nobody booked yet. ${TN[k]} can start about day ${rd.d}${rd.guess?', a guess until the trades before it are booked':''}.`} ${S.go[k]&&!S.done[k]?`${pctOf(k)}% done.`:''}</p>
  ${S.talk[k]?`<p class="talk"><b>Around town:</b> ${S.talk[k]}</p>`:''}</div>
  <div class="subs">${L.map(c=>subH(c,k)).join('')}</div>
  <p class="small">Booking someone new swaps them in from ${S.started?'the day after tomorrow, or sooner for a short-notice rate':'the first day the work can start'}. Rates change every week. People new in town are cheaper and unproven, and they leave if nobody books them.</p>`}
@@ -2585,7 +2590,7 @@ app.addEventListener('click',e=>{
   else if(a==='mgs'){const i=+b.dataset.i;if(i===g.ans)g.ok++;g.r++;if(g.r>=3)mgEnd(g.ok/3);else mkSwatch(g)}
   render()}
 });
-function start(d){const sv=d&&d.v===7?null:loadSave();S=d&&d.v===7?d:sv?Object.assign(sv,{resume:['found','build'].includes(sv.phase)?1:0}):fresh();S.ppl=S.ppl||{};S.offT=S.offT||{};S.certs=S.certs||{};S.hid=S.hid||{};regNC();setPlan(S.plan);render()}
+function start(d){const sv=d&&d.v===7?null:loadSave();S=d&&d.v===7?d:sv?Object.assign(sv,{resume:['found','build'].includes(sv.phase)?1:0}):fresh();S.ppl=S.ppl||{};S.offT=S.offT||{};S.certs=S.certs||{};S.hid=S.hid||{};regNC();setPlan(S.plan);settle();render()}
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
