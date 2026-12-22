@@ -262,6 +262,19 @@ button.mt{background:radial-gradient(circle at 40% 35%,#4a3868,#2a1f3a);box-shad
 @keyframes cork{0%{transform:translateY(-34px);opacity:0}60%{opacity:1}100%{transform:none}}
 .stream{position:fixed;width:6px;border-radius:3px;z-index:7;pointer-events:none;background:var(--c);background:linear-gradient(90deg,color-mix(in srgb,var(--c) 70%,#000),var(--c) 45%,#fff 55%,var(--c) 70%);box-shadow:0 0 12px var(--c);transform-origin:50% 0;animation:pour .35s ease-in both}
 @keyframes pour{0%{transform:scaleY(0);opacity:1}18%{transform:scaleY(1)}82%{transform:scaleY(1);opacity:1}100%{transform:scaleX(.25) scaleY(1);opacity:0}}
+.pourfx{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible;pointer-events:none}
+.pourfx .ps{fill:none;stroke-linecap:round;stroke-dasharray:1 1;stroke-dashoffset:1;animation:pstream var(--pd) linear var(--pt) both}
+.pourfx .pg{filter:drop-shadow(0 0 6px var(--c))}
+.pourfx .pf{stroke-dasharray:.05 .09;opacity:0;animation:pflow .35s linear infinite,pfade var(--pd) linear var(--pt) both}
+@keyframes pfade{0%,20%{opacity:0}28%,78%{opacity:.5}90%,100%{opacity:0}}
+@keyframes pstream{0%{stroke-dashoffset:1}22%{stroke-dashoffset:0}82%{stroke-dashoffset:0}100%{stroke-dashoffset:-1}}
+@keyframes pflow{to{stroke-dashoffset:-.14}}
+.pourfx .sp{transform-box:fill-box;transform-origin:center;opacity:0;animation:psplash .55s cubic-bezier(.2,.7,.5,1) var(--st) var(--si,1) both}
+@keyframes psplash{0%{opacity:1;transform:translate(0,0) scale(1)}55%{opacity:1;transform:translate(var(--dx),var(--dy)) scale(.9)}100%{opacity:0;transform:translate(calc(var(--dx)*1.4),calc(var(--dy)*-.2)) scale(.5)}}
+.pourfx .rp{transform-box:fill-box;transform-origin:center;opacity:0;animation:pring .5s ease-out var(--st) var(--si,1) both}
+@keyframes pring{0%{opacity:.8;transform:scale(.3)}100%{opacity:0;transform:scale(1.6)}}
+.pourfx .dr{opacity:0;animation:pdrip .38s ease-in var(--st) both}
+@keyframes pdrip{0%{opacity:1;transform:translateY(0)}90%{opacity:1}100%{opacity:0;transform:translateY(var(--dy))}}
 .fboard.intro .cell{animation:cin .45s ease-out both}
 .fae svg{animation:fbob 2.4s ease-in-out infinite;animation-delay:var(--d,0s)}
 @keyframes fbob{50%{transform:translateY(-3px)}}
@@ -878,7 +891,7 @@ const IT3={
  bat:(g,m)=>{const k=m.M('#2a2433');m.sph(.06,k,0,0,0,g,8);for(const s of[-1,1]){const w=m.mesh(new H.T.ConeGeometry(.08,.2,3),k,s*.12,.01,0,g);w.rotation.z=s*Math.PI/2;w.scale.z=.15;m.mesh(new H.T.ConeGeometry(.018,.05,4),k,s*.03,.07,0,g);m.sph(.012,m.G('#ffd36b',1),s*.022,.015,.05,g,4)}},
  spider:(g,m)=>{const T=H.T,k=m.M('#1f1a22');m.sph(.06,k,0,.06,-.02,g,8);m.sph(.04,k,0,.05,.07,g,8);const seg=(a,b)=>{const d=new T.Vector3().subVectors(b,a),l=m.box(d.length()+.012,.012,.012,k,(a.x+b.x)/2,(a.y+b.y)/2,(a.z+b.z)/2,g);l.quaternion.setFromUnitVectors(new T.Vector3(1,0,0),d.normalize())};for(const s of[-1,1])for(let i=0;i<4;i++){const b=(1.5-i)*.5,cx=Math.cos(b)*s,cz=Math.sin(b),h=new T.Vector3(s*.03,.05,.07+(1.5-i)*.016),kn=new T.Vector3(h.x+cx*.08,.1,h.z+cz*.08),f=new T.Vector3(h.x+cx*.17,.006,h.z+cz*.17);seg(h,kn);seg(kn,f)}for(const s of[-1,1])m.sph(.01,m.G('#ff5f5f',1),s*.015,.07,.105,g,4)},
  frog:(g,m)=>{const gr=m.M('#5fae5a');const b=m.sph(.1,gr,0,.06,0,g,10);b.scale.set(1,.6,1.1);for(const s of[-1,1]){m.sph(.035,gr,s*.05,.12,.06,g,8);m.sph(.017,m.M('#111'),s*.05,.13,.09,g,6)}m.sph(.06,m.M('#9bd27a'),0,.04,.05,g,8).scale.y=.5},
- moon:(g,m)=>{const c=m.mesh(new H.T.TorusGeometry(.1,.035,8,20,Math.PI*1.25),m.G('#f3d27a',.5),0,0,0,g);c.rotation.z=-.6;m.glow('#fbefc4',.45,0,0,0,g,.5)},
+ moon:(g,m)=>{const T=H.T,R=.13,r=.118,o=.052,ty=Math.sqrt(R*R-((R*R-r*r+o*o)/(2*o))**2),tx=(R*R-r*r+o*o)/(2*o),sh=new T.Shape();sh.moveTo(tx,ty);sh.absarc(0,0,R,Math.atan2(ty,tx),Math.PI*2-Math.atan2(ty,tx),false);sh.absarc(o,0,r,Math.PI*2-Math.atan2(ty,tx-o),Math.atan2(ty,tx-o),true);const ge=new T.ExtrudeGeometry(sh,{depth:.03,bevelEnabled:false,curveSegments:28});ge.translate(0,0,-.015);{const ps=ge.attributes.position,ta=Math.atan2(ty,tx);for(let i=0;i<ps.count;i++){let f=Math.atan2(ps.getY(i),ps.getX(i));if(f<0)f+=Math.PI*2;const u=Math.min(1,Math.max(0,(f-ta)/(Math.PI*2-2*ta)));ps.setZ(i,ps.getZ(i)*(.12+.88*Math.pow(Math.sin(Math.PI*u),.6)))}ge.computeVertexNormals()}const p=m.grp(0,0,0,g);p.rotation.z=.35;m.mesh(ge,m.G('#f3d27a',.5),0,0,0,p);for(const[x,y,q]of[[-.095,.02,.012],[-.07,-.06,.009]]){const k=m.sph(q,m.M('#d9b04e'),x,y,.018,p,6);k.scale.z=.35}const lp=m.mesh(new T.TorusGeometry(.016,.004,6,12),m.M('#b98d2c',{metalness:.5,roughness:.4}),-.02,.142,0,p);lp.rotation.y=Math.PI/2;m.glow('#fbefc4',.45,0,0,0,g,.5)},
  wand:(g,m)=>{const w=m.cyl(.012,.018,.36,m.M('#4a2e22'),0,.02,0,g,6);w.rotation.z=Math.PI/2;m.mesh(new H.T.IcosahedronGeometry(.04),m.G('#ffe27a',1),.2,.04,0,g);m.glow('#ffe27a',.3,.2,.04,0,g,.8)},
  scroll:(g,m)=>{const s=m.cyl(.04,.04,.24,m.M('#e8d3a6'),0,.04,0,g,10);s.rotation.z=Math.PI/2;const r=m.mesh(new H.T.TorusGeometry(.043,.01,6,14),m.M('#c0392b'),0,.04,0,g);r.rotation.y=Math.PI/2},
  potion:(g,m)=>{m.sph(.085,m.G('#ff5fb0',.7),0,.09,0,g,12);m.sph(.1,m.M('#d9f3f5',{transparent:true,opacity:.3}),0,.09,0,g,12);m.cyl(.03,.03,.08,m.M('#d9f3f5',{transparent:true,opacity:.4}),0,.2,0,g,8);m.cyl(.034,.034,.04,m.M('#8a5a3a'),0,.25,0,g,8)},
@@ -1355,9 +1368,19 @@ function pourFX(from,to,col,n,done){const a=board.querySelector(`.vial[data-i="$
  const sd=.22+n*.14,t0=.32;
  a.style.transition=`transform ${t0}s cubic-bezier(.4,0,.3,1)`;a.style.zIndex=6;a.style.transform=`translate(${dx.toFixed(1)}px,${dy.toFixed(1)}px) rotate(${dir*104}deg)`;
  const lq=[...a.querySelectorAll('rect.lq')].slice(-n);lq.reverse().forEach((e,k)=>{e.style.animation=`drain ${(sd/n+.04).toFixed(2)}s linear ${(t0+k*sd/n).toFixed(2)}s both`});const wv=a.querySelector('.wave');if(wv)wv.style.opacity=0;
- const T=G.tubes[to],hB=(SB.b-SB.t)/CAP;b.innerHTML=vialSVG(T,G.shapes[to],to,false,n,0,t0+.05,sd/n);
- const surf=rb.top+(SB.b-T.length*hB)*sb,st=document.createElement('div');st.className='stream';st.style.cssText=`left:${(px-3).toFixed(1)}px;top:${(py-gap).toFixed(1)}px;height:${Math.max(10,surf-py+gap).toFixed(1)}px;--c:${COL[col].c};animation-delay:${t0}s;animation-duration:${(sd+.12).toFixed(2)}s`;document.body.appendChild(st);
- setTimeout(()=>{a.style.transform='';},(t0+sd+.06)*1000);setTimeout(()=>{st.remove();done(1)},(t0*2+sd+.12)*1000)}
+ const pd=sd+.12,land=t0+pd*.22;
+ const T=G.tubes[to],hB=(SB.b-SB.t)/CAP;b.innerHTML=vialSVG(T,G.shapes[to],to,false,n,0,land,sd/n);
+ const col0=a.closest('.vcol');a.style.position='relative';if(col0){col0.style.position='relative';col0.style.zIndex=6}
+ const surf=rb.top+(SB.b-T.length*hB)*sb,c=COL[col].c,x0=px-dir*3*sa,y0=py-gap,y1=Math.max(y0+10,surf),L=y1-y0,w=Math.max(4,6.5*sb),NS='http://www.w3.org/2000/svg';
+ const lay=document.getElementById('sparks')||document.body,st=document.createElementNS(NS,'svg');st.setAttribute('class','pourfx');st.style.cssText=`--c:${c};--pd:${pd.toFixed(2)}s;--pt:${t0}s;--si:${Math.max(1,Math.round(pd*.6/.5))}`;
+ const d=`M${x0.toFixed(1)} ${y0.toFixed(1)}C${(x0+dir*2*sa).toFixed(1)} ${(y0+L*.25).toFixed(1)} ${px.toFixed(1)} ${(y0+L*.4).toFixed(1)} ${px.toFixed(1)} ${y1.toFixed(1)}`;
+ let h=`<path class="ps pg" pathLength="1" d="${d}" stroke="${c}" stroke-width="${w.toFixed(1)}"/><path class="ps" pathLength="1" d="${d}" stroke="#fff" stroke-opacity=".5" stroke-width="${(w*.3).toFixed(1)}" transform="translate(${(-w*.18).toFixed(1)} 0)"/><path class="pf" pathLength="1" d="${d}" fill="none" stroke="#fff" stroke-linecap="round" stroke-width="${(w*.4).toFixed(1)}"/>`;
+ const st0=land.toFixed(2);
+ h+=`<ellipse class="rp" style="--st:${st0}s" cx="${px.toFixed(1)}" cy="${y1.toFixed(1)}" rx="${(w*1.8).toFixed(1)}" ry="${(w*.55).toFixed(1)}" fill="none" stroke="${c}" stroke-width="2"/>`;
+ for(let k=0;k<6;k++){const dx=(k-2.5)*w*.9,dy=-(w*1.4+((k*7)%4)*w*.5);h+=`<circle class="sp" style="--st:${(land+k*.04).toFixed(2)}s;--dx:${dx.toFixed(1)}px;--dy:${dy.toFixed(1)}px" cx="${px.toFixed(1)}" cy="${y1.toFixed(1)}" r="${(w*.32).toFixed(1)}" fill="${k%3?c:'#fff'}"/>`}
+ for(let k=0;k<2;k++)h+=`<circle class="dr" style="--st:${(t0+pd+k*.12).toFixed(2)}s;--dy:${(L*.8).toFixed(1)}px" cx="${x0.toFixed(1)}" cy="${y0.toFixed(1)}" r="${(w*.35).toFixed(1)}" fill="${c}"/>`;
+ st.innerHTML=h;lay.appendChild(st);
+ setTimeout(()=>{a.style.transform='';},(t0+sd+.06)*1000);setTimeout(()=>{st.remove();if(col0){col0.style.zIndex='';col0.style.position=''}done(1)},(t0*2+sd+.3)*1000)}
 function sortTap(i){const t=G.tubes;if(G.done||G.anim)return;
  if(G.sel<0){if(t[i].length&&!isDoneTube(t[i])){G.sel=i;SFX.tap()}drawSort();return}
  if(G.sel==i){G.sel=-1;drawSort();return}
