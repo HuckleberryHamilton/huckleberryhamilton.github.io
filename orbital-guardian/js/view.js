@@ -1,5 +1,5 @@
 /* Orbital Guardian · view.js
-   Load order 7. Camera framing, bloom, the per-frame visual update (labels, rings, buildings, overlay),
+   Load order 8. Camera framing, bloom, the per-frame visual update (labels, rings, buildings, overlay),
    the ground-track map and the Deep Watch radar. */
 /* ================= camera (always frames the planet in the free space between sheets) ================= */
 let yaw=.6,pitch=.36,dist=190,zoomMul=1,focusMul=1,camGoal=null,focus=null,offY=0,insetTop=70,insetBot=90;const camT=V(0,0,0),ORIGIN=V(0,0,0),rc=new THREE.Raycaster();
@@ -88,6 +88,6 @@ function drawRadar(){if(drOpen!=='deep')return;const cv=$('radar'),w=cv.clientWi
  const sw=now*1.3%TAU,gr=g.createConicGradient?g.createConicGradient(sw-.6,cx,cy):null;if(gr){gr.addColorStop(0,'rgba(92,216,255,0)');gr.addColorStop(.09,'rgba(92,216,255,.18)');gr.addColorStop(.1,'rgba(92,216,255,0)');g.fillStyle=gr;g.beginPath();g.arc(cx,cy,Rm,0,TAU);g.fill()}
  g.fillStyle='#4ab0ff';g.beginPath();g.arc(cx,cy,5,0,TAU);g.fill();g.strokeStyle='#4ab0ff55';g.beginPath();g.arc(cx,cy,9,0,TAU);g.stroke();
  g.textAlign='left';for(const o of S.deep){const D=DEEP[o.type],r=rOf(o.eta),x=cx+Math.cos(o.ang)*r,y=cy+Math.sin(o.ang)*r;g.setLineDash([2,4]);g.strokeStyle=D.col+'66';g.beginPath();g.moveTo(x,y);g.lineTo(cx,cy);g.stroke();g.setLineDash([]);
-  g.fillStyle=D.col;g.beginPath();g.arc(x,y,o.type==='shard'?3:5,0,TAU);g.fill();if(o.ping>0){g.strokeStyle=D.col;g.globalAlpha=o.ping;g.beginPath();g.arc(x,y,5+(1-o.ping)*16,0,TAU);g.stroke();g.globalAlpha=1;o.ping-=.02}
-  g.fillStyle='#e2ebff';g.font='600 10px Chakra Petch, sans-serif';g.fillText(`${yrs(o.eta).toFixed(1)}y`,x+7,y+3)}
+  if(o.type==='wand'){const pr=.5+.5*Math.sin(now*3);g.fillStyle=D.col+'33';g.beginPath();g.arc(x,y,9+o.mass*1.4+pr*3,0,TAU);g.fill()}g.fillStyle=D.col;g.beginPath();g.arc(x,y,o.type==='shard'?3:o.type==='wand'?4+o.mass*.8:5,0,TAU);g.fill();if(o.ping>0){g.strokeStyle=D.col;g.globalAlpha=o.ping;g.beginPath();g.arc(x,y,5+(1-o.ping)*16,0,TAU);g.stroke();g.globalAlpha=1;o.ping-=.02}
+  g.fillStyle='#e2ebff';g.font='600 10px Chakra Petch, sans-serif';g.fillText(`${yrs(o.eta).toFixed(1)}y`,x+(o.type==='wand'?12+o.mass*1.4:7),y+3)}
  for(const f of radarFx.slice()){f.t-=.016;const r=rOf(f.o.eta),x=cx+Math.cos(f.o.ang)*r,y=cy+Math.sin(f.o.ang)*r,k=1-f.t/1.2;g.strokeStyle=f.ok?'#6be08f':'#ff6b5c';g.lineWidth=2;g.beginPath();g.moveTo(cx,cy);g.lineTo(cx+(x-cx)*Math.min(1,k*2),cy+(y-cy)*Math.min(1,k*2));g.stroke();if(k>.5){g.globalAlpha=1-k;g.beginPath();g.arc(x,y,(k-.5)*40,0,TAU);g.stroke();g.globalAlpha=1}g.lineWidth=1;if(f.t<=0)radarFx.splice(radarFx.indexOf(f),1)}}
