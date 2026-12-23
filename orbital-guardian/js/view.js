@@ -10,6 +10,9 @@ function measure(){const vh=view.clientHeight,hb=$('hud').getBoundingClientRect(
 function placeCam(rdt){const w=view.clientWidth,h=view.clientHeight,freeH=Math.max(140,h-insetTop-insetBot),asp=w/h,k=1-Math.pow(.03,rdt);
  const tanH=Math.tan(25*D2R),E=focus?4:16.5,fit=E/(tanH*Math.min(freeH/h,asp)),goal=S.started?(focus?Math.max(5,fit)*focusMul:fit*zoomMul):fit*2.6;
  dist+=(goal-dist)*k;camT.lerp(focus?focus.pos:ORIGIN,focus?Math.min(1,rdt*10):k);offY+=((insetTop-insetBot)/2-offY)*Math.min(1,rdt*8);
+ /* keep the near plane well in front of the camera when zoomed out: phones and the bloom pass use a coarse depth buffer, and with near at .1
+    the molten core (8 units inside the crust) bled through the planet as an orange ring */
+ camera.near=clamp((dist-30)*.3,.1,40);
  camera.setViewOffset(w,h,0,-offY,w,h);
  camera.position.set(dist*Math.cos(pitch)*Math.sin(yaw),dist*Math.sin(pitch),dist*Math.cos(pitch)*Math.cos(yaw)).add(camT);
  if(S.shake>.05&&!RM)camera.position.add(V(rnd(-1,1),rnd(-1,1),rnd(-1,1)).multiplyScalar(S.shake*.08));camera.lookAt(camT)}
