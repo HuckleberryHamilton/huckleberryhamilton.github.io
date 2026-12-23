@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Promoted outward</title>
+<meta name="claude:search" content="A first-person space turret game for phone or desktop. You are a gunner in a glass dome: drag to aim, tap to fire, listen to the scrolling radio, and shoot stroids, bogeys, comets and aliens without hitting friendly traffic or your own station, whose named sections take damage, complain, and weaken you until repaired. Letters from an old friend follow you out, and there is an ending. Other gunners cover their own sectors. Good watches earn promotions to posts further from home and gun upgrades. Low-poly 3D look like painted 1970s science fiction covers. An arcade shooter with roguelite upgrades.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@400;500;600;700&family=Saira+Stencil+One&family=Reenie+Beanie&display=swap">
+<style>
+:root{color-scheme:dark;--cream:#fff3dc;--coral:#ff6a48;--teal:#7ff0d8;--ink:#20142b;--paper:#fdfdfb}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#150d22;overscroll-behavior:none}
+body{color:var(--cream);font:500 17px/1.45 "Saira Semi Condensed","Arial Narrow",sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#hud{pointer-events:none}
+button{font:inherit;font-weight:600;min-height:48px;border:0;border-radius:4px;padding:10px 20px;cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid var(--teal);outline-offset:2px}
+.go{background:var(--coral);color:#24100c;font-size:20px;font-weight:700}
+button:disabled{opacity:.5}
+.go:active{transform:translateY(2px)}
+.plain{background:none;color:inherit;text-decoration:underline;text-underline-offset:4px;font-weight:500}
+[hidden]{display:none!important}
+#radio{position:fixed;left:14px;right:66px;top:64px;margin:0;padding:0;list-style:none;font-size:16px;line-height:1.3;pointer-events:none;max-width:480px;text-shadow:0 1px 3px #000,0 0 8px #0009}
+#radio li{margin-bottom:5px;transition:opacity .8s;animation:in .25s ease-out}
+#radio li.old{opacity:.5}#radio li.gone{opacity:0}
+#radio b{color:#ffd27a;font-weight:700;margin-right:.35em}
+#radio .hot b{color:#ff9a7f}#radio .ok b{color:var(--teal)}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+#pause{position:fixed;right:10px;top:60px;width:48px;height:48px;padding:0;background:#0006;color:var(--cream);display:grid;place-items:center}
+#hurt{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 50%,transparent 40%,#ff3a1fcc)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<canvas id="view"></canvas><canvas id="hud"></canvas><div id="hurt"></div>
+<ul id="radio" aria-live="polite"></ul>
+<button id="pause" aria-label="Pause" hidden><svg width="18" height="20" aria-hidden="true"><path d="M2 1h5v18H2zM11 1h5v18h-5z" fill="currentColor"/></svg></button>
+
+<style>
+#title{position:fixed;inset:0;display:flex;flex-direction:column;justify-content:space-between;align-items:flex-start;padding:max(6vh,28px) max(6vw,20px) max(5vh,24px);background:linear-gradient(#150d22b0,transparent 45%,transparent 60%,#150d22d8)}
+h1{font:400 clamp(46px,13.5vw,92px)/.92 "Saira Stencil One","Saira Semi Condensed",sans-serif;margin:0 0 14px;text-wrap:balance}
+#title p{margin:0;max-width:30em;text-shadow:0 1px 4px #000a}
+#cont{order:-1}#title .b{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:16px}
+</style>
+<main id="title">
+  <div><h1>Promoted outward</h1><p>You are an ensign gunner on the safest station in the core. Do the job well and they will send you where you are needed.</p></div>
+  <div><p id="best"></p><p>Drag to aim. Tap to fire, or hold still to keep firing. Tap a target off to the side to ask another gunner for it.</p>
+  <div class="b"><button class="go" id="start">Report for duty</button><button class="plain" id="cont" hidden>Continue</button></div></div>
+</main>
+
+<style>
+.sheet{position:fixed;inset:0;overflow-y:auto;background:#150d2299;padding:22px 14px 28px;touch-action:pan-y;display:grid}
+.form{color-scheme:light;margin:auto;width:100%;max-width:560px;background:var(--paper);color:var(--ink);padding:22px 20px 20px;border-radius:3px;box-shadow:0 14px 0 -6px #0004}
+.form h2{font:400 34px/1.02 "Saira Stencil One","Saira Semi Condensed",sans-serif;margin:0 0 8px;text-wrap:balance}
+.form p{margin:0 0 12px}
+.form h3{font-size:19px;line-height:1.2;margin:18px 0 8px}
+.rows{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:2px solid var(--ink);margin:12px 0;padding:0}
+.rows div{padding:8px 6px 6px 0}.rows dt{font-size:14px}.rows dd{margin:0;font-size:25px;line-height:1.1;font-weight:700}
+.merit{height:14px;border:2px solid var(--ink);margin:4px 0 6px}.merit i{display:block;height:100%;background:var(--coral)}
+.boon{display:block;width:100%;text-align:left;background:#20142b0d;color:inherit;border:2px solid var(--ink);padding:11px 13px;margin-bottom:9px;font-weight:500;line-height:1.3}
+.boon:hover,.boon:active{background:#ff6a4833}
+.boon strong{font-size:20px;font-weight:700;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.boon strong span{font-size:14px;font-weight:500}
+.boon ul{list-style:none;margin:6px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:2px 14px;font-size:15px}
+.boon .up{color:#0b6350;font-weight:700}.boon .dn{color:#a92d10;font-weight:700}
+.route{display:flex;align-items:center;margin:16px 0 4px;padding:0;list-style:none}
+.route li{flex:1;height:3px;background:#20142b44;position:relative}.route li:first-child{flex:0 0 0}
+.route li::after{content:"";position:absolute;right:-5px;top:-4px;width:11px;height:11px;border-radius:50%;background:var(--paper);border:2px solid var(--ink)}
+.route li.d{background:var(--ink)}.route li.d::after{background:var(--ink)}.route li.h::after{background:var(--coral);width:19px;height:19px;top:-8px;right:-9px}
+.ends{display:flex;justify-content:space-between;font-size:14px;margin:10px 0 14px}
+.note{font:400 27px/1 "Reenie Beanie",cursive;margin:4px 0 14px!important}
+.medals{list-style:none;padding:0;margin:0 0 14px}.medals li{padding:6px 0;border-top:1px solid #20142b33;line-height:1.3}
+details{border-top:1px solid #20142b33}summary{min-height:48px;padding:12px 0;cursor:pointer;font-weight:600}
+.hand p{font:400 27px/1.08 "Reenie Beanie","Bradley Hand",cursive;margin:0 0 12px}.addr{font-size:15px;border-bottom:2px solid var(--ink);padding-bottom:10px}.reply{font-weight:600;min-height:48px}
+.acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+label.o{display:flex;align-items:center;justify-content:space-between;gap:14px;min-height:48px;border-top:1px solid #20142b33}
+input[type=checkbox]{width:26px;height:26px;accent-color:#c23a1b}input[type=range]{width:55%;height:44px;accent-color:#c23a1b}
+</style>
+<section class="sheet" id="sheet" hidden><div class="form" id="form"></div></section>
+<section class="sheet" id="pausebox" hidden><div class="form">
+  <h2>Watch paused</h2><p>The stroids have agreed to wait.</p>
+  <label class="o" for="osnd">Sound<input type="checkbox" id="osnd" checked></label>
+  <label class="o" for="oflip">Flip drag direction<input type="checkbox" id="oflip"></label>
+  <label class="o" for="osens">Aim speed<input type="range" id="osens" min="0.5" max="2" step="0.1" value="1"></label>
+  <details id="bag" hidden><summary></summary><div></div></details>
+  <p style="border-top:1px solid #20142b33;padding-top:10px">On a keyboard: arrows or WASD aim, space fires, M marks a target for another gunner, P pauses.</p>
+  <div class="acts"><button class="go" id="resume">Back to the gun</button><button class="plain" id="quit">Leave the watch</button></div>
+</div></section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* ---------- words: postings, chatter, boons ---------- */
+const POSTS=[
+{name:'Halcyon High',kind:'Core world station',rank:'Ensign',ly:0,hull:100,scope:700,need:60,sky:['#0c2b4a','#2f7f93','#e8825c'],dens:.95,stars:1500,build:'station',paint:['#e9e2d2','#d9553a','#f0b63c'],
+ planet:{y:24,p:10,r:27,a:'#1e6fa8',b:'#e6d9a8',c:'#7fd4e8',city:1},ev:{storm:4,liner:3,escort:2},
+ note:'Safest gun in the service. Don\u2019t touch the brass.',lunch:'Lunch today will be synthesized picklebutter and jalape\u00f1o sandwiches.'},
+{name:'Resplendent',kind:'Capital ship',rank:'Sub-lieutenant',ly:40,hull:100,scope:650,need:110,sky:['#251a52','#7a3d86','#f0a35e'],dens:.9,stars:1500,build:'ship',paint:['#d8dde0','#274c8f','#f2c230'],
+ planet:{y:-38,p:20,r:15,a:'#c9743c',b:'#f3d39a',c:'#ffc58a',ring:1},ev:{storm:3,escort:3,raid:2,liner:2},
+ note:'Turret 114 of 212. Someone will show you where the good coffee is.',lunch:'Lunch is braised something. Officers may ask what. Ratings may not.'},
+{name:'Tollgate Nine',kind:'Midvoid station',rank:'Lieutenant',ly:310,hull:95,scope:560,need:120,sky:['#0d2a2c','#2d6a55','#d9b45a'],dens:.75,stars:1300,build:'station',paint:['#b9b09c','#e0a02c','#5f4a3c'],
+ planet:{y:60,p:14,r:12,a:'#59705a',b:'#c7b98a',c:'#bfe0b0'},ev:{storm:3,escort:2,raid:2,comet:1.5,liner:1},
+ note:'Mostly traffic duty. Mostly.',lunch:'Lunch is noodles. The noodles are also the soup. Do not think about it.'},
+{name:'Second Helping',kind:'Cruiser',rank:'Lieutenant commander',ly:900,hull:95,scope:500,need:130,sky:['#3a1020','#8c2f35','#e07a4a'],dens:.72,stars:1100,build:'cruiser',paint:['#8d959b','#c23f2c','#e9e2d2'],
+ planet:{y:-20,p:34,r:7,a:'#6b2f3a',b:'#c96a55',c:'#ff9a7a'},ev:{raid:3,escort:2,raider:1.6,storm:2},
+ note:'Previous gunner retired. We say retired.',lunch:'Lunch is second helpings of yesterday. Hence the name of the ship.'},
+{name:'Lantern Reach',kind:'Outer relay station',rank:'Commander',ly:2600,hull:95,scope:430,need:135,sky:['#101a38','#34508a','#8fa8c9'],dens:.5,stars:900,build:'relay',paint:['#87806f','#3f6d78','#d98a3a'],
+ planet:{y:80,p:22,r:9,a:'#8fa8c0',b:'#e6eef2',c:'#cfe8ff'},ev:{storm:3,comet:2,raider:1.5,hulk:1.3,leech:1.5,escort:1},
+ note:'Eleven people live here. Learn their names.',lunch:'Lunch is a tin. The label fell off, so it\u2019s a surprise.'},
+{name:'Patient Margaret',kind:'Convoy frigate',rank:'Captain',ly:7100,hull:90,scope:380,need:140,sky:['#1d0f2b','#4c2a5e','#7e5a78'],dens:.42,stars:650,build:'cruiser',paint:['#6f6a62','#8a7a2c','#a34b33'],
+ planet:{y:-70,p:28,r:5,a:'#3b2c48',b:'#75608a',c:'#a98fd0'},ev:{escort:3,raider:1.6,leech:2,raid:2,whale:1},
+ note:'You outrank everyone aboard. You are still in the turret.',lunch:'Lunch is picklebutter. Just the picklebutter.'},
+{name:'Dregs Landing',kind:'Fringe station',rank:'Commodore',ly:19000,hull:90,scope:330,need:150,sky:['#0b0f16','#1f3138','#4a4a3a'],dens:.34,stars:380,build:'relay',paint:['#6e5b4a','#7d3a2a','#4f5a55'],
+ planet:{y:140,p:12,r:16,a:'#2b2a26',b:'#57503f',c:'#6a6a50'},ev:{storm:3,leech:2,drifter:2,raid:1.5,comet:1.5,whale:1,escort:1},
+ note:'There used to be a sign. We burned it for heat.',lunch:'Lunch is Thursday. We only do lunch Thursdays now.'},
+{name:'Little Mercy',kind:'Stroidbreaker, farvoid',rank:'Admiral',ly:48000,hull:85,scope:290,need:1e9,sky:['#040309','#0d0b18','#1e1830'],dens:.25,stars:110,build:'breaker',paint:['#8a7440','#5b3a2e','#a89a78'],
+ planet:null,ev:{storm:4,comet:2,drifter:3,leech:2,raider:1,whale:1,hulk:1},
+ note:'Crew of three and a cat. You are the fleet now, Admiral.',lunch:'I saved you half a jalape\u00f1o. Core-grown. Don\u2019t ask what I traded.'}];
+
+const CHAT=[
+[['Control','Lovely morning over Halcyon. Traffic is heavy, tempers are light.'],['Dock 12','Whoever parked the ambassador\u2019s yacht across two bays, please unpark it.'],['Galley','The jalape\u00f1os are real. The sandwich is a matter of opinion.'],['Control','Reminder: the liners are full of voters. Do not shoot the liners.'],['Turret 40','Anyone else\u2019s seat warmer stuck on? Asking for my seat.'],['Quartermaster','The gunnery picnic is moved to deck nine. Deck nine is moved to Tuesday.'],['Control','Your mother called the station. She says well done and to eat something.'],['Turret 40','I missed one on purpose. They\u2019re not sending me anywhere.']],
+[['Bridge','All turrets, the admiral is aboard. Look busy.'],['Turret 113','Hi neighbor. If you hit everything, they\u2019ll notice you. Just saying.'],['Laundry','Someone left a sidearm in their trousers again. It is very clean now.'],['Bridge','Orchestra rehearsal moved to hangar two. Mind the cellos.'],['Turret 113','I\u2019ve been a sub-lieutenant for nineteen years. It\u2019s wonderful.'],['Damage control','That thump was us. Ignore the thump.'],['Bridge','Formation is tight today. Please keep your rounds out of it.']],
+[['Toll office','Exact change only. We don\u2019t break moons.'],['Tollgate','Mail\u2019s in. It\u2019s from last spring, but it\u2019s in.'],['Toll office','Hauler nineteen says his cargo is \u201cassorted.\u201d I wrote down assorted.'],['Tollgate','If you hear humming, that\u2019s the reactor. If it stops, that\u2019s also the reactor.'],['Mechanic','I fixed your cooling line. I also broke it. In that order, reversed.'],['Tollgate','Home office says our reinforcements are in the post.']],
+[['Bridge','Steady as she goes. She goes sideways, but steady.'],['Engineering','We have two engines. Had. We have had two engines.'],['Bridge','No friendly port for six days. Aim like it matters.'],['Cook','If the lights dim, that\u2019s the oven. Priorities.'],['Engineering','I can give you more power to the gun or hot water. You chose gun.'],['Marine','Chess tournament tonight. Bring your own pawns.']],
+[['Relay','That signal lag is fourteen months now. Happy birthday, whenever.'],['Osei','I painted a window on the wall. Come see it after your watch.'],['Relay','Last supply run missed us. Next one\u2019s penciled in.'],['Bettany','Kids want to know if you can hit the shiny ones first.'],['Osei','I traded the spare antenna for onions. Good onions, though.'],['Relay','Command acknowledges our request. Only acknowledges.']],
+[['Margaret','Four haulers behind us and one gun between them. No pressure, Captain.'],['Hauler 2','My kid drew you. You\u2019re mostly teeth, but it\u2019s flattering.'],['Margaret','Star charts end here. Someone drew a little fish in the margin.'],['Hauler 4','Running dark. If we go quiet, we\u2019re just being polite.'],['Margaret','I wrote to the core about our rations. They sent a survey.'],['Hauler 2','Does anybody else hear singing on channel nine?']],
+[['Dregs','Population forty-one. Forty-two. Congratulations, Imke!'],['Old Tam','Used to be a sun over there. I liked it.'],['Dregs','We patched the hull with the piano. She\u2019s holding. She\u2019s in tune.'],['Imke','Baby\u2019s asleep. Shoot quietly, please.'],['Old Tam','Nobody promotes past here, Commodore. There\u2019s only the breaker.'],['Dregs','Scope\u2019s failing. Trust the radio.']],
+[['Wren','Just us out here, Admiral. And the cat.'],['Pell','I keep the running lights on. In case somebody\u2019s looking.'],['Wren','Cat\u2019s in the ammo hoist again. She says you\u2019re leading too far.'],['Pell','That faint one, low on the left? That\u2019s home, I think. All of it.'],['Wren','Good rock today. Two weeks\u2019 water in it, if you leave some.'],['Pell','Channel\u2019s empty. I say good night to it anyway.'],['Wren','Something out there tapped back. Same rhythm I use.']]];
+
+const VOICE=['Control','Bridge','Tollgate','Bridge','Relay','Margaret','Dregs','Wren'];
+const SAY={
+ storm:b=>`Stroid storm at cross orbital ${b}.`,comet:b=>`Comet, fast mover, ${b}. Lead it well.`,escort:b=>`Friendly coming in at ${b} with bogeys on his tail.`,raid:b=>`Bogeys inbound, ${b}.`,
+ raider:b=>`Raider standing off at ${b}. Watch for torpedoes.`,leech:b=>`Leeches at ${b}. Don\u2019t let them reach the hull.`,drifter:b=>`Contact at ${b}. It isn\u2019t a ship.`,hulk:b=>`Derelict tumbling in from ${b}. Nobody aboard. Break it up.`,
+ liner:b=>`Civilian traffic crossing at ${b}. Hold fire around it.`,whale:b=>`Something very large at ${b}. It means no harm. Leave it be.`};
+const OUCH=['Gunner, that was paint off a friendly.','Check fire! That one\u2019s ours.','He says you hit his good side. He says stop.','That\u2019s coming out of somebody\u2019s insurance.'];
+const LOST=['We lost the friendly. Log it.','He\u2019s gone. Eyes back on the sky.'];
+const DOCK=['Friendly is docked. He\u2019s kissing the deck.','He made it in. Drinks are on him.','Safe in the bay. Nice shooting.'];
+
+const BOONS=[
+{n:'Hot loads',min:0,d:'More powder than the manual allows.',f:(w,k)=>{w.dmg*=1+.22*k}},
+{n:'Polished bore',min:0,d:'Somebody loved this barrel.',f:(w,k)=>{w.speed*=1+.2*k}},
+{n:'Fresh coolant',min:0,d:'Smells of mint. Do not drink it.',f:(w,k)=>{w.rate*=1+.17*k}},
+{n:'Gyro collar',min:0,d:'Takes the shake out of the mount.',f:(w,k)=>{w.spread*=1-.4*k;w.speed*=1+.06*k}},
+{n:'Extra plating',min:0,d:'Welded on by someone in a hurry.',f:(w,k)=>{w.plate+=Math.round(20*k)}},
+{n:'Damage crew',min:1,d:'Three people and a bucket of sealant. One more repair crew between watches.',f:(w,k)=>{w.repair+=Math.round(14*k)}},
+{n:'Friend-or-foe board',min:0,d:'Rounds that go soft on your own side.',f:(w,k)=>{w.iff*=1-.45*k}},
+{n:'Sniper frame',p:'Sniper path',min:1,d:'Slower, harder, straighter. Every bullet in the shot gets it.',f:(w,k)=>{w.dmg*=1+.55*k;w.speed*=1+.25*k;w.rate/=1+.16*k;w.spread*=.7}},
+{n:'Field breaker',p:'Breaker path',min:1,d:'Fills the sky. Each piece is smaller.',f:(w,k)=>{w.rounds+=Math.ceil(k+.2);w.dmg*=1-.22*Math.min(k,1);w.spread+=.4*k}},
+{n:'Assault feed',p:'Assault path',min:1,d:'Belt-fed and hard to stop.',f:(w,k)=>{w.rate*=1+.38*k;w.spread*=1-.2*k;w.dmg*=.93}},
+{n:'Flak fuses',p:'Flak path',min:2,d:'Bursts near hostiles. Mind who is beside them.',f:(w,k)=>{w.flak+=Math.round(8*k);w.speed*=.94}},
+{n:'Missile rack',p:'Missile path',min:3,d:'Every few shots, the rack lets go too.',f:(w,k)=>{w.missiles+=Math.ceil(k+.3);w.every=Math.max(3,w.every-1)}},
+{n:'Laser lance',p:'Lance path',min:4,d:'Barely a bullet any more. Goes through things.',f:(w,k)=>{w.pierce+=1;w.speed*=1+.7*k;w.dmg*=1+.25*k;w.rate/=1+.14*k}}];
+const STATS=[['dmg','Damage',v=>v.toFixed(v<20?1:0),1],['rate','Shots a second',v=>v.toFixed(1),1],['speed','Bullet speed',v=>Math.round(v),1],['spread','Spread',v=>v.toFixed(2)+'\u00b0',-1],['rounds','Rounds a shot',v=>v,1],['flak','Burst radius',v=>v,1],['missiles','Missiles',v=>v,1],['every','Rack fires every',v=>v+' shots',-1],['pierce','Goes through',v=>v,1],['plate','Hull bonus',v=>'+'+v,1],['repair','Repair a watch',v=>v,1],['iff','Harm to friendlies',v=>Math.round(v*100)+'%',-1]];
+const NEWGUN=()=>({dmg:10,rate:3.4,speed:270,spread:.14,rounds:1,flak:0,missiles:0,every:8,pierce:0,plate:0,repair:35,iff:1});
+</script>
+<script>if(!window.THREE){document.getElementById("best").textContent="The 3D library did not load. Check your connection, then reload the page.";document.getElementById("start").disabled=true}</script>
+<script src="station.js"></script>
+<script src="game.js"></script>
+</body>
+</html>
