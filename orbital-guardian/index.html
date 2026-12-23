@@ -50,12 +50,14 @@
 </div>
 <p class="sub">Ground buildings</p><div class="leg" id="helpBld"></div>
 <p class="sub">Matching threats to tools</p><div class="leg" id="helpThr"></div>
+  <p class="sub">The council and the end of the run</p><p class="hint">Every four years the council offers three directives, one per faction. Side with the same faction twice and it will put a <b>charter</b> on the table at a later council: a permanent deal with a permanent price, offered once. When the thirtieth year is over, the world you leave behind depends on how many people are left and which faction you backed most. There are 26 endings to find, counting the ways to lose.</p>
   <p class="sub">Controls</p><p class="hint">Drag to rotate, wheel or pinch to zoom. Tap a platform to fly to it, tap the planet to inspect a patch of ground. Space pauses · G ground buildings · N next platform · F focus · M map · O orbit panel · Enter burn · Esc cancel.</p></section>
  </div>
 </aside>
 <div id="gcard" class="pane" aria-live="polite"></div>
 <div id="phint" class="pane"><span id="pht"></span><button data-act="pcancel">Cancel</button></div>
 <div id="dirm" role="dialog" aria-label="Crisis directive"><div class="dbox pane"><p class="dk">Crisis directive · Year <span id="dyr"></span></p><h2>The council needs a decision</h2><div id="cards"></div><button id="defer">Defer the decision (+40 credits)</button></div></div>
+<div id="bull" role="dialog" aria-label="Bulletin"><div class="dbox pane"><p class="dk"></p><h2></h2><p class="bt"></p><button class="pri"></button></div></div>
 <div id="over"><div><h2 id="ot">Orbital Guardian</h2><div id="od">
 <p>Hold the sky for 30 years. Your platforms fire on their own. Your job is to make sure they're in the right place at the right time, and to live with what that costs.</p>
 <ul class="intro">
@@ -65,8 +67,8 @@
 <li><b>Deep Watch</b> (☄) tracks objects years away. Deal with them early, or deal with them later.</li>
 <li>Eight billion people live down there. <b>Cities</b> grow on healthy land; every hit that lands costs lives.</li>
 <li>Build on the <b>Ground</b>: shield domes, flak batteries, research labs, spaceports and more. Tap the planet to inspect a patch.</li>
-<li>Every four years the council asks for a <b>directive</b>. There are no free choices.</li>
-</ul></div><div id="ob"><button class="pri" id="start">Start defending</button></div></div></div>
+<li>Every four years the council asks for a <b>directive</b>. There are no free choices. Back the same faction often enough and they'll offer you something permanent.</li>
+</ul><p id="endsN" class="endn" style="display:none"></p><p class="ver">v3 · The Thirtieth Year</p></div><div id="ob"><button class="pri" id="start">Start defending</button></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
@@ -80,6 +82,7 @@
 <script src="js/threats.js"></script>
 <script src="js/ground.js"></script>
 <script src="js/sim.js"></script>
+<script src="js/finale.js"></script>
 <script src="js/view.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/save.js"></script>

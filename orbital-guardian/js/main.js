@@ -1,5 +1,5 @@
 /* Orbital Guardian · main.js
-   Load order 10 (last). The animation loop and boot: resume the autosave if present, otherwise start a fresh world. */
+   Load order 11 (last). The animation loop and boot: resume the autosave if present, otherwise start a fresh world. */
 /* ================= loop ================= */
 addEventListener('resize',resize);resize();
 let last=performance.now(),acc=0;

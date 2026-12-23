@@ -141,3 +141,25 @@ button:hover:not(:disabled){border-color:var(--ac)}button:disabled{opacity:.4;cu
 #hud .surv{min-width:190px}#hud .surv #bar{min-width:50px}
 @media(max-width:1240px){#spark{display:none}}
 @media(max-width:700px){#hud .surv{min-width:110px}}
+/* ================= the thirtieth year (v3) ================= */
+#bull{position:fixed;inset:0;z-index:8;background:#000c;display:none;align-items:center;justify-content:center;padding:16px}
+#bull.open{display:flex}
+#bull .dbox{width:min(520px,100%);border-color:#ffd24a66;box-shadow:0 0 40px #ffd24a22}
+#bull .dk{color:#ffd24a}#bull h2{color:#ffe9a0}
+#bull .bt{font-size:15px;line-height:1.5;margin:0 0 14px}
+#bull button{width:100%;min-height:46px}
+.card.chr{border-width:2px;box-shadow:0 0 0 1px #ffd24a55,0 0 24px color-mix(in srgb,var(--fc) 35%,transparent)}
+.card.chr .fh{background:linear-gradient(90deg,var(--fc),#ffd24a)}
+.card.chr .cc{color:#ffd24a}
+.dchip.chc{border-style:double;border-width:3px;padding-top:1px;padding-bottom:1px}
+.dobj.wand{border-color:#ffd24a55;background:linear-gradient(180deg,#2a2208,#0c1528 70%)}
+.wmass{font-size:20px;letter-spacing:2px;color:#ffd24a;margin:4px 0 2px;line-height:1}.wmass i{font-style:normal;color:#ffd24a44}
+.wnote{font-size:12px;color:var(--dim);align-self:center;flex:1;min-width:120px}
+.endk{font:600 13px 'Chakra Petch';color:var(--warn);letter-spacing:.02em;margin:0 0 4px;text-transform:uppercase}
+.ledger{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin:12px 0 4px;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#0c1528}
+.ledger div{display:flex;flex-direction:column;gap:1px}.ledger span{font-size:12px;color:var(--dim)}.ledger b{font:600 14px 'Chakra Petch'}
+.endn{font:600 12.5px 'Chakra Petch';color:var(--dim);margin:10px 0 0}.endn b{color:#ffd24a}
+@media(max-width:420px){.ledger{grid-template-columns:1fr}}
+.da .wnote{color:var(--dim);font-family:inherit}
+.card{align-items:stretch}.card .fh{gap:8px}
+.ver{font:600 11px 'Chakra Petch';color:#8a9bc088;margin:6px 0 0;letter-spacing:.04em}

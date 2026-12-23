@@ -113,7 +113,7 @@ const atmo=new THREE.Mesh(new THREE.SphereGeometry(R*1.17,64,40),new THREE.Shade
    (people on Earth + people off-world) as a percentage of the starting population. */
 const S={t:0,cr:140,tier:1,extraCap:0,pl:[],ast:[],thr:[],mis:[],beams:[],fx:[],deep:[],pend:[],active:[],chron:[],loss:{},fac:{},sel:null,speed:1,paused:true,started:false,shake:0,over:false,won:false,sp:0,healAcc:0,
  buys:{hab:0,arc:0,col:0},nid:1,tid:1,did:1,ast_t:6,thr_t:22,alien_t:100,deep_t:2.5*YEAR,dir_t:3*YEAR,unl:new Set(['rod','split']),preds:[],linkN:0,linkOn:false,hurtP:0,projMul:1,mod:{...MOD0},ms:{},hand:null,offer:false,autoP:false,
- popT:0,off:0,cities:[],blds:[],cid:1,bid:1,rq:[],popHist:[],yearN:0,yr0:null,deferred:0,place:null,gsel:null,slow:0,power:{make:0,use:0}};
+ popT:0,off:0,cities:[],blds:[],cid:1,bid:1,rq:[],popHist:[],yearN:0,yr0:null,deferred:0,place:null,gsel:null,slow:0,power:{make:0,use:0},chart:[],vis:null,endName:''};
 const log=m=>{const d=document.createElement('div');d.textContent='Y'+(Math.floor(S.t/YEAR)+1)+': '+m;const L=$('log');L.prepend(d);while(L.children.length>120)L.lastChild.remove()};
 const chron=(t,tone)=>S.chron.push({y:Math.floor(S.t/YEAR)+1,t,tone:tone||''});
 let flashT=0;function flash(m,col){const f=$('flash');f.textContent=m;f.style.color=col||'var(--warn)';f.style.opacity=1;clearTimeout(flashT);flashT=setTimeout(()=>f.style.opacity=0,3400)}

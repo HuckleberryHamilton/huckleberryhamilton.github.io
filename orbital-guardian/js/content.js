@@ -1,5 +1,5 @@
 /* Orbital Guardian · content.js
-   Load order 1 of 10. Plain classic scripts share one global scope, so later files can use anything declared here.
+   Load order 1 of 11. Plain classic scripts share one global scope, so later files can use anything declared here.
    Holds: tuning constants, the module/hull/threat/faction tables, localStorage helpers, the seeded RNG + noise used to
    build the world, and the WebAudio sound effects. No three.js scene objects are created here except vectors. */
 /* ================= constants & content ================= */
@@ -47,7 +47,7 @@ const HORDER=['picket','sentinel','carrier','bastion','array'];
 const KINDS=[['Riot',0xff7850,1,'rod'],['Outbreak',0xc878ff,2,'rod'],['Rogue AI',0x78ffc8,1,'emp'],['Megastorm',0x96b4ff,1,'storm']];
 const LOSSN={impact:'Asteroid impacts',threat:'Surface threats',alien:'Alien attacks',spore:'Outbreak spread',crude:'Scorched by our own rods',crust:'Crust blasted away',policy:'Directive side effects'};
 const FAC={EC:['Earth Council','#5cb8ff','◍'],OC:['Orbital Command','#ff6b5c','✸'],SD:['Science Directorate','#b48cff','⌬'],CA:['Colonial Authority','#ffb347','♄'],PI:['Preservation Initiative','#6be08f','❦']};
-const MOD0={cd:1,jam:0,frenzy:false,ignoreSmall:false,thr:1,income:1,drain:0,reveal:false,strike:0,heal:1,selfHeal:0,noSpread:false,fuel:1,rocks:1,pkFirst:false,splitCd:1,rebuild:1};
+const MOD0={cd:1,jam:0,frenzy:false,ignoreSmall:false,thr:1,income:1,drain:0,reveal:false,strike:0,heal:1,selfHeal:0,noSpread:false,fuel:1,rocks:1,pkFirst:false,splitCd:1,rebuild:1,rodCd:1,spread:1,strikeSure:false,deepCost:1,fragFree:false};
 /* ================= sound ================= */
 let AC=null,muted=store.get('muted',false);const lastSnd={};
 function ac(){if(!AC)try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}return AC}

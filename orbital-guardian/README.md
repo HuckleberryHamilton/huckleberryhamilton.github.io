@@ -4,6 +4,13 @@ Hold the sky for 30 years. Steer orbital defence platforms, grow the cities belo
 
 Play: <https://huckleberryhamilton.github.io/orbital-guardian/>
 
+## What's new in v3: The Thirtieth Year
+
+- **Charters.** Side with the same council faction twice and, at a later council, it puts a charter on the table: one card, a permanent deal with a permanent price, offered once. Each of the five factions has its own (Bulwark Charter, Ark Accord, Project Lodestar, Belt Sovereignty, The Long Garden). Signed charters show as starred chips in the HUD.
+- **The Wanderer.** In year 24, Deep Watch picks up an interstellar body due just before the thirtieth year ends. It's too dense to fragment; each deep strike knocks one piece off it, sometimes two, and each strike costs more than the last. Whatever is left arrives all at once, and the run isn't won until it has passed. In its last year and a half you can see it in the sky.
+- **26 endings.** Holding the sky now ends with one of 18 futures, picked by how many people are left (three bands) and which faction you backed most (or none). Losing names what actually brought the world down, from the long bombardment to our own rods. Every ending screen adds a ledger (planet-killers shot down and taken, cities, people off-world, charters) and what became of the Wanderer. The start screen counts the endings you've found.
+- **Smaller things.** "Mining Charter" is now "Mining Concession", so it isn't confused with the new charters. Planet-killer kills are recorded even with reduced motion on. Directive card headers stretch across the card on phones. Old v2 autosaves load fine; a save past year 24 meets the Wanderer soon after it resumes.
+
 ## What's new in v2
 
 ### Ground and population
@@ -58,11 +65,12 @@ orbital-guardian/
   js/orbits.js    3  orbit maths, platform models, particles, beams
   js/threats.js   4  rocks, aliens, mothership, surface threats, targeting
   js/ground.js    5  population, cities, buildings, power, research
-  js/sim.js       6  the simulation step, Deep Watch, directives, endings
-  js/view.js      7  camera, bloom, per-frame visuals, map, radar
-  js/ui.js        8  HUD, drawer, ground card, actions, input, tips
-  js/save.js      9  autosave / resume
-  js/main.js     10  loop and boot
+  js/sim.js       6  the simulation step, Deep Watch, directives, end of run
+  js/finale.js    7  charters, the Wanderer, the 26 endings (v3)
+  js/view.js      8  camera, bloom, per-frame visuals, map, radar
+  js/ui.js        9  HUD, drawer, ground card, actions, input, tips
+  js/save.js     10  autosave / resume
+  js/main.js     11  loop and boot
 ```
 
 Because the scripts share one scope, order matters: a file can *call* functions from later files at runtime, but its top-level code can only use what earlier files have declared.
