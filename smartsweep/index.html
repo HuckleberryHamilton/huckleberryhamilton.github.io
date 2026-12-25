@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Smartsweep</title>
+<meta name="description" content="Defend your house from your own smart appliances, one thumb at a time. A 2.5D horde-survival game with a new daily sweep every day.">
+<link rel="icon" type="image/svg+xml" href="/brand/ham-icon.svg">
+<meta name="claude:search" content="A one-thumb vertical horde-survival game in 2.5D. You defend a suburban house with a broom against waves of murderous smart appliances, pick and fuse upgrades between waves, build traps in the yard, and play a new seeded daily run with chores, streaks and a leaderboard. Toy-like 3D cartoon street with ink outlines and swaying grass that goes from day to night and changes with the season. Similar to Vampire Survivors mixed with tower defense.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light;--ink:#1d2433;--cream:#fff6e0;--red:#d8402b;--sun:#ffc93c;--u:1px}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0;overflow:hidden;background:#2b4a63;overscroll-behavior:none}
+body{font:500 16px/1.35 Rubik,system-ui,sans-serif;color:var(--ink);display:grid;place-items:center;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+button,input{font:inherit;color:inherit;border:0}button{cursor:pointer;touch-action:manipulation}
+button:focus-visible,input:focus-visible{outline:3px solid #2f62c9;outline-offset:2px}
+h1,h2,h3,.big{font-family:"Lilita One",Rubik,sans-serif;font-weight:400;line-height:1.05;margin:0}p{margin:0}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#stage{position:relative;overflow:hidden;background:#8fd6f7}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none}#ov{pointer-events:none}
+#vig{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 85% at 50% 48%,transparent 62%,rgba(18,14,48,.38))}
+#cut{position:absolute;inset:0;pointer-events:none;display:grid;align-content:end;padding:0 16px calc(var(--u)*108);color:#fff;text-align:center;opacity:0;transition:opacity .25s}#cut::before,#cut::after{content:"";position:absolute;left:0;right:0;height:11%;background:#12131d;transition:transform .35s}#cut::before{top:0;transform:translateY(-100%)}#cut::after{bottom:0;transform:translateY(100%)}#cut.on{opacity:1}#cut.on::before,#cut.on::after{transform:none}#cut h2{font-size:clamp(38px,calc(var(--u)*46),64px);text-shadow:0 4px 0 var(--ink),0 0 8px var(--ink)}#cut p{font-size:18px;font-weight:700;margin-top:6px;text-shadow:0 1px 4px #000,0 0 6px #000}
+#boss{position:absolute;inset:62px 12px auto;pointer-events:none;color:#fff;text-align:center;font:400 17px/1 "Lilita One",sans-serif;text-shadow:0 2px 0 var(--ink),0 0 5px var(--ink)}#boss div{height:14px;margin-top:4px;border-radius:7px;background:var(--ink);padding:3px}#boss i{display:block;height:100%;border-radius:4px;background:#ff5a45}
+#hud{position:absolute;inset:0 0 auto;padding:10px 12px;display:flex;gap:7px;align-items:center;pointer-events:none}
+.pill{background:var(--ink);color:#fff;border-radius:12px;height:44px;padding:0 12px;display:flex;align-items:center;gap:6px;font-family:"Lilita One",Rubik,sans-serif;font-size:19px;white-space:nowrap}
+#prog{flex:1;height:44px;background:var(--ink);border-radius:12px;padding:0 12px;display:grid;align-content:center;gap:4px;color:#fff}
+#prog>div{height:8px;background:#46506a;border-radius:4px;overflow:hidden}#prog i{display:block;height:100%;width:0;background:var(--sun)}
+#prog span{font:700 13px/1 Rubik,sans-serif;white-space:nowrap;overflow:hidden}
+#pause{pointer-events:auto;width:44px;justify-content:center;padding:0}#hud svg{width:20px;height:20px;fill:currentColor}
+#warn{position:absolute;inset:104px 12px auto;background:var(--red);color:#fff;border-radius:12px;padding:8px 14px 11px;text-align:center;font:400 21px "Lilita One",sans-serif;pointer-events:none}
+#warn div{height:8px;border-radius:4px;background:#8c2015;margin-top:6px;overflow:hidden}#warn i{display:block;height:100%;background:#fff}
+#say{position:absolute;left:12px;right:12px;top:33%;text-align:center;color:#fff;pointer-events:none;opacity:0;transition:opacity .25s;font:400 34px/1.05 "Lilita One",sans-serif;text-shadow:0 3px 0 var(--ink),0 0 6px var(--ink)}
+#say small{display:block;font:700 16px/1.3 Rubik,sans-serif;margin-top:6px;text-shadow:0 1px 3px var(--ink),0 0 5px var(--ink)}#say.on{opacity:1}
+#grease{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);width:210px;height:44px;border-radius:22px;background:var(--ink);color:#fff;display:grid;place-items:center;overflow:hidden;pointer-events:none;font:400 18px "Lilita One",sans-serif}
+#grease i{position:absolute;inset:0 auto 0 0;background:#3f74e0}#grease span{position:relative}#grease.full{color:var(--ink)}#grease.full i{background:var(--sun)}#grease.full{animation:pulse .7s infinite alternate}@keyframes pulse{to{transform:translateX(-50%) scale(1.07)}}
+#note{position:absolute;left:12px;right:12px;top:62px;background:#fff;border-radius:12px;padding:10px 14px;font-weight:700;text-align:center;pointer-events:none;transform:translateY(-140px);transition:transform .3s}#note.on{transform:none}
+</style>
+<main id="stage">
+  <canvas id="gl" aria-label="Game yard. Drag to move; your weapon swings by itself. Tap when the meter is full."></canvas><canvas id="ov"></canvas><div id="vig"></div><div id="cut"><h2></h2><p></p></div>
+  <div id="hud" hidden>
+    <div class="pill" id="wv">Wave 1</div>
+    <div id="prog"><span id="pts">0</span><div><i id="pb"></i></div></div>
+    <div class="pill"><svg viewBox="0 0 20 20" style="color:var(--sun)"><path d="M10 1l7.800 4.500v9L10 19l-7.800-4.500v-9zM10 6.500a3.500 3.500 0 100 7 3.500 3.500 0 000-7z" fill-rule="evenodd"/></svg><span id="sc">0</span></div>
+    <button class="pill" id="pause" aria-label="Pause"><svg viewBox="0 0 20 20"><path d="M4 3h4v14H4zM12 3h4v14h-4z"/></svg></button>
+  </div>
+  <div id="boss" hidden><span></span><div><i></i></div></div>
+  <div id="warn" hidden>Something's climbing in!<div><i id="br"></i></div></div>
+  <div id="grease" hidden><i></i><span></span></div>
+  <div id="say" role="status"></div><div id="note" role="status"></div>
+<style>
+.sheet{position:absolute;inset:auto 0 0;padding:14px 12px 16px;background:var(--cream);border-radius:20px 20px 0 0;max-height:84%;overflow:auto;overscroll-behavior:contain}
+.sheet>h2{font-size:27px;margin-bottom:8px}
+.go{display:block;width:100%;min-height:52px;border-radius:14px;background:var(--red);color:#fff;font:400 22px "Lilita One",sans-serif;box-shadow:inset 0 -4px 0 #a92c1a}.go:active{transform:translateY(2px)}
+.alt{display:block;width:100%;min-height:44px;margin-top:8px;border-radius:12px;background:#eadfc0;font-weight:700}
+#title{overflow:visible;max-height:none}#title h1{position:absolute;left:0;right:0;bottom:calc(100% + 12px);text-align:center;color:#fff;font-size:clamp(46px,calc(var(--u)*68),92px);text-shadow:0 5px 0 var(--ink),0 0 8px var(--ink)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.tile{border-radius:14px;padding:9px 12px;text-align:left;min-height:62px;color:#fff;background:#2653b8;box-shadow:inset 0 -4px 0 #1b3f91}.tile b{font:400 20px "Lilita One",sans-serif;display:block}.tile span{font-size:14px;line-height:1.25;display:block}.tile.g{background:#21776c;box-shadow:inset 0 -4px 0 #17594f}
+.chores{margin:0 0 12px;padding:0;list-style:none;display:grid;gap:7px}.chores li{display:grid;grid-template-columns:1fr auto;gap:2px 8px;font-size:15px}.chores div{grid-column:1/-1;height:8px;border-radius:4px;background:#e5d8b4;overflow:hidden}.chores i{display:block;height:100%;background:#21776c}.chores .ok{color:#21776c;font-weight:700}
+#title h3{font-size:19px;margin-bottom:7px;display:flex;justify-content:space-between}
+.cards{display:grid;gap:8px}
+.card{display:grid;grid-template-columns:52px 1fr;gap:12px;align-items:center;text-align:left;background:#fff;border-radius:14px;padding:9px 12px;min-height:74px;box-shadow:0 3px 0 #dccfa8}.card:active{background:#ffe9a8}
+.card svg{width:52px;height:52px;border-radius:12px;background:var(--c);padding:9px;fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.card b{font:400 19px "Lilita One",sans-serif;display:block}.card span span{font-size:15px;line-height:1.3;display:block}.card em{font-style:normal;font-weight:700;font-size:14px;color:#b02d1b;display:block}
+.card.fuse{background:var(--sun);box-shadow:0 3px 0 #c98f00}.card.fuse em{color:#6b3a00}
+#prep{padding:8px 10px 10px;height:calc(var(--u)*200);display:grid;grid-template-rows:1fr 1fr auto;gap:6px;border-radius:16px 16px 0 0}
+.row{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}#tools{grid-template-columns:repeat(5,minmax(0,1fr))}
+.row button{background:#fff;border-radius:11px;padding:2px 1px;line-height:1.15;font-weight:700;font-size:clamp(13px,calc(var(--u)*14),17px);min-height:44px;box-shadow:0 2px 0 #dccfa8}.row small{display:block;font-size:13px;font-weight:500}.row button[aria-pressed=true]{background:var(--ink);color:#fff}.row .no{opacity:.45}#prep .go{min-height:46px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);margin:12px 0;text-align:center}.stats .big{display:block;font-size:30px}
+.item{display:grid;grid-template-columns:1fr auto;gap:2px 10px;align-items:center;background:#fff;border-radius:12px;padding:8px 8px 8px 12px;width:100%;text-align:left}.item b{font:400 18px "Lilita One",sans-serif}.item small{font-size:14px;display:block}.item button{min-height:44px;min-width:82px;border-radius:10px;background:#21776c;color:#fff;font-weight:700;padding:0 10px}.item button[disabled]{background:#e5d8b4;color:#6a5f45;cursor:default}.item u{display:inline-block;width:9px;height:9px;border-radius:50%;background:#e5d8b4;margin-right:3px}.item u.f{background:#21776c}
+.sub{font-size:19px;margin:12px 0 7px}
+.mods{display:grid;gap:7px;margin-bottom:10px}.mods div{background:#fff;border-radius:12px;padding:8px 12px;font-size:15px}.mods b{font:400 18px "Lilita One",sans-serif;display:block}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;margin:10px 0;text-align:center;font-size:13px;font-weight:700}.week span{border-radius:9px;background:#eadfc0;padding:7px 0}.week .f{background:var(--sun)}
+.lb{margin:0;padding:0;list-style:none;font-size:15px}.lb li{display:flex;gap:9px;padding:6px 10px;border-radius:8px}.lb li:nth-child(odd){background:#fff}.lb .me{font-weight:700;color:#b02d1b}.lb b{margin-left:auto}
+label{display:block;font-size:14px;font-weight:700;margin:8px 0 10px}input{display:block;width:100%;height:44px;border-radius:10px;background:#fff;padding:0 12px;margin-top:4px;font-size:16px;-webkit-user-select:text;user-select:text}
+.foe{display:grid;grid-template-columns:76px 1fr;gap:10px;align-items:center;background:#fff;border-radius:14px;padding:6px 12px 6px 6px}.foe i{width:76px;height:76px;border-radius:10px;background:#a9d8f2;display:block}.foe img{width:76px;height:76px;display:block}.foe b{font:400 19px "Lilita One",sans-serif;display:block}.foe span{font-size:14px;line-height:1.3;display:block}.foe small{font-size:13px;font-weight:700;color:#21776c}.foe.no img{filter:brightness(0) opacity(.45)}
+.stk{background:#fff;border-radius:12px;padding:8px 12px;font-size:14px;display:grid;grid-template-columns:1fr auto;gap:0 10px}.stk b{font:400 18px "Lilita One",sans-serif}.stk.f{background:var(--sun)}.stk i{font-style:normal;font-weight:700}
+.opt{background:#fff;border-radius:12px;padding:6px 6px 6px 12px;display:flex;align-items:center;justify-content:space-between;gap:10px;font-weight:700}.opt div{display:flex;gap:4px}.opt button{min-height:44px;min-width:50px;padding:0 9px;border-radius:9px;background:#eadfc0;font-size:14px;font-weight:700}.opt button[aria-pressed=true]{background:var(--ink);color:#fff}
+#dmg{display:grid;gap:5px;margin:0 0 12px;font-size:14px}#dmg div{display:grid;grid-template-columns:130px 1fr 42px;gap:8px;align-items:center}#dmg u{height:12px;border-radius:6px;background:var(--red);display:block}#dmg b{text-align:right}
+#next{grid-column:1/-1;font-size:13px;font-weight:500;line-height:1.1;display:block;opacity:.95;font-family:Rubik,sans-serif}
+</style>
+  <section class="sheet" id="title">
+    <h1>Smartsweep</h1>
+    <div id="news"><h2 style="font-size:23px">Smart home update 6.6.6</h2><p style="margin:5px 0 10px">Removes unnecessary biological occupants.</p><p style="margin-bottom:12px"><b>Drag anywhere to move.</b> You swing on your own. When the meter fills, <b>tap</b> for a Big Sweep.</p></div>
+    <div id="chw" hidden><h3><span>Today's chores</span><span id="cp"></span></h3><ul class="chores" id="chl"></ul></div>
+    <button class="go" id="play" disabled>Loading the neighborhood</button>
+    <button class="alt" id="cont" hidden></button>
+    <div class="two"><button class="tile" id="toDaily"><b>Daily sweep</b><span id="dt"></span></button><button class="tile g" id="toGarage"><b>Garage</b><span id="gt"></span></button></div><div class="two"><button class="alt" id="toGuide" style="margin:0">Field guide</button><button class="alt" id="toSet" style="margin:0">Settings</button></div>
+  </section>
+  <section class="sheet" id="daily" hidden><h2>Daily sweep</h2><div class="mods" id="dm"></div><div class="week" id="dw"></div><h3 class="sub" id="lbh" hidden>Today's best</h3><ol class="lb" id="lb"></ol><label id="nml" hidden>Name on the board<input id="nm" maxlength="18" autocomplete="off" placeholder="Anonymous homeowner"></label><button class="go" id="dgo">Start today's sweep</button><button class="alt" data-home>Back</button></section>
+  <section class="sheet" id="garage" hidden><h2 style="display:flex;justify-content:space-between"><span>Garage</span><span id="gp"></span></h2><h3 class="sub" style="margin-top:0">Weapons</h3><div class="cards" id="gw"></div><h3 class="sub">Permanent upgrades</h3><div class="cards" id="gu"></div><button class="alt" data-home>Back</button></section>
+  <section class="sheet" id="guide" hidden><h2>Field guide</h2><div class="cards" id="gd"></div><h3 class="sub" id="sth"></h3><div class="cards" id="st"></div><button class="alt" data-home>Back</button></section>
+  <section class="sheet" id="settings" hidden><h2>Settings</h2><div class="cards" id="sets"></div><button class="alt" id="setBack">Done</button></section>
+  <section class="sheet" id="boon" hidden><h2 id="bh"></h2><div class="cards" id="cards"></div><button class="alt" id="roll"></button></section>
+  <section class="sheet" id="prep" hidden><div class="row" id="tools"></div><div class="row" id="ups"></div><button class="go" id="start"></button></section>
+  <section class="sheet" id="paused" hidden><h2>Paused</h2><p id="have" style="margin-bottom:12px"></p><button class="go" id="res">Keep sweeping</button><button class="alt" id="toSet2">Settings</button><button class="alt" id="quit">Give up this run</button></section>
+  <section class="sheet" id="over" hidden><h2 style="font-size:36px" id="oh"></h2><p id="op"></p><div class="stats" id="os"></div><div id="dmg"></div><p id="oc" style="text-align:center;font-weight:700;margin-bottom:12px"></p><button class="go" id="again">Sweep again</button><button class="alt" id="more" hidden>Keep going: endless overtime</button><button class="alt" data-home id="oHome">Home</button></section>
+</main>
+<script src="three.min.js"></script>
+<script src="data.js"></script><script src="save.js"></script><script src="sound.js"></script><script src="sim.js"></script><script src="models.js"></script><script src="view.js"></script><script src="ui.js"></script>
+</body>
+</html>
