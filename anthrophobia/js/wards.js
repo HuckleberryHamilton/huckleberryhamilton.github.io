@@ -1,0 +1,29 @@
+'use strict';
+/* What the hunter sets down to protect himself, and what each one does to you.
+   crucifix: a hunt started within 4 metres burns it instead of starting. Knock it over with a thrown object.
+   salt:     a line across a doorway. In a hunt it holds you until you wear it away; otherwise crossing scatters it, hurts, and leaves footprints.
+   sensor:   chirps when you drift past and tells him where to look. Choke it with E, or smash it. */
+const CROSS_R=4.2, SALT_HOLD=3.2;
+const WARD_NAME={crucifix:'crucifix',salt:'salt line',sensor:'motion sensor'};
+const WARD_MESH={
+  crucifix(){ const c=0x5a3a1f, me=partsMesh('grain',[[0x3c2615,rbox(.2,.05,.13,.008).translate(0,.025,0)],[c,rbox(.05,.52,.035,.006).translate(0,.3,0)],[c,rbox(.26,.05,.035,.006).translate(0,.42,0)],[0x9a8048,G.box(.02,.2,.014,0,.37,.024)],[0x9a8048,G.box(.13,.018,.014,0,.42,.024)],[0x7d6a48,new THREE.TorusGeometry(.035,.004,5,14).translate(0,.54,0)]]); const f=new THREE.Mesh(new THREE.PlaneGeometry(.5,.62),new THREE.MeshBasicMaterial({map:flameTex(),color:0xff7a24,transparent:true,blending:THREE.AdditiveBlending,depthWrite:false,side:THREE.DoubleSide})); f.position.y=.36; f.visible=false; me.add(f); me.userData.flame=f; return me; },
+  salt(w){ const p=[]; for(let i=0;i<w*46;i++){ const x=-w/2+Math.random()*w,z=(Math.random()+Math.random()-1)*.06,s=.012+Math.random()*.026; p.push([[0xd6d0c0,0xbfb8a6][i%2],new THREE.ConeGeometry(s*1.6,s,5).translate(x,s*.4,z)]); } const m=partsMesh('plain',p); m.castShadow=false; return m; },
+  sensor(){ const me=partsMesh('metal',[[0x3b4034,rbox(.13,.09,.06,.008).translate(0,.13,0)],[0x23251f,G.cyl(.03,.045,.09,0,.045)],[0x111111,G.box(.09,.04,.01,0,.135,.031)]]); const l=new THREE.Mesh(new THREE.SphereGeometry(.009,8,6),new THREE.MeshBasicMaterial({color:0x6ad06a})); l.position.set(.045,.185,.02); me.add(l); me.userData.led=l; return me; },
+};
+const Wards={ list:[],
+  clear(g){ for(const w of this.list) disposeTree(w.mesh); this.list=[]; },
+  add(g,type,x,z,layer,o={}){ const y=groundY(x,z,layer), mesh=WARD_MESH[type](o.w||1), room=roomAt(x,z,layer)||ROOM.hall; mesh.position.set(x,y+.004,z); mesh.rotation.y=o.ry??Math.random()*6.28; inRoom(mesh,room); room.grp.add(mesh); g.lampStill=.2; const w={id:'w'+Math.random().toString(36).slice(2,8),isWard:true,type,name:WARD_NAME[type],x,z,layer,room,mesh,pos:new THREE.Vector3(x,y+(type==='crucifix'?.3:type==='salt'?.05:.13),z),charges:type==='crucifix'?(o.charges||2):1,t:0,wear:0,...o}; w.size=type==='crucifix'?[.3,.6,.18]:type==='sensor'?[.18,.24,.14]:o.wall==='z'?[o.w,.08,.2]:[.2,.08,o.w]; this.list.push(w); return w; },
+  saltAt(g,o){ const L=o.y<0?1:0,w=this.add(g,'salt',o.wall==='z'?o.c:o.at,o.wall==='z'?o.at:o.c,L,{w:o.to-o.from,wall:o.wall,ry:o.wall==='z'?0:Math.PI/2,o}); const t=.1; w.solid=o.wall==='z'?{x0:o.from-.1,x1:o.to+.1,z0:o.at-t,z1:o.at+t,y0:o.y-.5,y1:o.y+2.4}:{x0:o.at-t,x1:o.at+t,z0:o.from-.1,z1:o.to+.1,y0:o.y-.5,y1:o.y+2.4}; Snd.play('salt',w.pos); return w; },
+  remove(g,w,shards){ if(!this.list.includes(w)) return; if(shards) g.shards(w.pos,shards,w.type==='salt'?2.2:3); disposeTree(w.mesh); g.lampStill=.2; this.list=this.list.filter(q=>q!==w); },
+  /* a hunt is being called: is a crucifix close enough to stop it? */
+  blocks(g){ return this.list.find(w=>w.type==='crucifix'&&!w.dead&&w.layer===g.me.layer&&Math.hypot(w.x-g.me.pos.x,w.z-g.me.pos.z)<CROSS_R); },
+  burn(g,w){ w.charges--; w.t=2.4; w.mesh.userData.flame.visible=true; Snd.play('burn',w.pos,1.3); g.shake=.6; if(w.charges<=0) w.dead=true; },
+  /* something thrown came down at p */
+  hit(g,p){ for(const w of [...this.list]){ if(w.dead||Math.abs(p.y-w.pos.y)>.75) continue; const s=w.solid, d=s?Math.hypot(Math.max(s.x0-p.x,0,p.x-s.x1),Math.max(s.z0-p.z,0,p.z-s.z1)):Math.hypot(p.x-w.x,p.z-w.z); if(d>(s?.4:.55)) continue; this.break(g,w); } },
+  break(g,w){ const n=w.name; Snd.play(w.type==='salt'?'salt':w.type==='crucifix'?'wood':'metal',w.pos,1.2); this.remove(g,w,w.type==='salt'?40:16); g.tip(w.pos,w.type==='salt'?'Salt scattered':w.type==='crucifix'?'Crucifix broken':'Sensor smashed',''); if(w.type==='crucifix') g.haunt({pos:w.pos,scare:9,kind:'cross',noise:11,room:w.room,quiet:true}); g.broken=(g.broken||0)+1; return n; },
+  update(g,dt){ const m=g.me.pos,L=g.me.layer; for(const w of [...this.list]){ if(w.type==='crucifix'){ if(w.t>0){ w.t-=dt; const f=w.mesh.userData.flame; f.scale.set(1+Math.sin(g.t*23)*.1,.8+Math.sin(g.t*17)*.2,1); f.rotation.y=Math.atan2(g.cam.position.x-w.x,g.cam.position.z-w.z)-w.mesh.rotation.y; if(w.t<=0){ f.visible=false; if(w.dead) this.remove(g,w,22); } } continue; } if(w.layer!==L) continue;
+      if(w.type==='sensor'){ w.t-=dt; w.mesh.userData.led.material.color.setHex(w.t>9?0xff3a2a:0x6ad06a); if(w.t<=0&&g.hunting<=0&&Math.hypot(w.x-m.x,w.z-m.z)<1.7&&los(g.eye,w.pos)){ w.t=12; Snd.play('sensor',w.pos,1.4); Snd.play('sensor',null,.25); g.trace(w.pos,w.room); g.flash('A motion sensor caught you'); const h=g.hunter; if(h.state==='working'){ h.say('sensor',true); h.investigate({pos:w.pos.clone(),room:w.room}); } } }
+      if(w.type==='salt'){ const s=w.solid, near=m.x>s.x0-.34&&m.x<s.x1+.34&&m.z>s.z0-.34&&m.z<s.z1+.34; if(g.hunting>0){ if(near&&g.windup<=0){ w.wear+=dt; if(!w.told){ w.told=1; g.flash('Salt. Hold against it to wear it away.'); } if(Math.random()<dt*14) g.shards(w.pos,1,1.6); if((w.hiss=(w.hiss||0)-dt)<=0){ w.hiss=.7; Snd.play('salt',w.pos,.8); } if(w.wear>=SALT_HOLD) this.remove(g,w,40); } else w.wear=Math.max(0,w.wear-dt*.3); }
+        else if(m.x>s.x0-.02&&m.x<s.x1+.02&&m.z>s.z0-.02&&m.z<s.z1+.02){ this.remove(g,w,40); Snd.play('salt',w.pos,1.2); Snd.play('burn',null,.35); g.energy=Math.max(0,g.energy-22); g.shake=.5; g.trace(w.pos,w.room); g.gain(4); g.flash('The salt burns you, and shows your footprints'); } } } },
+  solids(){ return !this.list.length?[]:this.list.filter(w=>w.type==='salt').map(w=>w.solid); },
+};
