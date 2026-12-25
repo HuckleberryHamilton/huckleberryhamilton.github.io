@@ -95,6 +95,7 @@ input[type=range]::-moz-range-thumb{width:20px;height:20px;border-radius:50%;bac
 input[type=range]:focus-visible{outline:2px solid var(--ice);outline-offset:4px;border-radius:8px}
 @media(max-width:420px){.card{padding:20px 16px 16px;border-radius:18px}h2{font-size:24px}.row button{min-width:100px}}
 </style>
+<style>/* maker logo: back to this game's tab on the landing page */a#maker{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));z-index:2;line-height:0;border-radius:14px;pointer-events:auto;touch-action:manipulation}a#maker img{display:block;width:84px;height:84px;max-width:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.55))}a#maker:focus-visible{outline:3px solid #fff;outline-offset:2px}</style>
 </head>
 <body>
 <canvas id="c" tabindex="0" aria-label="The Oregon Run game view"></canvas>
@@ -741,7 +742,7 @@ const av=c=>`<span class="av" style="background:${RCOL[c.role]}">${c.name[0]}</s
 const chips=()=>run.crew.map(c=>`<span class="chip">${av(c)}${c.name} <i>${c.role}</i></span>`).join('')+(run.crew.length<run.seats?`<span class="chip"><span class="av" style="background:rgba(255,255,255,.12);color:var(--dim)">+</span><i>Empty seat</i></span>`:'');
 function showTitle(keep){
  state='title';flying=false;const sv=peekSave();
- show(`<div class="card"><p class="k">Core to rim · ${LEGS} legs · a new trail every run</p><h1>The Oregon<br>Run</h1>
+ show(`<a id="maker" href="/#space" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a><div class="card"><p class="k">Core to rim · ${LEGS} legs · a new trail every run</p><h1>The Oregon<br>Run</h1>
  <p class="lead">Haul a ship of settlers from the galactic core to the colony at New Oregon.</p>
  <p class="dim">Chart your own trail. Every leg is a flight through debris belts, raider lanes, the pull of forming moons called Super Stroids, and the ice caverns of comets. Mine ore, sell it at the stops, and keep your crew fed, fuelled and alive.</p>
  ${sv?`<button class="pri wide" data-act="continue" data-key="1">Continue at ${sv.map.nodes[sv.at].name} · ${sv.legs} of ${LEGS} legs flown</button><button class="wide" data-act="start" data-key="2">New journey</button>`

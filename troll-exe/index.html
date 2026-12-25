@@ -15,7 +15,8 @@ button{font:inherit;color:inherit;cursor:pointer;min-height:44px;border:3px soli
 button:focus-visible{outline:4px solid #2f8fd8;outline-offset:2px}
 button:disabled{cursor:default;opacity:.6}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+</style><style>/* maker logo: back to this game's tab on the landing page */a#maker{flex:none;line-height:0;border-radius:14px;pointer-events:auto;touch-action:manipulation}a#maker img{display:block;width:44px;height:44px;max-width:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.55))}a#maker:focus-visible{outline:3px solid #fff;outline-offset:2px}</style>
+</head><body>
 
 <style>
 header{background:var(--plum);color:#fff;transition:background .4s}
@@ -52,7 +53,7 @@ main{max-width:1180px;margin:auto;padding:14px 16px 40px;display:grid;gap:14px;g
 .rg{fill:#ff4d6d;animation:rgb 3s linear infinite}@keyframes rgb{0%,100%{fill:#ff4d6d}33%{fill:#48d8ff}66%{fill:#ffe14d}}
 .rk{stroke:#ff5a7c;animation:rks 3s linear infinite}@keyframes rks{0%,100%{stroke:#ff5a7c}33%{stroke:#48d8ff}66%{stroke:#ffe14d}}
 </style>
-<header id="hdr"><div class="in"><div><h1>TROLL.EXE</h1><p id="site">Now trolling: Screecher</p></div><button id="snd" aria-pressed="true">Sound on</button></div></header>
+<header id="hdr"><div class="in"><div><h1>TROLL.EXE</h1><p id="site">Now trolling: Screecher</p></div><button id="snd" aria-pressed="true">Sound on</button><a id="maker" href="/#odd" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a></div></header>
 <main>
 <section id="cam" aria-label="Grumble's webcam">
 <svg id="scene" class="idle" viewBox="0 0 520 400" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Grumble, a green troll in a tiny headset, at the desk in his cave">

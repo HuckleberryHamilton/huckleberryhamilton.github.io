@@ -39,9 +39,10 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0}dt{font-wei
 .land .card{grid-template-columns:1fr;align-content:start;gap:5px;padding:12px}.land .card svg{grid-row:auto;width:44px;height:44px}.land .card canvas{grid-row:auto!important}
 .land dl{grid-template-columns:auto 1fr auto 1fr;gap:6px 14px;font-size:15px;line-height:1.25}.land .opt{grid-template-columns:repeat(4,1fr)}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
-</style></head><body>
+</style><style>/* maker logo: back to this game's tab on the landing page */a#maker{position:absolute;right:0;bottom:4px;line-height:0;border-radius:14px;pointer-events:auto;touch-action:manipulation}a#maker img{display:block;width:76px;height:76px;max-width:none;border-radius:14px;box-shadow:0 0 0 2px #8fefe2,0 0 16px rgba(143,239,226,.55)}a#maker:focus-visible{outline:3px solid #fff;outline-offset:2px}</style>
+</head><body>
 <main id="stage"><canvas id="cv" aria-label="Moonshadow vs Hell game"></canvas>
-<section class="scr on" id="title"><h1>Moonshadow vs Hell</h1><p id="tagline">Nine chambers up. One moon to reach.</p><div class="sp"></div>
+<section class="scr on" id="title"><h1>Moonshadow vs Hell</h1><p id="tagline">Nine chambers up. One moon to reach.</p><div class="sp" style="position:relative;min-height:80px"><a id="maker" href="/#fantasy" aria-label="Made by E.M.A.I. Back to all games"><img src="/brand/emai-logo.jpg" alt="E.M.A.I logo: a pastel robot kitten with one glowing eye" width="320" height="320"></a></div>
 <button class="go" id="bNew">Escape hell</button><button id="bCont" hidden>Continue</button>
 <div class="row"><button id="bAltar">Moon altar</button><button id="bHow">Controls</button></div><div class="row"><button data-side></button><button data-full="title">Full screen</button></div></section>
 <section class="scr dim" id="altar"><h2>Moon altar</h2><p id="purse"></p><div id="swords" style="display:grid;gap:10px"></div><div id="ups" style="display:grid;gap:10px"></div><button class="go" data-back>Done</button></section>

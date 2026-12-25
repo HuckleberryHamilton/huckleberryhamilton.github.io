@@ -11,14 +11,16 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavi
 #app{position:relative;height:100%;height:100dvh;max-width:480px;margin:0 auto;background:#000;box-shadow:0 0 60px rgba(0,0,0,.8)}
 #cv{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
 </style>
+<style>/* maker logo: back to this game's tab on the landing page */a#maker{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));z-index:2;line-height:0;border-radius:14px;pointer-events:auto;touch-action:manipulation}a#maker img{display:block;width:84px;height:84px;max-width:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.55))}a#maker:focus-visible{outline:3px solid #fff;outline-offset:2px}</style>
+<style>a#maker[hidden]{display:none}</style>
 </head>
 <body>
-<div id="app"><canvas id="cv" aria-label="Long Way Up game"></canvas></div>
+<div id="app"><canvas id="cv" aria-label="Long Way Up game"></canvas><a id="maker" href="/#odd" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a></div>
 <script>
 'use strict';
 /* LONG WAY UP — a stranded greenie climbs a pyramid the humans built wrong.
    One canvas. Everything (world, HUD, menus) is drawn on it so it can be tested headless. */
-const REV='rev 11';
+const REV='rev 12';
 const HERO="Yn'Dhíaana Ø'Qhønnël", NICK="Yn'Dhí";
 const TAU=Math.PI*2, clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -1640,6 +1642,7 @@ let lastTs=0,errs=0,freezeT=0,slowT=0,slowN=0;
 function update(dt){music(dt);if(freezeT>0){freezeT-=dt;dt*=.06}else if(slowT>0){slowT-=dt;dt*=.35}if(mode==='play'&&G)step(dt);else if(G&&(mode==='dialog'))updParts(dt*.3)}
 function draw(){
  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
+ const mk=document.getElementById&&document.getElementById('maker');if(mk&&mk.hidden!==(mode!=='title'))mk.hidden=mode!=='title';
  if(mode==='title'){drawTitle();return}
  if(mode==='help'){drawHelp();return}
  if(mode==='camp'){drawCamp();return}

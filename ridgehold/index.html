@@ -116,6 +116,7 @@ h2{font-size:17px;margin:18px 0 8px;font-weight:600}
 .unl{color:var(--ok)!important;font-weight:600}
 @media (prefers-reduced-motion:reduce){#toast{transition:none}}
 </style>
+<style>/* maker logo: back to this game's tab on the landing page */a#maker{position:absolute;right:10px;bottom:8px;line-height:0;border-radius:14px;pointer-events:auto;touch-action:manipulation}a#maker img{display:block;width:68px;height:68px;max-width:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.55))}a#maker:focus-visible{outline:3px solid #fff;outline-offset:2px}</style>
 </head>
 <body>
 <div id="app">
@@ -145,7 +146,7 @@ h2{font-size:17px;margin:18px 0 8px;font-weight:600}
 
 <section id="hangar" class="screen show">
   <div class="wrap">
-    <div class="hero"><canvas id="heroCv"></canvas><h1>Ridgehold</h1><p>Squad battles for one hill</p></div>
+    <div class="hero"><canvas id="heroCv"></canvas><h1>Ridgehold</h1><p>Squad battles for one hill</p><a id="maker" href="/#tactics" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a></div>
     <h2>Match</h2>
     <div class="seg" id="modes">
       <button data-m="duel">Duel<small>You vs 1 bot</small></button>

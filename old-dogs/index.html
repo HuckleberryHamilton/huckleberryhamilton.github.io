@@ -16,7 +16,8 @@ button:focus-visible{outline:4px solid #fff;outline-offset:2px}
 h1,h2{font-family:Chango,"Arial Black",sans-serif;font-weight:400;line-height:1.05;margin:0}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body>
+</style><style>/* maker logo: back to this game's tab on the landing page */a#maker{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));z-index:2;line-height:0;border-radius:14px;pointer-events:auto;touch-action:manipulation}a#maker img{display:block;width:84px;height:84px;max-width:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.55))}a#maker:focus-visible{outline:3px solid #fff;outline-offset:2px}</style>
+</head><body>
 <canvas id="c" role="img" aria-label="Walter the basset hound in a fenced front yard, with a street and a field beyond it"></canvas>
 
 <style>
@@ -82,7 +83,7 @@ h1,h2{font-family:Chango,"Arial Black",sans-serif;font-weight:400;line-height:1.
 #resets{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#resets button{font-size:14px;padding:6px 12px;background:#e9d3a4}#resets .pri{background:var(--red);color:#fff}#title #note{position:fixed;left:14px;right:14px;bottom:14px;margin:0 auto;font-size:15px;text-align:center}#title #note:empty{display:none}
 @media(max-height:480px){#title h1 br{display:none}#dogs canvas{max-width:110px}}
 </style>
-<div id="title"><h1>Old <br>Dogs</h1>
+<div id="title"><a id="maker" href="/#tactics" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a><h1>Old <br>Dogs</h1>
 <div id="dogs"><button id="p_walter"><canvas id="c_walter" width="220" height="170" aria-hidden="true"></canvas><b>Walter</b><span>Digs. Carries anything. Bad knees, big plans.</span><em id="n_walter"></em></button>
 <button id="p_pickles"><canvas id="c_pickles" width="220" height="170" aria-hidden="true"></canvas><b>Pickles</b><span>Eleven pounds. Fast, fits anywhere, can't lift a thing.</span><em id="n_pickles"></em></button>
 <button id="p_mabel"><canvas id="c_mabel" width="220" height="170" aria-hidden="true"></canvas><b>Mabel</b><span>Shoves heavy things. Goes through fences. Needs a nap.</span><em id="n_mabel"></em></button>

@@ -430,6 +430,7 @@ h2{font:400 22px/1.1 "Architects Daughter",cursive;margin:0 0 10px}
 .keyp{margin:4px 0 6px}.keyp .legend2{margin:2px 2px 4px}.keyp .small{margin:0 2px}
 @media(prefers-reduced-motion:reduce){.cc.bk,.opt{transition:none!important}.bark.in,.fall,.fall2,.blow,.die.tumble,.drift,.fly,.flash,.rip,.seg.now,.ov,.card{animation:none!important}.smoke{animation:none;opacity:.4}.opt,.mate{transition:none}}
 </style>
+<style>/* maker logo: back to this game's tab on the landing page */a#maker{float:right;margin:0 0 4px 12px;line-height:0;border-radius:14px;pointer-events:auto;touch-action:manipulation}a#maker img{display:block;width:76px;height:76px;max-width:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.55))}a#maker:focus-visible{outline:3px solid #fff;outline-offset:2px}</style>
 </head>
 <body>
 <div id="app"><div class="wrap"><h1>This house is not a home</h1><p class="sub">Loading the job site…</p></div></div>
@@ -2348,7 +2349,7 @@ function callH(c){const V=callView(c),out=['rush','early','blame'].includes(c.ki
 function needTxt(r){return r.k==='inj'?`Gets hurt on ${r.need-1} or less${r.mod?` (${sgn(r.mod)} from ${r.modTxt})`:''}.`:r.k==='morning'?'A natural 1 on the morning roll. Anything else and it was a false alarm.':`Works out on ${r.need} or more.`}
 function modal(){
  if(S.resume)return`<div class="ov"><div class="card" role="dialog" aria-modal="true" aria-labelledby="rs"><div class="chead"><div class="cico">${ico('co')}</div><div><div class="tag">Saved in this browser</div><h3 id="rs">Welcome back to Lot 14</h3></div></div><p>${PLANS[S.plan].n}, day ${S.day}. ${S.phase==='build'?`${STAGES[S.stage].n} is underway.`:'The forms are still going down.'}</p><div class="resume"><button class="btn go" data-a="resume">Back to work</button><button class="btn" data-a="newgame">Start a new job</button></div></div></div>`;
- if(S.intro)return`<div class="ov"><div class="card wide" role="dialog" aria-modal="true" aria-labelledby="it"><div class="introart">${scene('intro')}</div><h3 id="it" style="font-family:'Saira Stencil One',Impact;font-size:clamp(26px,4vw,38px)">This house is not a home</h3>
+ if(S.intro)return`<div class="ov"><div class="card wide" role="dialog" aria-modal="true" aria-labelledby="it"><div class="introart">${scene('intro')}</div><a id="maker" href="/#odd" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a><h3 id="it" style="font-family:'Saira Stencil One',Impact;font-size:clamp(26px,4vw,38px)">This house is not a home</h3>
  <p>You're the construction manager on Lot 14. Pick a floorplan, pour the slab, then get the house built before the deadline without going broke.</p>
  <ul class="legend"><li>${ico2('co')}<span><b>Skill:</b> lay out the slab, order the concrete, then book every trade on a calendar. Book them too early and you pay people to stand around. Too late and the job runs long. Choose Money, Time or Scruples on every problem, and pass safety tests to earn certs.</span></li>
  <li>${ico2('dice')}<span><b>Luck:</b> a d20 every morning sets the crew's pace, gambles and icy roofs are rolls, and inspectors roll against your hidden shortcuts. Good safety and quality add to your rolls.</span></li>

@@ -30,6 +30,7 @@ button:disabled{opacity:.5}
 #hurt{position:fixed;inset:0;pointer-events:none;opacity:0;background:radial-gradient(circle at 50% 50%,transparent 40%,#ff3a1fcc)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>/* maker logo: back to this game's tab on the landing page */a#maker{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));z-index:2;line-height:0;border-radius:14px;pointer-events:auto;touch-action:manipulation}a#maker img{display:block;width:84px;height:84px;max-width:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.55))}a#maker:focus-visible{outline:3px solid #fff;outline-offset:2px}</style>
 </head>
 <body>
 <canvas id="view"></canvas><canvas id="hud"></canvas><div id="hurt"></div>
@@ -42,7 +43,7 @@ h1{font:400 clamp(46px,13.5vw,92px)/.92 "Saira Stencil One","Saira Semi Condense
 #title p{margin:0;max-width:30em;text-shadow:0 1px 4px #000a}
 #cont{order:-1}#title .b{display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center;margin-top:16px}
 </style>
-<main id="title">
+<main id="title"><a id="maker" href="/#space" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a>
   <div><h1>Promoted outward</h1><p>You are an ensign gunner on the safest station in the core. Do the job well and they will send you where you are needed.</p></div>
   <div><p id="best"></p><p>Drag to aim. Tap to fire, or hold still to keep firing. Tap a target off to the side to ask another gunner for it.</p>
   <div class="b"><button class="go" id="start">Report for duty</button><button class="plain" id="cont" hidden>Continue</button></div></div>

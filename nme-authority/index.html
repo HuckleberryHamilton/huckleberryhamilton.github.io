@@ -105,6 +105,7 @@ button:disabled{opacity:.38;cursor:not-allowed;box-shadow:none}
 @keyframes sweep{0%{transform:translateX(-100%)}100%{transform:translateX(260%)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>/* maker logo: back to this game's tab on the landing page */a#maker{float:right;margin:-4px -4px 4px 12px;line-height:0;border-radius:14px;pointer-events:auto;touch-action:manipulation}a#maker img{display:block;width:76px;height:76px;max-width:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.55))}a#maker:focus-visible{outline:3px solid #fff;outline-offset:2px}</style>
 </head>
 <body>
 <style>
@@ -1029,7 +1030,7 @@ $('modal').addEventListener('click',e=>{const a=e.target.closest('button')?.data
   if(a==='drop')startDrop();
   save();renderAll()});
 function briefing(sv){
-  openModal(`<p class="small" style="margin:0">Authority briefing</p><h2>Six fronts. One of you.</h2>
+  openModal(`<a id="maker" href="/#tactics" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a><p class="small" style="margin:0">Authority briefing</p><h2>Six fronts. One of you.</h2>
   <p>You are the Authority, the AI coordinating the liberation. The war runs at up to 100x, and fronts drift toward N.M.E. when nobody is watching.</p>
   <ul><li>Each front is an island. Tap one to <b>focus</b> it, plan an operation, or send a squad. Teal ground is yours, red is N.M.E., amber hexes mark the front line.</li>
   <li>The war runs in <b>real time</b>. Operations arrive as an alert bar and the clock keeps running while you read the odds. Nights fall every 24 sim hours.</li>

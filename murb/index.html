@@ -231,7 +231,8 @@ body{background:#0d0a12 var(--noise)}
 .tagline,.p{color:#d8cde0}
 h2{text-shadow:0 0 18px #b07cff33}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;transition:none!important}}
-</style></head>
+</style><style>/* maker logo: back to this game's tab on the landing page */a#maker{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px));z-index:2;line-height:0;border-radius:14px;pointer-events:auto;touch-action:manipulation}a#maker img{display:block;width:64px;height:64px;max-width:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.55))}a#maker:focus-visible{outline:3px solid #fff;outline-offset:2px}</style>
+</head>
 <body>
 <div id="app">
   <div id="hud">
@@ -1691,7 +1692,7 @@ function showTitle(noAnim){
   const endK=pick([0,1,1,2,3,4]);
   const got=meta.codex.filter(c=>c).length;
   const cont=run&&(run.next>0||run.inSummon);
-  openScreen('title',`
+  openScreen('title',`<a id="maker" href="/#odd" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a>
   <div class="logo"><span class="s1">Summon</span><span class="s2">MURB</span><span class="s3">the ${chainHTML(endK,noAnim?0:.9,30,noAnim?0:1)}</span></div>
   <p class="tagline">You are a wizard of modest ability. Murb is a destroyer of worlds.<br>Let's see how much of him you can manage.</p>
   ${cont?`<button class="btn pri" data-act="cont">Continue the ritual · ${run.inSummon?'Summoning':ROMAN[Math.min(9,run.next)]}</button>`:''}

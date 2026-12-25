@@ -27,6 +27,7 @@ button:disabled{opacity:.45;cursor:default}
 .ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>/* maker logo: back to this game's tab on the landing page */a#maker{position:absolute;top:calc(96px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));z-index:1;line-height:0;border-radius:14px;pointer-events:auto;touch-action:manipulation}a#maker img{display:block;width:84px;height:84px;max-width:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.55))}a#maker:focus-visible{outline:3px solid #fff;outline-offset:2px}</style>
 </head>
 <body>
 <style>
@@ -151,7 +152,7 @@ button.chip{min-height:34px}
 </div>
 
 <section id="lodge" class="screen">
-  <div class="brand"><svg viewBox="0 0 54 62" aria-hidden="true"><path d="M27 2l23 8v18c0 15-10 26-23 32C14 54 4 43 4 28V10z" fill="#173024" stroke="#d9a441" stroke-width="2"/><path d="M27 8l17 6v14c0 11-7 20-17 25-10-5-17-14-17-25V14z" fill="#0c1a14"/><path d="M21 22h12M23 18h8M20 22l-2 5v12l2 3h14l2-3V27l-2-5" fill="none" stroke="#d9a441" stroke-width="2" stroke-linejoin="round"/><ellipse cx="27" cy="33" rx="5" ry="6" fill="#ffd25e"/><ellipse cx="27" cy="33" rx="10" ry="11" fill="#ffd25e" opacity=".18"/></svg><div><h1>Waykeeper</h1><p>Escort guild of the Hearthgate Compact</p></div></div>
+  <div class="brand"><svg viewBox="0 0 54 62" aria-hidden="true"><path d="M27 2l23 8v18c0 15-10 26-23 32C14 54 4 43 4 28V10z" fill="#173024" stroke="#d9a441" stroke-width="2"/><path d="M27 8l17 6v14c0 11-7 20-17 25-10-5-17-14-17-25V14z" fill="#0c1a14"/><path d="M21 22h12M23 18h8M20 22l-2 5v12l2 3h14l2-3V27l-2-5" fill="none" stroke="#d9a441" stroke-width="2" stroke-linejoin="round"/><ellipse cx="27" cy="33" rx="5" ry="6" fill="#ffd25e"/><ellipse cx="27" cy="33" rx="10" ry="11" fill="#ffd25e" opacity=".18"/></svg><div><h1>Waykeeper</h1><p>Escort guild of the Hearthgate Compact</p></div></div><a id="maker" href="/#fantasy" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a>
   <div class="sheet">
     <div class="alm-top"><div id="cDial"></div><div><h2 id="cSeason">Thaw</h2><p id="cLine"></p><div class="bar"><i id="cBar"></i></div><p class="sub" id="cNext"></p></div></div>
     <div class="stats">

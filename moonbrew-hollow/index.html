@@ -313,6 +313,7 @@ button.mt svg{animation:fbob 1.8s ease-in-out infinite}
 .sk svg.room .ffly{animation-name:ffly}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>/* maker logo: back to this game's tab on the landing page */a#maker{margin-left:auto;line-height:0;border-radius:14px;pointer-events:auto;touch-action:manipulation}a#maker img{display:block;width:64px;height:64px;max-width:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.55))}a#maker:focus-visible{outline:3px solid #fff;outline-offset:2px}</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -465,7 +466,7 @@ button.mt svg{animation:fbob 1.8s ease-in-out infinite}
 <div id="vig" aria-hidden="true"></div>
 <div id="fallback" hidden></div>
 <div id="tags"></div>
-<header class="hud"><h1>Moonbrew Hollow</h1><span class="chip" title="Moonstones"><svg><use href="#gem"/></svg><span id="stones">0</span></span><span class="chip">Hut <span id="hutlv">0</span></span><button class="icon-btn" id="snd" aria-label="Sound on or off"><svg><use href="#i-snd"/></svg></button></header>
+<header class="hud"><h1>Moonbrew Hollow</h1><span class="chip" title="Moonstones"><svg><use href="#gem"/></svg><span id="stones">0</span></span><span class="chip">Hut <span id="hutlv">0</span></span><button class="icon-btn" id="snd" aria-label="Sound on or off"><svg><use href="#i-snd"/></svg></button><a id="maker" href="/#fantasy" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a></header>
 <p id="messbar" hidden></p>
 <p id="load">Lighting the candles in the hut…</p>
 <div class="sheet" id="sheet" hidden><div class="shead"><h2 id="gname">Grow the hut</h2><button class="icon-btn" id="sheetX" aria-label="Close">&times;</button></div><p id="gdesc"></p><div class="bar"><i id="gbar"></i></div><button class="btn gold" id="buy">Grow</button><div class="ulist" id="ulist"></div></div>

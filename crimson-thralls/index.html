@@ -23,6 +23,7 @@ svg{display:block}button,nav,.scene,#rite,#fight{-webkit-user-select:none;user-s
 .dim{color:var(--dim)}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1 1 160px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>/* maker logo: back to this game's tab on the landing page */a#maker{position:absolute;right:12px;top:84px;z-index:1;line-height:0;border-radius:14px;pointer-events:auto;touch-action:manipulation}a#maker img{display:block;width:68px;height:68px;max-width:none;border-radius:14px;box-shadow:0 0 0 2px #8fefe2,0 0 16px rgba(143,239,226,.55)}a#maker:focus-visible{outline:3px solid #fff;outline-offset:2px}</style>
 </head>
 <body>
 <style>
@@ -503,7 +504,7 @@ const card=(id,o={})=>{const w=S.own[id],d=D[id],kn=w||o.show,st=starsOf(id);ret
 const V={
 castle(){const home=S.q.filter(q=>q.end<=Date.now()).length;
  const next=home?['Collect from your quests','quests']:S.blood>=100?['Summon an essence','summon']:S.stage<STAGES.length?['Fight: '+STAGES[S.stage][0],'battle']:['Duel a friend','battle'];
- return `<div class="scene">${castle(night())}<h1>Crimson Thralls</h1><div class="crew">${S.team.map(i=>pic(i,0)).join('')}</div></div>
+ return `<div class="scene">${castle(night())}<h1>Crimson Thralls</h1><a id="maker" href="/#fantasy" aria-label="Made by E.M.A.I. Back to all games"><img src="/brand/emai-logo.jpg" alt="E.M.A.I logo: a pastel robot kitten with one glowing eye" width="320" height="320"></a><div class="crew">${S.team.map(i=>pic(i,0)).join('')}</div></div>
 <div class="wrap"><button class="go" data-a="tab" data-v="${next[1]}">${next[0]}</button>
 <p>${night()?'Night has fallen. Your thralls hit 15% harder until 6 am.':'The sun is up. Quests bring back 25% more Blood until 6 pm.'}</p>
 ${daily()}<h2>Castle</h2><div class="list">${BUILD.map(b=>{const l=S.b[b[0]];return `<div class="item"><span class="med">${ico(b[0],30)}</span><div><h3>${b[1]}</h3><p class="dim">${b[2]}.</p><span class="pips" role="img" aria-label="Level ${l} of ${b[3]}">${Array.from({length:b[3]},(_,k)=>`<i class="${k<l?'on':''}"></i>`).join('')}</span></div>${l<b[3]?`<button class="bone" data-a="build" data-v="${b[0]}">Upgrade<br>${bCost(l)}</button>`:'<b>Complete</b>'}</div>`}).join('')}</div>

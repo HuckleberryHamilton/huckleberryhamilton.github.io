@@ -5,6 +5,7 @@
 <!-- Layout: css/game.css · Game code: js/ (loaded in order at the bottom). See README.md for how the files fit together. -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="css/game.css">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>/* maker logo: back to this game's tab on the landing page */a#maker{float:right;margin:-6px -6px 4px 12px;line-height:0;border-radius:14px;pointer-events:auto;touch-action:manipulation}a#maker img{display:block;width:72px;height:72px;max-width:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.55))}a#maker:focus-visible{outline:3px solid #fff;outline-offset:2px}</style>
 </head><body>
 <div id="view"><div id="labels"></div><div id="vig"></div><div id="flash"></div><div id="coach" class="pane"><span id="ct"></span><button id="cx" title="Turn tips off" aria-label="Turn tips off">✕</button></div></div>
 <div id="hud" class="pane">
@@ -59,6 +60,7 @@
 <div id="dirm" role="dialog" aria-label="Crisis directive"><div class="dbox pane"><p class="dk">Crisis directive · Year <span id="dyr"></span></p><h2>The council needs a decision</h2><div id="cards"></div><button id="defer">Defer the decision (+40 credits)</button></div></div>
 <div id="bull" role="dialog" aria-label="Bulletin"><div class="dbox pane"><p class="dk"></p><h2></h2><p class="bt"></p><button class="pri"></button></div></div>
 <div id="over"><div><h2 id="ot">Orbital Guardian</h2><div id="od">
+<a id="maker" href="/#space" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a>
 <p>Hold the sky for 30 years. Your platforms fire on their own. Your job is to make sure they're in the right place at the right time, and to live with what that costs.</p>
 <ul class="intro">
 <li>The <b>Map</b> (top) shows where the selected platform will fly over next. Threats are dots with countdown rings.</li>

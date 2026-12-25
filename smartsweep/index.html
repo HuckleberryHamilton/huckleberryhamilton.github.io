@@ -19,6 +19,8 @@ h1,h2,h3,.big{font-family:"Lilita One",Rubik,sans-serif;font-weight:400;line-hei
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>/* maker logo: back to this game's tab on the landing page */a#maker{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));z-index:1;line-height:0;border-radius:14px;pointer-events:auto;touch-action:manipulation}a#maker img{display:block;width:84px;height:84px;max-width:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.55))}a#maker:focus-visible{outline:3px solid #fff;outline-offset:2px}</style>
+<style>#stage:has(#title[hidden]) a#maker{display:none}</style>
 </head>
 <body>
 <style>
@@ -84,6 +86,7 @@ label{display:block;font-size:14px;font-weight:700;margin:8px 0 10px}input{displ
 #dmg{display:grid;gap:5px;margin:0 0 12px;font-size:14px}#dmg div{display:grid;grid-template-columns:130px 1fr 42px;gap:8px;align-items:center}#dmg u{height:12px;border-radius:6px;background:var(--red);display:block}#dmg b{text-align:right}
 #next{grid-column:1/-1;font-size:13px;font-weight:500;line-height:1.1;display:block;opacity:.95;font-family:Rubik,sans-serif}
 </style>
+  <a id="maker" href="/#tactics" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a>
   <section class="sheet" id="title">
     <h1>Smartsweep</h1>
     <div id="news"><h2 style="font-size:23px">Smart home update 6.6.6</h2><p style="margin:5px 0 10px">Removes unnecessary biological occupants.</p><p style="margin-bottom:12px"><b>Drag anywhere to move.</b> You swing on your own. When the meter fills, <b>tap</b> for a Big Sweep.</p></div>
