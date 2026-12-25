@@ -126,6 +126,7 @@
   /* E.M.A.I games: her logo pops in at the top left, and her mark pops under the blurb */
   .brand { display: block; }
   .brand img { transition: opacity .25s, transform .25s; }
+  .brand img.ham { border-radius: 0; box-shadow: none; filter: drop-shadow(0 3px 8px rgba(0,0,0,.55)); }
   .brand img.emai { position: absolute; top: 0; left: 0; opacity: 0; transform: scale(.6) rotate(-8deg); }
   body.emai-on .brand img.ham { opacity: 0; transform: scale(.85); }
   body.emai-on .brand img.emai { opacity: 1; transform: none; animation: emai-pop .55s cubic-bezier(.3,1.6,.5,1);
@@ -181,7 +182,7 @@
 </style>
 </head>
 <body>
-<a class="brand" href="/" aria-label="HuckleberryHam home"><img class="ham" src="brand/ham-logo.jpg" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"><img class="emai" src="brand/emai-logo.jpg" alt="" width="320" height="320"></a>
+<a class="brand" href="/" aria-label="HuckleberryHam home"><img class="ham" src="brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"><img class="emai" src="brand/emai-logo.jpg" alt="" width="320" height="320"></a>
 <main>
 <h1 id="top">HuckleberryHam</h1>
 <p class="sub">small games, made by HAM (Human-Augment-Meshworks)</p>
