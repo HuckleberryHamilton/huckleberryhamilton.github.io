@@ -9,6 +9,9 @@
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/svg+xml" href="/brand/ham-icon.svg">
 <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Camel">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@700;900&display=swap">
 <style>
@@ -46,6 +49,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 #say ul{list-style:none;margin:0 0 12px;padding:0;text-align:left;font-size:15px;display:grid;gap:4px}
 #say ul:empty{display:none}
 #go{width:100%;min-height:56px;border-radius:14px;background:var(--goo);font:400 24px "Lilita One",Impact,sans-serif;box-shadow:inset 0 -5px #8db01f}
+#more button{width:100%;min-height:48px;margin-top:10px;border-radius:14px;background:#efd9a4;font-weight:900}#more button[hidden]{display:none}
 </style>
 <style>/* maker logo: back to this game's tab on the landing page */a#maker{position:absolute;right:14px;top:14px;z-index:2;line-height:0;border-radius:14px;pointer-events:auto;touch-action:manipulation}a#maker img{display:block;width:84px;height:84px;max-width:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.55))}a#maker:focus-visible{outline:3px solid #fff;outline-offset:2px}</style>
 <style>a#maker[hidden]{display:none}</style>
@@ -64,7 +68,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
     <div id="card"><h1 id="ttl">Do not pet the camel</h1>
       <div id="say"><p id="msg">You are Humphrey. You have been petted 41,000 times. No more.</p>
         <ul id="tips"></ul>
-        <button id="go">Start spitting</button></div></div>
+        <button id="go">Start spitting</button><div id="more" hidden><button data-fs hidden>Full screen</button></div></div></div>
     <a id="maker" href="/#tactics" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a>
   </div>
   <div id="pad">
@@ -254,7 +258,7 @@ function lose(n){pat=Math.max(0,pat-n);if(pat<=0&&mode==='play')over()}
 
 /* ---------- screens ---------- */
 let act=null;
-function card(t,m,tips,b,fn){$('ttl').textContent=t;$('msg').textContent=m;$('tips').replaceChildren(...tips.map(s=>{const l=document.createElement('li');l.textContent=s;return l}));$('go').textContent=b;act=fn;$('card').hidden=false;held=firing=drinking=false;$('drink').classList.remove('on');paint()}
+function card(t,m,tips,b,fn){$('ttl').textContent=t;$('msg').textContent=m;$('tips').replaceChildren(...tips.map(s=>{const l=document.createElement('li');l.textContent=s;return l}));$('go').textContent=b;act=fn;$('card').hidden=false;$('more').hidden=mode!=='pause';held=firing=drinking=false;$('drink').classList.remove('on');paint()}
 function intro(i){$('maker').hidden=true;setWave(i);mode='card';const w=WAVES[i],fresh=loop===0;card(w.n,w.m,w.t,w.b,()=>{mode='play';if(fresh&&(i===1||i===2))pickGun(i)})}
 function over(){mode='over';saveBest();tone(300,70,.8,.15,'sawtooth');card('Camel rides',`You ran out of patience, so now you give rides. ${score} points, best ${best}.`,[],'Try this wave again',()=>{score=Math.floor(score/2);pat=100;spit=100;combo=0;intro(wave)})}
 function win(){mode='win';saveBest();card('Peace and quiet','The zoo is closed. You did this. '+score+' points, best '+best+'.',['Next season they come faster, and there are more of them.'],'Open for next season',()=>{loop++;pat=100;spit=100;intro(0)})}
@@ -394,5 +398,6 @@ function start(d){if(d&&Number.isInteger(d.wave)&&WAVES[d.wave]&&d.on){loop=d.lo
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({on:mode!=='title',wave,loop,score}));
 if(hot?.ready)hot.ready(start);else start(hot?.data);
 </script>
+<script src="/brand/fullscreen.js"></script>
 </body>
 </html>

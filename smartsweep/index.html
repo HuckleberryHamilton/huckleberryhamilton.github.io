@@ -6,6 +6,10 @@
 <meta name="description" content="Defend your house from your own smart appliances, one thumb at a time. A 2.5D horde-survival game with a new daily sweep every day.">
 <link rel="icon" type="image/svg+xml" href="/brand/ham-icon.svg">
 <meta name="claude:search" content="A one-thumb vertical horde-survival game in 2.5D. You defend a suburban house with a broom against waves of murderous smart appliances, pick and fuse upgrades between waves, build traps in the yard, and play a new seeded daily run with chores, streaks and a leaderboard. Toy-like 3D cartoon street with ink outlines and swaying grass that goes from day to night and changes with the season. Similar to Vampire Survivors mixed with tower defense.">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Smartsweep">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Rubik:wght@500;700&display=swap">
 <style>
@@ -101,10 +105,11 @@ label{display:block;font-size:14px;font-weight:700;margin:8px 0 10px}input{displ
   <section class="sheet" id="settings" hidden><h2>Settings</h2><div class="cards" id="sets"></div><button class="alt" id="setBack">Done</button></section>
   <section class="sheet" id="boon" hidden><h2 id="bh"></h2><div class="cards" id="cards"></div><button class="alt" id="roll"></button></section>
   <section class="sheet" id="prep" hidden><div class="row" id="tools"></div><div class="row" id="ups"></div><button class="go" id="start"></button></section>
-  <section class="sheet" id="paused" hidden><h2>Paused</h2><p id="have" style="margin-bottom:12px"></p><button class="go" id="res">Keep sweeping</button><button class="alt" id="toSet2">Settings</button><button class="alt" id="quit">Give up this run</button></section>
+  <section class="sheet" id="paused" hidden><h2>Paused</h2><p id="have" style="margin-bottom:12px"></p><button class="go" id="res">Keep sweeping</button><button class="alt" data-fs hidden>Full screen</button><button class="alt" id="toSet2">Settings</button><button class="alt" id="quit">Give up this run</button></section>
   <section class="sheet" id="over" hidden><h2 style="font-size:36px" id="oh"></h2><p id="op"></p><div class="stats" id="os"></div><div id="dmg"></div><p id="oc" style="text-align:center;font-weight:700;margin-bottom:12px"></p><button class="go" id="again">Sweep again</button><button class="alt" id="more" hidden>Keep going: endless overtime</button><button class="alt" data-home id="oHome">Home</button></section>
 </main>
 <script src="three.min.js"></script>
 <script src="data.js"></script><script src="save.js"></script><script src="sound.js"></script><script src="sim.js"></script><script src="models.js"></script><script src="view.js"></script><script src="ui.js"></script>
+<script src="/brand/fullscreen.js"></script>
 </body>
 </html>

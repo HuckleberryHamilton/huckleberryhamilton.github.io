@@ -7,6 +7,9 @@
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/svg+xml" href="/brand/ham-icon.svg">
 <link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Expendable">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Semi+Condensed:wght@500;700&family=Saira+Stencil+One&display=swap">
 <style>
@@ -83,7 +86,7 @@ button:focus-visible{outline:3px solid var(--bone);outline-offset:2px}
 <div class="ov" id="boon" hidden><h2>Reinterpret your directive</h2><div class="cards" id="cards"></div><button class="go gh" id="rrb" hidden></button></div>
 <div class="ov" id="forge" hidden><div class="top"><h2 style="white-space:nowrap">Nanite forge</h2><span id="fr" style="white-space:nowrap"></span><div class="row" id="tabs"><button data-t="0">Weapons</button><button data-t="1">Systems</button><button data-t="2">Retune</button></div><button class="go" id="fx">Back to work</button></div><div id="tree"></div></div>
 <div class="ov" id="offer" hidden><h2 id="oh">The ship is back</h2><div class="cards two"><button class="card" id="ob"></button><button class="card" id="os"></button></div></div>
-<div class="ov" id="pause" hidden><h2>Paused</h2><p id="pl"></p><div class="row"><button class="go" id="rs">Resume</button><button class="go gh" id="gx"></button><button class="go gh" id="ab">Scrap this unit</button></div></div>
+<div class="ov" id="pause" hidden><h2>Paused</h2><p id="pl"></p><div class="row"><button class="go" id="rs">Resume</button><button class="go gh" id="gx"></button><button class="go gh" data-fs hidden>Full screen</button><button class="go gh" id="ab">Scrap this unit</button></div></div>
 <div class="ov" id="dead" hidden><h2 id="dh"></h2><div class="stat" id="ds"></div><p id="dp"></p><div class="row"><button class="go" id="ag">Deploy replacement</button><button class="go gh" id="dhg">Hangar</button></div></div>
 <style>
 #hangar{padding:0;background:linear-gradient(90deg,#2b152600 22%,#2b1526e8 38%);align-items:flex-end;justify-content:flex-start;overflow:hidden}
@@ -625,4 +628,5 @@ function boot(d){if(!T){$('go').textContent='3D library did not load';return}
 window.__ex={step,draw,start,land,takeBoon,openForge,get S(){return S},get mode(){return mode},get lobs(){return lobs},get bats(){return bats},get save(){return save},openHangar,get TD(){return TD},adapt,offer,snapN(v){night=v},get foes(){return foes},get nodes(){return nodes},get globs(){return globs},get boss(){return boss},foe,wells,inp,canBuy,WEAPONS,near,spawnBoss,set cb(v){cb=v}};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S:/play|pause|forge|boon|offer/.test(mode)?S:null}));hot?.ready?hot.ready(boot):boot(hot?.data);
 }
-</script></body></html>
+</script><script src="/brand/fullscreen.js"></script>
+</body></html>

@@ -1,5 +1,9 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Old Dogs">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Old Dogs</title>
 <meta name="claude:search" content="An isometric cartoon physics comedy game. Pick Walter, an elderly basset hound, Pickles, a tiny old terrier, Mabel, a heavy old bulldog, Duke, a distractible retriever, or Gus, a shaggy sheepdog, and escape the front yards to fetch a Frisbee: dig, launch from a clothesline catapult, rush the gate past the mailman, skateboard off a ramp, stack crates and planks, wear a bedsheet, or put the riding mower to use. Pickles can float on balloons, slide under a gate, ship herself in a parcel or get Walter to dig. Mabel charges fences, shoves a garden roller and bounces on a trampoline. Duke rides a slide, a swing and a wagon parade; Gus herds sheep. Kids chase dogs to dress them in costumes, a cat patrols one yard, and neighbors carry stray dogs home. Crates, planks, a skateboard, gnomes and rope can be carried, stacked and combined. Thumbstick and keyboard controls, an energy meter, naps in sunbeams, a watchful owner, and a scrapbook of escapes.">
@@ -91,7 +95,7 @@ h1,h2{font-family:Chango,"Arial Black",sans-serif;font-weight:400;line-height:1.
 <button id="p_gus"><canvas id="c_gus" width="220" height="170" aria-hidden="true"></canvas><b>Gus</b><span>Herds anything with legs. Sees mostly his own hair.</span><em id="n_gus"></em></button></div>
 <div id="opts"></div><div id="resets"><button id="ry" type="button">Reset yards</button><button id="rn" type="button">Reset neighborhood</button></div><p id="note" role="status"></p></div>
 <div id="win" class="sheet" hidden><div><h2 id="wh"></h2><figure class="pol"><img id="wi" alt="Photo of the escape"><b id="wn"></b><span id="wd"></span></figure><p id="parts"></p><p id="stats"></p><p id="unl"></p><div class="row"><button id="wb">Scrapbook</button><button id="sw">Pick a dog</button><button id="again" class="pri">Throw it back over</button></div></div></div>
-<div id="scrap" class="sheet" hidden><div><h2>Scrapbook</h2><div id="tabs"><button id="t_walter">Walter</button><button id="t_pickles">Pickles</button><button id="t_mabel">Mabel</button><button id="t_duke">Duke</button><button id="t_gus">Gus</button></div><div id="grid"></div><div class="row"><button id="sw2">Pick a dog</button><button id="rs">Restart</button><button id="ry2">Reset yards</button><button id="cl" class="pri">Back to the yard</button></div></div></div>
+<div id="scrap" class="sheet" hidden><div><h2>Scrapbook</h2><button data-fs type="button" style="width:100%;margin-bottom:12px" hidden>Full screen</button><div id="tabs"><button id="t_walter">Walter</button><button id="t_pickles">Pickles</button><button id="t_mabel">Mabel</button><button id="t_duke">Duke</button><button id="t_gus">Gus</button></div><div id="grid"></div><div class="row"><button id="sw2">Pick a dog</button><button id="rs">Restart</button><button id="ry2">Reset yards</button><button id="cl" class="pri">Back to the yard</button></div></div></div>
 
 <script>
 {
@@ -1205,4 +1209,5 @@ window.claude?.hot?.snapshot?.(()=>({found}));if(window.claude?.hot?.data?.found
 count();picker();requestAnimationFrame(frame);
 window.oldDogs={DU,GU,FITS,drawTest(c){draw(c.getContext('2d'),390,760,cam,.47)},wipe(){resetYards();state='title'},saveW,get W(){return W0},season(v,k){opt.sea=v?1:0;opt.show=v||'';WX.force=k},wx(k){WX.k=k;WX.i=.8;WX.ph=1.2},T,T0,P,K,opt,noise,found,picker,setTap:v=>tapOn=v,setWet:v=>wet=v,key,joy,press,hop,bark,start,step:n=>{for(let i=0;i<Math.round(n*60);i++){step(1/60);camera(1/60)}},get s(){return{state,dog,hum,mail,cat,hole,line,gate,aim,time,mow,items,kids,kg,tom,sq,wag,pat,SEA,WX,birds,fp,brk,cr,tun,dee,camA,camS,hole2,gates,pk,wal,earl,wet,tapOn,used:[...used],label:ctx()}},aimAt(a,p){aim.a=a;aim.p=p},skip(){intro=9}};
 }
-</script></body></html>
+</script><script src="/brand/fullscreen.js"></script>
+</body></html>
