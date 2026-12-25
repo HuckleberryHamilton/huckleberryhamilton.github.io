@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Crimson Thralls</title>
-<meta name="claude:search" content="A vampire gacha game prototype played in the browser. Summon monster essences by breaking the chains on a glowing coffin, collect sixty-four thralls, merge spares into stars, send them on timed quests, upgrade a castle and fight three-on-three auto-battles past four bosses, climb an endless tower and finish daily goals. Two people can duel live with a room code, or fight a pasted team code. Dark oxblood look with a red moon, gothic lettering and painted monsters.">
+<meta name="claude:search" content="A vampire gacha game prototype played in the browser. Summon monster essences by breaking the chains on a glowing coffin, turn the cards one at a time and swipe spares to drink, offer or keep, collect eighty thralls, merge spares into stars, send them on timed quests, upgrade a castle and fight three-on-three auto-battles past four bosses, climb an endless tower and finish daily goals. Two people can duel live with a room code, or fight a pasted team code. Dark oxblood look with a red moon, gothic lettering and painted monsters.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Grenze+Gotisch:wght@500;700&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#2b0813;--deep:#1c050d;--panel:#3f0e1d;--line:#6b2135;--ink:#f7e9dc;--dim:#d3aca6;--red:#d3182f;--bone:#eedfc6}
@@ -107,6 +107,19 @@ dialog::backdrop{background:#140309d9}
 .rev{text-align:center;display:grid;gap:8px;justify-items:center;width:min(100%,440px)}.rev svg{width:min(68vw,40vh,320px);animation:rise 1.100s both}@keyframes rise{from{transform:translateY(90px) scale(.7);opacity:0}}.rev svg.sil{filter:brightness(0)}
 .back{aspect-ratio:1/1.350;background:url(img/x-back.webp) center/100% 100%;border:0;padding:0}.back.hot{box-shadow:0 0 0 3px var(--c),0 0 22px var(--c);animation:hot .7s infinite alternate}@keyframes hot{from{transform:scale(1)}to{transform:scale(1.050)}}
 .turn{animation:turn .4s both}@keyframes turn{from{transform:scaleX(0)}}
+#deck{display:grid;justify-items:center;gap:8px;width:min(100%,460px)}.dkn{font-size:15px;color:var(--dim);min-height:20px}
+.dkp{position:relative;width:min(56vw,31vh,262px);aspect-ratio:348/481;margin:18px 0 26px}
+.dkp .bk{position:absolute;inset:0;border-radius:7px;background:url(img/x-back.webp) center/100% 100%;transform:translate(calc(var(--i)*5px),calc(var(--i)*-6px)) rotate(calc(var(--i)*2deg));box-shadow:0 4px 12px #000b;filter:brightness(calc(1 - var(--i)*.13))}
+.dc{position:absolute;inset:0;border-radius:7px;touch-action:none;cursor:pointer;z-index:2;outline-offset:5px}
+.dc.down{background:url(img/x-back.webp) center/100% 100%;box-shadow:0 6px 18px #000c;animation:pop .35s backwards}.dc.down.hot{box-shadow:0 0 0 3px var(--c),0 0 26px var(--c);animation:pop .35s backwards,hot .7s .35s infinite alternate}
+.dc.face{display:flex;flex-direction:column;overflow:hidden;background:linear-gradient(#4a1123,#26070f);border:2px solid var(--c);box-shadow:0 0 0 1px #14030a,0 8px 26px #000d,0 0 28px var(--c);animation:dflip .4s backwards}@keyframes dflip{from{transform:perspective(900px) rotateY(-90deg)}}
+.dc .fa{position:relative;flex:none}.dc .fa>svg{width:100%}.dc b{padding:5px 10px 0;font:700 clamp(19px,5vw,24px)/1.05 "Grenze Gotisch",serif}
+.dc small{padding:2px 10px;font-size:13px;color:var(--dim);display:flex;gap:6px;align-items:center;flex-wrap:wrap}.dc .tg{font-style:normal;margin:auto 10px 7px;font-weight:800;font-size:14px;color:var(--bone)}.dc .tg.nw{color:#ffd35e}
+.stamp{position:absolute;top:20%;left:50%;translate:-50% 0;rotate:-12deg;padding:4px 14px;border:3px solid;border-radius:6px;font:700 30px/1 "Grenze Gotisch",serif;background:#14030acc;opacity:0;pointer-events:none}.stamp.l{color:#ff4a5c}.stamp.r{color:#ffd35e}.stamp.d{color:#eedfc6}
+.dkl{position:absolute;z-index:3;display:grid;justify-items:center;gap:2px;font-size:14px;color:var(--dim);opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;white-space:nowrap}.dkl img,.dkl svg{width:26px;height:26px}
+.dkl.l{right:calc(100% + 14px);top:40%}.dkl.r{left:calc(100% + 14px);top:40%}.dkl.d{top:calc(100% + 3px);left:0;right:0}
+#deck.dupe .dkl{opacity:.8}.dkp[data-lean=l] .dkl.l,.dkp[data-lean=r] .dkl.r,.dkp[data-lean=d] .dkl.d{opacity:1;transform:scale(1.25);color:#fff}
+.dkb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;width:100%;min-height:58px;align-items:center}.dkb button{padding:6px 4px;line-height:1.1}.dkb small{display:block;font-size:12px;font-weight:500}.dkb p{grid-column:1/-1;text-align:center;color:var(--dim)}
 /* gothic trim */
 .view{position:absolute;inset:0;background:url(img/bg-castle.webp) 62% 12%/cover}.view.day{filter:brightness(1.5) saturate(.55)}.scene>svg{position:relative}
 .reg summary{display:flex;align-items:center;gap:12px;min-height:44px;cursor:pointer;margin-bottom:8px}.reg summary h3{margin-right:auto}.reg summary::before{content:"";width:10px;height:10px;background:#d3182f;border:1px solid #f0cf94;transform:rotate(45deg)}
@@ -249,13 +262,29 @@ elem:['Blood Elemental','Blood',3,560,47,44,'flood','Red tide','Hits every enemy
 bdrag:['Bone Dragon','Bone',3,600,45,42,'frost','Cold fire','Hits and briefly stuns every enemy'],
 manti:['Manticore','Beast',3,540,52,47,'maul','Claw and sting','Mauls and poisons the target, and wounds the rest'],
 oracle:['Black Sun Oracle','Shade',3,470,49,49,'omen','Dark omen','Hits every enemy and drains their specials'],
+ermine:['Red Ermine','Blood',0,280,31,53,'snipe','Throat nip','Strikes the most wounded enemy'],
+rime:['Rime Skeleton','Bone',0,330,27,40,'chill','Frost grip','Hits and slows the target'],
+wolver:['Grave Wolverine','Beast',0,300,32,46,'nuke','Mad frenzy','One huge hit'],
+child:['Lost Child','Shade',0,295,30,48,'mark','Found you','Hits and marks the target, so it takes more damage'],
+hunt:['Red Huntress','Blood',1,350,36,49,'mark','Silver bolt','Hits and marks the target, so it takes more damage'],
+wight:['Barrow Wight','Bone',1,460,33,37,'chill','Barrow cold','Hits and slows the target'],
+lynx:['Rime Lynx','Beast',1,330,36,54,'flurry','Rake','Four quick strikes at random enemies'],
+hag:['Winter Hag','Shade',1,350,35,45,'curse','Evil eye','Hits and weakens the target'],
+witch:['Crimson Witch','Blood',2,430,45,46,'pact','Blood price','Spends some of her own blood on one enormous hit'],
+wendi:['Wendigo','Bone',2,520,42,45,'drain','Endless hunger','Heavy bite that heals the Wendigo'],
+yeti:['Avalanche Yeti','Beast',2,580,43,35,'quake','Avalanche','Crushes and stuns the target, and hits the rest'],
+choir:['Frozen Choir','Shade',2,420,43,47,'eclipse','Silent night','Hits and weakens every enemy'],
+lady:['Lady of Red Snow','Blood',3,540,50,47,'redsnow','Red snowfall','Hits every enemy and marks them, so they take more damage'],
+glac:['The Glacier King','Bone',3,620,42,38,'glacier','Hoarfrost crown','Shields the whole team and slows every enemy'],
+kramp:['Krampus','Beast',3,570,50,46,'krampus','Birch and chain','Hits, stuns and marks the target'],
+widow:['The Winter Widow','Shade',3,490,51,49,'blizzard','Whiteout','Hits and slows every enemy'],
 capt:['The Drowned Captain','Shade',3,1350,47,42,'eclipse','Black tide','Hits and weakens your whole team'],
 thorn:['The Thorn Queen','Beast',3,1450,47,43,'fire','Bramble storm','Hits everyone, and the thorns keep cutting'],
 god:['The Blood God','Blood',3,1700,50,44,'feast','Endless thirst','Bites everyone and heals himself'],
 boss:['The Dawn Inquisitor','Sun',3,1150,44,40,'aoe','Sunrise','Burns your whole team']};
 const IDS=Object.keys(D).filter(k=>!['boss','capt','thorn','god'].includes(k));
 const rnd=()=>Math.random();
-const unit=(id,l,ix,m={},st=0)=>{const d=D[id],k=(1+.12*(l-1))*(1+.1*st),hp=Math.round(d[3]*k*(1+(m.hp||0)));return{id,ix,star:st,pw:st>2?1.25:1,ty:d[1],hp,max:hp,atk:d[4]*k*(1+(m.atk||0)),spd:d[5],g:rnd()*40,e:20,t:0,f:0,sh:0,cu:0,st:0,cd:0,po:0,pd:0,ls:(d[1]=='Blood'?.25:0)+(m.ls||0),dg:(d[1]=='Shade'?.18:0)+(m.dg||0)}};
+const unit=(id,l,ix,m={},st=0)=>{const d=D[id],k=(1+.12*(l-1))*(1+.1*st),hp=Math.round(d[3]*k*(1+(m.hp||0)));return{id,ix,star:st,pw:st>2?1.25:1,ty:d[1],hp,max:hp,atk:d[4]*k*(1+(m.atk||0)),spd:d[5],g:rnd()*40,e:20,t:0,f:0,sh:0,cu:0,st:0,cd:0,po:0,pd:0,mk:0,ls:(d[1]=='Blood'?.25:0)+(m.ls||0),dg:(d[1]=='Shade'?.18:0)+(m.dg||0)}};
 // a and b are lists of [id, level]; ai says which sides play themselves
 const newBattle=(a,b,ma,mb,ai=[0,1])=>({t:0,w:-1,ai,n:0,ev:[],fo:[-1,-1],u:[...a.map((x,i)=>unit(x[0],x[1],i,ma,x[2])),...b.map((x,i)=>unit(x[0],x[1],3+i,mb,x[2]))]});
 const sideOf=u=>u.ix<3?0:1,live=(b,s)=>b.u.filter(u=>sideOf(u)==s&&u.hp>0);
@@ -265,7 +294,7 @@ function strike(b,u,v,k,sure){
  if(sure)k*=u.pw;
  if(v.hp<=0)return 0;
  if(!sure&&rnd()<v.dg){log(b,'miss',u,v);return 0}
- let d=u.atk*k*(.88+rnd()*.24)*(T[u.ty].beats==v.ty?1.3:T[v.ty].beats==u.ty?.77:1)*(u.cu>0?.65:1)*(v.ty=='Bone'?.82:1)*(1+Math.max(0,b.t-45)/15);
+ let d=u.atk*k*(.88+rnd()*.24)*(T[u.ty].beats==v.ty?1.3:T[v.ty].beats==u.ty?.77:1)*(u.cu>0?.65:1)*(v.ty=='Bone'?.82:1)*(v.mk>0?1.25:1)*(1+Math.max(0,b.t-45)/15);
  const c=u.ty=='Beast'&&rnd()<.25;if(c)d*=1.6;
  const s=Math.min(v.sh,d);v.sh-=s;const h=Math.min(v.hp,d-s);v.hp-=h;v.e=Math.min(100,v.e+8);
  log(b,c?'crit':'hit',u,v,d);if(u.ls&&u.hp>0)heal(b,u,u,h*u.ls);return h}
@@ -290,7 +319,7 @@ function special(b,u){
  if(k=='flurry')for(let i=0;i<4;i++){const l=live(b,1-sideOf(u));if(l.length)strike(b,u,l[rnd()*l.length|0],.95,1)}
  if(k=='reflect')strike(b,u,v,Math.min(4.2,(v.atk/u.atk+1)*1.35),1);
  if(k=='vow'){heal(b,u,u,strike(b,u,v,2.1,1)*.7);v.cu=3;log(b,'hex',u,v)}
- if(k=='bless')pals.forEach(x=>{heal(b,u,x,x.max*.17*u.pw);x.po=x.cu=x.st=0;if(!x.f)x.t=Math.max(0,x.t-45);log(b,'ward',u,x)});
+ if(k=='bless')pals.forEach(x=>{heal(b,u,x,x.max*.17*u.pw);x.po=x.cu=x.st=x.mk=0;if(!x.f)x.t=Math.max(0,x.t-45);log(b,'ward',u,x)});
  if(k=='crush'){v.sh=0;strike(b,u,v,2.1,1);v.st=2}
  if(k=='flood'){foes.forEach(x=>strike(b,u,x,1,1));pals.forEach(x=>heal(b,u,x,u.atk*1.1*u.pw))}
  if(k=='frost')foes.forEach(x=>{strike(b,u,x,1.05,1);x.st=1.3});
@@ -299,7 +328,16 @@ function special(b,u){
  if(k=='doom')strike(b,u,v,v.hp<v.max*.4?4.6:2.3,1);
  if(k=='fire')foes.forEach(x=>{strike(b,u,x,1,1);x.po=3;x.pd=u.atk*.3});
  if(k=='eclipse')foes.forEach(x=>{strike(b,u,x,1.1,1);x.cu=3});
- if(k=='raise'){const x=b.u.find(x=>sideOf(x)==sideOf(u)&&x.hp<=0);if(x){Object.assign(x,{hp:x.max*.4,e:0,t:0,f:0,g:0,st:0,cu:0,po:0,sh:0});log(b,'raise',u,x)}else foes.forEach(x=>strike(b,u,x,1.15,1))}
+ if(k=='raise'){const x=b.u.find(x=>sideOf(x)==sideOf(u)&&x.hp<=0);if(x){Object.assign(x,{hp:x.max*.4,e:0,t:0,f:0,g:0,st:0,cu:0,po:0,sh:0,mk:0});log(b,'raise',u,x)}else foes.forEach(x=>strike(b,u,x,1.15,1))}
+ const slow=(x,n)=>{x.g-=n*u.pw;log(b,'hex',u,x)},mark=x=>{x.mk=3;log(b,'hex',u,x)};
+ if(k=='chill'){strike(b,u,v,1.7,1);slow(v,75)}
+ if(k=='mark'){strike(b,u,v,1.6,1);mark(v)}
+ if(k=='pact'){const c=Math.min(u.hp-1,u.max*.12);if(c>0){u.hp-=c;log(b,'burn',u,u,c)}strike(b,u,v,3.7,1)}
+ if(k=='quake'){strike(b,u,v,1.9,1);v.st=1.8;foes.forEach(x=>{if(x!==v)strike(b,u,x,.7,1)})}
+ if(k=='redsnow')foes.forEach(x=>{strike(b,u,x,1.05,1);mark(x)});
+ if(k=='glacier'){pals.forEach(x=>{x.sh=Math.max(x.sh,u.max*.13*u.pw);log(b,'ward',u,x)});foes.forEach(x=>{strike(b,u,x,.55,1);slow(x,60)})}
+ if(k=='krampus'){strike(b,u,v,2.4,1);v.st=2;mark(v)}
+ if(k=='blizzard')foes.forEach(x=>{strike(b,u,x,1.15,1);slow(x,70)});
  if(k=='mend'){const x=live(b,sideOf(u)).sort((p,q)=>p.hp/p.max-q.hp/q.max)[0];heal(b,u,x,u.atk*3.2*u.pw)}}
 // Tap: a full thrall uses its special; a half-full one is goaded and gets thirstier
 function tapUnit(b,ix){const u=b.u[ix];if(!u||b.w>=0||u.hp<=0||u.f||u.cd>0||u.st>0)return;
@@ -312,7 +350,7 @@ function step(b,dt){if(b.w>=0)return;b.t+=dt;
   if(u.po>0){u.po--;u.hp=Math.max(0,u.hp-u.pd);log(b,'burn',u,u,u.pd);if(u.hp<=0)continue}
   if(u.f){const l=b.u.filter(x=>x!==u&&x.hp>0);if(l.length)strike(b,u,l[rnd()*l.length|0],1.5);if(!--u.f)u.t=30}
   else{const v=pick(b,u);if(v)strike(b,u,v,1);u.e=Math.min(100,u.e+25)}
-  if(u.cu>0)u.cu--}
+  if(u.cu>0)u.cu--;if(u.mk>0)u.mk--}
  if(!live(b,1).length)b.w=0;else if(!live(b,0).length)b.w=1}
 const pack=b=>({w:b.w,ev:b.ev,u:b.u.map(u=>[Math.ceil(u.hp),u.max,u.e|0,u.t|0,u.f,Math.round(u.sh),u.cu,u.st>0?1:0,u.po])});
 const STAGES=[['The moor road',[['hound',1],['ghoul',1],['wisp',1]],140],['The flooded crypt',[['rat',2],['ghoul',2],['bones',2]],180],['The belfry',[['bat',3],['wisp',3],['bat',3]],230],['The black wood',[['wolf',5],['spider',5],['wraith',5]],300],['The cathedral roof',[['garg',6],['grave',6],['wraith',6]],380],['Boss: the Dawn Inquisitor',[['ghoul',7],['boss',7],['grave',7]],700],
@@ -339,6 +377,7 @@ const TC={Blood:'#ff3b4e',Bone:'#f3e7cf',Beast:'#ff9a4a',Shade:'#b79bff',Sun:'#f
 const MOTIF={Blood:'<circle cx="72" cy="28" r="22"/><path d="M10 0v26a4 4 0 0 0 8 0V0zM26 0v14a3.500 3.500 0 0 0 7 0V0z"/>',Bone:'<path d="M6 100V46Q20 16 34 46V100H28V48Q20 30 12 48V100zM66 100V46Q80 16 94 46V100H88V48Q80 30 72 48V100z"/>',Beast:'<path d="M12 4L30 60 20 6zM30 0L50 66 40 2zM50 0L70 60 60 0z"/>',Shade:'<path d="M0 30q18-14 34 0t34 0 34 0v10q-18 14-34 0t-34 0-34 0zM0 62q18-14 34 0t34 0 34 0v8q-18 14-34 0t-34 0-34 0z"/>',Sun:'<path d="M50 40L0 0H20zM50 40L36 0H64zM50 40L80 0H100zM50 40L0 30V56zM50 40L100 30V56z"/>'};
 const IC={Blood:'M12 2C15 8 19 11 19 16a7 6 0 0 1-14 0C5 11 9 8 12 2Z',Bone:'M12 3a8 7 0 0 0-8 8c0 3 2 4 3 5v5h10v-5c1-1 3-2 3-5a8 7 0 0 0-8-8ZM9 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4zM15 10a2 2 0 1 1 0 4 2 2 0 0 1 0-4z',Beast:'M4 3l4 14-2 4zM10 2l3 15-2 5zM16 3l3 13-2 5z',Shade:'M15 2a10 10 0 1 0 7 15A9 9 0 0 1 15 2Z',castle:'M3 21V9h2V6l2 2 2-2v5h2V4l1-3 1 3v7h2V6l2 2 2-2v3h2v12h-6v-5a3 3 0 0 0-6 0v5Z',summon:'M8 2h8l4 7-3 13H7L4 9ZM11 7v3H8v2h3v6h2v-6h3v-2h-3V7Z',thralls:'M12 8C10 5 6 4 1 5c3 2 2 5 3 8 3-1 4 0 5 3l3-2 3 2c1-3 2-4 5-3 1-3 0-6 3-8-5-1-9 0-11 3Z',quests:'M3 5l5-2v16l-5 2ZM9.500 3l5 2v16l-5-2ZM16 5l5-2v16l-5 2Z',battle:'M3 2l18 17-2 2-3-2-2 2-1-1 1-3L2 4ZM21 2l1 2-8 8-2-2ZM9 13l2 2-1 2 1 3-1 1-2-2-4 3-2-2 3-4-2-2 1-1 3 1Z',cellar:'M7 3h10c3 5 3 13 0 18H7C4 16 4 8 7 3ZM6 8v2h12V8ZM6 15v2h12v-2Z',crypt:'M4 21V10a8 8 0 0 1 16 0v11ZM11 7v3H8v2h3v5h2v-5h3v-2h-3V7Z',pit:'M10 2h4l1 12h4v2h-5v6h-4v-6H5v-2h4Z'};
 const PIX={Blood:'blood',Bone:'bone',Beast:'beast',Shade:'shade',castle:'castle',summon:'circle',thralls:'mask',quests:'map',battle:'swords'};
+for(const k in D)if(!ART[k]){const d=D[k];ART[k]=[0,0,1];A[k]=`<circle cx="50" cy="52" r="34" fill="#14030a" opacity=".55"/><image href="img/x-${PIX[d[1]]}.webp" x="20" y="20" width="60" height="60" opacity=".5"/><text x="50" y="66" text-anchor="middle" font-family="Grenze Gotisch,serif" font-weight="700" font-size="40" fill="#f7e9dc" stroke="#14030a" stroke-width="2" paint-order="stroke">${d[0].replace(/^The /,'')[0]}</text>`}
 const ico=(k,z=22)=>PIX[k]?`<img class="ico" src="img/x-${PIX[k]}.webp" alt="" width="${Math.round(z*1.45)}" height="${Math.round(z*1.45)}">`:`<svg class="ico" width="${z}" height="${z}" viewBox="0 0 24 24" aria-hidden="true"><path d="${IC[k]}" fill="currentColor" fill-rule="evenodd"/></svg>`;
 const gems=q=>`<span class="gems"><svg width="${(q+1)*13}" height="13" viewBox="0 0 ${(q+1)*13} 13" aria-hidden="true">${Array.from({length:q+1},(_,i)=>`<path d="M${i*13+6} 0l6 6.500-6 6.500-6-6.500z" fill="${RC[q]}"/><path d="M${i*13+6} 0l6 6.500h-12z" fill="#fff" opacity=".35"/>`).join('')}</svg></span>`;
 // Frames: rarity sets the colour; stars add an inner line, then side gems, then full gold
@@ -412,7 +451,7 @@ const daily=()=>{const n=S.g?.n|0,due=giftDue(),at=due?n%7:(n-1)%7,gs=goals(),go
 <div class="goal"><span>All three goals</span><span class="tr"><i style="width:${got.length/3*100}%"></i></span>${got.length==3&&!S.d.all?`<button class="go" data-a="goalall">+${ALLPAY}</button>`:`<b>${S.d.all?'Done':got.length+'/3'}</b>`}</div></div></div>`};
 const spend=n=>{if(S.blood<n){say('You need '+(n-S.blood)+' more Blood');return false}S.blood-=n;return true};
 // Spares needed for the first, second and third star, by rarity
-const NEED=[[2,3,5],[1,2,3],[1,1,2],[1,1,1]],starsOf=id=>S.own[id]?.s|0,ready=id=>starsOf(id)<3&&S.own[id]?.n>=NEED[D[id][2]][starsOf(id)];
+const NEED=[[2,3,5],[1,2,3],[1,1,2],[1,1,1]],starsOf=id=>S.own[id]?.s|0,ready=id=>starsOf(id)<3&&(S.own[id]?.n|0)+(S.own[id]?.p|0)>=NEED[D[id][2]][starsOf(id)];
 const card=(id,o={})=>{const w=S.own[id],d=D[id],kn=w||o.show,st=starsOf(id);return `<button class="card ${o.c||''} ${kn?'':'none'} ${st>2?'awk':''}" data-a="${o.a||'thrall'}" data-v="${id}" aria-label="${kn?d[0]:'Undiscovered'}, ${RAR[d[2]]} ${d[1]}${w?`, level ${w.l}, ${st} star, ${w.n} spare${ready(id)?', ready to absorb':''}`:''}">${pic(id,1,st)}${st?`<i class="st">${starRow(st)}</i>`:''}<i class="ty t${d[1]}">${ico(d[1],16)}</i>${w?.n?`<i class="sp ${ready(id)?'up':''}">+${w.n}</i>`:''}<b>${kn?d[0]:'Unknown'}</b><small>${o.t||gems(d[2])+(w?`<span>Lv ${w.l}</span>`:'')}</small></button>`};
 
 const V={
@@ -448,7 +487,7 @@ function duel(){
 <div class="row"><input id="d-code" class="grow" style="flex:1 1 140px;width:auto" maxlength="4" autocomplete="off" autocapitalize="characters" aria-label="Friend's room code" placeholder="Room code" value="${esc(typed)}"><button class="bone" data-a="join" ${room?'':'disabled'}>Join duel</button></div>
 <p class="dim">${room?'Your friend needs this page open too. Invite them with Share first.':room===null?'Live duels are not available in this view. Team codes below still work.':'Connecting to live duels…'}</p>
 <h3>Team code</h3><p>Yours is <b style="user-select:all">${enc(S.team)}</b>. Enter a friend’s to fight their team, played by the game.</p>
-<div class="row"><input id="d-team" class="grow" style="flex:1 1 140px;width:auto" maxlength="4" autocomplete="off" autocapitalize="characters" aria-label="Friend's team code" placeholder="Team code" value="${esc(rival)}"><button data-a="ghost">Fight their team</button></div>`}
+<div class="row"><input id="d-team" class="grow" style="flex:1 1 140px;width:auto" maxlength="5" autocomplete="off" autocapitalize="characters" aria-label="Friend's team code" placeholder="Team code" value="${esc(rival)}"><button data-a="ghost">Fight their team</button></div>`}
 const drawDuel=()=>{if($('duel'))$('duel').innerHTML=duel()};
 
 function head(){$('blood').innerHTML=drop+S.blood.toLocaleString();$('hour').textContent=night()?'Night':'Day';$('mute').textContent=S.mute?'Sound off':'Sound on'}
@@ -464,7 +503,7 @@ function showThrall(id){const d=D[id],w=S.own[id],top=(a,b)=>`<div class="top"><
  modal(`<div class="sheet ${st>2?'awk':''}">${top(pic(id,1,st),`<p class="row" style="gap:6px">${ico(d[1],18)}${d[1]}, level ${w.l}</p><p class="row" style="gap:7px">${starRow(st,1)}${st>2?'<b style="color:#ff8a94">Awakened</b>':''}</p>
 <div class="odds">${[['Health',u.max,d[3]*(1+.1*st)/860],['Attack',Math.round(u.atk),d[4]*(1+.1*st)/80],['Speed',u.spd,d[5]/60]].map(x=>`<div><span>${x[0]}</span><span class="tr"><i style="width:${Math.min(100,x[2]*100)}%"></i></span><b>${x[1]}</b></div>`).join('')}</div>`)}
 <p class="note"><b>${d[7]}:</b> ${d[8]}.<br><span class="dim">${T[d[1]].tip}. Strong against ${T[d[1]].beats}.${st>2?' Awakened: special is 25% stronger.':''}</span></p>
-<div class="pair"><button class="go" data-a="level" data-v="${id}" ${max||short>0?'disabled':''}>${max?'Level limit reached':short>0?`Level up: need ${short} more`:`Level up for ${c}`}</button><button class="bone" data-a="absorb" data-v="${id}" ${ready(id)?'':'disabled'}>${st>2?'All stars earned':`Absorb for a star<small>${Math.min(w.n,need)} of ${need} spare${need>1?'s':''}</small>`}</button><button data-a="drink" data-v="${id}" ${w.n&&!full?'':'disabled'}>${full?'Bloodline is full':`Drink for the team<small>${w.n} spare${w.n==1?'':'s'}</small>`}</button></div>
+<div class="pair"><button class="go" data-a="level" data-v="${id}" ${max||short>0?'disabled':''}>${max?'Level limit reached':short>0?`Level up: need ${short} more`:`Level up for ${c}`}</button><button class="bone" data-a="absorb" data-v="${id}" ${ready(id)?'':'disabled'}>${st>2?'All stars earned':`Absorb for a star<small>${Math.min(w.n+(w.p|0),need)} of ${need} spare${need>1?'s':''}${w.p?`, ${w.p} offered`:''}</small>`}</button><button data-a="drink" data-v="${id}" ${w.n&&!full?'':'disabled'}>${full?'Bloodline is full':`Drink for the team<small>${w.n} spare${w.n==1?'':'s'}</small>`}</button></div>
 <div class="foot"><div><p class="dim">${out?'Out on a quest':k>=0?`In slot ${k+1}. Tap another to move.`:'Tap a slot to join the team'}</p><div class="slots">${S.team.map((t,i)=>`<button class="${i==k?'me':''}" data-a="swap" data-v="${id}" data-i="${i}" ${out?'disabled':''} aria-label="Slot ${i+1}: ${i==k?'this thrall is here':'swap with '+D[t][0]}">${pic(t,1,starsOf(t))}<i>${i+1}</i></button>`).join('')}</div></div>${closeBtn}</div></div>`)}
 
 // The ritual: three chains and a lid. Each step may turn the light to a rarer colour, and it always ends on the true one.
@@ -489,16 +528,51 @@ function rite(res){
    if(up)rise();tell(`${up?`The light turns ${HUE[lv]}!`:'The light holds…'} ${k<2?'Tap for the next chain.':'Tap to lift the lid.'}`);box.setAttribute('aria-label',k<2?'Break the next chain':'Lift the lid');at(up?380:140,free)})};
  me.tap=()=>{if(lock){if(begun&&step<3)again++;return}lock=true;if(step<3)return snap(step);const up=ups.includes(3);box.className='quake';beat(.6);tell('The lid creaks…');snd(70,.6,.12,'sawtooth',110);
   at(600,()=>{if(!up)return open();box.className='';tell('It stops…');at(650,()=>{rise();tell(`The light turns ${HUE[lv]}!`);at(650,open)})})};
- const open=()=>{if(opened)return;opened=true;glow(top);box.className='';R.classList.add('open');tell('');snd(60,.9,.3,'sine',220);const m=mid(box);fx.burst(...m,RC[top],60,460,60,5,1.300);at(950,()=>res.length>1?spread():solo(false))};
+ const open=()=>{if(opened)return;opened=true;glow(top);box.className='';R.classList.add('open');tell('');snd(60,.9,.3,'sine',220);const m=mid(box);fx.burst(...m,RC[top],60,460,60,5,1.300);at(950,deal)};
  const foot=()=>`<div class="row" style="justify-content:center;width:100%"><button class="go grow" data-a="ritedone">Done</button>${res.length>1?'':`<button class="bone grow" data-a="pull" data-v="1" ${S.blood<100?'disabled':''}>Again for 100</button>`}</div>`;
  const fan=q=>{chime(q);const m=[innerWidth/2,innerHeight*.4];fx.flash(RC[q],.3+q*.15);fx.ring(...m,RC[q],180+q*70,10+q*4);fx.burst(...m,RC[q],24+q*26,300+q*70,160,5,1+q*.2);if(q>1)shake(R,9)};
- const solo=quick=>{const [id,nw]=res[0],d=D[id];R.querySelector('.bar button').hidden=true;$('altar').innerHTML=`<div class="rev">${pic(id,0)}<div id="who" style="min-height:190px;width:100%" class="stack"></div></div>`;const g=$('altar').querySelector('svg'),
-  show=()=>{g.classList.remove('sil');$('rp').hidden=true;fan(d[2]);$('who').innerHTML=`<h2>${d[0]}</h2><p><b style="color:${RC[d[2]]}">${RAR[d[2]]}</b> ${d[1]}, ${nw?'new to your collection':'a spare'}</p><p class="dim">${d[7]}: ${d[8]}</p>${foot()}`};
-  if(quick)return show();g.classList.add('sil');beat();$('who').innerHTML=`<p style="font-size:20px"><b>${{Blood:'It smells of blood…',Bone:'You hear bones…',Beast:'It growls…',Shade:'The candles go out…'}[d[1]]}</b></p>`;at(1700,show)};
- const spread=()=>{R.querySelector('.bar button').hidden=true;$('altar').innerHTML=`<div class="stack" style="width:min(100%,560px)"><div class="cards" id="hand" style="grid-template-columns:repeat(4,minmax(0,1fr));gap:6px">${res.map(([id],i)=>{const q=D[id][2];return `<button class="card back pop ${q>1?'hot':''}" style="--c:${RC[q]};animation-delay:${q>1?'0s':i*.06+'s'}" data-a="flip" data-v="${i}" aria-label="Turn card ${i+1}"></button>`}).join('')}</div><div id="hf"><button class="bone" data-a="flipall" style="width:100%">Turn them all</button></div></div>`;tell(top>1?'One of these is burning. Tap to turn it.':'Tap a card to turn it.')};
- me.flip=i=>{const el=$('hand')?.querySelector(`[data-a=flip][data-v="${i}"]`);if(!el)return;const [id,nw]=res[i],d=D[id],m=mid(el);el.outerHTML=`<div class="card turn">${pic(id)}<b>${d[0]}</b><small style="color:${RC[d[2]]}">${RAR[d[2]]}${nw?', new':''}</small></div>`;fx.burst(...m,RC[d[2]],8+d[2]*14,160+d[2]*70,200,4);if(d[2]>1){fan(d[2]);tell(d[0]+'!')}else snd(330+d[2]*110,.18,.12,'triangle');if(!--left){$('hf').innerHTML=foot();tell('')}};
- me.all=()=>{$('hf').innerHTML='';res.map((_,i)=>i).sort((a,b)=>D[res[a][0]][2]-D[res[b][0]][2]).forEach((i,k)=>at(k*170,()=>me.flip(i)))};
- me.skip=()=>{if(R.classList.contains('open')&&$('hand'))return;opened=true;lock=true;glow(top);R.classList.add('open');if(res.length>1){spread();me.all()}else solo(true)}}
+ // The deck: tap to turn the top card. A new thrall goes to the collection by itself; a spare waits for a swipe (or a tap, which keeps it).
+ const HINT={Blood:'It smells of blood…',Bone:'You hear bones…',Beast:'It growls…',Shade:'The candles go out…'},out=[];let n=0,ph='',auto=0,taught=0,t0=0,el=null;
+ const star='<svg viewBox="0 0 14 14" aria-hidden="true"><path d="'+STAR+'" fill="#ffd35e" stroke="#4a1a0a" stroke-width=".8"/></svg>';
+ const deal=()=>{if(me.dealt)return;me.dealt=1;R.querySelector('.bar button').hidden=true;
+  $('altar').innerHTML=`<div id="deck"><p class="dkn" id="dkn"></p><div class="dkp" id="pile"><span class="dkl l">${drop}<b>← Drink</b></span><span class="dkl r">${star}<b>Offer →</b></span><span class="dkl d"><b>↓ Keep</b></span></div><div class="dkb" id="dkb"></div>${res.length>1?'<div id="hf" style="width:100%"><button data-a="deckrest" style="width:100%">Turn the rest</button></div>':''}</div>`;next()};
+ const can=id=>({l:S.feed[D[id][1]]<40,r:starsOf(id)<3});
+ const next=()=>{const P=$('pile');if(!P||me.end)return;P.querySelectorAll('.bk,.dc').forEach(x=>x.remove());const left=res.length-n;if(!left)return finish();
+  $('dkn').textContent=res.length>1?`Card ${n+1} of ${res.length}`:'';for(let k=Math.min(3,left-1);k>0;k--)P.insertAdjacentHTML('beforeend',`<i class="bk" style="--i:${k}"></i>`);
+  const id=res[n][0],q=D[id][2];P.insertAdjacentHTML('beforeend',`<div class="dc down ${q>1?'hot':''}" style="--c:${RC[q]}" role="button" tabindex="0" aria-label="Turn the top card"></div>`);
+  el=P.lastElementChild;hook(el);ph='down';P.dataset.lean='';$('deck').className='';$('dkb').innerHTML='';tell(HINT[D[id][1]]+(n?'':' Tap the deck to turn the top card.'));el.focus({preventScroll:true})};
+ const face=(id,nw)=>{const d=D[id],w=S.own[id],st=starsOf(id),had=w.n-res.slice(n+1).filter(x=>x[0]==id).length;return `<div class="fa">${pic(id,1,st)}${st?`<i class="st">${starRow(st)}</i>`:''}<i class="ty t${d[1]}">${ico(d[1],16)}</i></div><b>${d[0]}</b><small>${gems(d[2])}<span style="color:${RC[d[2]]}">${RAR[d[2]]}</span>${d[1]}</small><em class="tg ${nw?'nw':''}">${nw?'New!':`Spare, ${had} in your crypt${w.p?`, ${w.p} offered`:''}`}</em><span class="stamp"></span>`};
+ const btns=id=>{const c=can(id),w=S.own[id],need=NEED[D[id][2]][starsOf(id)];$('dkb').innerHTML=`<button data-a="deck" data-v="l" ${c.l?'':'disabled'}>Drink<small>${c.l?`Feeds the ${D[id][1]} bloodline`:'Bloodline is full'}</small></button><button data-a="deck" data-v="d">Keep<small>Save as a spare</small></button><button class="bone" data-a="deck" data-v="r" ${c.r?'':'disabled'}>Offer<small>${c.r?`${w.p|0} of ${need} toward a star`:'All stars earned'}</small></button>`};
+ const turn=()=>{const [id,nw]=res[n],d=D[id],q=d[2];ph='up';t0=performance.now();el.className='dc face';el.setAttribute('aria-label',`${d[0]}, ${RAR[q]} ${d[1]}, ${nw?'new. Tap to add it to your collection':'a spare. Tap to keep it'}`);el.innerHTML=face(id,nw);
+  const m=mid(el);fx.burst(...m,RC[q],8+q*14,160+q*70,200,4);if(q>1)fan(q);else snd(330+q*110,.18,.12,'triangle');try{navigator.vibrate?.(q>1?50:15)}catch{}
+  if(nw){tell(`${d[0]}${q>1?'!':'.'} New to your collection.`);$('dkb').innerHTML='<p>Tap to send it to your collection</p>';auto=setTimeout(()=>{if(RITE===me&&ph=='up'&&res[n]?.[1])send('n')},(RM?600:1100)+q*400)}
+  else{$('deck').className='dupe';btns(id);tell(taught++?`A spare ${d[0]}. Swipe it, or tap to keep it.`:`A spare ${d[0]}. Swipe left to drink it, right to offer it toward a star, or down to keep it.`)}};
+ const settle=()=>{const f=el.style.transform;el.style.transform='';if(f)el.animate([{transform:f},{transform:'none'}],{duration:200,easing:'ease-out'});const s=el.querySelector('.stamp');if(s)s.style.opacity=0;$('pile').dataset.lean=''};
+ const lean=(dx,dy)=>{const dir=Math.abs(dx)>dy?(dx<0?'l':'r'):'d',k=Math.min(1,Math.max(Math.abs(dx),dy)/90),s=el.querySelector('.stamp');if(s){s.textContent={l:'Drink',r:'Offer',d:'Keep'}[dir];s.className='stamp '+dir;s.style.opacity=k}$('pile').dataset.lean=k>.3?dir:''};
+ const send=dir=>{if(ph!='up')return;const [id,nw]=res[n],d=D[id],w=S.own[id];if(nw)dir='n';else if(dir=='n'||!w||w.n<1)dir='d';
+  if((dir=='l'||dir=='r')&&!can(id)[dir]){say(dir=='l'?`Your ${d[1]} bloodline is full`:`${d[0]} has every star`);return settle()}
+  clearTimeout(auto);ph='go';let tag='New',t='',m=mid(el);
+  if(dir=='l'){w.n--;S.feed[d[1]]+=[1,2,5,12][d[2]];tag='Drunk';t=`Drunk. Your bloodline grows stronger.`;snd(180,.4,.2,'sine',90);fx.burst(...m,'#ff3b4e',22,240,300,5)}
+  if(dir=='r'){w.n--;const st=starsOf(id),need=NEED[d[2]][st];w.p=(w.p|0)+1;if(w.p>=need){w.p-=need;w.s=st+1;tag='Star';t=`${d[0]} gains a star!`;chime(st+1);fx.ring(...m,'#ffd35e',170,14);fx.burst(...m,'#ffd35e',34,320,120,5);try{navigator.vibrate?.([50,40,110])}catch{}}else{tag='Offered';t=`Offered. ${w.p} of ${need} toward ${d[0]}’s next star.`;snd(520,.3,.1,'triangle',780)}}
+  if(dir=='d'){tag='Kept';t='Kept as a spare.';snd(240,.15,.1,'triangle',200)}
+  out[n]=tag;save();if(t)tell(t);$('deck').className='';$('dkb').innerHTML='';$('pile').dataset.lean='';el.style.pointerEvents='none';
+  el.animate([{transform:el.style.transform||'none',opacity:1},{transform:{n:'translate(0,-70vh) rotate(-10deg) scale(.45)',l:'translate(-110vw,8vh) rotate(-28deg)',r:'translate(110vw,8vh) rotate(28deg)',d:'translate(0,85vh) rotate(6deg)'}[dir],opacity:0}],{duration:RM?120:380,easing:'cubic-bezier(.4,0,.8,.6)',fill:'forwards'});
+  n++;at(tag=='Star'?1200:tag=='New'?380:650,next)};
+ const tap=()=>{if(ph=='down')turn();else if(ph=='up'&&performance.now()-t0>400)send(res[n][1]?'n':'d')};
+ const hook=c=>{let sx=0,sy=0,dx=0,dy=0,drag=false,moved=false,pid=null;
+  c.addEventListener('click',()=>{if(moved){moved=false;return}tap()});
+  c.addEventListener('keydown',e=>{if(e.key=='Enter'||e.key==' '){e.preventDefault();tap()}});
+  c.addEventListener('pointerdown',e=>{moved=false;if(ph!='up'||res[n][1]||e.button>0)return;drag=true;pid=e.pointerId;sx=e.clientX;sy=e.clientY;dx=dy=0;try{c.setPointerCapture(pid)}catch{}});
+  c.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==pid)return;dx=e.clientX-sx;dy=e.clientY-sy;if(Math.hypot(dx,dy)>8)moved=true;if(!moved)return;c.style.transform=`translate(${dx}px,${dy}px) rotate(${dx/14}deg)`;lean(dx,dy)});
+  c.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==pid)return;drag=false;if(!moved)return;const dir=Math.abs(dx)>Math.max(70,dy)?(dx<0?'l':'r'):dy>70?'d':'';if(dir)send(dir);else settle()});
+  c.addEventListener('pointercancel',()=>{if(drag){drag=false;moved=false;settle()}})};
+ const finish=()=>{if(me.end)return;me.end=1;ph='end';clearTimeout(auto);const TG={New:['New','#ffd35e'],Drunk:['Drunk','#ff6b7a'],Offered:['Offered','#eedfc6'],Star:['A star!','#ffd35e'],Kept:['Kept','#d3aca6']};
+  $('altar').innerHTML=`<div class="stack" style="width:min(100%,${res.length>1?560:180}px)"><div class="cards" id="hand" style="grid-template-columns:repeat(${Math.min(5,res.length)},minmax(0,1fr));gap:6px">${res.map(([id],k)=>{const d=D[id],g=TG[out[k]||'Kept'];return `<div class="card turn" style="animation-delay:${k*.04}s">${pic(id,1,starsOf(id))}<b>${d[0]}</b><small style="color:${g[1]}">${g[0]}</small></div>`}).join('')}</div><div id="hf">${foot()}</div></div>`;
+  const c=out.filter(x=>x=='New').length;tell(res.length>1?(c?`${c} new thrall${c==1?'':'s'} for your collection.`:'No new thralls this time, but your spares are safe.'):'')};
+ me.act=v=>send(v);
+ me.key=e=>{if(ph!='up'||res[n][1])return;const k={ArrowLeft:'l',ArrowRight:'r',ArrowDown:'d'}[e.key];if(k){e.preventDefault();send(k)}};
+ me.rest=()=>{if(me.end||!me.dealt)return;let q=-1;for(let k=n;k<res.length;k++)if(!out[k]){out[k]=res[k][1]?'New':'Kept';if(k>n||ph!='up')q=Math.max(q,D[res[k][0]][2])}n=res.length;if(q>1)fan(q);save();finish()};
+ me.skip=()=>{if(me.dealt)return;opened=true;lock=true;glow(top);R.classList.add('open');deal()}}
 
 const ACT={
 gift(){if(!giftDue())return;const b=GIFTS[S.g.n%7];S.g={n:S.g.n+1,last:today()};if(b)S.blood+=b;else S.tix=(S.tix|0)+1;save();render();chime(b?1:3);say(b?`Your gift: ${b} Blood`:'Your gift: a free Epic ritual')},
@@ -512,9 +586,9 @@ thrall:showThrall,
 pull(v){const n=+v;if(!spend(n==1?100:900))return;const r=Array.from({length:n},()=>pullOne());bump('pull',n);save();render();
  rite(r)},
 ticket(){if(!S.tix)return;S.tix--;const r=[pullOne(true)];bump('pull');save();render();rite(r)},
-coffin(){RITE?.tap()},riteskip(){RITE?.skip()},flip(v){RITE?.flip(+v)},flipall(){RITE?.all()},ritedone(){RITE=null;$('rite').className='';render()},
+coffin(){RITE?.tap()},riteskip(){RITE?.skip()},deck(v){RITE?.act?.(v)},deckrest(){RITE?.rest?.()},ritedone(){RITE=null;$('rite').className='';render()},
 level(v){const w=S.own[v];if(w.l<cap()&&spend(lvCost(w.l))){w.l++;bump('level');save();render();showThrall(v)}},
-absorb(v){if(!ready(v))return;const w=S.own[v],st=starsOf(v);w.n-=NEED[D[v][2]][st];w.s=st+1;save();render();showThrall(v);chime(st+1);const h=$('dlg').querySelector('.hero');h.classList.add('lit');try{navigator.vibrate?.(st>1?[60,40,120]:50)}catch{}},
+absorb(v){if(!ready(v))return;const w=S.own[v],st=starsOf(v);const need=NEED[D[v][2]][st],fp=Math.min(w.p|0,need);w.p=(w.p|0)-fp;w.n-=need-fp;w.s=st+1;save();render();showThrall(v);chime(st+1);const h=$('dlg').querySelector('.hero');h.classList.add('lit');try{navigator.vibrate?.(st>1?[60,40,120]:50)}catch{}},
 drink(v){const w=S.own[v],d=D[v];if(!w.n||S.feed[d[1]]>=40)return;w.n--;const p=[1,2,5,12][d[2]];S.feed[d[1]]+=p;save();render();showThrall(v);snd(180,.4,.2,'sine',90)},
 swap(v,e){const i=+e.dataset.i,k=S.team.indexOf(v);if(questing(v)||i==k)return;if(k>=0)S.team[k]=S.team[i];S.team[i]=v;save();render();showThrall(v);snd(330,.2,.12,'triangle',500)},
 build(v){const b=BUILD.find(x=>x[0]==v);if(S.b[v]<b[3]&&spend(bCost(S.b[v]))){S.b[v]++;save();render();say(b[1]+' upgraded')}},
@@ -533,6 +607,7 @@ join(){const c=typed.toUpperCase();if(!/^[A-Z]{4}$/.test(c))return say('Room cod
 leave(){hangUp('')},
 unit(v){B?.tap(+v)},flee(){B?.flee()},endfight(){$('fight').classList.remove('on');B=null;render()}};
 document.addEventListener('click',e=>{const t=e.target.closest('[data-a]');if(t&&!t.disabled)ACT[t.dataset.a]?.(t.dataset.v,t)});
+document.addEventListener('keydown',e=>RITE?.key?.(e));
 document.addEventListener('input',e=>{const i=e.target.id,v=e.target.value;if(i=='d-name'){S.name=v;save()}if(i=='d-code')typed=v.trim();if(i=='d-team')rival=v.trim()});
 
 // Battle screen. It draws only packed state, so solo fights, hosts and guests look the same.
@@ -563,7 +638,7 @@ function fight(b,o){b.ai=[0,o.net?0:1];const ids=b.u.map(u=>u.id);let iv,was=per
 // Live duels: the host runs the fight and shares it; the guest sends taps. All of it travels as presence.
 let link=null;
 function hangUp(m){const l=link;link=null;if(l){clearInterval(l.iv);l.off?.();l.r?.leave().catch(()=>{})}NET={st:'idle',msg:m,code:''};drawDuel()}
-const enc=t=>{let n=t.reduce((a,i)=>a*64+IDS.indexOf(i),0),o='';for(let i=0;i<4;i++){o=String.fromCharCode(65+n%26)+o;n=n/26|0}return o},dec=c=>{if(/^[A-Z]{3}$/.test(c))return[...c].map(x=>IDS[x.charCodeAt(0)-65]);if(!/^[A-Z]{4}$/.test(c))return[];const n=[...c].reduce((a,x)=>a*26+x.charCodeAt(0)-65,0);return[n>>12,n>>6&63,n&63].map(i=>IDS[i])};
+const enc=t=>{const x=t.map(i=>IDS.indexOf(i)),L=x.some(i=>i>63)?5:4,B=L>4?128:64;let n=x.reduce((a,i)=>a*B+i,0),o='';for(let i=0;i<L;i++){o=String.fromCharCode(65+n%26)+o;n=n/26|0}return o},dec=c=>{if(/^[A-Z]{3}$/.test(c))return[...c].map(x=>IDS[x.charCodeAt(0)-65]);if(!/^[A-Z]{4,5}$/.test(c))return[];const n=[...c].reduce((a,x)=>a*26+x.charCodeAt(0)-65,0);return(c.length>4?[n>>14,n>>7&127,n&127]:[n>>12,n>>6&63,n&63]).map(i=>IDS[i])};
 const teamOk=t=>Array.isArray(t)&&t.length==3&&new Set(t).size==3&&t.every(x=>IDS.includes(x)),nm=x=>(typeof x=='string'&&x.trim().slice(0,14))||'A stranger';
 const DUELPAY=[60,150];
 async function net(host,code){
