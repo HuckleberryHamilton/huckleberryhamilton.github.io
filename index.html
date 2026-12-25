@@ -6,6 +6,9 @@
 <title>HuckleberryHam Games</title>
 <meta name="description" content="Small games made by HAM (Human-Augment-Meshworks). Space: Orbital Guardian, The Aether Express, The Oregon Run, Promoted outward. Fantasy: Hex & Hearth, SomethingWicked, Fool's Gambit, Moonbrew Hollow, Waykeeper, Moonshadow vs Hell. Odd: My Golem, Summon Murb the Destroyer, Ethyrvenge (formerly Greatdrake), This house is not a home, TROLL.EXE, Long Way Up, Flora n' Fauna, Rubber band war. Tactics: N.M.E. Authority, Ridgehold, Bots vs Blobs, DRONE ON, Old Dogs. Chronicles of Tyrillia: Fall of Caer Velyn, The Last Tower.">
 <meta name="theme-color" content="#16131c">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/svg+xml" href="/brand/ham-icon.svg">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
 <style>
   :root { color-scheme: dark; --mobile: #3fbf6a; --pc: #e0524a; }
   * { box-sizing: border-box; }
@@ -106,6 +109,19 @@
   .about .n { margin: 4px 0 0; font: .72rem/1.3 system-ui, sans-serif; color: #8a8098; }
   .about .n:empty { display: none; }
 
+  /* HAM logo, top left */
+  .brand { position: absolute; top: max(12px, env(safe-area-inset-top)); left: max(12px, env(safe-area-inset-left)); z-index: 2; }
+  .brand img { display: block; width: 84px; height: 84px; border-radius: 16px; box-shadow: 0 4px 14px rgba(0,0,0,.45); }
+  @media (max-width: 900px) {
+    .brand { position: static; align-self: flex-start; margin: 0 0 6px; }
+    .brand img { width: 60px; height: 60px; border-radius: 12px; }
+  }
+  /* Tiny HAM mark under a game's blurb */
+  .card .mark { display: none; }
+  .about .m:empty { display: none; }
+  .about .m { margin: 6px 0 0; line-height: 0; }
+  .about .m img { width: 22px; height: 22px; }
+
   main { width: 100%; max-width: 860px; margin: auto 0; display: flex; flex-direction: column; align-items: center; }
   footer { padding-top: 14px; font-size: .75rem; color: #776e62; text-align: center; }
   footer .k { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin: 0 3px 0 8px; vertical-align: 0; }
@@ -151,6 +167,7 @@
 </style>
 </head>
 <body>
+<a class="brand" href="/" aria-label="HuckleberryHam home"><img src="brand/ham-logo.jpg" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a>
 <main>
 <h1 id="top">HuckleberryHam</h1>
 <p class="sub">small games, made by HAM (Human-Augment-Meshworks)</p>
@@ -172,6 +189,7 @@
       <h3>Orbital Guardian</h3>
       <p class="tag">Hold the sky for 30 years, and live with what it costs.</p>
       <p class="blurb">Asteroids are falling on eight billion people, and your auto-firing platforms only work if you put them there. Dial in orbital altitude, tilt, and speed, build shields and flak below, and survive council choices that are never free. Back one faction long enough and it offers you a charter. How you held the sky decides which of 26 endings you get.</p>
+      <img class="mark" src="brand/ham-icon-48.png" alt="Made by HAM" width="48" height="48">
       <a class="btn" href="/orbital-guardian/">Play</a>
     </div>
     <div class="card">
@@ -180,6 +198,7 @@
       <h3>The Aether Express</h3>
       <p class="tag">Timber, stone, root and iron. And tea.</p>
       <p class="blurb">A lump of violet ore blasted the First-Class carriage <i>Aurelia</i> into deep space with a dozen bickering Victorians aboard. Pump ferns for air, blast Aether Jellies with gramophone insults, and chase 21 endings&mdash;from Paddington to piracy.</p>
+      <img class="mark" src="brand/ham-icon-48.png" alt="Made by HAM" width="48" height="48">
       <a class="btn" href="/aether-express/">Play</a>
     </div>
     <div class="card">
@@ -188,6 +207,7 @@
       <h3>The Oregon Run</h3>
       <p class="tag">Core to rim, one leg at a time. Keep them fed.</p>
       <p class="blurb">Haul a ship of settlers from the galactic core to New Oregon on a trail that changes every run. Fly six legs through debris belts, raider lanes, the pull of forming moons called Super Stroids, and the ice caverns of comets. Mine ore, trade at the stops, hire crew, and make the hard calls on the way.</p>
+      <img class="mark" src="brand/ham-icon-48.png" alt="Made by HAM" width="48" height="48">
       <a class="btn" href="/oregon-run/">Play</a>
     </div>
     <div class="card">
@@ -196,6 +216,7 @@
       <h3>Promoted outward</h3>
       <p class="tag">Do the job well and they send you further from home.</p>
       <p class="blurb">You&rsquo;re an ensign in a glass gun dome on the safest station in the core. Drag to aim and tap to fire at stroids, bogeys, comets and aliens while friendly traffic flies through your sights and the radio never stops. Hit your own station and its sections will let you know. Good watches earn gun upgrades and a post further out, eight in all, with letters from an old friend following you the whole way.</p>
+      <img class="mark" src="brand/ham-icon-48.png" alt="Made by HAM" width="48" height="48">
       <a class="btn" href="/promoted-outward/">Play</a>
     </div>
   </div>
@@ -210,6 +231,7 @@
       <h3>Hex &amp; Hearth</h3>
       <p class="tag">Cozy by day. Uneasy by night.</p>
       <p class="blurb">Roam Hollow Hill by day to forage herbs and brew potions; bar the doors and toad-hex torch-bearing villagers by night. There is no final dawn&mdash;survive as many nights as you can while your cottage and craft grow.</p>
+      <img class="mark" src="brand/ham-icon-48.png" alt="Made by HAM" width="48" height="48">
       <a class="btn" href="/hex-and-hearth/">Play</a>
     </div>
     <div class="card">
@@ -218,6 +240,7 @@
       <h3>SomethingWicked</h3>
       <p class="tag">One valley, two factions, and every character is one life in a longer line.</p>
       <p class="blurb">Found a Witch or Hunter house and send heirs into a valley where danger spikes toward the center. Bank your loot before permadeath claims your champion and passes the family name to the next heir in line.</p>
+      <img class="mark" src="brand/ham-icon-48.png" alt="Made by HAM" width="48" height="48">
       <a class="btn" href="/SomethingWicked/">Play</a>
     </div>
     <div class="card">
@@ -226,6 +249,7 @@
       <h3>Fool's Gambit</h3>
       <p class="tag">One bad throw. Three days to fix it.</p>
       <p class="blurb">Your juggling club clocked the king at opening ceremony, and now the guards want your head. Hustle the Midway for coin, buy tourney armor, and fight your way into day three's brackets&mdash;or find out who weighted the club, and make your case before the captain of the guard. Seven endings.</p>
+      <img class="mark" src="brand/ham-icon-48.png" alt="Made by HAM" width="48" height="48">
       <a class="btn" href="/FoolsGambit/">Play</a>
     </div>
     <div class="card">
@@ -234,6 +258,7 @@
       <h3>Moonbrew Hollow</h3>
       <p class="tag">Seven small spells, one hut that keeps growing.</p>
       <p class="blurb">Pour brews by colour, trace constellations in a misty crystal ball, shoo the fae, tidy up backfired spells and hunt for witchy things around a cosy 3D hut. Every win earns moonstones to grow the hut.</p>
+      <img class="mark" src="brand/ham-icon-48.png" alt="Made by HAM" width="48" height="48">
       <a class="btn" href="/moonbrew-hollow/">Play</a>
     </div>
     <div class="card">
@@ -242,6 +267,7 @@
       <h3>Waykeeper</h3>
       <p class="tag">Get them there alive. Get paid.</p>
       <p class="blurb">Lead small escort parties along the roads out of Hearthgate for the escort guild. Drag to walk, tap to dash and shove, and bank your coin before you push deeper. Night, storms and seasons follow a real-time clock, and better roads open as your standing grows.</p>
+      <img class="mark" src="brand/ham-icon-48.png" alt="Made by HAM" width="48" height="48">
       <a class="btn" href="/waykeeper/">Play</a>
     </div>
     <div class="card">
@@ -264,6 +290,7 @@
       <h3>My Golem</h3>
       <p class="tag">Flatten the town. Keep the golem in one piece.</p>
       <p class="blurb">Ride a towering stone golem down the king&rsquo;s road, twelve towns that fight back, all the way to the capital. Pick your next town at every fork, and patch lost limbs mid-rampage with whatever it has&mdash;millpond water, quarry stone, timber, forge iron, rubble or old bones.</p>
+      <img class="mark" src="brand/ham-icon-48.png" alt="Made by HAM" width="48" height="48">
       <a class="btn" href="/MyGolem/">Play</a>
     </div>
     <div class="card">
@@ -272,6 +299,7 @@
       <h3>Summon Murb the <s>Destroyer</s></h3>
       <p class="tag">Nobody dies. You just get a worse Murb.</p>
       <p class="blurb">Defend your backyard chalk circle across ten short tower-defense levels while meddling villagers try to smudge your ritual. The messier the circle gets, the worse the demon you summon&mdash;down to Murb the Unpleasant under your bed.</p>
+      <img class="mark" src="brand/ham-icon-48.png" alt="Made by HAM" width="48" height="48">
       <a class="btn" href="/murb/">Play</a>
     </div>
     <div class="card">
@@ -280,6 +308,7 @@
       <h3>Ethyrvenge</h3>
       <p class="tag">Hatch small. Outgrow the map.</p>
       <p class="blurb">Grow from a dog-sized hatchling to a continent-sized terror across ten stages, eating, burning and flattening whatever humanity sends. Survive your wounds to forge Scalescar mutations, beat a boss at every stage, and find four final forms. Or do it all as a unicorn, a thunderbird, a nightmare or a phoenix that rises from its own ashes.</p>
+      <img class="mark" src="brand/ham-icon-48.png" alt="Made by HAM" width="48" height="48">
       <p class="note">Formerly Greatdrake</p>
       <a class="btn" href="/greatdrake/">Play</a>
     </div>
@@ -289,6 +318,7 @@
       <h3>This house is not a home</h3>
       <p class="tag">The clients want a house. The crew wants Mondays off.</p>
       <p class="blurb">Run the job site as the contractor. Hire subs with quirks, book trades around the weather and the county inspector, keep the crew safe, and frame, wire, roof and paint a whole house before the deadline.</p>
+      <img class="mark" src="brand/ham-icon-48.png" alt="Made by HAM" width="48" height="48">
       <a class="btn" href="/this-house-is-not-a-home/">Play</a>
     </div>
     <div class="card">
@@ -297,6 +327,7 @@
       <h3>TROLL.EXE</h3>
       <p class="tag">I AM RIGHT. THE INTERNET IS WRONG.</p>
       <p class="blurb">Grumble is a green troll in a tiny headset, and the internet&rsquo;s know-it-alls are wrong again. Pick the replies that crack each poster&rsquo;s composure across four sites, from Screecher to Faceplace, and beat a boss on each without getting banned. Then spend your fame in Grumble&rsquo;s cave.</p>
+      <img class="mark" src="brand/ham-icon-48.png" alt="Made by HAM" width="48" height="48">
       <a class="btn" href="/troll-exe/">Play</a>
     </div>
     <div class="card">
@@ -305,6 +336,7 @@
       <h3>Long Way Up</h3>
       <p class="tag">Your ride left. The pyramid didn&rsquo;t.</p>
       <p class="blurb">You&rsquo;re a little green alien in a fedora, left behind when the last ship left. Climb twenty floors of a pyramid the humans built upside down, where the walls move while you walk. Flick to dash, tap to zap, squash mummies with the masonry, and argue with the ghost who&rsquo;s still on the night shift. New pyramid every day. One-thumb portrait play.</p>
+      <img class="mark" src="brand/ham-icon-48.png" alt="Made by HAM" width="48" height="48">
       <a class="btn" href="/long-way-up/">Play</a>
     </div>
     <div class="card">
@@ -335,6 +367,7 @@
       <h3>N.M.E. &mdash; Authority</h3>
       <p class="tag">Every drop is a bet. The rest of the war doesn't wait.</p>
       <p class="blurb">Command an AI liberation across six fronts running at up to 100x speed. Read the odds on incoming ops, then auto-resolve or drop into a single drone to fight it yourself while the rest of the war drifts on without you. One-thumb portrait play.</p>
+      <img class="mark" src="brand/ham-icon-48.png" alt="Made by HAM" width="48" height="48">
       <a class="btn" href="/nme-authority/">Play</a>
     </div>
     <div class="card">
@@ -343,6 +376,7 @@
       <h3>Ridgehold</h3>
       <p class="tag">One hill. First to 100 points wins.</p>
       <p class="blurb">Real-time squad battles for a single hilltop against one to three bots. Build units from chassis, drive, power and utility parts on 60 supply, fight from cover with only what your squad can see, and unlock stronger parts with every win.</p>
+      <img class="mark" src="brand/ham-icon-48.png" alt="Made by HAM" width="48" height="48">
       <a class="btn" href="/ridgehold/">Play</a>
     </div>
     <div class="card">
@@ -351,6 +385,7 @@
       <h3>Bots vs Blobs</h3>
       <p class="tag">The aliens landed. They brought squirrels. You brought a toaster.</p>
       <p class="blurb">Turn-based squad tactics on a hex map you can spin and tilt. Four household robots defend the lawns of Earth: lob toast, stand guard, and mop blobs clean off the edge of the world. Eight missions, stars to earn, and a workshop full of upgrades. Mind the goo, the exploding barrels and Mega Kevin.</p>
+      <img class="mark" src="brand/ham-icon-48.png" alt="Made by HAM" width="48" height="48">
       <a class="btn" href="/bots-vs-blobs/">Play</a>
     </div>
     <div class="card">
@@ -359,6 +394,7 @@
       <h3>DRONE ON</h3>
       <p class="tag">You are not the hero. You are the hero&rsquo;s drone.</p>
       <p class="blurb">He shoots, walks and makes his own calls. You fly, fetch, hack and draw fire across ten 3D missions, and after each one he reviews your loadout and decides which parts you get to keep. Best with the phone held upright.</p>
+      <img class="mark" src="brand/ham-icon-48.png" alt="Made by HAM" width="48" height="48">
       <a class="btn" href="/drone-on/">Play</a>
     </div>
     <div class="card">
@@ -367,6 +403,7 @@
       <h3>Old Dogs</h3>
       <p class="tag">Five old dogs. One Frisbee on the wrong side of the fence.</p>
       <p class="blurb">Walter digs, Pickles fits anywhere, Mabel goes straight through fences, Duke is one squirrel from disaster, and Gus herds anything with legs. Get each of them out of the yard with crates, planks, a clothesline catapult, a skateboard ramp, balloons or the riding mower, past the mailman, the costume-happy kids and a watchful owner. Save your energy for the big move, nap in the sunbeams, and fill a scrapbook with 30 escapes.</p>
+      <img class="mark" src="brand/ham-icon-48.png" alt="Made by HAM" width="48" height="48">
       <a class="btn" href="/old-dogs/">Play</a>
     </div>
   </div>
@@ -381,6 +418,7 @@
       <h3>Fall of Caer Velyn</h3>
       <p class="tag">There is no victory&mdash;only the retreat.</p>
       <p class="blurb">The northern walls have shattered, and the horde is pouring through the burning capital. Fall back street by street toward the South Gate, cleave through goblins and siege giants, and escort fleeing townsfolk to safety across four endings written in ash. One-thumb portrait play.</p>
+      <img class="mark" src="brand/ham-icon-48.png" alt="Made by HAM" width="48" height="48">
       <a class="btn" href="/fall-of-caer-velyn/">Play</a>
     </div>
     <div class="card">
@@ -389,6 +427,7 @@
       <h3>The Last Tower</h3>
       <p class="tag">Every tower defense game ends when the enemy takes the castle. This one starts there.</p>
       <p class="blurb">Aldmere burned a thousand years ago, yet Hollowmark Watch still stands against the Ashen Host. Parry, grapple the walls, and ride enemy beasts into battle&mdash;every fallen hero passes the watch to an heir while the tower scars and remembers.</p>
+      <img class="mark" src="brand/ham-icon-48.png" alt="Made by HAM" width="48" height="48">
       <p class="note">Windows download &middot; offline tester build &middot; about 150 MB zip</p>
       <a class="btn" href="https://github.com/HuckleberryHamilton/last-tower/releases/latest">Download</a>
     </div>
@@ -414,12 +453,13 @@
     var about = document.createElement('div');
     about.className = 'about';
     about.setAttribute('aria-live', 'polite');
-    about.innerHTML = '<p class="t"></p><p class="b"></p><p class="n"></p>';
+    about.innerHTML = '<p class="t"></p><p class="b"></p><p class="m"></p><p class="n"></p>';
     panel.appendChild(about);
     function reset() {
       panel.querySelectorAll('.card.on').forEach(function (c) { c.classList.remove('on'); });
       about.querySelector('.t').textContent = '';
       about.querySelector('.b').textContent = hint;
+      about.querySelector('.m').textContent = '';
       about.querySelector('.n').textContent = '';
     }
     function show(card) {
@@ -431,6 +471,9 @@
       i.textContent = card.querySelector('.tag').textContent;
       t.appendChild(i);
       about.querySelector('.b').innerHTML = card.querySelector('.blurb').innerHTML;
+      var m = about.querySelector('.m'), mark = card.querySelector('.mark');
+      m.textContent = '';
+      if (mark) m.appendChild(mark.cloneNode(true));
       var note = card.querySelector('.note');
       about.querySelector('.n').textContent = note ? note.textContent : '';
     }
