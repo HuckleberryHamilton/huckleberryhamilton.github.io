@@ -96,5 +96,5 @@ function frame(t){requestAnimationFrame(frame);const raw=t-last,dt=Math.min(.05,
   if(raw<200){slow+=raw;if(++fr>=90){const a=slow/fr;slow=fr=0;if(a>23&&SV.gfx==='auto'){if(quality>1.600)quality=Math.max(1.500,quality-.5),size();else if(gfx.ink){gfx.ink=false;outlines.forEach(o=>o.visible=false)}else if(sun.castShadow)sun.castShadow=false;else if(gfx.grass){gfx.grass=false;sceneG.userData.grass.visible=false}else if(quality>1)quality=1,size()}}}}
 try{saved=JSON.parse(localStorage.getItem(RK))}catch(e){}
 view3=init3();reset();
-if(!view3){$('play').textContent='This browser can\'t show 3D';$('toDaily').disabled=$('toGarage').disabled=true}
+if(!view3){size();$('toGuide').disabled=true;$('play').textContent='This browser can\'t show 3D';$('toDaily').disabled=$('toGarage').disabled=true}
 else{size();applyGfx();addEventListener('resize',size);const boot=d=>{if(d?.v===2)saved=d;$('play').disabled=false;home();requestAnimationFrame(frame);connect(()=>{if(mode==='title')home()})};const hot=window.claude?.hot;try{hot?.snapshot?.(()=>saved||{})}catch(e){}hot?.ready?hot.ready(boot):boot(hot?.data)}
