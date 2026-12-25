@@ -122,7 +122,7 @@ h1,h2,h3{font-family:'Pirata One',serif;font-weight:normal;letter-spacing:.02em;
 .cx.new{border-color:var(--gold);box-shadow:0 0 18px #e2b45c55}
 .summon{position:fixed;inset:0;z-index:30;background:#000;display:flex;flex-direction:column}
 .summon canvas{flex:1;width:100%;min-height:0;display:block}
-#mtxt{position:absolute;left:0;right:0;bottom:0;padding:16px 18px calc(env(safe-area-inset-bottom) + 18px);background:linear-gradient(#0000,#000d 18%,#000 40%);max-height:70%;overflow-y:auto;opacity:0;transition:opacity 1.2s;pointer-events:none}
+#mtxt{position:absolute;left:0;right:0;bottom:0;padding:28px 18px calc(env(safe-area-inset-bottom) + 18px);background:#000;-webkit-mask-image:linear-gradient(#0000,#000 26px);mask-image:linear-gradient(#0000,#000 26px);max-height:62%;overflow-y:auto;opacity:0;transition:opacity 1.2s;pointer-events:none}
 #mtxt.on{opacity:1;pointer-events:auto}
 #mtxt .in{margin:0 auto}
 .mt{font-size:34px;text-align:center;line-height:1.1;color:var(--chalk)}
@@ -1835,12 +1835,14 @@ function showSummon(fin){
    ${Q?qLadder(Q.def,k)+'<p class="small">A new fiend tomorrow. You can try this one again today: same gardens, same crowds.</p>':`<div class="gift"><b>Murb's gift: ${tt.gift[0]}.</b> ${tt.gift[1]}</div>`}
    <button class="btn pri" data-act="codexnew">${Q?'Back to the title':'See the Codex'}</button></div></div></div>`;
   ov.querySelector('[data-act="codexnew"]').onclick=()=>{SFX.ui();summonAnim=null;if(Q)showTitle();else showCodex(k)};
-  const mc=$('#mcv'),c=mc.getContext('2d');let st=0,boomed=false,shown=false;
+  const mc=$('#mcv'),c=mc.getContext('2d');let st=0,boomed=false,shown=false,lift=0;
   const A=dest?4.5:2.6,B=dest?6:3.6,SAYAT=dest?9:B+.5,E=SAYAT+.9+said.length*(dest?.06:.045)+1.6;let typed=0;const ms=$('#msay');
   const stars=[],emb=[];for(let i=0;i<90;i++)stars.push([Math.random(),Math.random()*.6,Math.random()]);
   summonAnim=dt=>{
     if(!mc.isConnected){summonAnim=null;return}st+=dt;const r=mc.getBoundingClientRect(),w=r.width,h=r.height,dp=Math.min(devicePixelRatio||1,2);if(mc.width!==Math.round(w*dp)){mc.width=Math.round(w*dp);mc.height=Math.round(h*dp)}
-    c.setTransform(dp,0,0,dp,0,0);const cx=w/2,cy=h*.38,R=Math.min(w,h)*(Q?.1+V*.016:(.11+V*.025)*(tt.sz||1));
+    c.setTransform(dp,0,0,dp,0,0);const cx=w/2;let cy=h*.38,R=Math.min(w,h)*(Q?.1+V*.016:(.11+V*.025)*(tt.sz||1)),gy=h*.7;
+    // once the words are up, whoever was summoned moves into the clear space above them
+    if(shown){lift=reduceMotion?1:Math.min(1,lift+dt/1.1);const e=lift*lift*(3-2*lift),room=Math.max(60,h-$('#mtxt').offsetHeight-20),R2=Math.min(R,room/3.2),cy2=14+room*.59;cy+=(cy2-cy)*e;R+=(R2-R)*e;gy+=(cy2+R2*1.05-gy)*e}
     // sky
     const sky=c.createLinearGradient(0,0,0,h);sky.addColorStop(0,V>=6?'#2a0606':V>=4?'#1a0c1e':'#0f0c18');sky.addColorStop(1,'#000');c.fillStyle=sky;c.fillRect(0,0,w,h);
     for(let i=0;i<stars.length;i++){const s=stars[i];if(dest&&st>B&&i/stars.length<(st-B)/4)continue;c.fillStyle=`rgba(255,255,255,${.3+.5*s[2]})`;c.fillRect(s[0]*w,s[1]*h,1.5,1.5)}
@@ -1850,7 +1852,7 @@ function showSummon(fin){
       c.fillStyle='#d8cfe0';c.font='italic 18px Georgia';c.textAlign='center';c.fillText(dest?'The circle is perfect.':'The circle opens…',cx,h*.9)}
     if(st>=A&&!boomed){boomed=true;if(dest)SFX.boom();else if(V<=2)SFX.plop();else if(V<=5)SFX.push();else SFX.boom()}
     if(st>=A&&st<A+.4){c.fillStyle=`rgba(255,255,255,${1-(st-A)/.4})`;c.fillRect(0,0,w,h)}
-    if(st>=A){const g=Math.min(1,(st-A)/(B-A)),gy=h*.7;
+    if(st>=A){const g=Math.min(1,(st-A)/(B-A));
       c.save();c.translate(cx,gy);c.scale(1,.3);glow(c,0,0,w*.5,V>=5?'rgba(255,70,30,1)':'rgba(150,90,255,1)',.45*Math.max(.25,1-(st-A)/5));c.strokeStyle=`rgba(241,236,223,${.15+.25*Math.max(0,1-(st-A)/4)})`;c.lineWidth=3;c.beginPath();c.arc(0,0,w*.32,0,7);c.stroke();c.restore();
       if(!tt.absent){c.save();c.translate(cx,gy);c.scale(1,.25);ell(c,0,0,R*1.1*g,R*1.1*g,'rgba(0,0,0,.45)');c.restore()}
       if(V>=3&&!tt.absent){c.save();c.translate(cx,cy);c.rotate(st*.08);c.globalCompositeOperation='lighter';const nr=V>=6?14:9;for(let i=0;i<nr;i++){const a=i/nr*6.283,L=Math.max(w,h);c.fillStyle=V>=5?`rgba(255,80,40,${.05*g})`:`rgba(180,130,255,${.05*g})`;c.beginPath();c.moveTo(0,0);c.lineTo(Math.cos(a-.06)*L,Math.sin(a-.06)*L);c.lineTo(Math.cos(a+.06)*L,Math.sin(a+.06)*L);c.fill()}c.globalCompositeOperation='source-over';c.restore()}
