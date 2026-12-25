@@ -421,6 +421,7 @@ const KEY='crimson-thralls';
 const valid=s=>s&&s.v===1&&s.own&&Array.isArray(s.team)&&s.team.length==3&&s.team.every(i=>s.own[i]&&D[i]);
 let S=fresh(),tab='castle',NET={st:'idle',msg:'',code:''},B=null,room,store=null,storeTimer=0,busy=false,typed='',rival='',flt='All';
 try{const s=JSON.parse(localStorage.getItem(KEY));if(valid(s))S=s}catch{}
+if(location.search=='?seed'){S=fresh();S.blood=9000;IDS.filter(i=>D[i][2]<2).forEach(i=>S.own[i]={l:1,n:1});S.feed.Beast=40}
 const boot=self.claude?.hot?.data;if(boot&&valid(boot.S)&&boot.S.t>=S.t){S=boot.S;tab=boot.tab||tab}
 self.claude?.hot?.snapshot?.(()=>({S,tab}));
 
