@@ -38,20 +38,22 @@ const Shadows={ rt:null, cam:null, lampKey:'', tick:0, a:new Map(), all:new Set(
 
 /* ---------- 3. quality ---------- */
 const TIERS={ high:{name:'High',msaa:4,ao:true,bloom:true,lamp:true,torch:1024,lampSize:2048,torchEvery:1,dust:true}, medium:{name:'Medium',msaa:2,ao:true,bloom:true,lamp:true,torch:1024,lampSize:1024,torchEvery:2,dust:true}, low:{name:'Low',msaa:0,ao:false,bloom:false,lamp:false,torch:512,lampSize:512,torchEvery:2,dust:false} };
-const LADDER=[['high',1.5],['high',1.25],['high',1],['high',.85],['medium',1],['medium',.85],['medium',.72],['low',.8],['low',.62]];
+/* phones: many small pixels and a small graphics chip, so sharper steps with fewer effects */
+const LADDER=Touch.phone?[['medium',1.75],['medium',1.4],['low',1.5],['low',1.25],['low',1],['low',.8]]:[['high',1.5],['high',1.25],['high',1],['high',.85],['medium',1],['medium',.85],['medium',.72],['low',.8],['low',.62]];
 const Q={ mode:'auto', at:2, tier:TIERS.high, scale:1, ms:16, fps:60, d:[], calm:0, ceil:0, hold:0, tried:[], locked:0,
-  init(){ const old=store.get('low',false); this.mode=store.get('gfx',old?'low':'auto'); this.at=this.first=this.start(); this.at=Math.max(this.first,Math.min(LADDER.length-1,store.get('gfxAt',this.at))); this.pick(); },
-  start(){ const d=window.devicePixelRatio||1; return d>=1.25?1:2; },
-  pick(){ const [t,s]=this.mode==='auto'?LADDER[this.at]:this.mode==='high'?['high',1.5]:this.mode==='medium'?['medium',1]:['low',.75]; this.tier=TIERS[t]; this.scale=s; },
+  init(){ const old=store.get('low',false); this.mode=store.get('gfx',old?'low':'auto'); this.first=Touch.phone?0:this.start(); this.at=Math.max(this.first,Math.min(LADDER.length-1,store.get(this.key,this.start()))); this.pick(); },
+  key:Touch.phone?'gfxAtTouch':'gfxAt',
+  start(){ if(Touch.phone) return 2; const d=window.devicePixelRatio||1; return d>=1.25?1:2; },
+  pick(){ const [t,s]=this.mode==='auto'?LADDER[this.at]:this.mode==='high'?['high',Touch.phone?2:1.5]:this.mode==='medium'?['medium',Touch.phone?1.5:1]:['low',Touch.phone?1.1:.75]; this.tier=TIERS[t]; this.scale=s; },
   set(m){ this.mode=m; store.set('gfx',m); this.d.length=0; this.ceil=0; this.locked=0; if(m==='auto') this.at=this.start(); this.apply(); },
   apply(){ this.pick(); if(!game) return; for(const [l,k] of [[game.torch,this.tier.torch],[game.lamp,this.tier.lampSize]]){ const s=l.shadow; if(s.mapSize.x!==k){ s.mapSize.set(k,k); s.map?.dispose(); s.map=null; } } Shadows.force=true; game.size(); },
-  ratio(w,h){ const pr=Math.min(this.mode==='auto'||this.mode==='high'?Math.max(window.devicePixelRatio||1,.5):1,this.scale)*(this.scale<1&&(window.devicePixelRatio||1)<1?window.devicePixelRatio:1); const cap=Math.sqrt(3.7e6/(w*h)); return Math.min(pr,cap); },
+  ratio(w,h){ const pr=Math.min(Touch.phone||this.mode==='auto'||this.mode==='high'?Math.max(window.devicePixelRatio||1,.5):1,this.scale)*(this.scale<1&&(window.devicePixelRatio||1)<1?window.devicePixelRatio:1); const cap=Math.sqrt(3.7e6/(w*h)); return Math.min(pr,cap); },
   /* called once per drawn frame with the time since the last one */
   frame(ms){ if(ms>250){ this.d.length=0; return; } this.d.push(ms); if(this.d.length<45) return; const s=this.d.slice().sort((a,b)=>a-b), med=s[22], slow=s[38]; this.d.length=0; this.ms=med; this.fps=Math.round(1000/(s.reduce((a,b)=>a+b,0)/45)); if(this.mode!=='auto') return; const now=performance.now(); if(now<this.locked) return;
     if(this.wait>0){ this.wait--; return; }
     if(med>19||slow>30){ this.calm=0; if(++this.hold<2) return; this.hold=0; // too slow: step down, unless stepping down has been shown not to help
-      if(this.tried.length>=2&&this.tried[0]-med<this.tried[0]*.08){ this.at=Math.max(this.first,this.at-2); this.tried.length=0; this.locked=now+90000; this.apply(); return; } if(this.at<LADDER.length-1){ this.tried.push(med); if(this.tried.length>2) this.tried.shift(); this.ceil=this.at+1; this.at++; this.wait=1; store.set('gfxAt',this.at); this.apply(); } }
-    else { this.hold=0; this.tried.length=0; if(++this.calm>14&&this.at>this.first&&med<17.6&&slow<22){ if(this.at-1<this.ceil&&this.calm<60) return; this.calm=0; this.at--; this.wait=1; store.set('gfxAt',this.at); this.apply(); } } } };
+      if(this.tried.length>=2&&this.tried[0]-med<this.tried[0]*.08){ this.at=Math.max(this.first,this.at-2); this.tried.length=0; this.locked=now+90000; this.apply(); return; } if(this.at<LADDER.length-1){ this.tried.push(med); if(this.tried.length>2) this.tried.shift(); this.ceil=this.at+1; this.at++; this.wait=1; store.set(this.key,this.at); this.apply(); } }
+    else { this.hold=0; this.tried.length=0; if(++this.calm>14&&this.at>this.first&&med<17.6&&slow<22){ if(this.at-1<this.ceil&&this.calm<60) return; this.calm=0; this.at--; this.wait=1; store.set(this.key,this.at); this.apply(); } } } };
 
 /* ---------- 4. preloading and cleaning up ---------- */
 function warmUp(g){ const vis=[]; g.scene.traverse(o=>{ vis.push([o,o.visible,o.frustumCulled]); o.visible=true; o.frustumCulled=false; }); const rt=new THREE.WebGLRenderTarget(16,16,{type:THREE.HalfFloatType}); g.scene.updateMatrixWorld(true); g.r.setRenderTarget(rt); g.torch.shadow.needsUpdate=g.lamp.shadow.needsUpdate=true; g.r.shadowMap.needsUpdate=true; g.r.render(g.scene,g.cam); g.post.draw(new THREE.Scene(),g.cam); g.r.setRenderTarget(null); rt.dispose(); for(const [o,v,f] of vis){ o.visible=v; o.frustumCulled=f; } Shadows.force=true; }
