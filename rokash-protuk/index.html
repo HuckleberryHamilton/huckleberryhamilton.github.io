@@ -260,6 +260,8 @@ Object.assign(SHEET,{t:{src:'torchbearer.webp',s:.37,on:1,fire:1,a:[[121,237],[1
  d:{src:'dwarf.webp',s:.35,on:1,lamp:1,a:[[122,237],[120,239],[122,237],[114,237],[129,236],[98,237],[121,237],[116,237],[119,243],[99,242],[125,240],[131,216]],tip:[[144,66],[145,66],[146,68],[141,68],[156,69],[144,78],[146,82],[145,74],[110,68],[104,74],[94,99],null]},
  w:{src:'mage.webp',glow:'mageglow.webp',s:.46,on:1,magic:1,n:6,z:208,back:[18,21,22],a:[[104,193],[104,195],[103,194],[101,193],[106,193],[99,193],[103,193],[98,194],[87,194],[91,194],[97,194],[97,194],[106,194],[86,195],[116,194],[104,192],[104,192],[96,178],[99,194],[99,196],[99,196],[98,195],[103,194],[102,196]],tip:[[165,53],[164,54],[165,53],[168,53],[165,54],[165,54],[38,48],[159,34],[177,83],[185,74],[178,89],[165,54],[165,36],[162,28],[176,51],[169,72],[172,92],[183,172],[53,38],[155,37],[143,38],[154,37],[152,36],[55,37]]},c:{src:'captain.webp',s:.6,on:1,n:8,back:[24,27,28],a:Array(32).fill([128,222])}});
 SHEET.K.on=SHEET.J.on=1;
+/* shaman.webp: the author's Gorb shaman, 4x4 cells of 256 (tools/cut_shaman.py). Rows: walk, cast, hop and stagger, shout. gem = the green stone on his staff. */
+SHEET.s={src:'shaman.webp',s:.42,on:1,a:[[124, 235], [117, 236], [122, 235], [115, 235], [130, 235], [100, 235], [99, 235], [130, 235], [117, 239], [74, 225], [117, 220], [112, 238], [121, 238], [124, 238], [124, 238], [112, 238]],gem:[[208, 131], null, null, null, [198, 134], [208, 129], [221, 135], [192, 146], [205, 162], null, null, [208, 147], [204, 158], [146, 96], null, null]};
 /* turns.webp: columns K J t m d h, rows front, three-quarter back, back, three-quarter front, side (standing). Feet at 128,236 in every cell.
    Rows 3 and 4 are the turnaround's unused views; tools/cut_turns.py cuts them. The side view faces right for K and J, left for daykin. */
 const TURN={src:'turns.webp',col:{K:0,J:1,t:2,m:3,d:4,h:5},side:{K:1,J:1,t:-1,m:-1,d:-1,h:-1},tip:[null,null,[191,86],null,[128,67],null,null,null,[204,91],null,[155,63],null,null,null,[190,92],null,null,null,null,null,[200,87],null,[144,66],null,null,null,[79,88],null,[100,64],null]},FLAME={src:'flame.webp',x:18,y:45};
@@ -526,13 +528,13 @@ function update(dt){const p=G.p,j=G.j;G.t+=dt;
   for(const f of G.fx){f.l-=dt;if(f.ring)f.r+=dt*340;else{f.x+=f.vx*dt;f.y+=f.vy*dt;if(f.dust){f.r+=dt*26;f.vx*=.9;f.vy*=.9}else f.vy+=(f.spark?600:260)*dt}}G.fx=G.fx.filter(f=>f.l>0);
   for(const t of G.txt){t.l-=dt*.7;t.y-=26*dt}G.txt=G.txt.filter(t=>t.l>0)}
 const DEN={x:1560,y:1296},HOME={x:ALTAR.x+84,y:ALTAR.y+14};
-const sayS=(t,d)=>say('Shaman',t,d||3.4);
+const sayS=(t,d)=>{if(G.sham)G.sham.talk=Math.min(2.4,(d||3.4)*.6);say('Shaman',t,d||3.4)};
 function hitSham(d){const S=G.sham;if(!S||S.down>0)return;S.hp-=d;S.flash=.12;SND.hurt();if(S.hp<=0){S.down=4;sayS('Oof. Old bones. Give me a moment.',3)}}
 function story(dt){const p=G.p,j=G.j;
   if(G.story===0&&G.wave===2&&G.t-G.waveT>9&&j.grap<=0&&j.hurt<=0&&p.down<=0){ // an Enclave bolt out of the north tunnel
     G.story=.5;G.bolt={x:1100,y:470,tx:j.x,ty:j.y-26};SND.bow(1100,470)}
   if(G.bolt){const b=G.bolt,a=Math.atan2(b.ty-b.y,b.tx-b.x),m=Math.hypot(b.tx-b.x,b.ty-b.y);b.a=a;if(m<20){G.bolt=null;wounded()}else{b.x+=Math.cos(a)*Math.min(m,820*dt);b.y+=Math.sin(a)*Math.min(m,820*dt)}}
-  const S=G.sham;if(!S)return;S.flash=Math.max(0,(S.flash||0)-dt);
+  const S=G.sham;if(!S)return;S.flash=Math.max(0,(S.flash||0)-dt);S.talk=Math.max(0,(S.talk||0)-dt);
   if(j.wound&&G.story<3&&G.t-G.woundT>9&&!hers()&&sayT<=0){G.woundT=G.t;say('Ja’guri',deal('wounded'),3.4)}
   if(S.down>0){S.down-=dt;if(S.down<=0){S.hp=60;sayS('Still here. Keep walking.',2.6)}return}
   let tgt=null,sp=104;
@@ -622,7 +624,10 @@ shape(c,'#6d6178',poly([x-46,y+8],[x-36,y-16],[x+36,y-16],[x+46,y+8]));shape(c,'
 function throne(){const x=THRONE.x,y=THRONE.y-6,c=cx;if(SET.im){c.fillStyle='#0b060d66';c.beginPath();c.ellipse(x,y+4,70,16,0,0,TAU);c.fill();prop(c,'throne',x,y+12,142);return}shape(c,'#5a4a3e',poly([x-40,y+4],[x-34,y-58],[x-46,y-88],[x-22,y-74],[x,y-104],[x+22,y-74],[x+46,y-88],[x+34,y-58],[x+40,y+4]));shape(c,'#7d3a54',box(x-22,y-58,44,54,8));for(const s of[-1,1]){shape(c,'#e2d6be',c=>{c.moveTo(x+s*36,y-8);c.quadraticCurveTo(x+s*68,y-26,x+s*56,y-62);c.quadraticCurveTo(x+s*50,y-34,x+s*32,y-26)})}}
 const ROCKS=[['rock2',-30,2,54],['rock1',24,0,58],['rock1',-4,-8,50],['rock1',-50,20,46],['rock2',46,18,50],['rock2',2,16,62],['rock1',-26,34,50],['rock2',28,36,44],['rock1',2,42,36]];
 /* The Gorb shaman. Drawn in code until the author paints him: a hunched old Gorb in a hide robe, bone mask and crown, skull staff with a green light. */
-function drawSham(c,S){const dn=S.down>0,w=S.mv?Math.sin(S.walk*1.6):0,bob=Math.abs(w)*2;c.save();c.translate(S.x,S.y);c.fillStyle='#0b060d66';c.beginPath();c.ellipse(0,0,17,5.5,0,0,TAU);c.fill();
+function drawSham(c,S){const Q=SHEET.s;if(Q.im){const dn=S.down>0,f=dn?8:S.flash>0?11:G.story===3?[5,6,7,6][(G.t*5|0)%4]:S.talk>0?[13,14][(G.t*6|0)%2]:S.mv?(S.walk|0)%4:8;
+    if(dn)actor(c,'s',S.x-16*S.face,S.y+10,f,S.face,{rot:1.35*S.face,shadow:0});else actor(c,'s',S.x,S.y,f,S.face,{flash:S.flash>0,sy:!S.mv&&f===8?1+.012*Math.sin(G.t*2):1});
+    const g=Q.gem[f];if(g&&!dn){const gx=S.x+(g[0]-Q.a[f][0])*Q.s*S.face,gy=S.y+(g[1]-Q.a[f][1])*Q.s;c.save();c.globalCompositeOperation='lighter';c.globalAlpha=.35+.15*Math.sin(G.t*4)+(G.story===3?.35:0);c.drawImage(GL.green,gx-20,gy-20,40,40);c.restore()}return}
+  const dn=S.down>0,w=S.mv?Math.sin(S.walk*1.6):0,bob=Math.abs(w)*2;c.save();c.translate(S.x,S.y);c.fillStyle='#0b060d66';c.beginPath();c.ellipse(0,0,17,5.5,0,0,TAU);c.fill();
   if(dn){c.translate(-14*S.face,-4);c.rotate(-1.35*S.face)}c.scale(S.face,1);if(S.flash>0)c.filter='brightness(2)';c.translate(0,-bob);c.lineJoin='round';
   c.strokeStyle='#5b3f2a';c.lineWidth=4;c.lineCap='round';c.beginPath();c.moveTo(15+w*2,0+bob);c.lineTo(19,-80);c.stroke();c.strokeStyle=INK;c.lineWidth=1.5;c.stroke();
   shape(c,'#3a2a22',box(-8+w*3,-8,7,9,3));shape(c,'#3a2a22',box(2-w*3,-8,7,9,3)); // feet
@@ -666,7 +671,7 @@ function draw(){const p=G.p,j=G.j,c=cx;
   const d=dc;d.globalCompositeOperation='source-over';d.setTransform(1,0,0,1,0,0);d.clearRect(0,0,dk.width,dk.height);d.fillStyle='rgba(14,10,30,.58)';d.fillRect(0,0,dk.width,dk.height);d.globalCompositeOperation='destination-out';d.setTransform(.25,0,0,.25,-px*.25,-oy*.25);
   const lights=[[p.x,p.y-20,215,.72,null],[THRONE.x,THRONE.y,260,.6,'green'],[ALTAR.x,ALTAR.y-20,170+G.flare*110,.9,'pale']];
   const onv=q=>q[0]>px-90&&q[0]<px+VW+90&&q[1]>oy-90&&q[1]<oy+VH+90;for(const q of MUSH)if(onv(q))lights.push([q[0],q[1]-6,62,.38,'mush',q[2]]);for(const q of CRYS)if(onv(q))lights.push([q[0],q[1]-10,78,.42,'crys',q[2]]);
-  if(G.sham)lights.push([G.sham.x,G.sham.y-60,110,.7,'mush',0]);if(j.wound)lights.push([j.x,j.y,120,.5,null]);
+  if(G.sham)lights.push([G.sham.x,G.sham.y-50,110,.7,'mush',0]);if(j.wound)lights.push([j.x,j.y,120,.5,null]);
   for(const e of G.foes)if(e.light&&!(e.snuff>0))lights.push([e.x,e.y-35,e.light*(1.25+.04*Math.sin(G.t*13+e.off)),1,e.type==='w'?'blue':'warm']);for(const s of G.shots)if(s.mage)lights.push([s.x,s.y,80,.9,'blue']);
   for(const l of lights){d.globalAlpha=l[3];d.drawImage(GL.hole,l[0]-l[2],l[1]-l[2],l[2]*2,l[2]*2)}d.globalAlpha=1;
   c.imageSmoothingEnabled=true;c.drawImage(dk,px,oy,dk.width*4,dk.height*4);
