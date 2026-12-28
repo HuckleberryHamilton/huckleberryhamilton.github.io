@@ -33,7 +33,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #fw::after{content:'';position:absolute;inset:4px;border-radius:12px;box-shadow:inset 0 0 22px #000d,inset 0 0 0 1px #0009;pointer-events:none}
 #fw::before{content:'';position:absolute;z-index:1;left:50%;top:-5px;width:12px;height:12px;margin-left:-6px;transform:rotate(45deg);border-radius:2px;background:radial-gradient(circle at 35% 35%,#ffb1a8,#c22f38 45%,#5a0d16);box-shadow:0 0 0 2px #e8bf6c,0 2px 6px #000a}
 #fw.hurt::after{box-shadow:inset 0 0 30px #c2141fcc,inset 0 0 0 1px #0009}
-#face{width:100%;height:100%;border-radius:12px;background:#2a1a14}#face2{position:absolute;left:4px;top:4px;width:calc(100% - 8px);height:calc(100% - 8px);border-radius:12px;pointer-events:none}
+#face{width:100%;height:100%;border-radius:12px;background:#2a1a14}
 #bars{flex:0 1 250px;background:linear-gradient(#33243aee,#1e1423ee);border:1px solid #c9974a55;box-shadow:0 6px 16px #0008,inset 0 1px 0 #ffffff14;border-radius:12px;padding:7px 11px 9px;font-size:15px;line-height:1.25;text-shadow:0 1px 2px #000}
 #bars div{display:flex;justify-content:space-between;gap:8px}
 #bars i{display:block;height:8px;border-radius:5px;background:#0d080f;box-shadow:inset 0 1px 2px #000,0 1px 0 #ffffff12;overflow:hidden;margin:2px 0 5px}
@@ -61,7 +61,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #stick u{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff6e6dd,#c9a98acc);box-shadow:0 3px 8px #0009}
 </style>
 <div id="hud" hidden>
-  <div id="fw"><canvas id="face" width="384" height="504"></canvas><canvas id="face2" width="384" height="504" aria-hidden="true"></canvas></div>
+  <div id="fw"><canvas id="face" width="384" height="504"></canvas></div>
   <div id="bars">
     <div><span>Ka’lrak</span><span id="tH"></span></div><i><u id="bH" style="background:#d8483c"></u></i>
     <div><span>Carrying</span><span id="tC"></span></div><i><u id="bC" style="background:#e9c65a"></u></i>
@@ -432,79 +432,10 @@ function drawBig(dt,scars){const c=$('poster'),d=Math.min(devicePixelRatio||1,2)
 const ptr={x:0,y:0,t:0};for(const v of['pointermove','pointerdown'])addEventListener(v,e=>{ptr.x=e.clientX;ptr.y=e.clientY;ptr.t=2.5});
 let talkT=0;
 const voice=()=>{const t=G.t;return clamp(.5+.5*Math.sin(t*17)*Math.sin(t*5.3+1)+.3*Math.sin(t*29),.04,1)*.85}; // rough syllables
-/* jaguri_turns.jpg: her head turning, 4 by 4 cells of 514x504, made by tools/clip.py.
-   Cells 0 to 10 are eleven evenly spaced frames of a short clip of her turning from the front to her right profile, set so her eyes sit
-   where the painted portrait's eyes sit, with neck and collar borrowed from the angle paintings below the clip's edge.
-   Cells 11 to 15 are painted looks facing front: up, down, over her shoulder, eyes half closed, a small smile (tools/turns.py).
-   The game shows x 0 to 384 of a cell, or mirrors it about her face's centre line, x = 257, for her left side.
-   jaguri_flow.png: tools/clip.py's optical flow, tiles of 128x126. 0-29: between neighbouring frames and from the front to each look.
-   30, 31: between clip frame 4 and her resting portrait (jaguri.jpg as the HUD frames it), which it resembles most.
-   32-47: where each cell's pixels sit on the resting portrait, so her scars and blood are carried onto every frame. 48: her face and neck there.
-   So she rests on the living portrait, morphs into the clip to turn, morphs back, and keeps turning at every scar. */
-const TURNS={src:'jaguri_turns.jpg?v=clip2',im:null,flow:null};
-const RY=[0,.185,.375,.549,.726,.894,1.268,1.484,1.724,1.9,2],KB=4,REST=16,MOODCELL={5:11,6:12,7:13,10:14,11:15}; // frame spacing follows how far her features move
-const ANCHOR={11:0,12:0,13:0,14:0,15:0,16:KB}; // the looks morph from the front frame, her resting portrait from frame 4
-const CROP={z:1.35,x:225,y:90}; // the HUD shows her face closer, zoomed about her brow, so the borrowed neck below the clip stays out of view
-const TF={yaw:RY[KB],v:0,ex:REST,w:1,on:0,idle:null,it:3};
-const ease=u=>u*u*(3-2*u);
-{const i=new Image();i.onload=()=>TURNS.im=i;i.src=TURNS.src;const f=new Image();f.onload=()=>TURNS.flow=f;f.src='jaguri_flow.png?v=clip2'}
-let MG=null;
-function morphGL(cv){if(MG)return MG;if(MG===false)return null;
-  const gl=cv.getContext('webgl',{alpha:true,premultipliedAlpha:false,antialias:false});if(!gl){MG=false;return null}
-  const sh=(t,s)=>{const o=gl.createShader(t);gl.shaderSource(o,s);gl.compileShader(o);if(!gl.getShaderParameter(o,gl.COMPILE_STATUS))console.error(gl.getShaderInfoLog(o));return o},pr=gl.createProgram();
-  gl.attachShader(pr,sh(gl.VERTEX_SHADER,'attribute vec2 q;uniform vec3 br;varying vec2 uv;void main(){gl_Position=vec4(q*br.x+br.yz,0.,1.);uv=vec2(q.x*.5+.5,.5-q.y*.5);}'));
-  gl.attachShader(pr,sh(gl.FRAGMENT_SHADER,`#ifdef GL_FRAGMENT_PRECISION_HIGH
-precision highp float;
-#else
-precision mediump float;
-#endif
-varying vec2 uv;uniform sampler2D img,flw,art;uniform vec2 ca,cb,ta,tb,ga,gb,AS,FS;uniform float t,mir,lvl,bleed,tm;const vec2 CELL=vec2(514.,504.),TS=vec2(128.,126.);
-vec4 tl(vec2 tile,vec2 p){vec2 px=clamp(p/CELL*TS,vec2(.5),TS-.5);return texture2D(flw,(tile*TS+px)/FS);}
-vec2 fl(vec2 tile,vec2 p){return (tl(tile,p).rg*255.-128.)*(128./127.);}
-vec3 smp(vec2 c,vec2 px){px=clamp(px,vec2(1.),CELL-1.);return texture2D(img,(c*CELL+px)/AS).rgb;}
-vec3 pan(float i,vec2 q){q=clamp(q/530.,.003,.997);return texture2D(art,(q+vec2(mod(i,4.),floor(i/4.)))*vec2(.25,.5)).rgb;}
-float hp(float k){return k<.5?0.:k<1.5?1.:k<2.5?2.:k<3.5?6.:7.;}
-float bp(float k){return k<1.5?3.:k<2.5?4.:5.;}
-vec3 stg(vec2 q){float i=min(floor(lvl),3.),f=lvl-i;vec3 c=mix(pan(hp(i),q),pan(hp(i+1.),q),f);if(bleed>.01)c=mix(c,mix(pan(bp(i),q),pan(bp(i+1.),q),f),bleed*smoothstep(0.,.6,lvl));return c;}
-vec2 paint(vec2 o){return vec2(318.,250.)+(o-vec2(192.,252.))*(455./504.);} // the HUD's framing of the resting portrait
-vec3 frame(vec2 c,vec2 g,vec2 p){vec3 col=smp(c,p);if(lvl<.01&&bleed<.01)return col;
-  vec2 o=p+fl(g,p),q=paint(o);vec3 d=(stg(q)-pan(0.,q))*tl(vec2(0.,8.),o).r; // her scars and blood, carried from the portrait onto this frame
-  d.gb=min(d.gb,vec2(.025));d.r=max(d.r,min(d.g,d.b));return col+d;}
-void main(){vec2 p=uv*vec2(384.,504.);if(mir>.5)p.x=514.-p.x; // her left side: the same frames mirrored about her face's centre line
-  vec3 a=frame(ca,ga,p+t*fl(tb,p)),b=cb.x<0.?stg(paint(p+(1.-t)*fl(ta,p))):frame(cb,gb,p+(1.-t)*fl(ta,p));
-  float fl2=.5*sin(tm*7.3)+.3*sin(tm*12.7+1.)+.2*sin(tm*23.);
-  gl_FragColor=vec4(mix(a,b,smoothstep(.22,.78,t))*(1.12+.05*fl2*vec3(1.3,1.,.6)),1.);}`)); // the portrait's own firelight, so the two meet seamlessly
-  gl.linkProgram(pr);if(!gl.getProgramParameter(pr,gl.LINK_STATUS)){console.error(gl.getProgramInfoLog(pr));MG=false;return null}gl.useProgram(pr);
-  const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array([-1,-1,1,-1,-1,1,1,1]),gl.STATIC_DRAW);
-  const q=gl.getAttribLocation(pr,'q');gl.enableVertexAttribArray(q);gl.vertexAttribPointer(q,2,gl.FLOAT,false,0,0);
-  const tex=(u,img)=>{const o=gl.createTexture();gl.activeTexture(gl.TEXTURE0+u);gl.bindTexture(gl.TEXTURE_2D,o);gl.pixelStorei(gl.UNPACK_COLORSPACE_CONVERSION_WEBGL,u===1?gl.NONE:gl.BROWSER_DEFAULT_WEBGL);
-    gl.texImage2D(gl.TEXTURE_2D,0,gl.RGB,gl.RGB,gl.UNSIGNED_BYTE,img);for(const [k,v] of [[gl.TEXTURE_MIN_FILTER,gl.LINEAR],[gl.TEXTURE_MAG_FILTER,gl.LINEAR],[gl.TEXTURE_WRAP_S,gl.CLAMP_TO_EDGE],[gl.TEXTURE_WRAP_T,gl.CLAMP_TO_EDGE]])gl.texParameteri(gl.TEXTURE_2D,k,v);return o};
-  const U={};for(const n of['img','flw','art','ca','cb','ta','tb','ga','gb','AS','FS','t','br','mir','lvl','bleed','tm'])U[n]=gl.getUniformLocation(pr,n);
-  tex(0,TURNS.im);tex(1,TURNS.flow);tex(2,art);gl.uniform1i(U.img,0);gl.uniform1i(U.flw,1);gl.uniform1i(U.art,2);
-  gl.uniform2f(U.AS,TURNS.im.width,TURNS.im.height);gl.uniform2f(U.FS,TURNS.flow.width,TURNS.flow.height);return MG={gl,U}}
-// want: null (rest on the living portrait), {y} a yaw from -2 (her left profile) to 2 (her right), or {ex} one of the front-facing looks
-function turnFace(dt,f,busy,test){if(TF.test&&!test)return;const j=G.j,p=G.p,cv=$('face2'),ready=TURNS.im&&TURNS.flow&&art&&MG!==false;let want=null;
-  TF.it-=dt;if(TF.it<=0){TF.it=3+R()*4;TF.idle=one([null,null,null,{y:0},{y:0},{ex:13},{y:-.4},{y:.4},{y:-1},{y:1},{ex:14}])}
-  if(ready&&!still&&!busy&&!G.raid){if(p.down>0||p.hp<30)want={ex:12};else if(later&&later.who==='Ja’guri'&&chat)want={ex:11};
-    else if(f){const dx=f.x-j.x;want={y:Math.sign(dx)*2*clamp((Math.abs(dx)-30)/290,0,1)}} // she follows the nearest daykin with her eyes, then her head
-    else if(G.moodT>0&&MOODCELL[G.mood])want={ex:MOODCELL[G.mood]};else want=TF.idle}
-  G.moodT=Math.max(0,(G.moodT||0)-dt);
-  const ex=!want?REST:want.ex!==undefined?want.ex:-1,rest=ex===REST&&TF.ex===REST&&TF.w>=1;
-  if(TF.ex!==ex){if(TF.ex!==REST||TF.on>=1){TF.w=Math.max(0,TF.w-dt/(TF.ex===REST?.7:.4));if(TF.w<=0&&(ex<0||Math.abs(TF.yaw-RY[ANCHOR[ex]])<.05))TF.ex=ex}}else if(ex>=0)TF.w=Math.min(1,TF.w+dt/(ex===REST?.7:.55)); // her resting portrait leans back further, so that morph takes longer
-  const ty=TF.w>0&&TF.ex>=0?RY[ANCHOR[TF.ex]]:ex>=0?RY[ANCHOR[ex]]:want.y,om=4;TF.v+=(om*om*(ty-TF.yaw)-2*om*TF.v)*dt;TF.v=clamp(TF.v,-2.5,2.5);TF.yaw+=TF.v*dt; // a critically damped swing: one smooth sweep, no overshoot
-  TF.on=clamp(TF.on+(busy&&!want?-dt/.15:rest?-dt/.3:dt/.2),0,1); // at rest the living portrait (blinks, speech) shows through; it and the morph's portrait match, so the hand-over is unseen
-  if(TF.on<=0){TF.ex=REST;TF.w=1;TF.yaw=RY[KB];TF.v=0} // pulled away suddenly (a grab, a wound): start again from the portrait
-  cv.style.opacity=TF.on.toFixed(3);if(TF.on<=0||!ready)return;const M=morphGL(cv);if(!M){TF.on=0;cv.style.opacity=0;return}
-  let a,b,t,mir=0,ti;if(TF.ex>=0&&TF.w>0){a=ANCHOR[TF.ex];b=TF.ex;t=ease(TF.w);ti=b===REST?30:2*(10+b-11)}
-  else{const y=Math.min(2,Math.abs(TF.yaw));mir=TF.yaw<0?1:0;let i=0;while(i<RY.length-2&&y>RY[i+1])i++;a=i;b=i+1;t=clamp((y-RY[a])/(RY[b]-RY[a]),0,1);ti=2*a}
-  const gl=M.gl,U=M.U,tile=n=>[n%6,n/6|0],T=G.t;gl.viewport(0,0,cv.width,cv.height);
-  gl.uniform2f(U.ca,a%4,a>>2);gl.uniform2f(U.cb,b===REST?-1:b%4,b>>2);gl.uniform2f(U.ta,...tile(ti));gl.uniform2f(U.tb,...tile(ti+1));gl.uniform2f(U.ga,...tile(32+a));gl.uniform2f(U.gb,...tile(32+(b===REST?0:b)));
-  gl.uniform1f(U.t,t);gl.uniform1f(U.mir,mir);gl.uniform1f(U.lvl,small.lvl||0);gl.uniform1f(U.bleed,Math.min(1,(G.bleed||0)*1.5));gl.uniform1f(U.tm,still?0:performance.now()/1000);
-  const Z=CROP.z*(1+.006*Math.sin(T*1.3)),cx=CROP.x/192-1,cy=1-CROP.y/252;gl.uniform3f(U.br,Z,cx*(1-Z),cy*(1-Z)-2*1.6*Math.sin(T*1.05)/cv.height);gl.drawArrays(gl.TRIANGLE_STRIP,0,4)}
 function drawFace(dt){const j=G.j,h=j.grap>0,hu=j.hurt>0,q=still?0:hu?j.hurt*5:h?j.grap*2:0;talkT=Math.max(0,talkT-dt);
-  if(j.wound&&!hu&&!h){turnFace(dt,null,1);small.draw({bleed:1,lvl:LEVEL[G.scars],span:320,mid:[330,205],red:.28+.1*Math.sin(G.t*2),squint:talkT>0?.25:.55,look:[-.25,.75],brow:[0,.8],talk:talkT>0?voice()*.7:.06,tilt:-.05},dt);$('fw').style.background='';$('fw').classList.add('hurt');return}
+  if(j.wound&&!hu&&!h){small.draw({bleed:1,lvl:LEVEL[G.scars],span:380,mid:[330,215],red:.28+.1*Math.sin(G.t*2),squint:talkT>0?.25:.55,look:[-.25,.75],brow:[0,.8],talk:talkT>0?voice()*.7:.06,tilt:-.05},dt);$('fw').style.background='';$('fw').classList.add('hurt');return}
   const f=G.foes.reduce((b,e)=>{const d=dist(e,j);return d<b[1]?[e,d]:b},[null,620])[0],away=talkT>0&&!h?.35:1;
-  turnFace(dt,f,h||hu||j.wound);small.draw({bleed:Math.min(1,(G.bleed||0)*1.5),lvl:LEVEL[G.scars],span:h||hu?290:337,mid:h||hu?[338,190]:[325.7,212.1],jx:(R()-.5)*q,jy:(R()-.5)*q,red:hu?1:h?.45:0,squint:hu?.85:h?.3:0,
+  small.draw({bleed:Math.min(1,(G.bleed||0)*1.5),lvl:LEVEL[G.scars],span:h||hu?330:455,mid:h||hu?[338,185]:[318,250],jx:(R()-.5)*q,jy:(R()-.5)*q,red:hu?1:h?.45:0,squint:hu?.85:h?.3:0,
     look:hu?[-.9,.7]:f?[clamp((f.x-j.x)/220,-1,1)*away,clamp((f.y-j.y)/260,-1,1)*away]:talkT>0?[0,0]:null,brow:hu||h?[0,1]:talkT>0?[.5+.5*Math.sin(G.t*2.6),0]:f&&dist(f,j)<330?[0,.6]:null,
     talk:hu?.8:talkT>0?voice():h?.38+.1*Math.sin(G.t*21):0,tilt:hu?-.09:talkT>0?.02*Math.sin(G.t*3.4):0},dt);
   $('fw').style.background=h?`conic-gradient(#ff5a48 ${j.grap/2.7*360}deg,#4a1f22 0)`:'';$('fw').classList.toggle('hurt',j.hurt>0)}
@@ -605,8 +536,7 @@ const UPS=[{k:'axe',n:'Heavier axe head',d:'Strikes hit a quarter harder.',c:[30
 const spare=()=>Math.max(0,Math.floor(G.offered-owed()));
 const roarCD=()=>11-2.3*G.up.lungs;
 const HEALED_LINE='Stop staring, Ka’lrak. Tyrillia never wasn’t looking.'; // the author's idea, in her words
-function say(who,t,d){const s=$('say');s.className=who==='Ka’lrak'?'k':who?'':'o';s.innerHTML=who?`<b>${who}:</b> ${t}`:`<b>${t}</b>`;s.style.opacity=1;sayT=d||3.4;talkT=who==='Ja’guri'?Math.min(sayT-.3,.35+t.split(' ').length*.27):0;
-  if(who==='Ja’guri'){const has=k=>(LINES[k]||[]).includes(t);G.mood=has('shrine')||has('nightEnd')||/last night/.test(t)?11:has('lull')?10:-1;G.moodT=G.mood<0?0:Math.max(2.6,sayT)}}
+function say(who,t,d){const s=$('say');s.className=who==='Ka’lrak'?'k':who?'':'o';s.innerHTML=who?`<b>${who}:</b> ${t}`:`<b>${t}</b>`;s.style.opacity=1;sayT=d||3.4;talkT=who==='Ja’guri'?Math.min(sayT-.3,.35+t.split(' ').length*.27):0}
 const buzz=n=>{if(touch&&navigator.vibrate)try{navigator.vibrate(n)}catch(e){}};
 const dust=(x,y,n,sp)=>{for(let i=0;i<n;i++){const a=R()*TAU,s=(sp||40)*(.4+R());G.fx.push({dust:1,x:x+Math.cos(a)*8,y:y+Math.sin(a)*4,vx:Math.cos(a)*s,vy:Math.sin(a)*s*.45-8,l:.45+R()*.35,m:.8,r:4+R()*5})}};
 const sparks=(x,y,a,n,col)=>{for(let i=0;i<n;i++){const q=a+(R()-.5)*1.6,s=220+R()*260;G.fx.push({spark:1,x,y,vx:Math.cos(q)*s,vy:Math.sin(q)*s-60,l:.14+R()*.12,col})}};
@@ -1109,7 +1039,6 @@ for(const [i,k] of[['vF','fx'],['vM','mu']]){$(i).value=Math.round(VOL[k]*100);$
 let last=0;function loop(t){mix();const dt=Math.min(.034,(t-last)/1000||0);last=t;if(mode==='play'){if(G.hs>0)G.hs-=dt;else update(dt);if(mode==='play'){if(later){later.t-=dt;if(G.j.grap>0||G.j.hurt>0)later=null;else if(later.t<=0){say(later.who,later.line,Math.max(3,1.2+later.line.split(' ').length*.32));later=null}}if(sayT>0){sayT-=dt;if(sayT<=0)$('say').style.opacity=0}ban.l-=dt;try{draw()}catch(err){cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.filter='none';cx.globalCompositeOperation='source-over';if(!loop.warned){loop.warned=1;console.error(err)}}hud();drawFace(dt)}}else{padIn();if(mode==='title')drawBig(dt,0);if(mode==='end')drawBig(dt*.35,G.scars);if(mode!=='pause')embers(dt)};requestAnimationFrame(loop)}
 /* a test hook for the automated check runs, only with ?rptest in the address */
 if(/[?&]rptest/.test(location.search))window.RP={g:()=>G,mode:()=>mode,newRun,startNight,dawn,openDawn,cont,spawn,setWarren,show,blast,startRaid,endRaid,save,loadRun,strike,roar,leap,crack,say,
-  face(dt,fx,mood,rest,scars,bleed){TF.test=1;TF.it=1e9;TF.idle=rest?null:{y:0};if(scars!=null){G.scars=scars;small.lvl=LEVEL[scars]}G.bleed=bleed||0;if(mood!=null){G.mood=mood;G.moodT=mood<0?0:9}turnFace(dt,fx==null?null:{x:G.j.x+fx,y:G.j.y},0,1);drawFace(dt);const c=$('face2');return JSON.stringify([+c.style.opacity,TF.yaw,TF.w,c.toDataURL('image/jpeg',.92),$('face').toDataURL('image/jpeg',.92)])},
   run(sec,auto){const n=sec*30|0;for(let i=0;i<n&&mode==='play';i++){if(auto){const p=G.p;p.hp=100;p.down=0;if(G.story===2&&G.sham){G.sham.x=G.j.x+30;G.sham.y=G.j.y+10}const t=G.raid?(G.raid.piles.find(q=>!q.gone&&q.burn<=0)||CAMP.chim):G.story===1?G.sham:G.story===2&&!G.foes.length?G.j:G.foes.filter(e=>!(e.rise>0)).sort((a,b)=>dist(a,p)-dist(b,p))[0];
     if(t){let d=Math.hypot(t.x-p.x,t.y-p.y);if(d>160&&!(i%20)){p.x=t.x-Math.cos(i)*60;p.y=t.y+40;inside(p,17);d=Math.hypot(t.x-p.x,t.y-p.y)}const a=Math.atan2(t.y-p.y,t.x-p.x);if(d>50){keys.d=Math.cos(a)>.3;keys.a=Math.cos(a)<-.3;keys.s=Math.sin(a)>.3;keys.w=Math.sin(a)<-.3}else{keys.d=keys.a=keys.s=keys.w=0;p.a=a;strike();if(G.raid&&t===CAMP.chim)crack()}if(!t.hp&&G.raid&&d<60)strike()}
     else{keys.d=keys.a=keys.s=keys.w=0;for(const b of G.bodies){p.carry+=b.val}G.bodies=[]}}
