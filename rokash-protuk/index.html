@@ -100,6 +100,9 @@ button.go{box-shadow:0 6px 18px #f0762b44,inset 0 1px 0 #ffd2a8;animation:glow 2
 .sum{display:grid;grid-template-columns:1fr auto;gap:4px 18px;max-width:340px;margin:0 0 16px}
 .sum b{font-weight:600;text-align:right}
 @media(min-width:760px){.ov .in{margin:0 auto;min-height:100%;padding:0 40px;display:flex;align-items:center;background:none}.ov .tx{max-width:430px}}
+/* keep the end screen's buttons in view however long the story and tally run */
+#end .in{padding-bottom:0;align-self:flex-start}#end .sum{margin-bottom:4px}
+#end .row{position:sticky;bottom:0;padding:12px 0 calc(12px + env(safe-area-inset-bottom,0px));background:linear-gradient(#170f0e00,#170f0e 12px)}
 </style>
 <section class="ov" id="title"><canvas id="poster"></canvas><canvas id="embers" aria-hidden="true"></canvas><a id="maker" href="/#tyrillia" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a><div class="in"><div class="tx">
   <h1>Rokash Protuk</h1><div class="orn" aria-hidden="true"><i></i></div>
