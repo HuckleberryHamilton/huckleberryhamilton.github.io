@@ -5,6 +5,10 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rokash Protuk</title>
 <meta name="claude:search" content="A playable top-down action defence game set in goblin caves under a frozen mountain. You are a huge orc-sized goblin royal guard with an axe holding tunnels against five waves of torch-carrying invaders, guarding a queen who cannot die but gains permanent scars on her painted, moving portrait. Rob the fallen, carry the loot to a shrine, travel through cracks in the walls, snuff torches and drop rockfalls. Plays with touch, keyboard or gamepad. Similar to wave survival and tower defence brawlers.">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/svg+xml" href="/brand/ham-icon.svg">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+<style>a#maker{position:fixed;z-index:3;top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));line-height:0;border-radius:14px;pointer-events:auto;touch-action:manipulation}a#maker img{display:block;width:76px;height:76px;max-width:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.55))}a#maker:focus-visible{outline:3px solid #fff;outline-offset:2px}</style>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Grenze+Gotisch:wght@700&family=Grenze:wght@400;600&display=swap">
 <style>
 :root{color-scheme:dark;--bg:#1d1420;--ink:#f1e8d8;--dim:#c3b3b4;--or:#f0762b;--em:#3fae6b;--am:#f0b98a;--pan:#2b1e2ee8}
@@ -51,6 +55,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 #pL{width:74px;height:74px;right:18px;bottom:30px}
 #pR{width:74px;height:74px;right:18px;bottom:118px}
 #pU{width:68px;height:68px;right:104px;bottom:34px;background:radial-gradient(circle at 50% 30%,#4fae7ae8,#2a6646e8 72%)}
+.pad.bowl{background:radial-gradient(circle at 50% 30%,#ffe3a0f0,#c9974af0 72%);color:#241018;animation:bowlp 1.2s ease-in-out infinite}@keyframes bowlp{50%{box-shadow:0 0 0 6px #ffe9b855,0 6px 14px #0009}}
 .pad.cool{opacity:.8}.pad.cool span{opacity:.6}
 #stick{position:absolute;width:112px;height:112px;margin:-56px;border-radius:50%;box-shadow:inset 0 0 0 2px #f0b98a55,inset 0 0 18px #0008;background:radial-gradient(#0000 40%,#0005);pointer-events:none}
 #stick u{position:absolute;left:50%;top:50%;width:48px;height:48px;margin:-24px;border-radius:50%;background:radial-gradient(circle at 40% 35%,#fff6e6dd,#c9a98acc);box-shadow:0 3px 8px #0009}
@@ -96,7 +101,7 @@ button.go{box-shadow:0 6px 18px #f0762b44,inset 0 1px 0 #ffd2a8;animation:glow 2
 .sum b{font-weight:600;text-align:right}
 @media(min-width:760px){.ov .in{margin:0 auto;min-height:100%;padding:0 40px;display:flex;align-items:center;background:none}.ov .tx{max-width:430px}}
 </style>
-<section class="ov" id="title"><canvas id="poster"></canvas><canvas id="embers" aria-hidden="true"></canvas><div class="in"><div class="tx">
+<section class="ov" id="title"><canvas id="poster"></canvas><canvas id="embers" aria-hidden="true"></canvas><a id="maker" href="/#tyrillia" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a><div class="in"><div class="tx">
   <h1>Rokash Protuk</h1><div class="orn" aria-hidden="true"><i></i></div>
   <p>Daykin have found the way into Shatterspire. You are Ka’lrak, honor guard to Rokashka Ja’guri. She will not die tonight, but whatever reaches her will leave its mark.</p>
   <div class="row" style="margin-bottom:14px"><button class="go" id="bG">Hold the mountain</button></div>
@@ -109,7 +114,7 @@ button.go{box-shadow:0 6px 18px #f0762b44,inset 0 1px 0 #ffd2a8;animation:glow 2
   </ul></div></div></section>
 <section class="ov" id="pause" hidden style="background:#1d1420d8"><div style="margin:auto;text-align:center;padding:20px"><h2>Paused</h2><div class="vol"><label>Effects<input type="range" id="vF" min="0" max="100"></label><label>Music<input type="range" id="vM" min="0" max="100"></label><button id="vX" aria-pressed="false">Sound on</button></div><div class="row"><button class="go" id="bR">Resume</button><button id="bX">Start over</button><button data-fs hidden>Full screen</button></div></div></section>
 <section class="ov" id="shop" hidden style="background:#1d1420e6"><div class="shop"><h2>The bowl</h2><p id="sI"></p><div id="sL"></div><button class="go" id="sX">Back to the shrine</button></div></section>
-<section class="ov" id="end" hidden><div class="in"><div class="tx"><h2 id="eT"></h2><div id="eB"></div><div class="sum" id="eS"></div><button class="go" id="bA">Stand guard again</button></div></div></section>
+<section class="ov" id="end" hidden><div class="in"><div class="tx"><h2 id="eT"></h2><div id="eB"></div><div class="sum" id="eS"></div><div class="row"><button class="go" id="bA">Stand guard again</button><button id="bT">Back to title</button></div></div></div></section>
 </div>
 <script>
 {
@@ -456,7 +461,7 @@ $('cv').addEventListener('pointerdown',e=>{if(mode!=='play')return;if(e.pointerT
 addEventListener('pointermove',e=>{if(e.pointerId!==stick.id)return;stick.fx=e.clientX-stick.ox;stick.fy=e.clientY-stick.oy;if(!stick.mv&&Math.hypot(stick.fx,stick.fy)>14){stick.mv=true;$('stick').hidden=false}if(!stick.mv)return;let x=(e.clientX-stick.ox)/46,y=(e.clientY-stick.oy)/46;const m=Math.hypot(x,y);if(m>1){x/=m;y/=m}stick.x=x;stick.y=y;$('stick').firstChild.style.transform=`translate(${x*40}px,${y*40}px)`});
 const up=e=>{if(e.pointerId===stick.id){const dt=e.timeStamp-(stick.t0||0),d=Math.hypot(stick.fx,stick.fy);stick.id=null;stick.x=stick.y=0;$('stick').hidden=true;
   if(mode!=='play'||e.type==='pointercancel')return;if(!stick.mv&&dt<350)tapAt(e.clientX,e.clientY);else if(stick.mv&&dt<190&&d>70){const p=G.p;p.vx=stick.fx/d;p.vy=stick.fy/d;p.a=Math.atan2(p.vy,p.vx);leap()}}};
-function tapAt(x,y){const p=G.p;if(!nearFoe(p,105)){const sx=(p.x-CAM.px)*Z,sy=(p.y-30-CAM.oy)*Z;p.a=Math.atan2(y-sy,x-sx);if(Math.abs(Math.cos(p.a))>.15)p.face=Math.cos(p.a)>0?1:-1}strike()}addEventListener('pointerup',up);addEventListener('pointercancel',up);
+function tapAt(x,y){const p=G.p;{const wx=x/Z+CAM.px,wy=y/Z+CAM.oy;if(Math.hypot(wx-ALTAR.x,wy-(ALTAR.y-40))<95&&!nearFoe(p,105)){if(bowlOpen()&&dist(p,ALTAR)<420)return openShop();float(ALTAR.x,ALTAR.y-150,G.story<4?'The bowl opens once the shaman keeps the shrine':'The bowl opens between waves','#ffe9b8');return}}if(!nearFoe(p,105)){const sx=(p.x-CAM.px)*Z,sy=(p.y-30-CAM.oy)*Z;p.a=Math.atan2(y-sy,x-sx);if(Math.abs(Math.cos(p.a))>.15)p.face=Math.cos(p.a)>0?1:-1}strike()}addEventListener('pointerup',up);addEventListener('pointercancel',up);
 function setTouch(){touch=true;$('pads').hidden=mode!=='play'}
 let holdS=false;
 for(const [i,f] of[['pS',()=>{holdS=true;strike()}],['pL',()=>leap()],['pR',()=>roar()],['pU',()=>crack()]]){$(i).addEventListener('pointerdown',e=>{e.preventDefault();$(i).classList.add('on');buzz(6);if(mode==='play')f()});for(const v of['pointerup','pointercancel','pointerleave'])$(i).addEventListener(v,()=>$(i).classList.remove('on'));$(i).addEventListener('contextmenu',e=>e.preventDefault())}
@@ -552,7 +557,8 @@ function story(dt){const p=G.p,j=G.j;
 function wounded(){const j=G.j;j.wound=true;G.story=1;G.woundT=G.t;scar(false);j.hurt=0;j.grap=0;G.shake=.8;G.redF=1;
   for(let i=0;i<3;i++)G.decals.push({x:j.x+(R()-.5)*16,y:j.y+6+(R()-.5)*8,k:R()*4|0,s:.9+R()*.4,l:999});
   G.sham={x:DEN.x,y:DEN.y,hp:60,walk:0,face:-1,mv:0,down:0};say('Ja’guri','Ka’lrak… get the shaman. His den, by the shrine. I’ll keep.',4.6);banner('Ja’guri is down','Bring the shaman from his den')}
-const shopHere=()=>G.story>=4&&!G.foes.length&&!G.queue.length&&Math.hypot(G.p.x-ALTAR.x,G.p.y-ALTAR.y-20)<100;
+const shopHere=()=>G.story>=4&&!G.foes.length&&!G.queue.length&&Math.hypot(G.p.x-ALTAR.x,G.p.y-ALTAR.y-20)<150;
+const bowlOpen=()=>G.story>=4&&!G.foes.length&&!G.queue.length;
 function openShop(){show('shop');drawShop()}
 function drawShop(){const sp=spare(),o=owed();$('sI').textContent=sp>0?`Owed to Tyrillia: ${o}. In the bowl: ${Math.floor(G.offered)}. Ka’lrak will take ${sp}, and not a coin more.`:`Owed to Tyrillia: ${o}. In the bowl: ${Math.floor(G.offered)}. Ka’lrak counts it twice. Nothing in it is his to take.`;
   $('sL').innerHTML=UPS.map(u=>{const l=G.up[u.k],c=u.c[l],max=l>=u.c.length;return `<button class="up" data-k="${u.k}" ${max||c>sp?'disabled':''}><b>${u.n}</b><span>${u.d}</span><i>${'●'.repeat(l)}${'○'.repeat(u.c.length-l)}</i><em>${max?'Done':c}</em></button>`}).join('')}
@@ -739,7 +745,7 @@ function draw(){const p=G.p,j=G.j,c=cx;
    c.setTransform(Z*DPR,0,0,Z*DPR,-px*Z*DPR,-oy*Z*DPR)}
   c.textAlign='center';const T=(t,x,y,col,s,al)=>{c.globalAlpha=al??1;c.font=`600 ${s}px Grenze,Georgia,serif`;c.lineWidth=4;c.strokeStyle='#120a14';c.strokeText(t,x,y);c.fillStyle=col;c.fillText(t,x,y);c.globalAlpha=1};
   for(const k of CRACKS)if(Math.hypot(k.x-p.x,k.y-p.y)<150)T(k.n,k.x,k.y-82,'#f0a06a',17);
-  if(shopHere())T(touch?'Tap Bowl to spend':'Press E to open the bowl',ALTAR.x,ALTAR.y-140,'#ffe9b8',17);
+  if(shopHere())T(touch?'Tap the shrine or Bowl to spend':'Press E to open the bowl',ALTAR.x,ALTAR.y-140,'#ffe9b8',17);else if(bowlOpen()&&mode==='play'&&dist(p,ALTAR)<520)T(touch?'The bowl is open: tap the shrine':'The bowl is open: walk up and press E',ALTAR.x,ALTAR.y-140,'#ffe9b8',17,.75+.25*Math.sin(G.t*4));
   if(G.story===1&&dist(G.sham,p)<200)T('Shaman',G.sham.x,G.sham.y-96,'#8ff0c0',17);
   for(const q of G.props)if(q.up&&Math.hypot(q.x-p.x,q.y-p.y)<120)T('Strike to collapse',q.x,q.y-126,'#f0a06a',17);
   if(p.carry>0&&Math.hypot(p.x-ALTAR.x,p.y-ALTAR.y)<230)T('Tyrillia’s shrine',ALTAR.x,ALTAR.y-162,'#ffe9b8',17);
@@ -752,7 +758,7 @@ function draw(){const p=G.p,j=G.j,c=cx;
     c.restore();c.globalAlpha=1}}
 function hud(){const p=G.p,o=owed();$('bH').style.width=p.hp+'%';$('tH').textContent=p.down>0?'down':Math.ceil(p.hp);$('bC').style.width=Math.min(100,p.carry/1.3)+'%';$('tC').textContent=Math.round(p.carry);$('bO').style.width=Math.min(100,G.offered/o*100)+'%';$('tO').textContent=Math.round(G.offered)+' of '+o;
   $('wave').textContent=G.story===1?'Get shaman':G.story===2?'Escort him':G.story===3?'Healing':G.lull>0&&!G.foes.length&&!G.queue.length?(G.wave>=4?'Last offering ':'Next in ')+Math.ceil(G.lull):'Wave '+(G.wave+1)+' of 5';
-  $('pL').classList.toggle('cool',p.lcd>0);$('pR').classList.toggle('cool',p.rcd>0);$('pL').style.setProperty('--cd',p.lcd/1.7);$('pR').style.setProperty('--cd',p.rcd/roarCD());$('bO').classList.toggle('paid',G.offered>=o);$('pU').hidden=!(nearCrack()||shopHere());$('pU').firstChild.textContent=shopHere()&&!nearCrack()?'Bowl':'Crack'}
+  $('pL').classList.toggle('cool',p.lcd>0);$('pR').classList.toggle('cool',p.rcd>0);$('pL').style.setProperty('--cd',p.lcd/1.7);$('pR').style.setProperty('--cd',p.rcd/roarCD());$('bO').classList.toggle('paid',G.offered>=o);$('pU').hidden=!(nearCrack()||shopHere());{const b=shopHere()&&!nearCrack();$('pU').firstChild.textContent=b?'Bowl':'Crack';$('pU').classList.toggle('bowl',b)}}
 
 /* ---------- flow ---------- */
 function show(m){mode=m;for(const i of['title','pause','end','shop'])$(i).hidden=i!==m;$('hud').hidden=m!=='play';$('pads').hidden=!(m==='play'&&touch);if(m!=='play'){$('stick').hidden=true;stick.id=null;stick.x=stick.y=0;holdS=false;$('say').style.opacity=0}}
@@ -771,11 +777,11 @@ const EM=[];function embers(dt){const e=$('embers'),d=Math.min(devicePixelRatio|
   for(const m of EM){m.y-=m.v*dt;m.p+=dt*1.7;m.x+=Math.sin(m.p)*14*dt;if(m.y<-10){m.y=h+10;m.x=R()*w}const a=clamp(m.y/(h*.7),0,1)*(.45+.35*Math.sin(m.p*3.1));x.fillStyle=`rgba(255,${140+m.s*30|0},70,${a})`;x.beginPath();x.arc(m.x,m.y,m.s,0,TAU);x.fill();x.fillStyle=`rgba(255,120,40,${a*.18})`;x.beginPath();x.arc(m.x,m.y,m.s*4,0,TAU);x.fill()}}
 $('sX').onclick=()=>show('play');$('sL').onclick=e=>{const b=e.target.closest('button.up');if(!b||b.disabled)return;const u=UPS.find(q=>q.k===b.dataset.k),c=u.c[G.up[u.k]];if(c===undefined||c>spare())return;G.offered-=c;G.spent+=c;G.up[u.k]++;SND.coin();buzz(10);drawShop()};
 addEventListener('keydown',e=>{if(mode==='shop'&&(e.key==='Escape'||e.key.toLowerCase()==='e'))show('play')});
-$('bG').onclick=begin;$('bA').onclick=begin;$('bX').onclick=begin;$('bR').onclick=pause;$('bP').onclick=pause;const muteIcon=()=>{$('mw').setAttribute('d',mute?'M17 9l5 6M22 9l-5 6':'M17 9a4 4 0 0 1 0 6');$('vX').textContent=mute?'Sound off':'Sound on';$('vX').setAttribute('aria-pressed',mute)};
+$('bG').onclick=begin;$('bA').onclick=begin;$('bT').onclick=()=>{$('title').prepend($('embers'));$('title').prepend($('poster'));show('title')};$('bX').onclick=begin;$('bR').onclick=pause;$('bP').onclick=pause;const muteIcon=()=>{$('mw').setAttribute('d',mute?'M17 9l5 6M22 9l-5 6':'M17 9a4 4 0 0 1 0 6');$('vX').textContent=mute?'Sound off':'Sound on';$('vX').setAttribute('aria-pressed',mute)};
 $('bM').onclick=$('vX').onclick=()=>{mute=!mute;setVol();saveVol();muteIcon()};muteIcon();
 for(const [i,k] of[['vF','fx'],['vM','mu']]){$(i).value=Math.round(VOL[k]*100);$(i).oninput=()=>{VOL[k]=$(i).value/100;setVol();saveVol()}};
 let last=0;function loop(t){mix();const dt=Math.min(.034,(t-last)/1000||0);last=t;if(mode==='play'){if(G.hs>0)G.hs-=dt;else update(dt);if(mode==='play'){if(later){later.t-=dt;if(G.j.grap>0||G.j.hurt>0)later=null;else if(later.t<=0){say(later.who,later.line,Math.max(3,1.2+later.line.split(' ').length*.32));later=null}}if(sayT>0){sayT-=dt;if(sayT<=0)$('say').style.opacity=0}ban.l-=dt;try{draw()}catch(err){cx.setTransform(1,0,0,1,0,0);cx.globalAlpha=1;cx.filter='none';cx.globalCompositeOperation='source-over';if(!loop.warned){loop.warned=1;console.error(err)}}hud();drawFace(dt)}}else{padIn();if(mode==='title')drawBig(dt,0);if(mode==='end')drawBig(dt*.35,G.scars);if(mode!=='pause')embers(dt)};requestAnimationFrame(loop)}
-size();setTimeout(()=>{if(!painted)paintMap()},120);if(touch)$('keys').innerHTML='<b>Touch, one thumb:</b> tap to strike, drag anywhere to move, flick to leap. Leap and Roar also sit on the right, and Crack appears beside a wall crack.';requestAnimationFrame(loop);
+size();setTimeout(()=>{if(!painted)paintMap()},120);if(touch)$('keys').innerHTML='<b>Touch, one thumb:</b> tap to strike, drag anywhere to move, flick to leap. Leap and Roar also sit on the right, Crack appears beside a wall crack, and after the shaman heals her, tap the shrine between waves to spend from the bowl.';requestAnimationFrame(loop);
 }
 </script>
 <script src="/brand/fullscreen.js"></script>
