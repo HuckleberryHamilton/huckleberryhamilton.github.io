@@ -20,7 +20,7 @@ function strip(im,src,sw,dst,sc,grow){/* sc: art pixels to screen pixels; grow(t
 
 /* ---------- where everything goes on this screen ---------- */
 function layout(w,h){const F=A.frame,G=A.gauge,C=A.compass,m=Math.min(w,h),o={w,h};
-  const sb=Math.min(w/1024,h*.14/(1024-F.railEnd)),sp=Math.min((w-8)/G.w,h*.19/G.h,.62),sc=clamp(m*.135/C.window.r,.22,.36),sd=clamp(m*.2/(A.podLeft.box[2]-A.podLeft.box[0]),.3,.62);
+  const sb=Math.min(w/1024,h*.14/(1024-F.railEnd)),sp=Math.min((w-8)/G.w,h*.23/G.h,.56),sc=clamp(m*(w<h?.125:.13)/C.window.r,.2,.36);let sd=clamp(m*.2/(A.podLeft.box[2]-A.podLeft.box[0]),.25,.62);
   o.sb=sb;o.plate={s:sp,x:(w-G.w*sp)/2,y:h-2-G.h*sp};o.plate.wins=G.windows.map(q=>({x:o.plate.x+q.x*sp,y:o.plate.y+q.y*sp,r:q.r*sp}));
   o.baseTop=o.plate.y-8-(935-F.railEnd)*sb;o.baseBot=o.baseTop+(1024-F.railEnd)*sb;
   const ex=Math.max(0,w-1024*sb),pw=(F.mid[1]-F.mid[0])*sb;o.mid={n:ex>0?Math.ceil(ex/pw):0};o.mid.k=o.mid.n?ex/(o.mid.n*pw):1;
@@ -35,11 +35,11 @@ function layout(w,h){const F=A.frame,G=A.gauge,C=A.compass,m=Math.min(w,h),o={w,
     let y1=p0[1]+40;for(let k=0;k<3;k++){const x1=o.railX(i,y1);y1=p0[1]+Math.abs(p0[0]-x1)*.2+8}const x1=o.railX(i,y1),L=Math.hypot(x1-p0[0],y1-p0[1]),c=[p0[0]-t[0]/tl*L*.5,p0[1]-t[1]/tl*L*.5],d=[];
     for(let k=0;k<=40;k++){const u=k/40,v=1-u;d.push([v*v*p0[0]+2*u*v*c[0]+u*u*x1,v*v*p0[1]+2*u*v*c[1]+u*u*y1])}return{src:s,w:a.w,dst:d}});
   /* pods clamp to each rail, low on the glass */
-  o.pods=[A.podLeft,A.podRight].map((P,i)=>{const yr=o.baseTop-26-(P.h-P.rail[1])*sd,xr=o.railX(i,yr),x=xr-P.rail[0]*sd,y=yr-P.rail[1]*sd,f=b=>[x+b[0]*sd,y+b[1]*sd,x+b[2]*sd,y+b[3]*sd];
+  sd=Math.min(sd,(o.baseTop-(o.arches[0].dst[40][1]+20)-30)/A.podLeft.h);o.pods=[A.podLeft,A.podRight].map((P,i)=>{const yr=o.baseTop-26-(P.h-P.rail[1])*sd,xr=o.railX(i,yr),x=xr-P.rail[0]*sd,y=yr-P.rail[1]*sd,f=b=>[x+b[0]*sd,y+b[1]*sd,x+b[2]*sd,y+b[3]*sd];
     return{s:sd,x,y,box:f(P.box),win:f(P.window.box)}});
   /* glass for cracks, and room for the radio */
   const inner=Math.max(...o.rails[0].dst.filter(p=>p[1]>0).map(p=>p[0]))+o.rails[0].w*o.rk*.5;o.glass={x0:inner,x1:w-inner,y0:Math.max(0,o.comp.bottom*.4),y1:o.baseTop+14*sb};
-  const left=Math.max(inner+10,14),room=w/2-o.comp.r*1.35-left;o.radio=room>230?{left,top:Math.max(64,o.arches[0].dst[40][1]+34),width:room}:{left,top:o.comp.bottom+8,width:w-2*left};
+  const pb=o.pods[0].box,beside=pb[1]<o.arches[0].dst[40][1]+200,left=Math.max(inner+10,14,beside?pb[2]+12:0),room=w/2-o.comp.r*1.35-left;o.radio=room>230?{left,top:Math.max(64,o.arches[0].dst[40][1]+34),width:room}:{left,top:o.comp.bottom+8,width:w-2*left};
   return o}
 
 /* ---------- paint the metal once per size ---------- */
@@ -60,30 +60,34 @@ function paint(){if(!L||ready<want.length)return;const F=A.frame,f=img.frame,sb=
 
 /* ---------- the glass: a faint sheen, and cracks that spider out from each hit ---------- */
 let cracks=[],gtime=0;const rnd=(a,b)=>a+Math.random()*(b-a);
-function web(x,y,size){/* x,y as fractions of the glass; size as a fraction of the short side */const sp=[],n=Math.round(rnd(7,12)),a0=rnd(0,6.28);
-  for(let i=0;i<n;i++){let a=a0+i/n*6.283+rnd(-.22,.22),px=0,py=0;const len=size*rnd(.55,1.2),q=[[0,0]],seg=Math.max(4,Math.round(len/.018));for(let j=0;j<seg;j++){a+=rnd(-.28,.28);px+=Math.cos(a)*len/seg;py+=Math.sin(a)*len/seg;q.push([px,py])}
-    sp.push({q,len});if(Math.random()<.45){const k=2+Math.floor(Math.random()*(q.length-3));let b=a+rnd(.4,.8)*(Math.random()<.5?-1:1),bx=q[k][0],by=q[k][1];const bq=[[bx,by]];for(let j=0;j<3;j++){b+=rnd(-.3,.3);bx+=Math.cos(b)*len*.12;by+=Math.sin(b)*len*.12;bq.push([bx,by])}sp.push({q:bq,len:len*.36,from:k/q.length})}}
-  const main=sp.filter(s=>s.from===undefined),rings=[];for(const r of[.22,.45,.7].slice(0,size>.12?3:2))for(let i=0;i<main.length;i++)if(Math.random()<.72){const A1=main[i].q,B1=main[(i+1)%main.length].q,pa=A1[Math.min(A1.length-1,Math.round(r*rnd(.85,1.15)*(A1.length-1)))],pb=B1[Math.min(B1.length-1,Math.round(r*rnd(.85,1.15)*(B1.length-1)))];rings.push([pa,pb,r])}
-  return{x,y,size,sp,rings,g:0,web:1}}
+function web(x,y,size){/* x,y as fractions of the glass; size as a fraction of the short side. Long straight radial cracks, a ring or two of short chords near the middle, a crushed core */
+  const sp=[],n=Math.round(rnd(9,15)),a0=rnd(0,6.28);
+  for(let i=0;i<n;i++){let a=a0+i/n*6.283+rnd(-.25,.25),px=0,py=0;const len=size*(Math.random()<.3?rnd(.22,.5):rnd(.6,1.25)),seg=Math.max(4,Math.round(len/.014)),q=[[0,0]];for(let j=0;j<seg;j++){a+=rnd(-.09,.09);px+=Math.cos(a)*len/seg;py+=Math.sin(a)*len/seg;q.push([px,py])}
+    sp.push({q,len,a});if(Math.random()<.4){const k=Math.floor(q.length*rnd(.35,.8));let b=a+rnd(.3,.6)*(Math.random()<.5?-1:1),bx=q[k][0],by=q[k][1];const bq=[[bx,by]],bl=len*rnd(.2,.4);for(let j=0;j<5;j++){b+=rnd(-.12,.12);bx+=Math.cos(b)*bl/5;by+=Math.sin(b)*bl/5;bq.push([bx,by])}sp.push({q:bq,len:bl,from:k/q.length})}}
+  const main=sp.filter(s=>s.from===undefined),rings=[],pt=(s,d)=>{const k=Math.round(d/s.len*(s.q.length-1));return k<s.q.length?s.q[k]:null};
+  for(const r of size>.11?[rnd(.1,.18),rnd(.26,.38)]:[rnd(.12,.2)])for(let i=0;i<main.length;i++)if(Math.random()<.62){const a=pt(main[i],size*r*rnd(.9,1.1)),b=pt(main[(i+1)%main.length],size*r*rnd(.9,1.1));if(a&&b)rings.push([a,b])}
+  const crush=[];for(let i=0;i<16;i++){const a=rnd(0,6.28),d=rnd(0,.05)*size,l=rnd(.012,.04)*size,b=a+rnd(-1.2,1.2);crush.push([[Math.cos(a)*d,Math.sin(a)*d],[Math.cos(a)*d+Math.cos(b)*l,Math.sin(a)*d+Math.sin(b)*l]])}
+  return{x,y,size,sp,rings,crush,g:0,web:1}}
 function fault(side){/* a long stress line creeping in from the rim */const L0=[[0,rnd(.15,.85)],[1,rnd(.15,.85)],[rnd(.15,.85),1]][side];let x=L0[0],y=L0[1],a=side===0?rnd(-.5,.5):side===1?Math.PI+rnd(-.5,.5):-Math.PI/2+rnd(-.5,.5);const q=[[0,0]],len=rnd(.25,.5),seg=22;let px=0,py=0;
   for(let j=0;j<seg;j++){a+=rnd(-.3,.3);px+=Math.cos(a)*len/seg;py+=Math.sin(a)*len/seg;q.push([px,py])}const sp=[{q,len}];for(let k=0;k<3;k++){const s=5+Math.floor(Math.random()*14);let b=a+rnd(-1,1),bx=q[s][0],by=q[s][1];const bq=[[bx,by]];for(let j=0;j<5;j++){b+=rnd(-.35,.35);bx+=Math.cos(b)*.02;by+=Math.sin(b)*.02;bq.push([bx,by])}sp.push({q:bq,len:.1,from:s/seg})}
   return{x,y,size:len,sp,rings:[],g:0}}
-function line(q,f,ox,oy,m){const n=Math.max(1,Math.ceil(q.length*f));gx.moveTo(ox+q[0][0]*m,oy+q[0][1]*m);for(let i=1;i<n;i++)gx.lineTo(ox+q[i][0]*m,oy+q[i][1]*m);if(n<q.length){const k=q.length*f-(n-1),a=q[n-1],b=q[n];gx.lineTo(ox+(a[0]+(b[0]-a[0])*k)*m,oy+(a[1]+(b[1]-a[1])*k)*m)}}
+function line(q,f,ox,oy,m,w,al){/* thins and fades toward the tip */const n=(q.length-1)*f;for(let i=0;i<n;i++){const a=q[i],b=q[i+1],k=Math.min(1,n-i),t=i/(q.length-1);gx.globalAlpha=al*(1-t*.6);gx.lineWidth=w*(1-t*.65);gx.beginPath();gx.moveTo(ox+a[0]*m,oy+a[1]*m);gx.lineTo(ox+(a[0]+(b[0]-a[0])*k)*m,oy+(a[1]+(b[1]-a[1])*k)*m);gx.stroke()}gx.globalAlpha=1}
 function glass(){gx.setTransform(R,0,0,R,0,0);gx.clearRect(0,0,W,H);if(!L)return;const G=L.glass,m=Math.min(W,H);
   /* sheen: brighter where the glass curves away at the sides */
   for(const[x0,x1]of[[0,W*.22],[W,W*.78]]){const s=gx.createLinearGradient(x0,0,x1,0);s.addColorStop(0,'rgba(215,232,255,.09)');s.addColorStop(1,'rgba(215,232,255,0)');gx.fillStyle=s;gx.fillRect(0,0,W,H)}
   gx.strokeStyle='rgba(225,240,255,.05)';gx.lineWidth=m*.05;gx.beginPath();gx.ellipse(W*.5,H*.62,W*.6,H*.62,0,3.55,4.1);gx.stroke();gx.lineWidth=m*.012;gx.beginPath();gx.ellipse(W*.5,H*.62,W*.55,H*.57,0,3.6,4.0);gx.stroke();
-  for(const c of cracks){const ox=G.x0+c.x*(G.x1-G.x0),oy=G.y0+c.y*(G.y1-G.y0),g=Math.min(1,c.g);gx.lineJoin=gx.lineCap='round';
-    for(const pass of[0,1,2]){gx.beginPath();for(const s of c.sp){const f=s.from===undefined?g:clamp((g-s.from)/(1-s.from),0,1);if(f>0)line(s.q,f,ox,oy,m)}
-      if(g>.5)for(const[a,b]of c.rings){gx.moveTo(ox+a[0]*m,oy+a[1]*m);gx.quadraticCurveTo(ox+(a[0]+b[0])*.44*m,oy+(a[1]+b[1])*.44*m,ox+b[0]*m,oy+b[1]*m)}
-      if(pass===0){gx.strokeStyle='rgba(8,12,20,.55)';gx.lineWidth=2.6;gx.save();gx.translate(.8,1.1);gx.stroke();gx.restore()}else if(pass===1){gx.strokeStyle='rgba(230,242,255,.62)';gx.lineWidth=1.25;gx.stroke()}else{gx.strokeStyle='rgba(255,255,255,.12)';gx.lineWidth=5;gx.stroke()}}
-    if(c.web){const r=c.size*m*.07;const k=gx.createRadialGradient(ox,oy,0,ox,oy,r*2.2);k.addColorStop(0,'rgba(240,248,255,.75)');k.addColorStop(.45,'rgba(220,235,255,.28)');k.addColorStop(1,'rgba(220,235,255,0)');gx.fillStyle=k;gx.beginPath();gx.arc(ox,oy,r*2.2,0,7);gx.fill()}}}
+  for(const c of cracks){const ox=G.x0+c.x*(G.x1-G.x0),oy=G.y0+c.y*(G.y1-G.y0),g=Math.min(1,c.g);gx.lineCap='round';
+    for(const[dx,dy,col,w,al]of[[.7,.9,'#05080d',2.2,.35],[0,0,'#e8f3ff',1.3,.8]]){gx.strokeStyle=col;
+      for(const s of c.sp){const f=s.from===undefined?g:clamp((g-s.from)/(1-s.from),0,1);if(f>0)line(s.q,f,ox+dx,oy+dy,m,w,al)}
+      if(g>.6){gx.globalAlpha=al*.75;gx.lineWidth=w*.7;gx.beginPath();for(const[a,b]of c.rings){gx.moveTo(ox+dx+a[0]*m,oy+dy+a[1]*m);gx.lineTo(ox+dx+b[0]*m,oy+dy+b[1]*m)}gx.stroke();gx.globalAlpha=1}
+      if(c.crush){gx.globalAlpha=al*.7;gx.lineWidth=w*.6;gx.beginPath();for(const[a,b]of c.crush){gx.moveTo(ox+dx+a[0]*m,oy+dy+a[1]*m);gx.lineTo(ox+dx+b[0]*m,oy+dy+b[1]*m)}gx.stroke();gx.globalAlpha=1}}
+    if(c.web){const r=c.size*m*.07;const k=gx.createRadialGradient(ox,oy,0,ox,oy,r);k.addColorStop(0,'rgba(240,248,255,.7)');k.addColorStop(.35,'rgba(220,235,255,.25)');k.addColorStop(1,'rgba(220,235,255,0)');gx.fillStyle=k;gx.beginPath();gx.arc(ox,oy,r,0,7);gx.fill()}}}
 return{
   size(w,h,r){W=w;H=h;R=r;for(const c of[fc,gc]){c.width=w*r;c.height=h*r}L=layout(w,h);paint();glass();return L},
   get L(){return L},
   /* a hit on the dome: near an old crack it spreads that one, otherwise a new web */
-  hit(d){if(!L)return;const near=cracks.find(c=>c.web&&c.g>=1&&Math.random()<.45);if(near&&near.size<.3){const n=web(near.x,near.y,Math.min(.32,near.size*1.3));Object.assign(near,n,{g:.5})}
-    else{const a=Math.random()*6.283,r=rnd(.25,.48);cracks.push(web(.5+Math.cos(a)*r,.5+Math.sin(a)*r*.9,clamp(.07+d*.012,.08,.2)))}if(cracks.length>14)cracks.splice(cracks.findIndex(c=>c.web),1)},
+  hit(d){if(!L)return;const near=cracks.find(c=>c.web&&c.g>=1&&Math.random()<.45);if(near&&near.size<.42){const n=web(near.x,near.y,Math.min(.45,near.size*1.3));Object.assign(near,n,{g:.5})}
+    else{const a=Math.random()*6.283,r=rnd(.25,.48);cracks.push(web(.5+Math.cos(a)*r,.5+Math.sin(a)*r*.9,clamp(.1+d*.02,.13,.3)))}if(cracks.length>14)cracks.splice(cracks.findIndex(c=>c.web),1)},
   fault(){cracks.push(fault(Math.floor(Math.random()*3)))},
   /* a fresh watch: the glass keeps the damage the crews did not get to */
   reset(hull){cracks=[];for(let i=0;i<Math.round((1-hull)*6);i++){const c=i%2?web(rnd(.1,.9),rnd(.1,.8),rnd(.07,.14)):fault(i%3);c.g=1;cracks.push(c)}glass()},
