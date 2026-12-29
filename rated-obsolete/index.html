@@ -144,7 +144,7 @@ const clamp=(v,a,b)=>max(a,min(b,v)),rr=(a,b)=>a+rnd()*(b-a),pick=a=>a[floor(rnd
 const angD=(a,b)=>{let d=(b-a)%(2*PI);if(d>PI)d-=2*PI;if(d<-PI)d+=2*PI;return d};
 const calm=matchMedia('(prefers-reduced-motion:reduce)').matches,coarse=matchMedia('(pointer:coarse)').matches;
 /* GAME REVISION: shown as a tiny revN tag in the bottom-left corner. Bump it on every update. */
-const GAME_REV=8;
+const GAME_REV=9;
 const mmss=t=>floor(t/60)+':'+String(floor(t%60)).padStart(2,'0');
 
 /* ---------- tuning: change these to rebalance ---------- */
@@ -354,17 +354,25 @@ function buildMech(cfg,ghost){const G=new T.Group(),P={legs:[],wheels:[],guns:[]
  tor.add(at(box(Wd*.62,Hd*.14,.12,M.glass),0,ty+Hd*.2,Dd/2+.02));tor.add(at(box(Wd*.86,.12,.3,trim),0,ty+Hd*.36,Dd/2+.08));// visor and brow
  tor.add(at(box(Wd+.1,.16,Dd+.1,trim),0,ty+Hd/2,0));tor.add(at(box(Wd*.6,.2,Dd*.6,M.dark),0,ty+Hd/2+.15,-.1));
  for(const sx of[-1,1]){tor.add(at(box(.12,Hd*.7,Dd*.8,trim),sx*(Wd/2+.05),ty-.05,0));const st=cyl(.12,.14,.9,M.dark,8);st.position.set(sx*Wd*.3,ty+Hd/2+.4,-Dd/2+.15);tor.add(st);P.stacks.push(st)}
- const lp=cyl(.16,.2,.2,M.dark,10);lp.rotation.x=PI/2;lp.position.set(-Wd*.32,ty-Hd*.15,Dd/2+.08);tor.add(lp);tor.add(at(cyl(.13,.13,.05,M.lamp,10),-Wd*.32,ty-Hd*.15,Dd/2+.19,PI/2));
+ const lp=cyl(.16,.2,.2,M.dark,10);lp.rotation.x=PI/2;lp.position.set(Wd*.32,ty-Hd*.15,Dd/2+.08);tor.add(lp);tor.add(at(cyl(.13,.13,.05,M.lamp,10),Wd*.32,ty-Hd*.15,Dd/2+.19,PI/2));// headlight on the right, clear of the shield arm
  const an=cyl(.02,.02,1.4,M.dark,4);an.position.set(Wd*.35,ty+Hd/2+.75,-Dd*.3);tor.add(an);tor.add(at(sph(.06,M.vent,6,4),Wd*.35,ty+Hd/2+1.45,-Dd*.3));
  // hardpoints
  const HP=[[Wd/2+.42,ty+.05,.1],[-Wd/2-.42,ty+.05,.1],[Wd*.27,ty+Hd/2+.42,-.05],[-Wd*.27,ty+Hd/2+.42,-.05]];
  cfg.ws.forEach((k,i)=>{const p=HP[i];if(!p)return;if(i<2){const m=box(.24,.5,.5,M.dark);m.position.set(p[0]-sign(p[0])*.2,p[1],p[2]);tor.add(m)}else tor.add(at(box(.4,.22,.4,M.dark),p[0],p[1]-.25,p[2]));
   if(!k)return;const g=gunModel(k);g.position.set(...p);g.scale.setScalar(.85+s*.15);tor.add(g);P.guns.push(g);g.slot=i});
- // utility bays
- cfg.us.forEach((k,i)=>{if(!k)return;const off=i*.5;
-  if(k==='nanite'){const c=cyl(.22,.22,.75,M.steel,10);c.position.set(-Wd*.25+off*.6,ty+.1,-Dd/2-.25);tor.add(c);tor.add(at(cyl(.16,.16,.5,M.ok,10),-Wd*.25+off*.6,ty+.1,-Dd/2-.35-.0));tor.add(at(box(.5,.1,.3,M.dark),-Wd*.25+off*.6,ty+.5,-Dd/2-.2))}
-  if(k==='shield'){const side=i%2?1:-1,a=new T.Group();a.position.set(side*(Wd/2+.25),ty-Hd*.3,.2+off*.2);tor.add(a);a.add(at(box(.18,.18,.8,M.gun),0,0,.2));const pl=box(.12,1.1*s,1.3*s,trim);pl.position.set(side*.18,0,.7);a.add(pl);a.add(at(box(.14,.1,1.1*s,M.vent),side*.25,.45*s,.7));P.arm=P.arm||a}
-  if(k==='mines'){const r=box(Wd*.55,.5,.5,M.gun);r.position.set(Wd*.15-off*.6,ty-Hd*.3,-Dd/2-.28);tor.add(r);for(let j=0;j<3;j++)tor.add(at(cyl(.12,.12,.1,M.vent,8),Wd*.15-off*.6-.25+j*.25,ty-Hd*.3+.2,-Dd/2-.5,PI/2))}});
+ // utility mounts: each utility has its own node on the torso, away from the gun hardpoints (arms at the flanks, shoulders on top).
+ // shield arm: hinged low on the left flank, plate held out in front of the lower chest, below the gun line and the lamp.
+ // nanites: canister on the upper back. minelayer: dispenser on the lower back. A second copy of the same utility mirrors to the right.
+ const seen={};
+ cfg.us.forEach(k=>{if(!k)return;const n=seen[k]=(seen[k]||0)+1,side=n%2?-1:1;
+  if(k==='nanite'){const x=side*Wd*.24,y=ty+Hd*.12,z=-Dd/2-.24;tor.add(at(box(.5,.62,.12,M.dark),x,y,-Dd/2-.06));const c=cyl(.22,.22,.75,M.steel,10);c.position.set(x,y,z);tor.add(c);tor.add(at(cyl(.16,.16,.5,M.ok,10),x,y,z-.1));tor.add(at(box(.5,.1,.3,M.dark),x,y+.42,z+.04))}
+  if(k==='shield'){const hx=side*(Wd/2+.08),hy2=.42,a=new T.Group();a.position.set(hx,hy2,Dd*.18);tor.add(a);
+   a.add(at(box(.22,.34,.42,M.dark),side*.06,0,0));// hinge block bolted to the flank
+   a.add(at(box(.16,.16,.75,M.gun),side*.2,0,.42));// arm reaching forward
+   const pw=.95*s,ph=.82,pz=Dd/2-Dd*.18+.34,px=-side*(pw/2-.32);
+   const pl=box(pw,ph,.12,trim);pl.position.set(px,.12,pz);pl.rotation.y=side*.22;a.add(pl);// plate faces forward, angled out a little
+   a.add(at(box(pw*.86,.08,.14,M.vent),px,.12+ph/2-.12,pz+.03,0,side*.22));a.add(at(box(.1,ph*.8,.16,M.dark),px+side*pw*.28,.12,pz+.02,0,side*.22));P.arm=P.arm||a}
+  if(k==='mines'){const x=-side*Wd*.2,y=ty-Hd*.3,z=-Dd/2-.28;const r=box(Wd*.42,.5,.5,M.gun);r.position.set(x,y,z);tor.add(r);tor.add(at(box(Wd*.42,.14,.2,M.dark),x,y-.3,z-.1));for(let j=0;j<3;j++)tor.add(at(cyl(.12,.12,.1,M.vent,8),x-.22+j*.22,y+.12,z-.26,PI/2))}});
  G.traverse(o=>{if(o.isMesh&&o.material!==M.glass&&o.material!==M.lamp&&o.material!==M.vent&&o.material!==M.ok&&o.material!==M.blue){o.castShadow=true;o.receiveShadow=true}});
  G.s=s;G.dk=dk;return G}
 // two-bone leg: hip to foot, knee bent up and outward
@@ -801,7 +809,7 @@ function draw(dt){clock+=dt;const play=mode!=='title'&&mode!=='load'&&mode!=='ha
  for(const p of smokes){const k=p.l/p.L,s=p.s*(1+k*1.6)*(k>.8?(1-k)*5:1);I.smoke.add(p.x,p.y,p.z,s,s,s)}
  for(const r of rings){const k=r.t/r.T,rad=lerp(r.r0,r.r1,1-(1-k)**2);I.ring.add(r.x,.08,r.z,rad,rad,1,0,tmpC.copy(r.c).multiplyScalar(2.2*(1-k)),-PI/2)}
  for(const k in E)E[k].end();for(const k of Object.keys(I))I[k].end();
- if(play)hud();render()}
+ if(play)hud();window.__camOv?.(cam,mech);render()}
 
 /* ---------- hud ---------- */
 let hudW='',v3=V();
@@ -901,7 +909,7 @@ $('rev').textContent='rev'+GAME_REV;
 function boot(){if(!T){$('go').textContent='3D library did not load';return}
  try{build()}catch(e){$('go').textContent='This device has no 3D support';console.error(e);return}
  setGfx();gxUI();muUI();mode='title';$('go').disabled=false;titleUI();requestAnimationFrame(frame)}
-window.__ro={get S(){return S},get mode(){return mode},set mode(v){mode=v},get foes(){return foes},get boss(){return boss},get shards(){return shardsA},get eshots(){return eshots},inp,keys,save,start,step,draw,land,spawn,spawnBoss,openHangar,over,takeCard,toTitle,refit,store,get guns(){return guns},extract,pause,setYaw(v){yaw=v}};
+window.__ro={get cam(){return cam},get mech(){return mech},get S(){return S},get mode(){return mode},set mode(v){mode=v},get foes(){return foes},get boss(){return boss},get shards(){return shardsA},get eshots(){return eshots},inp,keys,save,start,step,draw,land,spawn,spawnBoss,openHangar,over,takeCard,toTitle,refit,store,get guns(){return guns},extract,pause,setYaw(v){yaw=v}};
 const hot=window.claude?.hot;hot?.ready?hot.ready(()=>boot()):boot();
 }
 </script><script src="/brand/fullscreen.js"></script>
