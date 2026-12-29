@@ -111,11 +111,19 @@ const TOWNS=[
 let TOWN,CUR=-1,B=[],WELL,BELL,EXITS=[],HIDES=[],POSTS=[],LAMPS=[],PUD=[],DRESS=[],WATER=null,PIERS=[],SUS=[],FOLK=[],WATCH=[],street;
 const bld=id=>B.find(b=>b.id===id);
 /* weather: what it does to her eyes, to sight and to sound */
-const WX={rain:{n:'Rain',d:'Your eyes glow in the open. Stay under the eaves with your hood down.',b:['What a shithole.','Rain. Naturally.','At least the rain covers the footsteps.']},
- fog:{n:'Fog',d:'Nobody sees far, you included. The mist creeps under the eaves, so your eyes glow everywhere.',b:['I can’t see my own boots.','Fog. My eyes will light up like a harbour lamp.']},
- clear:{n:'Clear sky, full moon',d:'No rain, so your eyes don’t glow. But the moon is bright, and people see much farther.',b:['A dry night. I feel almost human.','That moon is no friend of mine.']},
- snow:{n:'Snow',d:'Your eyes glow in the open. Snow muffles your steps but keeps your tracks, and the watch will follow them.',b:['Cold. Quiet. Every step shows.','I hate snow. It remembers you.']}};
-
+const WX={rain:{n:'Rain',s:'Rain',d:'It comes and goes. While it falls, your eyes glow in the open with your hood down.',b:['What a shithole.','Rain. Naturally.','At least the rain covers the footsteps.']},
+ fog:{n:'Fog',s:'Fog',d:'It lifts now and then. While it’s down, nobody sees far, and your eyes glow everywhere, even under the eaves.',b:['I can’t see my own boots.','Fog. My eyes will light up like a harbour lamp.']},
+ clear:{n:'Clear sky, full moon',s:'Dry',d:'Dry, so your eyes don’t glow. But the moon is bright and people see much farther, and showers do blow through.',b:['A dry night. I feel almost human.','That moon is no friend of mine.']},
+ snow:{n:'Snow',s:'Snow',d:'It comes and goes. While it falls, your eyes glow in the open. Snow muffles your steps but keeps your tracks.',b:['Cold. Quiet. Every step shows.','I hate snow. It remembers you.']},
+ lull:{n:'A dry spell',s:'Dry',d:'Your eyes don’t glow. With your hood down you’re just a woman out late.',b:[]}};
+/* said when the sky is about to turn, and when it has */
+const SKY={dry:['It’s easing off.','There. A bit of sky.'],rain:['Rain’s coming back.','I can smell it. Hood.'],fog:['The fog’s rolling in.','Here comes the fog. Hood.'],snow:['More snow coming.','First flakes. Hood.']};
+/* Lira cut her own ears down. People notice, and they ask. Nobody can prove anything from it, but they do compare stories. */
+const EARS=[['“Frostbite. I was six.”','Frostbite','“Poor lamb.” They pull their own hat down a little.'],['“A dog had them.”','A dog','“What, both?” They think about it. “Big dog.”'],['“The Enclave. Wrong house.”','The Enclave','They look at the ground. “Aye. They do that.”']];
+const CHAT={
+ sus:['“Can’t sleep either?” They shuffle up to make room under the lantern.','“Don’t see many new faces. Don’t see many faces at all, this hour.”','“If you’re selling, I’m not buying. If you’re lost, so am I.”'],
+ guard:['“You’d be safer indoors, miss.” He says it kindly enough. He’ll know your face next time.','“Quiet so far. Say that to a watchman and he’ll spit, mind.” He spits.','“If you see anyone creeping about in a hood, you shout.” You promise you will.'],
+ folk:['“You’re not from here.” It isn’t unfriendly. “Ask, then. Everyone does, sooner or later.”','“I know everybody’s business. It’s not a gift, it’s thin walls.”']};
 /* Three signs per writ. You hear one, see one and find one. Only the mage has all three. */
 const SIGN={
  voice:[
@@ -150,9 +158,9 @@ const MUTTER=['Rain’s in my boots again.','Who waters down the ale and the lam
 /* Not everybody hates elves. Corwin can't be bothered, and either Tamsin or Brenna (it changes each run) is on Lira's side. Listen to them mutter. */
 const MIND={
  ally:{mutter:['My gran danced with an elf once. Best week of her life.','They hang elves in the cities. For what? Ears?','Enclave this, Enclave that. Who asked them?'],
-  see:['Oh! Your eyes. Gran said they were lovely, and she was right.','I won’t say a word, love. Put your hood up before the watch sees.'],hood:'I don’t talk to hoods, love. Let me see who I’m talking to.',blood:['You had to do that? Here?','I didn’t see it. I wish I hadn’t.'],hi:'You came back. Quick, before someone looks.'},
+  see:['Oh! Your eyes. Gran said they were lovely, and she was right.','I won’t say a word, love. Mind the watch, when it’s wet.'],hood:'I don’t talk to hoods, love. Let me see who I’m talking to.',blood:['You had to do that? Here?','I didn’t see it. I wish I hadn’t.'],hi:'You came back. Quick, before someone looks.'},
  shrug:{mutter:['Elves, mages, taxes. My knees hurt just the same.','Eighty years of politics and my roof still leaks.','Everyone’s so angry. Have they tried sitting down?'],
-  see:['Elf, are you? Mind the puddle.','Glowing eyes. Huh. Must save on candles.'],hood:'Hood, no hood. All the same to me.',blood:['Bit late for that sort of noise.','I’m old. I didn’t see anything. I never do.'],hi:'Still raining, still here.'}};
+  see:['Elf, are you? Mind the puddle.','Glowing eyes. Huh. Must save on candles.'],hood:'Hood, no hood. All the same to me.',blood:['Bit late for that sort of noise.','I’m old. I didn’t see anything. I never do.'],hi:'You again. Still not dead, either of us.'}};
 const LINE={
  friend:['Huh. A decent one.','She didn’t scream. That’s new.','Don’t get used to it, Lira.'],
  hidden:['Walk on. Good villager.','Look at that. Nobody here.','I could be furniture.'],
@@ -186,8 +194,16 @@ const VIREN={
    Positions are in painting pixels, 0 to 512. */
 const FS=`precision highp float;uniform sampler2D up,dn;uniform vec2 res,mid,look;uniform float span,t,lid,red,glow,hood,talk,tilt,brow,fade;uniform vec3 mix3;
 vec3 cel(sampler2D s,float i,vec2 p){vec2 q=clamp(p/512.,.004,.996);return texture2D(s,(q+vec2(mod(i,2.),floor(i/2.)))*.5).rgb;}
-vec2 eye(vec2 p,vec2 c,float hw,float sl,float u0,float d0,float lh){float k=(p.x-c.x)/hw,u=1.-k*k;if(u<=0.)return p;float m=c.y+sl*(p.x-c.x),L=m-u0*u,Bm=m+d0*u,T=L-lh*u,N=mix(L,Bm,lid);
- if(p.y<T||p.y>Bm)return p;if(p.y<N)return vec2(p.x,T+(p.y-T)*(L-T)/max(N-T,.01));p.x-=look.x*2.6*u*u*smoothstep(0.,2.,Bm-p.y);return p;}
+// each eye is two arcs between its corners. A closing lid is painted over it: skin with a crease above, lashes along the edge
+vec2 eye(vec2 p,vec2 c,float hw,float sl,float u0,float d0){float k=(p.x-c.x)/hw,u=1.-k*k;if(u<=0.)return p;float m=c.y+sl*(p.x-c.x);if(p.y>m-u0*u&&p.y<m+d0*u)p.x-=look.x*2.6*u*u;return p;}
+vec3 shut(vec3 c0,vec2 p,vec2 c,float hw,float sl,float u0,float d0,vec3 skin,float side){float k=(p.x-c.x)/hw,u=1.-k*k;if(lid<.02||u<=-.25)return c0;float w=max(u,0.),m=c.y+sl*(p.x-c.x),L=m-u0*w,B=m+(d0-1.)*w,N=mix(L,B,lid),h=max(N-L,.01),v=clamp((p.y-L)/h,0.,1.);
+ float on=smoothstep(L-3.,L+2.,p.y)*smoothstep(N+.7,N-.5,p.y)*smoothstep(0.,.22,u)*smoothstep(0.,.12,lid);
+ float form=mix(.56,1.,smoothstep(.12,.85,v))*mix(1.,.86,smoothstep(.8,1.,v));form*=mix(.66,1.,smoothstep(0.,.8,w));form*=1.-.24*max(0.,k*side);
+ c0=mix(c0,skin*form,on);
+ float cr=exp(-pow((p.y-L+.4)/1.1,2.))*smoothstep(.05,.5,u)*lid;c0*=1.-.12*cr;
+ float th=.55+.85*w+.35*max(0.,k*side),la=exp(-pow((p.y-N)/th,2.))*smoothstep(-.18,.12,u);
+ float s=p.x+(p.y-N)*k*.9,len=(1.6+1.7*max(0.,k*side))*smoothstep(-.1,.5,u),st=smoothstep(.25,.95,sin(s*2.7)*.5+.5)*step(0.,p.y-N)*smoothstep(len,0.,p.y-N);
+ return mix(c0,vec3(.10,.06,.055),clamp(la*.92+st*.55,0.,1.)*smoothstep(0.,.3,lid));}
 float blob(vec2 p,vec2 c,float r){return smoothstep(r,r*.2,distance(p,c));}
 vec3 face(sampler2D s,vec2 p,float g){vec3 c=cel(s,0.,p)*mix3.x+cel(s,1.,p)*mix3.y+cel(s,2.,p)*mix3.z;float m=max(blob(p,vec2(188.,203.),34.),blob(p,vec2(266.,199.),36.));return mix(c,cel(s,3.,p),clamp(m*1.6,0.,1.)*g);}
 void main(){vec2 o=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y);vec2 p=mid+(o-res*.5)*span/res.y;vec2 raw=p;
@@ -197,10 +213,10 @@ void main(){vec2 o=vec2(gl_FragCoord.x,res.y-gl_FragCoord.y);vec2 p=mid+(o-res*.
  p.x+=hair*smoothstep(150.,430.,p.y)*(2.4*sin(t*1.2+p.y*.03)+1.*sin(t*2.6+p.y*.06));
  vec2 dq=(p-vec2(230.,215.))/vec2(105.,145.);p-=look*vec2(6.,4.)*max(0.,1.-dot(dq,dq));
  vec2 b1=(p-vec2(186.,184.))/vec2(36.,14.),b2=(p-vec2(262.,178.))/vec2(40.,16.);p.y+=brow*3.*(max(0.,1.-dot(b1,b1))+max(0.,1.-dot(b2,b2)));
- p=eye(p,vec2(189.,204.),18.,.05,8.,7.,8.);p=eye(p,vec2(266.,200.),22.,-.06,9.,8.,10.);
+ vec2 q0=p;p=eye(p,vec2(188.,205.5),17.,.2,10.,6.5);p=eye(p,vec2(263.2,203.7),21.,-.18,14.,6.5);
  float k=(p.x-231.)/31.,below=p.y-289.5,gap=0.;
  if(talk>.01&&below>0.){float pf=max(0.,1.-k*k),j=(p.x-231.)/60.,wd=max(0.,1.-j*j),g=8.*talk*pf;if(below<g)gap=smoothstep(0.,1.,below)*smoothstep(0.,1.,g-below);else p.y-=mix(g,8.*talk*wd,smoothstep(0.,30.,below))*smoothstep(350.,310.,p.y);}
- vec3 c=mix(face(dn,p,glow),face(up,p,glow),hood);
+ vec3 c=mix(face(dn,p,glow),face(up,p,glow),hood);c=shut(c,q0,vec2(188.,205.5),18.5,.2,11.5,6.5,vec3(.46,.31,.25),-1.);c=shut(c,q0,vec2(263.2,203.7),22.5,-.18,15.,6.5,vec3(.57,.405,.34),1.);
  if(gap>0.)c=mix(c,vec3(.10,.03,.03)+vec3(.42,.36,.28)*smoothstep(3.,1.4,below)*smoothstep(.85,.4,abs(k)),gap);
  float open=1.-lid,pu=.85+.15*sin(t*2.3);
  c+=vec3(.22,.45,.95)*glow*open*pu*(blob(p,vec2(188.,203.),30.)+blob(p,vec2(266.,199.),32.))*.55;
@@ -240,7 +256,7 @@ const SND=(()=>{let ac,out,lp,rain,rf,drone,dg,mute=false;
  function tone(a,b,d,ty='sine',v=.15,del=0,p=0){if(!ac||mute)return;const t=ac.currentTime+del,o=ac.createOscillator(),g=ac.createGain();o.type=ty;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(Math.max(20,b),t+d);g.gain.setValueAtTime(.001,t);g.gain.linearRampToValueAtTime(v,t+.012);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g);g.connect(pan(p));o.start(t);o.stop(t+d+.03)}
  function noise(d,fr,ty='lowpass',v=.2,p=0){if(!ac||mute)return;const s=ac.createBufferSource();s.buffer=noiseBuf(d,1);const f=ac.createBiquadFilter();f.type=ty;f.frequency.value=fr;const g=ac.createGain();g.gain.value=v;s.connect(f);f.connect(g);g.connect(pan(p));s.start()}
  return{start,get mute(){return mute},toggle(){mute=!mute;if(ac)mute?ac.suspend():ac.resume();return mute},
-  weather(w){if(!ac)return;const v={rain:.3,fog:.07,clear:.025,snow:.09}[w],f={rain:1200,fog:420,clear:300,snow:520}[w];rain.gain.setTargetAtTime(v,ac.currentTime,.6);rf.frequency.setTargetAtTime(f,ac.currentTime,.6)},
+  weather(w){if(!ac)return;const v={rain:.3,fog:.07,clear:.025,lull:.03,snow:.09}[w],f={rain:1200,fog:420,clear:300,lull:420,snow:520}[w];rain.gain.setTargetAtTime(v,ac.currentTime,.6);rf.frequency.setTargetAtTime(f,ac.currentTime,.6)},
   hush(on){if(ac)lp.frequency.setTargetAtTime(on?320:9000,ac.currentTime,.15)},
   tense(l){if(ac){drone.frequency.setTargetAtTime(55+l*16,ac.currentTime,.4);dg.gain.setTargetAtTime(.035+l*.05,ac.currentTime,.4)}},
   step(v=.05,p=0){noise(.07,420,'lowpass',v,p)},blade(){noise(.13,2600,'highpass',.2);tone(260,90,.12,'triangle',.14)},bow(){tone(520,130,.1,'sawtooth',.16);noise(.08,1800,'bandpass',.2)},
@@ -263,7 +279,7 @@ function findPath(a,b){if(openWay(a,b))return[{x:b.x,y:b.y}];const s=cellOf(a),g
  if(from[g]<0)return[];const pts=[{x:b.x,y:b.y}];if(solid(b.x,b.y,.22))pts[0]={x:gx/2+.25,y:gy/2+.25};for(let c=g;c!==s&&c>=0;c=from[c])pts.push({x:c%GS/2+.25,y:(c/GS|0)/2+.25});pts.reverse();
  const out=[];let cur=a,i=0;while(i<pts.length){let j=Math.min(pts.length-1,i+14);while(j>i&&!openWay(cur,pts[j]))j--;out.push(pts[j]);cur=pts[j];i=j+1}return out}
 const eaves=p=>{for(const b of B)if(p.x>b.x-.95&&p.x<b.x+b.w+.95&&p.y>b.y-.95&&p.y<b.y+b.d+.95)return true;return false};
-function lightAt(p){if(G.flash>.2)return 1;let l=G.C.w==='clear'?.26:.08;for(const a of G.lamps)if(a.on){const d=dist(a,p);if(d<4.4&&sees(a,p))l=Math.max(l,1-d/4.4*.85)}for(const b of B)if(b.lit){const d=Math.hypot(p.x-b.dx,p.y-b.dy);if(d<2)l=Math.max(l,.5-d*.2)}for(const s of G.shots)if(s.hex&&dist(s,p)<2.5)l=Math.max(l,.6);return l}
+function lightAt(p){if(G.flash>.2)return 1;let l=G.w==='clear'?.26:G.w==='lull'?.12:.08;for(const a of G.lamps)if(a.on){const d=dist(a,p);if(d<4.4&&sees(a,p))l=Math.max(l,1-d/4.4*.85)}for(const b of B)if(b.lit){const d=Math.hypot(p.x-b.dx,p.y-b.dy);if(d<2)l=Math.max(l,.5-d*.2)}for(const s of G.shots)if(s.hex&&dist(s,p)<2.5)l=Math.max(l,.6);return l}
 
 /* ================= arriving in a town ================= */
 let sr=5;const srnd=()=>(sr=(sr*16807)%2147483647)/2147483647;
@@ -307,7 +323,7 @@ function newNight(){
  for(const v of people)if(Math.hypot(v.x-EXITS[0].x,v.y-1.6)<7){v.ri=(v.ri+2)%v.rt.length;v.x=v.rt[v.ri][0];v.y=v.rt[v.ri][1]}
  for(const b of B)b.lit=!TOWN.dark.includes(b.id);
  G={t:0,C,sign,people,sus:people.filter(v=>v.sus),mages:people.filter(v=>v.mage),got:[],fakes:[],ghosts:[],veil:0,prints:[],get mage(){return focus(this)},lamps:LAMPS.map(([x,y])=>({x,y,on:true,re:0})),posts:POSTS.map(p=>({...p,used:0})),
-  p:{x:EXITS[0].x,y:1.8,a:Math.PI/2,hp:100,gr:100,vx:0,vy:0,walk:0,cd:0,dash:0,dx:0,dy:0,inv:0,hurt:0,shove:0,bolts:META.up.bow?4:3,max:META.up.bow?4:3},hood:true,glow:0,listen:false,shots:[],drops:[],fx:[],txt:[],rip:[],cam:{x:0,y:0,z:1},flash:0,storm:22+R()*12,rumble:0,alarm:0,med:false,drag:null,hold:0,act:null,mood:0,bark:0,tipT:0,tut:META.night===0&&!META.town?0:99,tutT:0,moved:0,inno:0,bribes:0,rang:0,found:0,pocket:0,pause:false,over:false,shake:0,coolB:0,track:null,hid:false,usedSalve:false,ended:false,noiseT:0,sheltT:0};
+  p:{x:EXITS[0].x,y:1.8,a:Math.PI/2,hp:100,gr:100,vx:0,vy:0,walk:0,cd:0,dash:0,dx:0,dy:0,inv:0,hurt:0,shove:0,bolts:META.up.bow?4:3,max:META.up.bow?4:3},hood:true,glow:0,listen:false,shots:[],drops:[],fx:[],txt:[],rip:[],cam:{x:0,y:0,z:1},flash:0,storm:22+R()*12,rumble:0,alarm:0,med:false,drag:null,hold:0,act:null,mood:0,bark:0,tipT:0,tut:META.night===0&&!META.town?0:99,tutT:0,moved:0,inno:0,bribes:0,rang:0,found:0,pocket:0,pause:false,over:false,shake:0,coolB:0,track:null,hid:false,usedSalve:false,ended:false,noiseT:0,sheltT:0,w:C.w,wT:C.w==='clear'?70+R()*25:34+R()*12,wn:null,mix:{[C.w]:1},had:{[C.w]:1},ears:0};
  G.cam.x=iso(EXITS[0].x,1.8).x;G.cam.y=iso(EXITS[0].x,1.8).y;bark(pick(WX[C.w].b),3.5);SND.weather(C.w)}
 // the mage that matters most right now, when there are two
 function focus(g){const M=g.mages,f=k=>M.find(k);return f(m=>m.st==='down')||f(m=>m.st==='fight')||f(m=>m.st==='yield')||f(m=>m.st==='dead'&&!m.looted)||f(m=>m.going&&!m.spared)||f(m=>loose(m)&&m.shown)||f(loose)||M[0]}
@@ -323,8 +339,17 @@ function puff(p,c,n,z=20,s=1.6){for(let i=0;i<n;i++){const a=R()*TAU,k=R()*s;G.f
 const panOf=p=>clamp((iso(p.x,p.y).x-G.cam.x)/420,-1,1);
 
 /* ---------- how far away Lira can be noticed, as she is right now; the cones are drawn from this same number ---------- */
-function seenRange(){const p=G.p;let r=2.1+4.4*lightAt(p);if(p.slow)r*=.62;if(META.up.cloak)r*=.85;if(G.C.w==='fog')r*=.8;if(!G.hood&&G.glow>.3)r=Math.max(r,2.6+4.6*G.glow);return r}
+function seenRange(){const p=G.p;let r=2.1+4.4*lightAt(p);if(p.slow)r*=.62;if(META.up.cloak)r*=.85;if(G.w==='fog')r*=.8;if(!G.hood&&G.glow>.3)r=Math.max(r,2.4+2.2*G.glow);return r}
 const HALF=.74;
+/* Hood down and eyes dark: just a woman out late. Nobody minds her unless they've a reason to. */
+const plain=()=>!G.hood&&G.glow<.3,easy=v=>plain()&&!(G.alarm>0)&&!G.drag&&!v.wary&&!v.saw&&!v.bad;
+/* The sky turns through the night. Mostly wet, with dry spells, and always a few seconds' warning. */
+const isWet=w=>w==='rain'||w==='fog'||w==='snow';
+function skyTurn(dt){const main=G.C.w;G.wT-=dt;
+ if(!G.wn&&G.wT<8){G.wn=isWet(G.w)?(main==='clear'?'clear':'lull'):main==='clear'?'rain':main==='snow'||R()<.7?main:main==='rain'?'fog':'rain';const wet=isWet(G.wn);if(G.wn==='rain')SND.thunder();if(!(G.bark>0&&G.peak>.3)){G.coolB=2;bark(pick(SKY[wet?G.wn:'dry']),3)}if(wet&&!G.hood&&G.tut>=LESSON.length)tip('Your eyes will glow again soon. Hood up, or get under the eaves.',4)}
+ if(G.wT<=0){G.w=G.wn;G.wn=null;G.had[G.w]=1;G.wxTip=0;G.wT=isWet(G.w)?(main==='clear'?20+R()*8:50+R()*22):(main==='clear'?70+R()*25:30+R()*12);SND.weather(G.w);if(!isWet(G.w)&&!META.dryTold){META.dryTold=1;tip('It’s dry, so your eyes are dark. Lower your hood and people will talk to you.',6)}}
+ for(const k in WX)G.mix[k]=clamp((G.mix[k]||0)+(k===G.w?dt:-dt)/2.5,0,1)}
+const signOK=c=>!G.sign[c].wx||G.sign[c].wx===G.w;
 const canSee=(v,q,r)=>{const d=dist(v,q);if(d>r)return false;if(d>.95&&Math.abs(angd(Math.atan2(q.y-v.y,q.x-v.x),v.a))>HALF)return false;return sees(v,q)};
 const awake=v=>alive(v)&&v.st!=='down'&&!v.quiet&&!(v.stun>0);
 
@@ -340,11 +365,11 @@ function go(v,q,sp,dt){const d=dist(v,q);if(d<.28)return true;v.pt=(v.pt||0)-dt;
 const turn=(v,a,dt,k)=>{v.a+=clamp(angd(a,v.a),-k*dt,k*dt)};
 const calm=v=>{v.st='calm';v.m=0;v.path=null;v.wait=0};
 function curious(v,q,t=6){if(!awake(v)||v.st==='flee'||v.st==='hunt'||v.st==='fight')return;v.st='curious';v.q={x:q.x,y:q.y};v.cT=t;v.path=null}
-function hunt(v,first){if(v.st!=='hunt'&&first)speak(v,pick(['You there! Stop!','Hood down! Now!','Hold, or I’ll knock you flat!']));v.st='hunt';v.lost=0;v.q={x:G.p.x,y:G.p.y};v.path=null}
+function hunt(v,first){if(v.st!=='hunt'&&first)speak(v,pick(['You there! Hood down!','Hood down! Now!','Let’s see your face!']));if(first&&!v.bad&&!isWet(G.w)&&G.hood&&!G.hdTip){G.hdTip=1;tip('It’s dry. Lower your hood and he’ll see nothing worth chasing.',4)}v.st='hunt';v.lost=0;v.q={x:G.p.x,y:G.p.y};v.path=null}
 /* the few who won't run for the bell */
 const friend=v=>v.mind&&META.known[v.id];
 function meet(v){const first=!META.known[v.id];META.known[v.id]=1;v.m=0;v.nod=6;if(first){speak(v,pick(MIND[v.mind].see),4.5);float(v,v.mind==='ally'?'A friend':'Doesn’t care','#a4ccff');G.coolB=0;bark(v.mind==='ally'?pick(LINE.friend):'He couldn’t care less. I could kiss him.',3.2);SND.clue(1);tip(v.mind==='ally'?`${v.n} won’t report you. Go and talk to her.`:`${v.n} doesn’t care what you are. He’ll talk, for coin.`,5)}}
-function witness(v,saw){if(!awake(v)||v.mage||v.st==='flee')return;if(saw==='elf'&&META.boon.veil&&!G.veil){G.veil=1;v.m=0;v.nod=10;speak(v,'Her eyes... no. Must’ve been the lantern.',3.4);float(v,'They doubt it','#a4ccff');return}if(v.mind){if(saw==='elf')return meet(v);if(v.mind==='shrug'||!G.inno){if(!(v.nod>0))speak(v,pick(MIND[v.mind].blood),3);v.nod=20;return}}if(v.guard&&saw==='blood'){hunt(v,1);SND.alert();return}v.saw=saw==='elf'||v.saw==='elf'?'elf':'blood';v.st='flee';v.m=1;v.path=null;SND.alert();speak(v,saw==='elf'?pick(['Her eyes! Gods, her eyes!','That’s no human!','Elf! There’s an elf!']):pick(['Murder! Murder!','She killed them!','Watch! WATCH!']),3);
+function witness(v,saw){if(!awake(v)||v.mage||v.st==='flee')return;if(saw==='elf'&&META.boon.veil&&!G.veil){G.veil=1;v.m=0;v.nod=10;speak(v,'Her eyes... no. Must’ve been the lantern.',3.4);float(v,'They doubt it','#a4ccff');return}if(v.mind){if(saw==='elf')return meet(v);if(v.mind==='shrug'||!G.inno){if(!(v.nod>0))speak(v,pick(MIND[v.mind].blood),3);v.nod=20;return}}if(v.guard&&saw==='blood'){v.bad=1;hunt(v,1);SND.alert();return}v.saw=saw==='elf'||v.saw==='elf'?'elf':'blood';v.st='flee';v.m=1;v.path=null;SND.alert();speak(v,saw==='elf'?pick(['Her eyes! Gods, her eyes!','That’s no human!','Elf! There’s an elf!']):pick(['Murder! Murder!','She killed them!','Watch! WATCH!']),3);
  float(v,saw==='elf'?'Saw your eyes':'Saw the killing','#ffb59a');if(saw==='elf')line('wit');tip(`${v.n} is running for the bell. Catch them!`,4)}
 function bodyFuss(v,b){b.seen=1;speak(v,'Gods above, a body!');witness(v,'blood')}
 function noise(p,r){for(const v of V())if(awake(v)&&v.st==='calm'&&dist(v,p)<r){v.look=Math.atan2(p.y-v.y,p.x-v.x);v.lookT=1.6;v.m=Math.min(.9,v.m+.06)}}
@@ -369,8 +394,10 @@ function wound(n,why){const p=G.p;if(p.inv>0||G.over)return;if(META.up.mail)n=Ma
 function toggleHood(){if(!G||G.pause||G.over)return;G.hood=!G.hood;G.togg=1;line(G.hood?'hoodUp':'hoodDn')}
 function dash(){const p=G.p;if(G.pause||G.over||p.dash>0||G.drag)return;if(p.gr<32){float(p,'Out of breath','#a4ccff');return}p.gr-=32;const m=Math.hypot(p.vx,p.vy);const a=m>.1?Math.atan2(p.vy,p.vx):p.a;p.dx=Math.cos(a);p.dy=Math.sin(a);p.dash=.17;p.inv=Math.max(p.inv,.3);p.a=a;SND.dash();
  for(const v of V())if(awake(v)&&!v.mage&&v.st!=='flee'&&canSee(v,p,Math.max(3.4,seenRange())))witness(v,'elf')}
-/* the second choice, on its own button: held, like a kill */
-function findAlt(){if(G.drag||G.med)return null;const p=G.p,ok=v=>loose(v)&&v.mage&&dist(v,p)<2&&sees(p,v),c=caught();const v=G.mages.find(m=>ok(m)&&(m.st==='down'||m.st==='yield'))||(c&&ok(c)&&['calm','curious'].includes(c.st)?c:null);return v?{l:'Spare',s:v.n,v}:null}
+/* the second button, held: spare a mage, or talk to anyone who has no reason to be afraid of her */
+function findAlt(){if(G.drag)return null;const p=G.p,ok=v=>loose(v)&&v.mage&&dist(v,p)<2&&sees(p,v),c=caught();if(!G.med){const v=G.mages.find(m=>ok(m)&&(m.st==='down'||m.st==='yield'));if(v)return{l:'Spare',s:v.n,v,f(){mercy(v)}}}
+ if(plain()&&!(G.alarm>0)&&!V().some(v=>['hunt','flee','fight','down','yield'].includes(v.st))){const t=V().filter(v=>['calm','curious'].includes(v.st)&&!v.quiet&&!v.wary&&!v.talked&&!friend(v)&&!(v.sus&&cleared(v))&&dist(v,p)<2.1&&sees(p,v)).sort((a,b)=>dist(a,p)-dist(b,p))[0];if(t)return{l:'Talk',s:t.n,v:t,f(){chat(t)}}}
+ if(!G.med&&c&&ok(c)&&['calm','curious'].includes(c.st))return{l:'Spare',s:c.n,v:c,f(){mercy(c)}};return null}
 function bowTarget(){const p=G.p;let best=null,bs=99;const con=(o,pri,l)=>{const d=dist(p,o);if(d>9||d<.3||!sees(p,o))return;const a=M.desk?Math.hypot(o.x-M.wx,o.y-M.wy)*1.6:Math.abs(angd(Math.atan2(o.y-p.y,o.x-p.x),p.a))*3;if(M.desk?a>2.4:(a>2.6&&pri>0))return;const s=a+d*.25+pri;if(s<bs){bs=s;best={o,l}}};
  for(const v of V()){if(!alive(v)||v.st==='down'||v.quiet)continue;if(v.st==='fight'||v.st==='yield')con(v,0,v.n);else if(v.st==='flee')con(v,.6,v.n);else if(v.sus&&!cleared(v))con(v,2,v.n)}for(const g of G.ghosts)con(g,0,g.n);for(const l of G.lamps)if(l.on)con(l,2.2,'Lantern');return best}
 function bow(){const p=G.p;if(G.pause||G.over||p.cd>0||G.drag)return;if(p.bolts<1){tip('No bolts left. Walk over spent ones to pick them up.',3);return}const t=G.aim;if(!t&&!M.desk){tip('Nothing in your sights.',1.6);return}
@@ -384,7 +411,7 @@ function findAct(){const p=G.p,near=(o,r)=>dist(p,o)<r;let b=null,bd;const best=
  if(best([...V().filter(v=>v.st==='fight'&&!(v.back>0)),...G.ghosts],reach+.35)){const v=b;return{l:'Strike',s:v.ch>0?'Stop the spell':'',f(){if(v.own){if(p.cd>0)return;slash();p.a=Math.atan2(v.y-p.y,v.x-p.x);pop(v)}else slash(v)}}}
  if(best(V().filter(v=>v.st==='yield'),reach+.2)){const v=b;return{l:'Kill',s:v.n+' · hold',h:.7,f(){p.sw=.2;SND.blade();harm(v,999,'blade')}}}
  if(best(V().filter(v=>v.st==='flee'),1.9)){const v=b;return{l:'Grab',s:v.n,f(){witMenu(v)}}}
- if(best(V().filter(v=>v.st==='hunt'&&!(v.stun>0)),1.6)&&p.shove<=0){const v=b;return{l:'Shove',s:v.n,f(){v.stun=2.6;p.shove=3.2;p.a=Math.atan2(v.y-p.y,v.x-p.x);SND.hit();float(v,'Stunned','#a4ccff')}}}
+ if(best(V().filter(v=>v.st==='hunt'&&!(v.stun>0)),1.6)&&p.shove<=0){const v=b;return{l:'Shove',s:v.n,f(){v.stun=2.6;v.bad=1;p.shove=3.2;p.a=Math.atan2(v.y-p.y,v.x-p.x);SND.hit();float(v,'Stunned','#a4ccff')}}}
  if(best(V().filter(v=>v.st==='dead'&&!v.looted),1.5)){const v=b;return{l:'Search',s:'The body',calm:1,f(){search(v)}}}
  const sus=V().filter(v=>v.sus&&['calm','curious'].includes(v.st)&&!v.quiet&&!cleared(v)&&sees(p,v));const sv=best(sus,reach),sd=bd;
  const hm=G.sus.filter(v=>v.known.keep===undefined&&alive(v)&&v.st!=='down').map(v=>({x:v.home.dx,y:v.home.dy,v}));
@@ -403,9 +430,9 @@ function snuff(l){l.on=false;l.re=16;SND.snuff();line('lamp');puff(l,'#8b97a8',8
 function step(dt){const p=G.p;G.t+=dt;
  for(const k of['cd','inv','hurt','shove','sw','shot'])p[k]=Math.max(0,(p[k]||0)-dt);G.shake=Math.max(0,G.shake-dt);G.coolB-=dt;G.alarm=Math.max(0,G.alarm-dt);
  // storm: a rumble warns you, then the flash lights everything
- if(G.C.w!=='rain')G.storm=20;G.storm-=dt;if(G.storm<1.6&&!G.rumble){G.rumble=1;SND.thunder();if(G.sheltT<1&&G.tut<99)tip('Thunder. Lightning lights up everyone, so get to cover.',3)}if(G.storm<=0){G.flash=1;G.storm=28+R()*18;G.rumble=0;SND.thunder()}G.flash=Math.max(0,G.flash-dt*1.5);
+ skyTurn(dt);if(G.w!=='rain')G.storm=Math.max(G.storm,12);G.storm-=dt;if(G.storm<1.6&&!G.rumble){G.rumble=1;SND.thunder();if(G.sheltT<1&&G.tut<99)tip('Thunder. Lightning lights up everyone, so get to cover.',3)}if(G.storm<=0){G.flash=1;G.storm=28+R()*18;G.rumble=0;SND.thunder()}G.flash=Math.max(0,G.flash-dt*1.5);
  // hood and eyes
- const wx=G.C.w,dry=wx==='clear'||(wx!=='fog'&&eaves(p));G.dry=dry;G.sheltT=dry?G.sheltT+dt:0;const tg=!G.hood&&!dry?1:0;G.glow+=clamp(tg-G.glow,-dt*2.2,dt*.9);
+ const wx=G.C.w,dry=!isWet(G.w)||(G.w!=='fog'&&eaves(p));G.dry=dry;G.sheltT=dry?G.sheltT+dt:0;const tg=!G.hood&&!dry?1:0;G.glow+=clamp(tg-G.glow,-dt*2.2,dt*.5);
  // Lira
  let ix=I.x,iy=I.y;const m=Math.hypot(ix,iy);p.slow=false;const want=I.ear&&!G.drag;if(want!==G.listen){G.listen=want;SND.hush(want)}
  p.gr=Math.min(100,p.gr+dt*(G.listen?16:10)*(META.up.vial?1.5:1));
@@ -424,8 +451,9 @@ function step(dt){const p=G.p;G.t+=dt;
  const r=seenRange();G.sr=r;let tens=G.alarm>0?.6:0,peak=0,eyesOn=false;
  for(const v of V()){v.mv=0;v.spT-=dt;v.flash=Math.max(0,(v.flash||0)-dt);if(v.st==='gone'||v.st==='dead')continue;v.stun=Math.max(0,(v.stun||0)-dt);const d=dist(v,p);
   if(v.sus&&!v.quiet&&['calm','curious'].includes(v.st)){
-   if(G.listen&&d<ear&&v.known.voice===undefined){v.pr.voice+=dt/4;if(v.pr.voice>=1)reveal(v,'voice')}else if(v.known.voice===undefined)v.pr.voice=Math.max(0,v.pr.voice-dt*.15);
-   v.obs=!G.listen&&v.known.habit===undefined&&v.st==='calm'&&v.m<.35&&d<(G.hood?5.6:8.5)&&sees(v,p);if(v.obs){v.pr.habit+=dt/5.5;if(v.pr.habit>=1)reveal(v,'habit')}}else v.obs=0;
+   if((G.listen&&d<ear&&v.known.voice===undefined&&!signOK('voice'))||(!G.listen&&v.known.habit===undefined&&d<4.5&&!signOK('habit')&&sees(v,p))){if(!G.wxTip&&!(G.tipT>0)){G.wxTip=1;tip('One of these signs only shows in the rain. It’ll be back.',4)}}
+   if(G.listen&&d<ear&&v.known.voice===undefined&&signOK('voice')){v.pr.voice+=dt/4;if(v.pr.voice>=1)reveal(v,'voice')}else if(v.known.voice===undefined)v.pr.voice=Math.max(0,v.pr.voice-dt*.15);
+   v.obs=!G.listen&&v.known.habit===undefined&&signOK('habit')&&v.st==='calm'&&v.m<.35&&d<(G.hood?5.6:8.5)&&sees(v,p);if(v.obs){v.pr.habit+=dt/5.5;if(v.pr.habit>=1)reveal(v,'habit')}}else v.obs=0;
   if(v.st==='down'){v.dT-=dt;if(R()<dt*24)G.fx.push({x:v.x+R()*.6-.3,y:v.y+R()*.6-.3,z:4,vx:0,vy:0,vz:30+R()*20,l:.6,c:'#6fe08a',r:2});if(v.dT<=0){v.hp=v.max*.6;SND.heal();rouse(v);if(v.type!=='peace'){v.cd=.9;speak(v,'You’ll have to cut deeper than that.')}else speak(v,'Please. That really hurt.');if(v.type!=='peace')tip(`${v.n} healed. Dodge the fire and strike between spells.`,4)}continue}
   if(v.stun>0)continue;
   // a healer drops everything to help the one on the ground
@@ -434,27 +462,31 @@ function step(dt){const p=G.p;G.t+=dt;
   // noticing
   if(awake(v)&&['calm','curious'].includes(v.st)){const s=!(p.dash>0)&&canSee(v,p,r)&&!(v.nod>0);v.nod=Math.max(0,(v.nod||0)-dt);
    if(s&&friend(v)){turn(v,Math.atan2(p.y-v.y,p.x-v.x),dt,2);if(d<4&&!v.hi){v.hi=1;speak(v,MIND[v.mind].hi)}}
-   else if(s){const rate=(1.25-d/r)*(v.guard?1.25:1)*(v.st==='curious'?1.4:1)*(G.hood||G.glow>.3?1:.5)*(G.tut<99||(META.night===0&&!META.town)?.72:.95);v.m+=dt*rate;eyesOn=true;turn(v,Math.atan2(p.y-v.y,p.x-v.x),dt,v.m>.35?3:0);if(v.m>.15&&v.m-dt*rate<=.15&&G.coolB<=0)line('spot',1.6);
-    if(v.m>=1){if(!G.hood&&G.glow>.3){if(v.mage)rouse(v);else witness(v,'elf')}
+   else if(s&&easy(v)){v.m=Math.max(0,v.m-dt*.6);if(d<3.6){turn(v,Math.atan2(p.y-v.y,p.x-v.x),dt,2);if(v.st==='curious'&&!v.lure){calm(v);v.hiT=G.t+30;speak(v,'Oh. It’s only a woman.')}else if(!(v.hiT>G.t)){v.hiT=G.t+30;speak(v,v.guard?pick(['Evening, miss. Mind how you go.','Late to be out, miss.']):pick(['Evening, miss.','Evening.',G.mix.rain>.3?'Foul night for it.':'It’s stopped, for once.']))}}}
+   else if(s){const rate=(1.25-d/r)*(v.guard?1.25:1)*(v.st==='curious'?1.4:1)*(G.hood?.5+.05*(META.town||0):.62+.07*(META.town||0))*(v.wary?1.6:1)*(v.met>G.t&&G.hood?.4:1)*(G.tut<99||(META.night===0&&!META.town)?.72:.95);v.m+=dt*rate;eyesOn=true;turn(v,Math.atan2(p.y-v.y,p.x-v.x),dt,v.m>.35?3:0);if(v.m>.15&&v.m-dt*rate<=.15&&G.coolB<=0)line('spot',1.6);
+    if(v.m>=1){if(!G.hood&&G.glow>.3&&!v.glint&&!v.mind){v.glint=1;v.m=.35;v.nod=1.3;SND.alert();speak(v,pick(['Did your eyes just...?','What was that light?','Hold still. Look at me again.']),2.6);float(v,'Not sure what they saw','#a4ccff');if(!G.glTip){G.glTip=1;tip('They caught a glint. If they get a second look, they’ll know.',4)}}
+     else if(!G.hood&&G.glow>.3){if(v.mage)rouse(v);else witness(v,'elf')}
      else if(v.mind&&G.hood){v.m=0;v.nod=14;speak(v,MIND[v.mind].hood,3.4);if(v.mind==='shrug')META.known[v.id]=1}
      else if(v.mage&&v.spook)rouse(v)
      else if(G.hood){if(v.guard)hunt(v,1);else if(v.spook>1){v.spook=1;v.nod=11;calm(v);SND.alert();speak(v,'Watch! There’s someone creeping about!');const g=V().filter(w=>w.guard&&awake(w)&&w.st!=='hunt').sort((a,b)=>dist(a,p)-dist(b,p))[0];if(g){curious(g,p,9);tip(`${v.n} called the watch over. Move.`,3)}}else{v.spook=(v.spook||0)+1;v.m=.3;curious(v,p,5);speak(v,pick(['Who’s under that hood?','Hello? Who’s there?','You lost, stranger?']))}}
-     else{v.m=0;v.nod=9;speak(v,v.guard?'Late to be out, miss. Get indoors.':pick(['Evening, miss.','Foul night for a walk.']))}
+     else{v.m=0;v.nod=9;speak(v,v.wary?'I’ve got my eye on you.':'Go home, would you?')}
      if(v.st==='fight')tip(`${v.n} is ${G.mages.length>1?'a':'the'} mage, and they’ve seen you!`,4)}}
    else v.m=Math.max(0,v.m-dt*.3);
    if(v.st!=='fight'&&v.st!=='yield'){for(const b of V())if((b.st==='dead'||b.st==='down')&&!b.seen&&b!==v&&b!==G.drag&&canSee(v,b,1.6+4*lightAt(b)))bodyFuss(v,b);
     if(G.drag&&canSee(v,p,r)&&v.st!=='flee')witness(v,'blood')}}
   peak=Math.max(peak,v.st==='calm'||v.st==='curious'?v.m:0);
   if(v.st==='calm'&&v.going){if(go(v,v.going,v.spared?1.9:2.05,dt)){v.st='gone';if(v.spared)continue;v.fled=1;tally();SND.alert();tip(`${v.n} got away, and the bounty went with them.`,5)}}
+  else if(v.st==='calm'&&v.fol>G.t&&!(v.m>.3)){if(d>1.4)go(v,p,2.3,dt);else turn(v,Math.atan2(p.y-v.y,p.x-v.x),dt,5);if(v.fol-G.t<.1){v.fol=0;speak(v,'I should be getting back.')}}
   else if(v.st==='calm'){if(v.guard&&wx==='snow'&&!(v.trk>G.t)){const k=G.prints.findIndex(q=>G.t-q.t>1.6&&dist(q,v)<1);if(k>=0){v.trk=G.t+13;const q=G.prints[Math.min(G.prints.length-1,k+14)];curious(v,q,5);speak(v,pick(['Tracks. Fresh ones.','Small boots. Not one of ours.']))}}
    if(v.lookT>0){v.lookT-=dt;turn(v,v.look,dt,4)}else if(v.m>.3){}
    else{const w=v.rt[v.ri];if(v.wait>0){v.wait-=dt;v.a+=Math.sin(G.t*.7+v.ri*2+v.x)*dt*.55;if(v.wait<=0)v.ri=(v.ri+1)%v.rt.length}else if(go(v,{x:w[0],y:w[1]},v.guard?1.35:1.2,dt))v.wait=(v.guard?1.5:3.5)+R()*4}
    if(R()<dt*.03&&d<9)speak(v,pick(v.mind?MIND[v.mind].mutter:MUTTER),v.mind?3.8:2.6)}
   else if(v.st==='curious'){const at=go(v,v.q,1.7,dt);if(at||!v.lure)v.cT-=dt;if(at){v.a+=Math.sin(G.t*1.6)*dt*1.8;if(v.relight){v.relight.on=true;v.relight=null;v.cT=1}}if(v.cT<=0){v.relight=null;v.lure=0;calm(v)}}
-  else if(v.st==='flee'){tens=1;if(go(v,{x:BELL.x,y:BELL.y+.6},2.75,dt)){v.rang=1;G.rang++;v.st='gone';SND.bell();line('bell');G.alarm=28;tip(v.saw==='elf'?`${v.n} rang the bell and told everyone about your eyes.`:`${v.n} rang the bell. The watch is hunting you.`,5);for(const g of V())if(g.guard&&awake(g)){hunt(g);g.lost=-6}}}
+  else if(v.st==='flee'){tens=1;if(go(v,{x:BELL.x,y:BELL.y+.6},2.75,dt)){v.rang=1;G.rang++;v.st='gone';SND.bell();line('bell');G.alarm=28;tip(v.saw==='elf'?`${v.n} rang the bell and told everyone about your eyes.`:`${v.n} rang the bell. The watch is hunting you.`,5);for(const g of V())if(g.guard&&awake(g)){hunt(g);g.bad=1;g.lost=-6}}}
   else if(v.st==='hunt'){tens=Math.max(tens,.9);const s=canSee({x:v.x,y:v.y,a:d<6?Math.atan2(p.y-v.y,p.x-v.x):v.a},p,Math.max(4.5,r+1.5));if(s){v.q={x:p.x,y:p.y};v.lost=Math.min(v.lost,0);if(!G.hood&&G.glow>.5&&d<4&&v.saw!=='elf'){v.saw='elf';speak(v,'Her eyes... elf! It’s an elf!');float(v,'Saw your eyes','#ffb59a');line('wit')}}else v.lost+=dt;
+   if(s&&d<5.5&&easy(v)){v.wind=0;v.cd=Math.max(v.cd,.6);v.cool=(v.cool||0)+dt;turn(v,Math.atan2(p.y-v.y,p.x-v.x),dt,6);if(v.cool>.9){v.cool=0;calm(v);v.hiT=G.t+30;speak(v,'Oh. Beg pardon, miss. Get yourself indoors.',3);G.coolB=0;bark('Yes. Just a woman. Go away.',2.4)}continue}
    if(d<1&&s){v.cd-=dt;turn(v,Math.atan2(p.y-v.y,p.x-v.x),dt,8);v.wind=v.cd<.35;if(v.cd<=0){v.cd=1.25;wound(15,'watch')}}else{v.wind=0;v.cd=Math.max(v.cd,.5);if(go(v,v.q,2.75,dt))v.a+=dt*2.2}
-   if(v.lost>5){speak(v,'Lost ’em.');if(v.saw==='elf'){v.saw='elf';v.st='flee';v.path=null;tip(`${v.n} saw your eyes and is going for the bell.`,4)}else calm(v)}}
+   if(v.lost>5){v.bad=0;speak(v,'Lost ’em.');if(v.saw==='elf'){v.saw='elf';v.st='flee';v.path=null;tip(`${v.n} saw your eyes and is going for the bell.`,4)}else calm(v)}}
   else if(v.st==='fight'){tens=1;v.cd-=dt;const s=sees(v,p);if(v.back>0){v.back-=dt;for(let i=0;i<3;i++)slide(v,Math.cos(v.ba)*11*dt/3,Math.sin(v.ba)*11*dt/3);continue}v.lost=s?0:(v.lost||0)+dt;turn(v,Math.atan2(p.y-v.y,p.x-v.x),dt,7);
    if(v.type==='illusion'&&!G.ghosts.length&&G.t>(v.splT||0))split(v);
    if(v.type==='healer'){if(G.t-(v.hitT||-9)>1.4&&v.hp<v.max){v.hp=Math.min(v.max,v.hp+dt*13);if(R()<dt*16)G.fx.push({x:v.x+R()-.5,y:v.y+R()-.5,z:4,vx:0,vy:0,vz:34,l:.6,c:'#6fe08a',r:2})}}
@@ -473,7 +505,7 @@ function step(dt){const p=G.p;G.t+=dt;
  for(let i=G.fx.length;i--;){const f=G.fx[i];f.l-=dt;if(!f.ghost){f.x+=f.vx*dt;f.y+=f.vy*dt;f.z+=f.vz*dt}if(f.l<=0)G.fx.splice(i,1)}for(let i=G.txt.length;i--;)if((G.txt[i].l-=dt)<=0)G.txt.splice(i,1);for(let i=G.rip.length;i--;)if((G.rip[i].l-=dt*1.3)<=0)G.rip.splice(i,1);
  // action button, held
  G.aim=bowTarget();const A=findAct(),key=A&&A.l+A.s;if(key!==G.key){G.key=key;G.hold=0;if(I.act&&A&&A.h&&A.l!=='Finish')I.act=0}G.act=A;
- const L=findAlt();G.alt=L;if(L&&!META.told){META.told=1;tip('You don’t have to kill them. Hold Spare to hear them out.',6)}if(I.alt&&L){G.altH=(G.altH||0)+dt;if(G.altH>=.5){G.altH=0;I.alt=0;mercy(L.v)}}else G.altH=Math.max(0,(G.altH||0)-dt*3);
+ const L=findAlt();G.alt=L;if(L&&L.l==='Spare'&&!META.told){META.told=1;tip('You don’t have to kill them. Hold Spare to hear them out.',6)}if(I.alt&&L){G.altH=(G.altH||0)+dt;if(G.altH>=.5){G.altH=0;I.alt=0;L.f()}}else G.altH=Math.max(0,(G.altH||0)-dt*3);
  if(I.act&&A&&A.h){G.hold+=dt;if(G.hold>=A.h){G.hold=0;I.act=0;A.f()}}else G.hold=Math.max(0,G.hold-dt*3);
  // her face
  const chased=V().some(v=>['hunt','flee','fight'].includes(v.st));G.mood=chased||peak>.18?2:(!eyesOn&&(r<3.2)&&!G.listen&&G.moved>4)?1:0;G.peak=Math.max(peak,chased?1:0);SND.tense(Math.max(tens,peak));
@@ -488,8 +520,8 @@ const LESSON=[
  [()=>`Follow a marker to a suspect, get close and hold ${M.desk?'Q':'Listen'}. It works through walls.`,()=>G.sus.some(v=>v.known.voice!==undefined)],
  [()=>'Now keep a suspect in sight for a few seconds to study their habits.',()=>G.sus.some(v=>v.known.habit!==undefined)],
  [()=>'Search a suspect’s home while they’re out. Their door has a lit marker.',()=>G.sus.some(v=>v.known.keep!==undefined)],
- [()=>`${M.desk?'Press H':'Tap your portrait'} to lower your hood. You see and hear farther, but rain lights your eyes.`,()=>G.togg],
- [()=>'The pale strips along the walls are dry. Your eyes don’t glow there.',()=>G.tutT>7]];
+ [()=>`${M.desk?'Press H':'Tap your portrait'} to lower your hood. You see and hear farther, but rain and fog light your eyes.`,()=>G.togg],
+ [()=>'The pale strips along the walls stay dry. Your eyes don’t glow there, or anywhere when the rain stops.',()=>G.tutT>7]];
 function tutor(dt){if(G.tut>=LESSON.length)return;const L=LESSON[G.tut];G.tutT+=dt;if(L[1]()){G.tut++;G.tutT=0;if(!G.tipClue)$('tip').hidden=true;return}if(G.tipT<=0&&G.tutT>.8&&G.tutT<40){const e=$('tip');e.className='';e.hidden=false;const s=L[0]();if(e.textContent!==s)e.textContent=s;}else if(G.tutT>=40&&G.tipT<=0)$('tip').hidden=true}
 function objective(){const fl=V().find(v=>v.st==='flee'),c=caught(),n=G.sus.filter(cleared).length;if(fl)return`Stop ${fl.n} before the bell`;if(G.mage.st==='down')return'Finish it before the wound closes';if(G.mage.st==='fight')return`Stop ${G.mage.n}`;if(G.mage.st==='yield')return`${G.mage.n} won’t fight. It’s up to you`;if(G.med)return G.alarm>0?'Lose the watch and get out':paid()||G.mages.some(m=>m.spared)?`Get out of ${TOWN.name}`:'They got away. Get out';if(G.mage.st==='dead')return'Find the medallion on the body';const two=G.mages.length>1,left=G.mages.filter(loose).length;if(G.mage.going&&!G.mage.spared)return`Stop ${G.mage.n} before they get away`;if(c)return`${c.n} is ${two?'a':'your'} mage. Catch them alone`;return`Find the ${two?left>1?'two mages':'other mage':'mage'}. ${n} of ${G.sus.length} cleared`}
 
@@ -611,7 +643,7 @@ function draw(dt){const p=G.p,c=cx,land=W>H,base=land?clamp(H/620,.78,1.25):clam
  const vis=(o,m=120)=>{const s=iso(o.x,o.y),x=s.x*Z+CX,y=s.y*Z+CY;return x>-m&&y>-m&&x<W+m&&y<H+m+90};
  if(G.C.w==='snow')for(const q of G.prints){const s=iso(q.x,q.y),f=iso(Math.cos(q.a),Math.sin(q.a)),m=Math.hypot(f.x,f.y)||1;c.globalAlpha=Math.max(0,1-(G.t-q.t)/24)*.75;c.fillStyle='#3d5166';for(const k of[-1,1]){c.beginPath();c.ellipse(s.x-f.y/m*4*k+f.x/m*3*k,s.y+f.x/m*2.4*k,3.4,2,0,0,TAU);c.fill()}}c.globalAlpha=1;
  if(WATER&&!calmMotion){c.strokeStyle='#a9cbe0';c.lineWidth=1.4;for(let i=0;i<34;i++){const k=(G.t*.28+i*.37)%1,x=WATER[0]+.5+((i*7.7)%1)*(N-WATER[0]-.8)+((i*3)%7)*.25,y=(i*5.3+Math.floor(G.t*.28+i*.37)*3.1)%N;if(!inWater(x,y,.2))continue;const s=iso(x,y);c.globalAlpha=.34*Math.sin(k*Math.PI);c.beginPath();c.moveTo(s.x-12,s.y);c.quadraticCurveTo(s.x,s.y-4*k-1,s.x+12,s.y);c.stroke()}c.globalAlpha=1}
- if(!calmMotion&&!G.listen&&G.C.w==='rain'){c.strokeStyle='#cfe2f2';c.lineWidth=1;for(let i=0;i<26;i++){const t=G.t*1.5+i*.37,k=t%1,n=t|0,u=i<14?PUD[(i+n)%PUD.length]:null,a=(n*7.13+i*2.7)%TAU,x=u?u.x+Math.cos(a)*u.r*.6:p.x+Math.cos(a)*((n*3.7+i)%6),y=u?u.y+Math.sin(a)*u.r*.6:p.y+Math.sin(a)*((n*3.7+i)%6),s=iso(x,y);c.globalAlpha=(1-k)*(u?.5:.25);c.beginPath();c.ellipse(s.x,s.y,1+k*(u?9:4),.5+k*(u?4.5:2),0,0,TAU);c.stroke()}c.globalAlpha=1}
+ if(!calmMotion&&!G.listen&&G.mix.rain>.05){c.strokeStyle='#cfe2f2';c.lineWidth=1;for(let i=0;i<26;i++){const t=G.t*1.5+i*.37,k=t%1,n=t|0,u=i<14?PUD[(i+n)%PUD.length]:null,a=(n*7.13+i*2.7)%TAU,x=u?u.x+Math.cos(a)*u.r*.6:p.x+Math.cos(a)*((n*3.7+i)%6),y=u?u.y+Math.sin(a)*u.r*.6:p.y+Math.sin(a)*((n*3.7+i)%6),s=iso(x,y);c.globalAlpha=(1-k)*(u?.5:.25)*G.mix.rain;c.beginPath();c.ellipse(s.x,s.y,1+k*(u?9:4),.5+k*(u?4.5:2),0,0,TAU);c.stroke()}c.globalAlpha=1}
  // things standing on the ground, sorted among the houses
  const L=[];const add=(o,f)=>{if(vis(o))L.push({s:slot(o),d:o.x+o.y,f})};
  add(WELL,()=>{shade(c,WELL,60,29);prop(c,'well',WELL,.4,.5,.68)});
@@ -633,9 +665,9 @@ function draw(dt){const p=G.p,c=cx,land=W>H,base=land?clamp(H/620,.78,1.25):clam
  L.sort((a,b)=>a.s-b.s||a.d-b.d);let k=0;const watch=[p,...V().filter(v=>alive(v)&&dist(v,p)<5)];
  for(let i=0;i<=ORDER.length;i++){while(k<L.length&&L[k].s===i)L[k++].f();const b=ORDER[i];if(!b)break;const me=covers(b,p);b.al=lerp(b.al??1,me?.22:watch.some((v,j)=>j&&covers(b,v)&&sees(v,p))?.42:1,Math.min(1,dt*8));const s=iso(b.x+b.w/2,b.y+b.d/2);if(Math.abs(s.x*Z+CX-W/2)<W/2+330&&Math.abs(s.y*Z+CY-H/2)<H/2+300)drawHouse(c,b,b.al)}
  // darkness, cut away by lamps and by how far Lira can see
- dk.setTransform(1,0,0,1,0,0);dk.globalCompositeOperation='source-over';dk.clearRect(0,0,DK.width,DK.height);dk.fillStyle=G.listen?'rgba(3,7,16,.93)':`rgba(${G.C.w==='clear'?'14,24,52':G.C.w==='snow'?'16,26,48':'6,13,28'},${({clear:.5,snow:.6,fog:.66}[G.C.w]||.68)-G.flash*.45})`;dk.fillRect(0,0,DK.width,DK.height);dk.setTransform(Z/3,0,0,Z/3,CX/3,CY/3);dk.globalCompositeOperation='destination-out';
+ dk.setTransform(1,0,0,1,0,0);dk.globalCompositeOperation='source-over';dk.clearRect(0,0,DK.width,DK.height);dk.fillStyle=G.listen?'rgba(3,7,16,.93)':`rgba(${G.C.w==='clear'?'14,24,52':G.C.w==='snow'?'16,26,48':'6,13,28'},${(G.dark=lerp(G.dark||.68,{clear:.5,snow:.6,fog:.66,lull:.58}[G.w]||.68,Math.min(1,dt*.6)))-G.flash*.45})`;dk.fillRect(0,0,DK.width,DK.height);dk.setTransform(Z/3,0,0,Z/3,CX/3,CY/3);dk.globalCompositeOperation='destination-out';
  const hole=(o,r,a,up=0)=>{const s=iso(o.x,o.y),w=r*HW*1.42;dk.globalAlpha=a;dk.drawImage(HOLE,s.x-w,s.y-w*.55-up,w*2,w*1.1)};const dim=G.listen?.35:1;for(const l of G.lamps)if(l.on&&vis(l,300))hole(l,4.8,.95*dim,10);for(const b of B)if(b.lit)hole({x:b.dx,y:b.dy},2.4,.6*dim,10);
- G.eye=lerp(G.eye||5,G.listen?3:(G.hood?5.4:10)*({fog:.78,clear:1.2}[G.C.w]||1),Math.min(1,dt*4));hole(p,G.eye,.92,10);for(const s of G.shots)if(s.hex)hole(s,2,.7);for(const mg of G.mages)if(mg.st==='fight'||mg.st==='down')hole(mg,3,.7);dk.globalAlpha=1;
+ G.eye=lerp(G.eye||5,G.listen?3:(G.hood?5.4:10)*({fog:.78,clear:1.2,lull:1.1}[G.w]||1),Math.min(1,dt*4));hole(p,G.eye,.92,10);for(const s of G.shots)if(s.hex)hole(s,2,.7);for(const mg of G.mages)if(mg.st==='fight'||mg.st==='down')hole(mg,3,.7);dk.globalAlpha=1;
  c.setTransform(DPR,0,0,DPR,0,0);c.drawImage(DK,0,0,W,H);world(c);
  // light
  c.globalCompositeOperation='lighter';const glow=(im,o,r,a,up=0)=>{const s=iso(o.x,o.y),w=r*HW;c.globalAlpha=a;c.drawImage(im,s.x-w,s.y-w*.55-up,w*2,w*1.1)};for(const l of G.lamps)if(l.on&&vis(l,260)){const f=calmMotion?1:1+.06*Math.sin(G.t*9+l.x*3)+.04*Math.sin(G.t*17+l.y);glow(WARM,l,4.6,.3*f*dim);const hid=B.reduce((m,b)=>covers(b,l)?Math.max(m,b.al??1):m,0);if(hid>.8)continue;const s=iso(l.x,l.y);c.globalAlpha=.8*dim*(1-hid);c.drawImage(WARM,s.x-11,s.y-68,48,48)}
@@ -646,15 +678,15 @@ function draw(dt){const p=G.p,c=cx,land=W>H,base=land?clamp(H/620,.78,1.25):clam
  tells(c);
  // sight cones: only people who matter now, and exactly as far as they could notice her
  if(!G.listen){const r=G.sr||3,near=V().filter(v=>awake(v)&&!friend(v)&&['calm','curious','hunt'].includes(v.st)&&(dist(v,p)<r+2.4||v.m>.05)).sort((a,b)=>b.m-a.m||dist(a,p)-dist(b,p)).slice(0,4);
-  for(const v of near){const o=iso(v.x,v.y),hot=v.st==='hunt'?1:v.m,g=c.createRadialGradient(o.x,o.y,4,o.x,o.y,r*HW*1.2),col=hot>.6?'235,92,62':hot>.05||v.st==='curious'?'239,174,85':'150,185,215';g.addColorStop(0,`rgba(${col},.42)`);g.addColorStop(1,`rgba(${col},.1)`);c.beginPath();c.moveTo(o.x,o.y);for(let i=0;i<=20;i++){const a=v.a-HALF+HALF*2*i/20;let e=r;for(let t=.3;t<r;t+=.25)if(solid(v.x+Math.cos(a)*t,v.y+Math.sin(a)*t,-.05,true)&&!(Math.hypot(v.x+Math.cos(a)*t-WELL.x,v.y+Math.sin(a)*t-WELL.y)<WELL.r)){e=t;break}const s=iso(v.x+Math.cos(a)*e,v.y+Math.sin(a)*e);c.lineTo(s.x,s.y)}c.closePath();c.fillStyle=g;c.fill();c.strokeStyle=`rgba(${col},.55)`;c.lineWidth=1.4;c.stroke()}}
+  for(const v of near){const o=iso(v.x,v.y),hot=v.st==='hunt'?1:v.m,g=c.createRadialGradient(o.x,o.y,4,o.x,o.y,r*HW*1.2),col=easy(v)?'150,185,215':hot>.6?'235,92,62':hot>.05||v.st==='curious'?'239,174,85':'150,185,215';g.addColorStop(0,`rgba(${col},.42)`);g.addColorStop(1,`rgba(${col},.1)`);c.beginPath();c.moveTo(o.x,o.y);for(let i=0;i<=20;i++){const a=v.a-HALF+HALF*2*i/20;let e=r;for(let t=.3;t<r;t+=.25)if(solid(v.x+Math.cos(a)*t,v.y+Math.sin(a)*t,-.05,true)&&!(Math.hypot(v.x+Math.cos(a)*t-WELL.x,v.y+Math.sin(a)*t-WELL.y)<WELL.r)){e=t;break}const s=iso(v.x+Math.cos(a)*e,v.y+Math.sin(a)*e);c.lineTo(s.x,s.y)}c.closePath();c.fillStyle=g;c.fill();c.strokeStyle=`rgba(${col},.55)`;c.lineWidth=1.4;c.stroke()}}
  else{const s=iso(p.x,p.y);c.strokeStyle='#a4ccff66';c.lineWidth=2;c.setLineDash([6,8]);c.beginPath();c.ellipse(s.x,s.y,G.ear*HW*1.414,G.ear*HH*1.414,0,0,TAU);c.stroke();c.setLineDash([])}
  for(const r of G.rip){const s=iso(r.x,r.y);c.globalAlpha=r.l;c.strokeStyle=r.c;c.lineWidth=2.5;for(const e of[1,.55]){const k=(1-r.l)*34*e+5;c.beginPath();c.ellipse(s.x,s.y,k,k/2,0,0,TAU);c.stroke()}}c.globalAlpha=1;
  // rain, over the world and under the markings
- c.setTransform(DPR,0,0,DPR,0,0);sky(c,dt);if(!G.listen&&G.C.w==='rain'){c.strokeStyle='#b7cde52e';c.lineWidth=1.1;c.beginPath();for(const d of drops){if(!calmMotion){d.y+=dt*1.5*d.s;d.x-=dt*.12}if(d.y>1){d.y=-.05;d.x=R()*1.15}const x=d.x*W,y=d.y*H;c.moveTo(x,y);c.lineTo(x-4,y+20*d.s)}c.stroke()}
+ c.setTransform(DPR,0,0,DPR,0,0);sky(c,dt);if(!G.listen&&G.mix.rain>.02){c.globalAlpha=G.mix.rain;c.strokeStyle='#b7cde52e';c.lineWidth=1.1;c.beginPath();for(const d of drops){if(!calmMotion){d.y+=dt*1.5*d.s;d.x-=dt*.12}if(d.y>1){d.y=-.05;d.x=R()*1.15}const x=d.x*W,y=d.y*H;c.moveTo(x,y);c.lineTo(x-4,y+20*d.s)}c.stroke();c.globalAlpha=1}
  if(G.flash>.02){c.fillStyle=`rgba(205,225,255,${G.flash*(calmMotion?.08:.25)})`;c.fillRect(0,0,W,H)}
  marks(c,Z,CX,CY)}
 /* Some habits can be seen before Lira has put a name to them. Anyone who truly has the habit shows it, guilty or not. */
-function tells(c){const fx=G.sign.habit.fx,p=G.p;if(!fx||G.listen)return;for(const v of G.sus){if(!v.truth.habit||!['calm','curious'].includes(v.st))continue;const d=dist(v,p);if(d>(G.hood?6.5:9.5)||!sees(v,p))continue;const s=iso(v.x,v.y),t=calmMotion?v.x:G.t,A=clamp((G.hood?6.5:9.5)-d,0,1);c.save();c.globalCompositeOperation='lighter';
+function tells(c){const fx=G.sign.habit.fx,p=G.p;if(!fx||G.listen||!signOK('habit'))return;for(const v of G.sus){if(!v.truth.habit||!['calm','curious'].includes(v.st))continue;const d=dist(v,p);if(d>(G.hood?6.5:9.5)||!sees(v,p))continue;const s=iso(v.x,v.y),t=calmMotion?v.x:G.t,A=clamp((G.hood?6.5:9.5)-d,0,1);c.save();c.globalCompositeOperation='lighter';
  if(fx==='dry'){c.strokeStyle='#cfe6ff';c.lineWidth=1.3;for(let i=0;i<7;i++){const k=(t*1.7+i*.31)%1,sd=i%2?1:-1,x=sd*(3+k*k*24),y=-84+k*64;c.globalAlpha=A*.65*Math.sin(k*Math.PI);c.beginPath();c.moveTo(s.x+x,s.y+y);c.lineTo(s.x+x+sd*(1+k*5),s.y+y+7-k*2);c.stroke()}}
  else if(fx==='steam'){for(let i=0;i<5;i++){const k=(t*.55+i*.2)%1;c.globalAlpha=A*.4*Math.sin(k*Math.PI);c.fillStyle='#dfe9f2';c.beginPath();c.arc(s.x+Math.sin(i*2.4+t)*9,s.y-48-k*34,3+k*7,0,TAU);c.fill()}}
  else if(fx==='spark'){const k=(t*.6+v.x)%1;if(k<.28){c.globalAlpha=A*(1-k*3);c.strokeStyle='#9fd2ff';c.lineWidth=1.5;const x=s.x+(iso(Math.cos(v.a),Math.sin(v.a)).x<0?-15:15),y=s.y-32;for(let i=0;i<3;i++){c.beginPath();c.moveTo(x,y);const a=i*2.1+Math.floor(t*14);c.lineTo(x+Math.cos(a)*5,y+Math.sin(a)*5);c.lineTo(x+Math.cos(a+.6)*10,y+Math.sin(a+.6)*10);c.stroke()}c.drawImage(BLUE,x-9,y-9,18,18)}}
@@ -665,9 +697,9 @@ function tells(c){const fx=G.sign.habit.fx,p=G.p;if(!fx||G.listen)return;for(con
  c.restore()}}
 /* fog, snow and moonlight, drawn over the world and under the markings */
 const MIST=Array.from({length:9},(_,i)=>({x:R(),y:R(),s:.7+R()*.8,v:.012+R()*.02})),HAZE=soft(168,186,200);
-function sky(c,dt){const w=G.C.w;if(G.listen)return;if(w==='fog'){for(const m of MIST){if(!calmMotion){m.x+=dt*m.v;if(m.x>1.5)m.x=-.5}const z=Math.max(W,H)*m.s*.7;c.globalAlpha=.17;c.drawImage(HAZE,m.x*W-z/2,m.y*H-z*.32,z,z*.64)}c.globalAlpha=1;const g=c.createRadialGradient(W/2,H/2,Math.min(W,H)*.22,W/2,H/2,Math.max(W,H)*.62);g.addColorStop(0,'rgba(140,160,176,0)');g.addColorStop(1,'rgba(128,148,164,.4)');c.fillStyle=g;c.fillRect(0,0,W,H)}
- else if(w==='snow'){c.fillStyle='#f2f7fb';for(const d of drops){if(!calmMotion){d.y+=dt*.16*d.s;d.x+=Math.sin(G.t*.8+d.s*20)*dt*.03}if(d.y>1){d.y=-.03;d.x=R()}c.globalAlpha=.35+.4*(d.s-.8);c.beginPath();c.arc(d.x*W,d.y*H,d.s*1.7,0,TAU);c.fill()}c.globalAlpha=1}
- else if(w==='clear'){const g=c.createLinearGradient(W,0,0,H);g.addColorStop(0,'rgba(150,180,235,.13)');g.addColorStop(.6,'rgba(150,180,235,0)');c.fillStyle=g;c.fillRect(0,0,W,H)}}
+function sky(c,dt){const X=G.mix;if(G.listen)return;if(X.fog>.02){for(const m of MIST){if(!calmMotion){m.x+=dt*m.v;if(m.x>1.5)m.x=-.5}const z=Math.max(W,H)*m.s*.7;c.globalAlpha=.17*X.fog;c.drawImage(HAZE,m.x*W-z/2,m.y*H-z*.32,z,z*.64)}c.globalAlpha=X.fog;const g=c.createRadialGradient(W/2,H/2,Math.min(W,H)*.22,W/2,H/2,Math.max(W,H)*.62);g.addColorStop(0,'rgba(140,160,176,0)');g.addColorStop(1,'rgba(128,148,164,.4)');c.fillStyle=g;c.fillRect(0,0,W,H);c.globalAlpha=1}
+ if(X.snow>.02){c.fillStyle='#f2f7fb';for(const d of drops){if(!calmMotion){d.y+=dt*.16*d.s;d.x+=Math.sin(G.t*.8+d.s*20)*dt*.03}if(d.y>1){d.y=-.03;d.x=R()}c.globalAlpha=(.35+.4*(d.s-.8))*X.snow;c.beginPath();c.arc(d.x*W,d.y*H,d.s*1.7,0,TAU);c.fill()}c.globalAlpha=1}
+ const m=Math.max(X.clear||0,(X.lull||0)*.55);if(m>.02){c.globalAlpha=m;const g=c.createLinearGradient(W,0,0,H);g.addColorStop(0,'rgba(150,180,235,.13)');g.addColorStop(.6,'rgba(150,180,235,0)');c.fillStyle=g;c.fillRect(0,0,W,H);c.globalAlpha=1}}
 /* ---------- labels, always upright and the same size ---------- */
 function marks(c,Z,CX,CY){const p=G.p,placed=[],at=(o,up)=>{const s=iso(o.x,o.y);return{x:s.x*Z+CX,y:(s.y-up)*Z+CY}},mt=(H>480?$('tip').hidden?150:222:70),mb=M.touch?(H>480?222:120):90,ml=26,mr=26,edge=(o,t,col,ink)=>{const s=at(o,30);if(s.x>14&&s.x<W-14&&s.y>70&&s.y<H-40)return false;let x=clamp(s.x,ml,W-mr),y=clamp(s.y,mt,H-mb);for(let i=0;i<8&&placed.some(q=>Math.hypot(q[0]-x,q[1]-y)<27);i++){if(x<=ml+1||x>=W-mr-1){y-=29;if(y<mt)y=H-mb}else x+=x>W/2?-28:28}placed.push([x,y]);tag(c,x,y,t,col,ink,12);return true};
  const talks=[],c1=caught(),busy=V().some(v=>['fight','flee','down','yield'].includes(v.st))||G.med;
@@ -706,11 +738,23 @@ function witMenu(v){const c=G.mages.some(m=>m.st==='dead'||m.looted),elf=v.saw==
   {t:'Kill them',s:'Silent forever. A 15 gold fine, and it’s on you.',c:'red',f(){v.hp=1;v.quiet=0;SND.blade();harm(v,999,'blade')}}])}
 /* Friends. One favour each a night. */
 function talk(v){const ally=v.mind==='ally',open=G.sus.filter(s=>alive(s)&&!cleared(s)&&!sure(s)),know=()=>{const s=shuf(open).find(s=>CAT.some(c=>s.known[c]===undefined));if(!s)return speak(v,'Nothing you don’t already know.');v.asked=1;reveal(s,pick(CAT.filter(c=>s.known[c]===undefined)),v.n)};
- if(ally&&G.hood)return sheet(`<h2>${v.n}</h2><p>“${MIND.ally.hood}”</p><p>She’ll only talk to your face, and your face glows in the rain.</p>`,[{t:'Lower your hood',f(){toggleHood()}},{t:'Not here',c:'lt'}]);
+ if(ally&&G.hood)return sheet(`<h2>${v.n}</h2><p>“${MIND.ally.hood}”</p><p>She’ll only talk to your face${isWet(G.w)&&!G.dry?', and your face glows in the wet. You could wait for a dry spell, or step under the eaves':''}.</p>`,[{t:'Lower your hood',f(){toggleHood()}},{t:'Not here',c:'lt'}]);
  sheet(`<h2>${v.n}</h2><p>${ally?'She checks the street, then steps in close. “Quick, love. What do you need?” She’ll risk one favour a night.':'He doesn’t look up from his cane. “I hear things. I’m old. People forget I’m there.”'}</p>`,[
   {t:ally?'“Who’s been acting strange?”':'Buy him a drink, 3 gold',s:'Learn one sign about one suspect.',off:!open.length||(!ally&&META.gold<3),f(){if(!ally){META.gold-=3;SND.coin()}know()}},
   ...(ally?[{t:'“Send the watch the wrong way.”',s:'Every guard goes to look on the far side of the village.',f(){v.asked=1;G.alarm=0;const far=[...LAMPS].map(l=>({x:l[0],y:l[1]})).sort((a,b)=>dist(b,G.p)-dist(a,G.p))[0];for(const g of V())if(g.guard&&awake(g)&&g.saw!=='elf'){g.st='calm';g.m=0;curious(g,far,16);g.lure=1}speak(v,'WATCH! She went that way!',3.4);tip(`${v.n} sent the watch running. You have a little while.`,4)}}]:[]),
   {t:'Nothing. Stay safe.',c:'lt'}])}
+/* Talking to anyone. In lantern light they'll see what she did to her ears, and ask. */
+function chat(v){v.st==='curious'&&calm(v);v.met=G.t+80;v.m=0;v.nod=Math.max(v.nod||0,2);v.hiT=G.t+40;G.p.a=Math.atan2(v.y-G.p.y,v.x-G.p.x);
+ if(v.mind){v.talked=1;META.known[v.id]=1;SND.clue(1);float(v,v.mind==='ally'?'A friend':'Doesn’t care','#a4ccff');return sheet(`<h2>${v.n}</h2><p>${v.mind==='ally'?'She looks at your ears, then at the empty street, then at you. “My gran danced with one of your lot,” she says, very quietly. “Best week of her life. Ask me anything, love.”':`He looks at your ears for a while. “Elf?” You say nothing. “Hm,” says ${v.n}. “I had a goat like that.” And that seems to be the end of it.`}</p><p><b>${v.mind==='ally'?'She':'He'} won’t report you, whatever the weather.</b></p>`,[{t:'Go on',f(){talk(v)}},{t:'Another time',c:'lt'}])}
+ if(!v.earT&&lightAt(G.p)>.42){v.earT=1;return askEars(v)}chat2(v)}
+function askEars(v){const S=META.story&&META.story.town===META.town?META.story:null;
+ const doubt=t=>{v.wary=1;v.talked=1;G.ears++;SND.clue(0);sheet(`<h2>${v.n}</h2><p>${t}</p><p><b>It isn’t proof of anything.</b> But they’ll watch you more closely tonight${G.ears>1?', and people are starting to compare notes':''}.</p>`,[{t:'Walk away'}])};
+ sheet(`<h2>${v.n}</h2><p>The lantern’s on your face, and ${v.guard?'he is':'they’re'} looking past it. “What happened to your ears?”</p>`,[...EARS.map(([t,k,ok],i)=>({t,c:'lt',f(){if(S&&S.i!==i)return doubt(`“Funny,” ${v.guard?'he says':'they say'}. “${S.who} told me it was ${EARS[S.i][1].replace(/^[AT]/,c=>c.toLowerCase())}.”`);if(!S)META.story={town:META.town,i,who:v.n};SND.clue(1);chat2(v,ok)}})),{t:'Pull up your hood and say nothing',c:'lt',f(){G.hood=true;doubt('You feel them looking until you’re round the corner.')}}])}
+function chat2(v,lead){v.talked=1;const L=lead?`<p>${lead}</p>`:'',bye={t:'“Good night.”',c:'lt'},open=G.sus.filter(s=>s!==v&&alive(s)&&!cleared(s)&&!sure(s)&&CAT.some(c=>s.known[c]===undefined));
+ if(v.guard)return sheet(`<h2>${v.n}</h2>${L}<p>${pick(CHAT.guard)}</p>`,[bye]);
+ if(!v.sus)return sheet(`<h2>${v.n}</h2>${L}<p>${pick(CHAT.folk)}</p>`,[{t:'“Anyone here strike you as odd?”',s:'Learn one sign about one suspect.',off:!open.length,f(){const s=pick(open);reveal(s,pick(CAT.filter(c=>s.known[c]===undefined)),v.n)}},bye]);
+ for(const c of['voice','habit'])if(v.known[c]===undefined&&signOK(c))v.pr[c]=Math.max(v.pr[c],.7);
+ const c=caught()===v&&v.mage;sheet(`<h2>${v.n}</h2>${L}<p>${pick(CHAT.sus)}</p>`,[{t:'“Walk with me a minute?”',s:'They’ll follow you for a little while.',f(){v.fol=G.t+24;v.path=null;speak(v,pick(['Aye, all right.','Go on, then. Not far.']));tip(`${v.n} is following you. Don’t get rained on.`,4)}},...(c?[{t:'“I know what you are.”',s:'Hear them out, and maybe let them go.',f(){mercy(v)}}]:[]),{t:'Just stand and talk',s:'You’re close enough to hear and see a lot.',c:'lt'}])}
 /* Mercy. Nothing here costs her anything until Viren picks the medallion up. */
 function mercy(v){const T=CRAFT[v.type],was=v.st,ends=()=>{if(was==='down')v.dT=Math.max(v.dT,2.5)};v.shown=1;
  sheet(`<h2>${v.n}</h2><p>${pick(T.plea)}</p><p>They won’t give up the medallion. It’s bound to them. You have <b>${META.fakes||'no'} dud${META.fakes===1?'':'s'}</b>, cold brass that looks right until somebody holds it.</p>`,[
@@ -720,7 +764,7 @@ function mercy(v){const T=CRAFT[v.type],was=v.st,ends=()=>{if(was==='down')v.dT=
 function thanks(v,dud){const T=CRAFT[v.type],had=META.boon[T.boon];letGo(v,dud);sheet(`<h2>${v.n} goes</h2><p>${T.go}</p><p><b>${had?'You already carry one of these. You keep both.':T.b}</b></p><p>Their real name was ${v.real}. You try not to remember it.</p>`,[{t:G.med?'Get out of here':'Back to the hunt'}])}
 /* Viren holds each dud up to the light */
 function weigh(done){const L=[...G.fakes],next=()=>{const v=L.shift();if(!v)return done();const k=pick(['cold','how','name']),Q=VIREN[k];let right,wrong;
-  if(k==='cold'){right=Q.a[G.C.w];wrong=shuf(Object.keys(Q.a).filter(w=>w!==G.C.w)).slice(0,2).map(w=>Q.a[w])}else if(k==='how'){right=G.rang?Q.a.bell:Q.a.quiet;wrong=[G.rang?Q.a.quiet:Q.a.bell,Q.a.fire]}else{right=`“${v.n}.”`;wrong=shuf(G.sus.filter(s=>s!==v)).slice(0,2).map(s=>`“${s.n}.”`)}
+  if(k==='cold'){right=Q.a[G.C.w];wrong=[...shuf(Object.keys(Q.a).filter(w=>!G.had[w]&&!(w==='clear'&&G.had.lull))).slice(0,1).map(w=>Q.a[w]),...shuf(['“I kept it in my glove, next to my skin.”','“It sat by the fire while I ate.”'])].slice(0,2)}else if(k==='how'){right=G.rang?Q.a.bell:Q.a.quiet;wrong=[G.rang?Q.a.quiet:Q.a.bell,Q.a.fire]}else{right=`“${v.n}.”`;wrong=shuf(G.sus.filter(s=>s!==v)).slice(0,2).map(s=>`“${s.n}.”`)}
   const say=ok=>{META.doubt+=ok?1:2;SND.clue(ok);sheet(`<h2>${ok?'“Hm.”':'“Is that so.”'}</h2><p>${ok?'Viren puts the medallion in the drawer with the others. He leaves the drawer open.':'Viren puts the medallion down very gently, in the middle of the desk, where you can both see it.'}</p><p class="wx"><b>Viren’s doubt</b><span>${pips(META.doubt)}</span></p>`,[{t:'Say nothing else',f:next}])};
   sheet(`<h2>The dud</h2><p>${Q.q}</p>`,shuf([[right,1],[wrong[0],0],[wrong[1],0]]).map(([t,ok])=>({t,c:'lt',f(){say(ok)}})))};next()}
 const pips=n=>`<span class="pips">${[0,1,2,3,4].map(i=>`<i class="${i<n?'on':''}"></i>`).join('')}</span>`;
@@ -748,8 +792,8 @@ function search(v){if(!v.mage){v.looted=1;const n=1+(R()*4|0);G.pocket+=n;META.g
  k.onpointerup=k.onpointercancel=()=>{if(!h)return;const d=Math.hypot(h.x-T.x,h.y-T.y);h=null;tries++;SND.blade();if(d<.09||tries>4){v.looted=1;G.got.push(v.real);tally();shut();SND.clue(1);G.coolB=0;line('med',3);tip(`${T.w} The medallion reads “${v.real}”. ${G.med?'Now get out.':'One more to find.'}`,5)}else{$('wm').textContent=d<.2?'Close. The lining here is almost warm.':'Cold wool. Try again.';paint()}};paint()}
 function journal(){$('jn').classList.remove('new');const S=G.sign;const cell=(v,c)=>v.known[c]===undefined?'<span style="opacity:.35">?</span>':v.known[c]?'<span class="m y">✓</span>':'<span class="m n">✗</span>';
  const notes=G.sus.flatMap(v=>CAT.filter(c=>v.clue[c]).map(c=>`<p style="font-size:16px;margin-bottom:6px"><b>${v.n}.</b> ${v.clue[c]}</p>`)).join('');
- sheet(`<h2>The writ</h2><p>${G.mages.length>1?'There are two mages here, and both show all three signs.':'The mage shows all three signs.'} Anyone who fails even one is innocent.</p><table class="grid"><tr><th></th>${CAT.map(c=>`<th>${S[c].t}</th>`).join('')}</tr>${G.sus.map(v=>`<tr class="${cleared(v)?'out':''}"><td><b>${v.n}</b><small>${cleared(v)?'cleared':v.job}</small></td>${CAT.map(c=>`<td>${cell(v,c)}</td>`).join('')}</tr>`).join('')}<tr><td><small>How to learn it</small></td>${CAT.map(c=>`<td><small>${HOW[c]}</small></td>`).join('')}</tr></table>${notes}${Object.keys(META.known||{}).length?`<p style="font-size:16px;margin-bottom:6px"><b>Won’t report you:</b> ${FOLK.filter(f=>META.known[f.id]).map(f=>f.n).join(', ')}.</p>`:''}<p style="font-size:16px;opacity:.8">Purse: ${META.gold} gold. Whispers about you: ${META.whispers} of 3. Viren’s doubt: ${META.doubt} of 5. Duds: ${META.fakes}.${Object.keys(META.boon).length?'<br>Gifts: '+Object.values(CRAFT).filter(c=>META.boon[c.boon]).map(c=>c.b.replace(/\.$/,'').toLowerCase()).join('; ')+'.':''}<br>${WX[G.C.w].n}. ${WX[G.C.w].d}</p>`,[{t:'Back to the hunt'}],1)}
-function pauseMenu(){sheet(`<h2>Paused</h2><p>${M.desk?'<b>WASD</b> move, <b>Shift</b> sneak, <b>E</b> act (hold for some), <b>Q</b> listen, <b>Space</b> dash, <b>click</b> or <b>F</b> shoot, <b>H</b> hood, <b>J</b> journal.':'Left side moves, and a light push sneaks. Tap your portrait for the hood.'}</p><p><b>Hood up</b> hides your eyes, but you see and hear less. <b>Hood down</b> is the reverse, and out in the rain your eyes glow.</p><p><b>Dash</b> is faster than any human. Don’t let anyone see it.</p><p><b>Mages heal.</b> Once one falls, finish them quickly, or hold <b>Spare</b> and let them go.</p>`,[{t:'Resume'},{t:SND.mute?'Turn sound on':'Turn sound off',c:'lt',keep:1,f(){SND.toggle();pauseMenu()}},{t:'Restart this night',c:'lt',f(){META=JSON.parse(SNAP);begin()}},{t:'Quit to title',c:'lt',f(){toTitle()}}])}
+ sheet(`<h2>The writ</h2><p>${G.mages.length>1?'There are two mages here, and both show all three signs.':'The mage shows all three signs.'} Anyone who fails even one is innocent.</p><table class="grid"><tr><th></th>${CAT.map(c=>`<th>${S[c].t}</th>`).join('')}</tr>${G.sus.map(v=>`<tr class="${cleared(v)?'out':''}"><td><b>${v.n}</b><small>${cleared(v)?'cleared':v.job}</small></td>${CAT.map(c=>`<td>${cell(v,c)}</td>`).join('')}</tr>`).join('')}<tr><td><small>How to learn it</small></td>${CAT.map(c=>`<td><small>${HOW[c]}</small></td>`).join('')}</tr></table>${notes}${Object.keys(META.known||{}).length?`<p style="font-size:16px;margin-bottom:6px"><b>Won’t report you:</b> ${FOLK.filter(f=>META.known[f.id]).map(f=>f.n).join(', ')}.</p>`:''}<p style="font-size:16px;opacity:.8">Purse: ${META.gold} gold. Whispers about you: ${META.whispers} of 3. Viren’s doubt: ${META.doubt} of 5. Duds: ${META.fakes}.${Object.keys(META.boon).length?'<br>Gifts: '+Object.values(CRAFT).filter(c=>META.boon[c.boon]).map(c=>c.b.replace(/\.$/,'').toLowerCase()).join('; ')+'.':''}<br>${WX[G.w].n}. ${WX[G.w].d}${META.story&&META.story.town===META.town?`<br>You told ${META.story.who} something about your ears. Try to remember what.`:''}</p>`,[{t:'Back to the hunt'}],1)}
+function pauseMenu(){sheet(`<h2>Paused</h2><p>${M.desk?'<b>WASD</b> move, <b>Shift</b> sneak, <b>E</b> act (hold for some), <b>Q</b> listen, <b>Space</b> dash, <b>click</b> or <b>F</b> shoot, <b>H</b> hood, <b>J</b> journal.':'Left side moves, and a light push sneaks. Tap your portrait for the hood.'}</p><p><b>Hood up</b>, people notice you slowly, but you see and hear less. <b>Hood down</b>, your eyes glow in rain, fog and snow. When it’s dry you’re only a woman out late, and you can hold <b>Talk</b> near anyone.</p><p><b>Dash</b> is faster than any human. Don’t let anyone see it.</p><p><b>Mages heal.</b> Once one falls, finish them quickly, or hold <b>Spare</b> and let them go.</p>`,[{t:'Resume'},{t:SND.mute?'Turn sound on':'Turn sound off',c:'lt',keep:1,f(){SND.toggle();pauseMenu()}},{t:'Restart this night',c:'lt',f(){META=JSON.parse(SNAP);begin()}},{t:'Quit to title',c:'lt',f(){toTitle()}}])}
 
 let SNAP='';const KEY='unwitnessed-lira',KEY2='unwitnessed-towns';
 const save=()=>{try{localStorage.setItem(KEY,SNAP);localStorage.setItem(KEY2,Math.max(META.town||0,best()))}catch(_){}},best=()=>{try{return clamp(+localStorage.getItem(KEY2)||0,0,TOWNS.length-1)}catch(_){return 0}},load=()=>{try{const m=JSON.parse(localStorage.getItem(KEY));m.town=m.town||0;return(m.town||m.night)&&TOWNS[m.town]&&TOWNS[m.town].hunts[m.night]?m:null}catch(_){return null}},wipe=()=>{try{localStorage.removeItem(KEY)}catch(_){}};
@@ -764,22 +808,23 @@ function start(m){META=m||fresh0();SND.start();begin()}
 function toTitle(){G=null;$('hud').hidden=true;$('sheet').hidden=true;const t=$('title');t.hidden=false;LIRA.dock($('tface'));const m=load(),b=best();$('tb').innerHTML=`${m?`<button class="go" id="g2">Continue in ${TOWNS[m.town].name}, hunt ${m.night+1}</button>`:''}<button class="go ${m?'alt':''}" id="g1">${m?'New hunt':'Take the writ'}</button>${b?'<button class="go alt" id="g3">Choose a town</button>':''}`;$('g1').onclick=()=>{wipe();start()};if(m)$('g2').onclick=()=>start(m);if(b)$('g3').onclick=()=>sheet('<h2>Choose a town</h2><p>You’ll start fresh there, with a little more gold for the harder places.</p>',[...TOWNS.slice(0,b+1).map((t,i)=>({t:t.name,s:`${t.sub}. ${t.hunts.length} hunts.`,f(){start(fresh0(i))}})),{t:'Back',c:'lt'}]);SND.tense(0)}
 
 function endNight(why){if(G.ended)return;if(why!=='watch'&&why!=='mage'&&G.fakes.length&&!G.weighed){G.over=true;SND.hush(false);return weigh(()=>{G.weighed=1;endNight(why)})}G.ended=true;G.over=true;SND.hush(false);SND.tense(0);
- if(why==='watch'||why==='mage'){SND.bell();return setTimeout(()=>sheet(`<h2>${why==='mage'?'Burned':'Taken'}</h2><p>${why==='mage'?'Green fire, then mud, then nothing. In the morning somebody finds a cloak and a crossbow, and wonders aloud what the bow is worth.':'The watch drags you into the lantern light and pulls back your hood. For a moment nobody speaks. Then somebody goes to fetch the Enclave.'}</p>`,[{t:'Try the night again',f(){META=JSON.parse(SNAP);begin()}},{t:'Quit to title',c:'lt',f:toTitle}]),900)}
+ if(why==='watch'||why==='mage'){SND.bell();return setTimeout(()=>sheet(`<h2>${why==='mage'?'Burned':'Taken'}</h2><p>${why==='mage'?'Green fire, then mud, then nothing. In the morning somebody finds a cloak and a crossbow, and wonders aloud what the bow is worth.':'The watch ties you to the well and pulls back your hood. Just a woman with bad ears. Then the wet comes in again, and for a moment nobody speaks. Somebody goes to fetch the Enclave.'}</p>`,[{t:'Try the night again',f(){META=JSON.parse(SNAP);begin()}},{t:'Quit to title',c:'lt',f:toTitle}]),900)}
  const C=G.C,p=G.p,rows=[];let d=0;const row=(t,n)=>{rows.push([t,n]);d+=n};
  const names=[...G.got,...G.fakes.map(v=>v.real)],n=names.length,free=G.mages.filter(m=>m.spared&&!G.fakes.includes(m)),fled=G.mages.filter(m=>m.fled).length;if(n){for(const m of names)row(n>1?`Bounty, ${m}`:'Bounty, in Enclave notes',C.pay);row('Exchange fee, a quarter',-Math.floor(C.pay*n/4))}else row('No medallion',0);row('Enclave dues',-20);const lost=p.max-p.bolts;if(lost)row(`${lost} lost bolt${lost>1?'s':''}`,-lost*2);if(G.inno)row(`Fine, ${G.inno} innocent${G.inno>1?'s':''} killed`,-15*G.inno);META.gold+=d;
- const loose=V().filter(v=>v.saw==='elf'&&v.st!=='dead'),talk=V().filter(v=>v.hush&&v.st!=='dead'&&R()<v.hush);META.whispers+=loose.length+talk.length;const w=META.whispers,T=TOWN.name;
+ const loose=V().filter(v=>v.saw==='elf'&&v.st!=='dead'),talk=V().filter(v=>v.hush&&v.st!=='dead'&&R()<v.hush);META.whispers+=loose.length+talk.length+(G.ears>1?1:0);const w=META.whispers,T=TOWN.name;
  const gone=G.mages.filter(m=>names.includes(m.real)).map(m=>m.n).join(' and ');
  let story=loose.length?`By noon ${loose.map(v=>v.n).join(' and ')} ${loose.length>1?'are':'is'} telling anyone who’ll buy a drink about the woman with lantern eyes.`:talk.length?`${talk[0].n} kept your secret for nearly six hours.`:n&&!G.inno&&!G.rang?`${gone} ${n>1?'have':'has'} gone, people say. Moved on in the night. Nobody saw a thing.`:G.inno?'They bury their dead and don’t ask the Enclave who did it. They know who the Enclave sends.':`${T} bars its doors and says it was mages. It’s always mages.`;
+ if(G.ears>1)story+=' Two people in the tavern work out that the stranger told them different stories about her ears.';
  if(fled)story+=` ${fled>1?'Both mages':n?'The other mage':'The mage'} got clean away.`;
  if(G.mages.some(m=>m.spared)){story=story.replace(/^.*bars its doors.*$/,'');const s=G.mages.filter(m=>m.spared).map(m=>m.n).join(' and ');story+=` Somewhere on the road, ${s} ${G.mages.filter(m=>m.spared).length>1?'are':'is'} still walking.`}
  if(G.got.length&&!G.fakes.length&&META.doubt>0)META.doubt--;
  if(n)story+=` Viren turns the medallion${n>1?'s':''} over twice. “${names.join('. ')}. ${G.rang||loose.length?'And so very loudly done.':'And so quietly done.'}”`;
  const lastHere=META.night>=TOWN.hunts.length-1,last=lastHere&&META.town>=TOWNS.length-1,poor=META.gold<0,known=w>=3,dbt=META.doubt>=5;let after='';
- if(dbt)after='<p><b>Cold brass.</b> Viren opens the drawer. Every dud you ever gave him is lined up inside, and he’s had time to polish them. “They’re all very well made,” he says. “Stay where you are, please.”</p>';else if(known)after='<p><b>Too many whispers.</b> When you look up from the ledger, Viren has locked the door. “Take down your hood, Hunter Dell,” he says. “Humour me.”</p>';else if(poor)after='<p><b>You can’t cover your dues.</b> The Enclave has a barracks for Hunters in debt. The door locks from the outside.</p>';
+ if(dbt)after='<p><b>Cold brass.</b> Viren opens the drawer. Every dud you ever gave him is lined up inside, and he’s had time to polish them. “They’re all very well made,” he says. “Stay where you are, please.”</p>';else if(known)after='<p><b>Too many whispers.</b> Viren doesn’t open the ledger. He opens the yard door, and stands beside it, and listens to the rain. “Walk with me, Hunter Dell,” he says. “Leave the hood.”</p>';else if(poor)after='<p><b>You can’t cover your dues.</b> The Enclave has a barracks for Hunters in debt. The door locks from the outside.</p>';
  else if(last)after=META.spared>META.kills?`<p><b>${META.spared} mages walked away from you.</b> You take the long road out of Marrowgate, in the rain, with your hood down for once. There’s a cart waiting at the third milestone. You know every face on it. “We didn’t know if you’d come,” one of them says, and moves over.</p>`:META.spared?`<p><b>${META.kills} dead, and ${META.spared} let go.</b> You’ve stopped pretending the second number makes up for the first. But some nights, far off, you see a green candle in a window, and nobody’s hunting it. You pull your hood low, and you run.</p>`:!n?'<p><b>The archmage still walks.</b> Viren hands the writ to another Hunter while you’re standing there. You’re alive, and nobody knows. Some nights that’s the job.</p>':META.inno?`<p><b>${META.kills} mages, four towns, and you’re still standing.</b> The purse is heavier. So is the count of people who did nothing but walk home at the wrong time: ${META.inno}. You pull your hood low and don’t look at your reflection in the puddles.</p>`:`<p><b>${META.kills} mages, four towns, ${w?'and barely a whisper':'and not one witness'}.</b> You pull your hood low and count the steps until the Enclave is out of sight. Then you run, as fast as you actually can.</p>`;
  else if(lastHere)after=`<p><b>${T} is finished.</b> ${TOWN.out}</p>`;
  const end=dbt||known||poor||last,bad=dbt||known||poor;if(end)wipe();
- const table=`<table class="sum">${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]>0?'+':r[1]<0?'−':''}${Math.abs(r[1])}</td></tr>`).join('')}<tr class="tot"><td>Your purse</td><td id="pg">${META.gold} gold</td></tr><tr><td>Whispers about your eyes</td><td>${w} of 3</td></tr>${META.doubt||META.spared?`<tr><td>Viren’s doubt</td><td>${pips(META.doubt)}</td></tr>`:''}</table>`;
+ const table=`<table class="sum">${rows.map(r=>`<tr><td>${r[0]}</td><td>${r[1]>0?'+':r[1]<0?'−':''}${Math.abs(r[1])}</td></tr>`).join('')}<tr class="tot"><td>Your purse</td><td id="pg">${META.gold} gold</td></tr><tr><td>Whispers about you</td><td>${w} of 3</td></tr>${META.doubt||META.spared?`<tr><td>Viren’s doubt</td><td>${pips(META.doubt)}</td></tr>`:''}</table>`;
  if(end)return sheet(`<h2>${dbt?'Found out':known?'Unmasked':poor?'In debt':'The hunt is over'}</h2><p>${story}</p>${table}${after}`,[...(bad?[{t:'Try the night again',f(){META=JSON.parse(SNAP);begin()}}]:[]),{t:'Start a new hunt',c:bad?'lt':'',f(){start()}},{t:'Quit to title',c:'lt',f:toTitle}]);
  const T2=lastHere?TOWNS[META.town+1].name:'';if(lastHere){META.town++;META.night=0;META.dead=[];META.known={};META.fear=0;META.ally=allyFor(META.town);META.whispers=Math.floor(META.whispers/2);META.doubt=Math.max(0,META.doubt-1)}else META.night++;SNAP=JSON.stringify(META);save();const nx=lastHere?`Travel to ${T2}`:'Take the next writ';
  const ledger=()=>sheet(`<h2>${n?'Paid, more or less':'Nothing to show for it'}</h2><p>${story}</p>${table}${after}`,[{t:'Visit the quartermaster',s:`${META.gold} gold to spend`,c:'lt',f:shop},{t:nx,f:begin}],1);
@@ -809,8 +854,8 @@ addEventListener('contextmenu',e=>e.preventDefault());addEventListener('blur',()
 
 /* ================= the loop ================= */
 const memo={},set=(id,k,v)=>{const m=id+k;if(memo[m]===v)return;memo[m]=v;const e=$(id);if(k==='t')e.textContent=v;else if(k==='c')e.className=v;else e.style[k]=v};
-function hud(){const p=G.p,A=G.act;set('hp','width',p.hp+'%');set('gr','width',p.gr+'%');set('obj','t',objective());chips();set('bolts','t',p.bolts);set('bowL','t',G.aim?G.aim.l:'Bolt');set('actL','t',A?A.l:'Act');set('actS','t',A?A.s||'':'');
- {const L=G.alt,k=$('kAlt');k.hidden=!L;if(L)k.firstElementChild.style.height=clamp((G.altH||0)/.5,0,1)*100+'%'}const a=$('kAct');a.classList.toggle('on',!!A);a.classList.toggle('none',!A);a.classList.toggle('calm',!!(A&&A.calm));a.firstElementChild.style.height=A&&A.h?clamp(G.hold/A.h,0,1)*100+'%':'0';$('kDash').classList.toggle('off',p.gr<32);$('kBow').classList.toggle('off',p.bolts<1||(!G.aim&&!M.desk));set('pic','c',G.peak>.35?'seen':!G.hood&&G.glow>.4?'glow':'')}
+function hud(){const p=G.p,A=G.act;set('hp','width',p.hp+'%');set('gr','width',p.gr+'%');set('obj','t',objective());chips();set('bolts','t',p.bolts);{const n=G.wn&&isWet(G.wn);set('sky','t',G.wn?(n?WX[G.wn].s+' soon':'Easing off'):WX[G.w].s);set('sky','c',G.wn?(n?'wet soon':'soon'):isWet(G.w)?'wet':'')}set('bowL','t',G.aim?G.aim.l:'Bolt');set('actL','t',A?A.l:'Act');set('actS','t',A?A.s||'':'');
+ {const L=G.alt,k=$('kAlt');k.hidden=!L;if(L){set('altL','t',L.l);k.classList.toggle('talk',L.l==='Talk')}if(L)k.firstElementChild.style.height=clamp((G.altH||0)/.5,0,1)*100+'%'}const a=$('kAct');a.classList.toggle('on',!!A);a.classList.toggle('none',!A);a.classList.toggle('calm',!!(A&&A.calm));a.firstElementChild.style.height=A&&A.h?clamp(G.hold/A.h,0,1)*100+'%':'0';$('kDash').classList.toggle('off',p.gr<32);$('kBow').classList.toggle('off',p.bolts<1||(!G.aim&&!M.desk));set('pic','c',G.peak>.35?'seen':!G.hood&&G.glow>.4?'glow':'')}
 let chipS='';
 function chips(){const s=G.med||!G.mages.some(loose)?'':G.sus.map(v=>`<span class="${cleared(v)||v.spared?'out':sure(v)?'hit':''}">${initial(v)}${CAT.map(c=>`<i class="${v.known[c]===undefined?'':v.known[c]?'y':'n'}"></i>`).join('')}</span>`).join('');if(s!==chipS){chipS=s;$('sus').innerHTML=s}}
 let last=0,slowN=0,odd=0;

@@ -44,7 +44,8 @@ button:focus-visible{outline:2px solid var(--elf);outline-offset:2px}
 #kAct.on{background:var(--rust);box-shadow:0 0 0 2px #f2b79f;color:#fff}#kAct.calm.on{background:#2f5573;box-shadow:0 0 0 2px var(--elf)}
 #kAct i{position:absolute;left:0;bottom:0;width:100%;height:0;background:#fff4}#kAct span{position:relative}
 #kAct small{display:block;font-weight:500;font-size:13px;position:relative;margin-top:2px}
-#kAlt{right:92px;bottom:160px;background:#2f5573;box-shadow:0 0 0 2px var(--elf);color:#fff;font-weight:700}#kAlt i{position:absolute;left:0;bottom:0;width:100%;height:0;background:#fff4}#kAlt svg{position:relative}
+#kAlt{right:92px;bottom:160px;background:#2f5573;box-shadow:0 0 0 2px var(--elf);color:#fff;font-weight:700}#kAlt i{position:absolute;left:0;bottom:0;width:100%;height:0;background:#fff4}#kAlt svg{position:relative}#kAlt .tk,#kAlt.talk svg{display:none}#kAlt.talk .tk{display:block}#kAlt #altL{position:relative}
+#sky{position:absolute;left:4px;top:74px;padding:1px 7px;border-radius:8px;background:#0c1521d9;font-size:13px;font-weight:700;line-height:1.35;color:var(--lamp)}#sky.wet{color:var(--elf)}#sky.soon{animation:sk .8s ease-in-out infinite alternate}@keyframes sk{to{opacity:.45}}@media(prefers-reduced-motion:reduce){#sky.soon{animation:none}}
 #kDash{right:108px;bottom:0}#kBow{right:86px;bottom:80px}#kEar{right:4px;bottom:108px}
 #kBow b{position:absolute;right:13px;top:9px;font-size:13px;color:var(--lamp)}
 .kbd{display:none}
@@ -83,7 +84,7 @@ a#maker{position:absolute;z-index:3;top:calc(12px + var(--t));right:calc(12px + 
 <body>
 <canvas id="cv"></canvas>
 <div id="hud" hidden>
-  <button id="me" aria-label="Raise or lower hood"><span id="pic"></span><span class="bar" style="display:block"><i id="hp"></i></span><span class="bar" style="display:block"><i id="gr"></i></span></button>
+  <button id="me" aria-label="Raise or lower hood"><span id="pic"></span><span id="sky"></span><span class="bar" style="display:block"><i id="hp"></i></span><span class="bar" style="display:block"><i id="gr"></i></span></button>
   <div id="say"><div id="obj"></div><button id="sus" aria-label="Open the journal"></button><div id="bark"></div></div>
   <div id="top">
     <button id="jn" aria-label="Journal"><svg viewBox="0 0 24 24"><path d="M5 4h11a3 3 0 013 3v13H8a3 3 0 01-3-3zM5 17a3 3 0 013-3h11M9 8h6"/></svg></button>
@@ -91,7 +92,7 @@ a#maker{position:absolute;z-index:3;top:calc(12px + var(--t));right:calc(12px + 
   </div>
   <div id="tip" hidden></div>
   <div id="keys">
-    <button class="k" id="kAlt" hidden><i></i><svg viewBox="0 0 24 24"><path d="M8 13V6a1.5 1.5 0 013 0v5V4.5a1.5 1.5 0 013 0V11V6a1.5 1.5 0 013 0v8c0 4-2.500 6.500-6 6.500-3 0-4.500-1.500-6-4.500L4 13.500a1.500 1.500 0 012.500-1.500z"/></svg>Spare<span class="kbd">T</span></button>
+    <button class="k" id="kAlt" hidden><i></i><svg viewBox="0 0 24 24"><path d="M8 13V6a1.5 1.5 0 013 0v5V4.5a1.5 1.5 0 013 0V11V6a1.5 1.5 0 013 0v8c0 4-2.500 6.500-6 6.500-3 0-4.500-1.500-6-4.500L4 13.500a1.500 1.500 0 012.500-1.500z"/></svg><svg class="tk" viewBox="0 0 24 24"><path d="M4 5h16v11h-9l-4 4v-4H4z"/></svg><span id="altL">Spare</span><span class="kbd">T</span></button>
     <button class="k" id="kEar"><svg viewBox="0 0 24 24"><path d="M7 10a5 5 0 0110 0c0 4-4 4-4 7a3 3 0 01-5 2M10 10a2 2 0 014 0c0 1.5-1.5 2-1.5 3"/></svg>Listen<span class="kbd">Q</span></button>
     <button class="k" id="kBow"><b id="bolts">3</b><svg viewBox="0 0 24 24"><path d="M4 9c4-5 12-5 16 0M4 9l8 4 8-4M12 5v15M10 18h4"/></svg><span id="bowL">Bolt</span><span class="kbd">F</span></button>
     <button class="k" id="kDash"><svg viewBox="0 0 24 24"><path d="M4 8h8M3 12h6M4 16h8M13 5l7 7-7 7"/></svg>Dash<span class="kbd">Space</span></button>
