@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>Space Station Hub</title>
 <meta name="description" content="Run a busy ring station. Dock traders, fight off raiders, ride out asteroid storms, fly out to mine, and gear up. Made by HAM.">
-<meta name="claude:search" content="An isometric 3D space station game base. A hub joins an outer ring by three spokes, with docking collars and a landing pad. Drag anywhere to walk, or tap a spot. Workers use a canteen, quarters, medbay, cargo bay, workshop and greenhouse while ships dock and leave. Asteroid storms tear open hallways: hold Grab hold until the breach doors shut. Raiders steal crates: draw a weapon and it fires by itself, with a guard helping. Trade supplies, fly out to mine asteroids, haul crates, drag the injured to the medbay, then buy guns, suits and gear. Has a live map. Jumpsuit is fast, spacesuit is safe. Settings fade, hide or show the roofs and grid. Bone-white hull over a peach planet. Also: isometric base, walkable 3D map.">
+<meta name="claude:search" content="An isometric 3D space station game base. A hub joins an outer ring by three spokes, with docking collars and a landing pad. Drag anywhere to walk, or tap a spot. Workers use a canteen, quarters, medbay, cargo bay, workshop and greenhouse while ships dock and leave. Asteroid storms tear open hallways: hold Grab hold until the breach doors shut. Raiders steal crates: draw a weapon and it fires by itself, with a guard helping. Trade supplies, fly out to mine asteroids, haul crates, drag the injured to the medbay, then buy guns, suits and gear. Has a live map. Jumpsuit is fast, spacesuit is safe. Settings fade, hide or show the roofs and grid. Bone-white hull in deep space with a small distant planet. Also: isometric base, walkable 3D map.">
 <meta name="theme-color" content="#1d1528">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/svg+xml" href="/brand/ham-icon.svg">
@@ -1141,16 +1141,16 @@ const setGrid=v=>{gridOn=v;drawGrid(v);$('grid').setAttribute('aria-pressed',v)}
 $('grid').onclick=()=>setGrid(!gridOn);$('all').onclick=()=>{setOver(!overview);if(overview&&W<700)setPanel(false)};
 $('rl').onclick=()=>turn--;$('rr').onclick=()=>turn++;
 
-/* ---------- 9. BACKDROP: stars and the planet below ---------- */
+/* ---------- 9. BACKDROP: stars, a faint haze and one small far-off planet ---------- */
 function sky(){const c=$('sky'),d=Math.min(devicePixelRatio||1,2),x=c.getContext('2d');c.width=W*d;c.height=Ht*d;x.scale(d,d);
   let s=7;const R=()=>(s=s*16807%2147483647)/2147483647;
   const g=x.createLinearGradient(0,0,W*.4,Ht);g.addColorStop(0,'#1d1528');g.addColorStop(1,'#3b2140');x.fillStyle=g;x.fillRect(0,0,W,Ht);
   for(let i=0,n=W*Ht/3200;i<n;i++){x.globalAlpha=.25+R()*.7;x.fillStyle=R()<.2?'#ffc9a8':'#fff3e6';const r=R()<.06?1.7:.4+R()*.7;x.beginPath();x.arc(R()*W,R()*Ht,r,0,7);x.fill()}
-  x.globalAlpha=1;const q=Math.max(W,Ht)*.95,px=W*.98,py=Ht+q*.52;
-  for(const[k,a]of[[1.07,.07],[1.035,.12]]){x.globalAlpha=a;x.fillStyle='#ffb394';x.beginPath();x.arc(px,py,q*k,0,7);x.fill()}
-  x.globalAlpha=1;x.save();x.beginPath();x.arc(px,py,q,0,7);x.clip();
-  const p=x.createLinearGradient(px-q*.7,py-q*.7,px+q*.2,py);p.addColorStop(0,'#f2a184');p.addColorStop(.45,'#b8607a');p.addColorStop(1,'#4a2850');x.fillStyle=p;x.fillRect(px-q,py-q,q*2,q*2);
-  x.translate(px,py);x.rotate(-.35);['#ffd3ae','#d97b7e','#ffbf9c','#a65474','#f2a184'].forEach((k,i)=>{x.globalAlpha=.24;x.fillStyle=k;x.beginPath();x.ellipse(0,-q*(.88-i*.15),q*1.2,q*(.028+.014*(i%3)),0,0,7);x.fill()});x.restore()}
+  const m=Math.min(W,Ht);for(const[u,v,k,c]of[[.85,.3,.75,'214,120,140'],[.1,.62,.7,'120,96,170'],[.7,.95,.65,'190,110,120']]){const R0=Math.max(W,Ht)*k*.6,h=x.createRadialGradient(u*W,v*Ht,0,u*W,v*Ht,R0);h.addColorStop(0,'rgba('+c+',.13)');h.addColorStop(1,'rgba('+c+',0)');x.globalAlpha=1;x.fillStyle=h;x.fillRect(0,0,W,Ht)}
+  // the planet: far away, so small, whole and quiet
+  const q=Math.max(26,Math.min(58,m*.085)),px=W*.17,py=Ht*.76;x.save();x.beginPath();x.arc(px,py,q,0,7);x.clip();
+  x.fillStyle='#c97a7c';x.fillRect(px-q,py-q,q*2,q*2);x.translate(px,py);x.rotate(-.35);['#dc9a86','#b56678','#e0a78e','#a65a72'].forEach((k,i)=>{x.fillStyle=k;x.globalAlpha=.55;x.fillRect(-q,q*(-.72+i*.4),q*2,q*.17)});x.globalAlpha=1;
+  const g2=x.createRadialGradient(-q*.45,-q*.5,q*.2,-q*.3,-q*.3,q*1.5);g2.addColorStop(0,'rgba(29,21,40,0)');g2.addColorStop(.5,'rgba(29,21,40,.28)');g2.addColorStop(1,'rgba(29,21,40,.92)');x.fillStyle=g2;x.fillRect(-q*1.2,-q*1.2,q*2.4,q*2.4);x.restore()}
 function size(){W=innerWidth||1;Ht=innerHeight||1;gl.setSize(W,Ht,false);sky();placeCam()}
 addEventListener('resize',size);
 
@@ -1246,7 +1246,9 @@ const oreMat={},rockLook=new Map,oreGeo=(()=>{const b=new Build;for(let i=0;i<9;
 for(const k in STORE)oreMat[k]=new T.MeshBasicMaterial({color:STORE[k].col});
 const iceMat=new T.MeshStandardMaterial({color:'#bfe9ee',roughness:.5,flatShading:true}),hotMat=new T.MeshBasicMaterial({color:'#fff3e0'}),tailMat=new T.MeshBasicMaterial({color:'#9fe6ee',transparent:true,opacity:.22,depthWrite:false});
 const canMesh=new T.InstancedMesh(new T.BoxGeometry(.62,.62,.62),new T.MeshBasicMaterial({color:'#ffffff'}),90),zapMesh=new T.InstancedMesh(new T.BoxGeometry(.12,.12,1.5),new T.MeshBasicMaterial({color:'#8ff0dd'}),80);for(const m of[canMesh,zapMesh]){m.frustumCulled=false;m.count=0;scene.add(m)}canMesh.setColorAt(0,new T.Color);
-const DUST=240,dustPos=new Float32Array(DUST*3).map(()=>rnd(-70,70)),dust=new T.Points(new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(dustPos,3)),new T.PointsMaterial({color:'#ffe3c9',size:2.2*Math.min(devicePixelRatio||1,2),sizeAttenuation:false,transparent:true,opacity:.75}));dust.frustumCulled=false;dust.visible=false;scene.add(dust);
+// drifting dust while flying: three depths. The far ones are small, dim and slide past slowly, which is what gives a sense of speed
+const DR=130,dotTex=(()=>{const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d'),g=x.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,'#fff');g.addColorStop(.45,'#fff');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,32,32);return new T.CanvasTexture(c)})();
+const dust=[[260,1.4,.4,.25],[130,2,.55,.55],[55,2.9,.7,1]].map(([n,size,opacity,rate])=>{const at=[...Array(n)].map(()=>[rnd(-DR,DR),rnd(-DR,DR)]),p=new T.Points(new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(new Float32Array(n*3),3)),new T.PointsMaterial({color:'#ffe3c9',map:dotTex,size:size*Math.min(devicePixelRatio||1,2),sizeAttenuation:false,transparent:true,opacity,depthWrite:false}));p.frustumCulled=false;p.visible=false;scene.add(p);return{p,at,rate}});
 const flat=new T.Object3D;
 const boxLook=new Map,boxGeo={};
 function drawBoxes(){const live=new Set;for(const b of boxes){live.add(b.id);let m=boxLook.get(b.id);if(!m){boxGeo[b.kind]??=(()=>{const q=new Build;bx(q,STORE[b.kind].col,.52,.44,.46,0,.22,0);bx(q,C.kick,.54,.07,.48,0,.22,0);bx(q,'#fff6ea',.16,.16,.02,0,.24,.24);return q.mesh(personMat).geometry})();m=new T.Mesh(boxGeo[b.kind],personMat);m.castShadow=true;layer.things.add(m);boxLook.set(b.id,m)}
@@ -1261,7 +1263,7 @@ function drawFlight(dt){drawBoxes();
   for(const[id,m]of rockLook)if(!live.has(id)){scene.remove(m);rockLook.delete(id)}
   pickups.forEach((c,i)=>{flat.position.set(c.x,FL.height+Math.sin(clock*3+c.id)*.2,c.z);flat.rotation.set(clock*1.4+c.id,clock+c.id,0);flat.scale.setScalar(c.left<6&&clock%.4<.15?.01:.75+c.n*.05);flat.updateMatrix();canMesh.setMatrixAt(i,flat.matrix);canMesh.setColorAt(i,dc.set(STORE[c.kind].col))});canMesh.count=pickups.length;canMesh.instanceMatrix.needsUpdate=true;canMesh.instanceColor.needsUpdate=true;
   const nz=Math.min(80,shots.length);for(let i=0;i<nz;i++){const b=shots[i];flat.position.set(b.x,FL.height,b.z);flat.rotation.set(0,Math.atan2(b.vx,b.vz),0);flat.scale.setScalar(1);flat.updateMatrix();zapMesh.setMatrixAt(i,flat.matrix)}zapMesh.count=nz;zapMesh.instanceMatrix.needsUpdate=true;
-  dust.visible=!!me.fly;if(me.fly){for(let i=0;i<DUST;i++){for(const[k,c]of[[0,look.x],[2,look.z]]){let v=dustPos[i*3+k];const d=v-c;if(d>70)v-=140;else if(d<-70)v+=140;dustPos[i*3+k]=v}dustPos[i*3+1]=-8-(i%9)*3}dust.geometry.attributes.position.needsUpdate=true}}
+  for(const{p,at,rate}of dust){p.visible=!!me.fly;if(!me.fly)continue;const a=p.geometry.attributes.position,w=(v,c)=>((v-c*rate+DR)%(DR*2)+DR*2)%(DR*2)-DR+c;at.forEach((q,i)=>a.setXYZ(i,w(q[0],look.x),-30,w(q[1],look.z)));a.needsUpdate=true}}
 // the way back to the bay
 function homing(){const f=me.fly,el=$('home');if(!f||f.state!=='fly'||mapOpen||sheet||atGate(f)){el.hidden=true;return}
   seekV.set(f.gate[0],2,f.gate[1]).project(cam);const x=(seekV.x+1)/2*W,y=(1-seekV.y)/2*Ht,m=40,top=190,bot=70,in_=x>m&&x<W-m&&y>top&&y<Ht-bot,X=Math.max(m,Math.min(W-m,x)),Y=Math.max(top,Math.min(Ht-bot,y));el.hidden=false;el.style.transform=`translate(${X}px,${in_?Y-34:Y}px)`;el.firstChild.style.transform=`rotate(${in_?90:Math.atan2(y-Y,x-X)*57.3}deg)`;el.lastChild.textContent=Math.round(Math.hypot(f.x-f.gate[0],f.z-f.gate[1]))+' m'}
