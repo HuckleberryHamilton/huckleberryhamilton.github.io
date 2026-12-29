@@ -130,7 +130,7 @@ body:not(.playing) #fsplay{display:none}
 <div id="toast" aria-live="polite"></div>
 <div class="screen" id="screen"><div class="wrap" id="wrap"></div></div>
 <a id="maker" href="/#fantasy" aria-label="Made by HAM. Back to all games" hidden><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a>
-<div id="rev">rev 4</div>
+<div id="rev">rev 5</div>
 <dialog id="fsnote" aria-labelledby="fsnh"><h2 id="fsnh">Full screen is blocked here</h2><p>This window does not allow full screen. Open the game in Chrome or Safari to play it full screen.</p><button id="fsnok">Got it</button></dialog>
 <div id="keep"><button data-fs hidden id="fsb">Full screen</button></div>
 
@@ -261,7 +261,7 @@ const BOONS=[
 {id:'boots',n:'Sensible Sandals',i:'➹',max:4,d:()=>'+10% movement speed.'},
 {id:'vigor',n:'Packed Lunch',i:'♥',max:5,d:()=>'+18 max health and heal 30.'},
 {id:'regen',n:'Brief Sit-Down',i:'☘',max:4,d:()=>'Recover 0.5 health per second.'},
-{id:'magnet',n:'Collection Plate',i:'◉',max:4,d:()=>'Your pickup ring grows 60%. Shards inside it fly to you.'},
+{id:'magnet',n:'Collection Plate',i:'◉',max:4,d:()=>'Your pickup ring grows 25%. Shards inside it fly to you.'},
 {id:'crit',n:'Aim for the Skull',i:'☠',max:5,d:()=>'+7% chance to deal triple damage.'},
 {id:'whip',n:'Rosary Lash',max:5,d:l=>l?(l===2?'Lashes behind you as well.':'Longer, harder lashes.'):'Lash the dead in front of you with a heavy rosary.'},
 {id:'ground',n:'Consecrated Ground',max:5,d:l=>l?'Wider holy ground, more damage.':'Holy ground follows you, burning and slowing the dead.'},
@@ -276,7 +276,7 @@ const BOONS=[
 {id:'c_overtime',n:'Voluntary Overtime',i:'⌛',max:1,curse:1,d:()=>'More undead arrive. Shards give 40% more experience.'}];
 
 const PROMOS=[['bolt','might','Archdeacon Volley','Two extra bolts, and they pierce.'],['censer','vigor','Cathedral Censers','Wider orbit, double damage.'],['water','haste','Holy Flood','Far bigger puddles that linger.'],['smite','crit','Wrath, Itemised','Smites twice as many.'],['nova','regen','Full Sermon','Bigger psalm that heals you.'],['hammer','boots','Hammer Committee','Twice the hammers.'],['whip','armor','Penitent Lash','Lashes all around you. Each hit mends you a little.'],['ground','area','Parish Boundary','Far bigger holy ground. The dead slow to a crawl.'],['bell','dur','Funeral Toll','Tolls twice. Stunned dead take extra damage.']];
-const BLESS={fervour:{n:'Blessing of Fervour',d:'half again as much damage.',c:'#ff7a4a',rgb:[255,120,70]},haste:{n:'Blessing of Haste',d:'everything recharges much faster.',c:'#7fc8ff',rgb:[110,190,255]},swift:{n:'Blessing of Swiftness',d:'faster feet, double pickup ring.',c:'#8affb0',rgb:[120,255,170]},sanct:{n:'Blessing of Sanctuary',d:'you heal quickly and take half damage.',c:'#fff1c0',rgb:[255,240,190]}};
+const BLESS={fervour:{n:'Blessing of Fervour',d:'half again as much damage.',c:'#ff7a4a',rgb:[255,120,70]},haste:{n:'Blessing of Haste',d:'everything recharges much faster.',c:'#7fc8ff',rgb:[110,190,255]},swift:{n:'Blessing of Swiftness',d:'faster feet, a wider pickup ring.',c:'#8affb0',rgb:[120,255,170]},sanct:{n:'Blessing of Sanctuary',d:'you heal quickly and take half damage.',c:'#fff1c0',rgb:[255,240,190]}};
 const WEAPONS=['bolt','censer','water','smite','nova','hammer','whip','ground','bell'];
 for(const[w,p,n,d]of PROMOS){BOONS.push({id:'e_'+w,n,max:1,promo:[w,p],d:()=>d});ICONS['e_'+w]=ICONS[w]}
 const SHOP=[
@@ -348,7 +348,7 @@ const cdMul=()=>Math.pow(.94,B('haste'))*Math.pow(.96,up('cd'))*(B('c_espresso')
 const areaMul=()=>1+.12*B('area')+(B('e_ground')?0:0);
 const durMul=()=>1+.15*B('dur');
 const luck=()=>B('luck');
-const pickR=()=>64*(1+.6*B('magnet'))*(blessed('swift')?2:1);
+const pickR=()=>56*(1+.25*B('magnet'))*(blessed('swift')?1.5:1);
 
 let toastT=0;
 function toast(s,d=3.5){$('toast').textContent=s;$('toast').style.opacity=1;toastT=d}
@@ -799,6 +799,7 @@ const fogs=[fogMat(6,260,.34,1),fogMat(22,420,.16,.6)];
 /* effects */
 const tex=c=>new T.CanvasTexture(c);
 const ringC=(()=>{const c=mk(128,128),x=c.getContext('2d'),gr=x.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,255,.15)');gr.addColorStop(.7,'rgba(255,255,255,.25)');gr.addColorStop(.9,'rgba(255,255,255,1)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,128,128);return c})();
+const edgeC=(()=>{const c=mk(128,128),x=c.getContext('2d'),gr=x.createRadialGradient(64,64,0,64,64,64);gr.addColorStop(0,'rgba(255,255,255,0)');gr.addColorStop(.86,'rgba(255,255,255,0)');gr.addColorStop(.94,'rgba(255,255,255,1)');gr.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=gr;x.fillRect(0,0,128,128);return c})();
 const flat=new T.PlaneGeometry(2,2).rotateX(-Math.PI/2),quad=new T.PlaneGeometry(2,2);
 const add=o=>new T.MeshBasicMaterial(Object.assign({transparent:true,blending:T.AdditiveBlending,depthWrite:false},o));
 const disc=new T.CircleGeometry(1,20).rotateX(-Math.PI/2);
@@ -807,6 +808,7 @@ const fx={
   decal:Pool(disc,new T.MeshBasicMaterial({transparent:true,opacity:.6,depthWrite:false}),110,{order:1}),
   shade:Pool(disc,new T.MeshBasicMaterial({color:0x000000,transparent:true,opacity:.34,depthWrite:false}),330,{order:1}),
   ring:Pool(flat,add({map:tex(ringC)}),40,{order:3}),
+  edge:Pool(flat,add({map:tex(edgeC)}),4,{order:3}),
   floor:Pool(flat,add({map:tex(glow('255,255,255'))}),80,{order:3}),
   glow:Pool(quad,add({map:tex(glow('255,255,255'))}),760,{order:4}),
   mist:Pool(quad,new T.MeshBasicMaterial({map:tex(glow('150,140,200')),transparent:true,opacity:.09,depthWrite:false,depthTest:false}),14,{order:5}),
@@ -910,7 +912,7 @@ function world(time){
   const want_=R.moving?Math.atan2(R.x-(R.lx??R.x),R.y-(R.ly??R.y)):heroRot;
   if(R.moving&&(R.x!==R.lx||R.y!==R.ly)){let d=want_-heroRot;d=Math.atan2(Math.sin(d),Math.cos(d));heroRot+=d*.25}R.lx=R.x;R.ly=R.y;
   fx.shade.add(px,1,pz,14,1,14);floorAt(px,pz,70,[255,180,100],.16,1);
-  {const m=R.mag||64,sw=blessed('swift');fx.ring.add(px,1.6,pz,m,1,m,0,sw?[.12,.3,.18]:[.07,.17,.14])}
+  {const m=(R.mag||56)/.94,sw=blessed('swift');fx.edge.add(px,1.6,pz,m,1,m,0,sw?[.2,.5,.3]:[.14,.32,.26])}
   if(R.inv<=0||(time*14|0)%2)placeHero(px,pz,heroRot,R.moving?(time*9|0)%4:(time*1.6|0)%2*2);
   lamp.position.set(px+22,78,pz+22);lamp.intensity=1.05+Math.sin(time*11)*.05+Math.sin(time*23)*.03;
   /* the dead */
