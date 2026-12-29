@@ -61,6 +61,7 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
 .pick{display:grid;gap:6px}.pick button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;background:var(--panel);padding:0 16px;min-height:48px;text-align:left}.pick button span:last-child{color:#d9b48a;white-space:nowrap}.pick button[aria-pressed=true]{background:#5a4668;color:var(--ink);font-weight:600}
 .foot{position:sticky;bottom:-28px;margin:0 -16px -28px;padding:10px 16px 22px;background:#1d1528;display:grid;gap:10px}#sheetIn>.pick:first-child{margin-top:14px}#say{margin:0;font-size:16px;min-height:44px}#go{background:var(--on);color:#2a1220;font-weight:600;font-size:17px;min-height:54px;border-radius:14px;width:100%}#go:disabled{background:var(--panel);color:#a797ad;cursor:default}
 #hurt{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 70px 14px #ff3d3d;opacity:0;transition:opacity .35s}
+#stow{position:fixed;left:0;top:0;width:60px;margin:-30px;pointer-events:none;color:#ffd27a;text-align:center;font-size:14px;font-weight:600;text-shadow:0 0 4px #1d1528,0 0 4px #1d1528}#stow[hidden]{display:none}#stow svg{width:36px;height:36px;fill:currentColor;stroke:#1d1528;stroke-width:1.5;display:block;margin:0 auto}
 #seek{position:fixed;left:0;top:0;width:40px;height:40px;margin:-20px;pointer-events:none;color:#ff6a55}#seek[hidden]{display:none}#seek svg{width:40px;height:40px;fill:currentColor;stroke:#2a1220;stroke-width:1.5}
 #suit[hidden]{display:none}#suit{position:fixed;right:14px;bottom:26px;width:88px;height:88px;border-radius:50%;background:var(--panel);font-size:14px;align-content:center;gap:3px;padding:0}
 #suit[aria-pressed=true]{background:var(--ink);color:#2a1220}
@@ -81,7 +82,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 <header><h1 id="where">Farvoid VII</h1><p id="news"></p><div id="stock"><span id="s-fuel" role="img" style="--c:#ff9a6b"><svg viewBox="0 0 24 24"><path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/></svg><i><u></u></i></span><span id="s-power" role="img" style="--c:#f0b84a"><svg viewBox="0 0 24 24"><path d="M13 2 5 13h6l-1 9 9-12h-6z"/></svg><i><u></u></i></span><span id="s-air" role="img" style="--c:#5fd0c0"><svg viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3M3 19h6"/></svg><i><u></u></i></span><span id="s-salvage" role="img"><svg viewBox="0 0 24 24"><path d="M12 3l8 5v8l-8 5-8-5V8zM4 8l8 5 8-5M12 13v8"/></svg><b>0</b></span></div>
 <p id="buffs" hidden></p><span id="hull" class="bar" hidden><b>Hull</b><i><u></u></i></span><span id="hold" class="bar" hidden><b>Cargo</b><i><u></u></i></span><span id="job" class="bar" hidden><b id="jobT">Repair</b><i><u></u></i></span><span id="hp" class="bar" hidden><b>Health</b><i><u></u></i></span><span id="air" class="bar" hidden><b>Air</b><i><u></u></i></span></header>
 <p id="msg">Farvoid VII<br>Far out. No help coming. Some duct tape.</p>
-<div id="hurt"></div><div id="home" hidden><svg viewBox="0 0 24 24"><path d="M21 12 5 4l4 8-4 8z"/></svg><span></span></div><div id="seek" hidden><svg viewBox="0 0 24 24"><path d="M21 12 5 4l4 8-4 8z"/></svg></div>
+<div id="hurt"></div><div id="home" hidden><svg viewBox="0 0 24 24"><path d="M21 12 5 4l4 8-4 8z"/></svg><span></span></div><div id="stow" hidden><svg viewBox="0 0 24 24"><path d="M21 12 5 4l4 8-4 8z"/></svg><span>Stores</span></div><div id="seek" hidden><svg viewBox="0 0 24 24"><path d="M21 12 5 4l4 8-4 8z"/></svg></div>
 <div id="dark"></div>
 <div id="stick" aria-hidden="true" hidden><div id="knob"></div></div>
 <p id="tip">Drag anywhere to walk</p>
@@ -863,7 +864,7 @@ function weapon(p,dt){const w=PLAN.weapons[p.gun],ok=p.armed&&!p.fly&&!p.out&&!p
 function boardUs(s){const n=Math.max(PLAN.raid.size[0],Math.min(2+Math.floor(raid.wins/2)-raid.lostRow+(Math.random()<.35?1:0),PLAN.raid.size[1]));raid.size=n;for(const p of players)tell(p,n+' raiders at '+s.b.name+(p.armed?'':'! Draw your weapon'),1);
   for(let i=0;i<n;i++){const a=person('raider',s.b.x,s.b.z,PLAN.raid.speed*rnd(.92,1.08),{suit:'#443650',trim:'#e2483d',visor:'#ff5a46'});Object.assign(a,{hidden:true,state:'wait',wait:.2+i*.8,hp:PLAN.raid.hp,look:0,foe:null,shoot:.6,side:0,sv:0,angry:0,hunt:0});holdGun(a.fig,3).q.visible=false;s.crew.push(a)}}
 const LOOT=['Stores','Stores','Cargo bay','Workshop','Medbay','Canteen'];
-function dropLoot(a){if(a.goal){a.goal.taken=null;a.goal=null}if(a.carry){letGo(a);say('Crate dropped. Take it back to the stores',1)}}
+function dropLoot(a){if(a.goal){a.goal.taken=null;a.goal=null}if(a.carry){for(const b of boxesOf(a))b.lost=true;letGo(a);say('Raider down. Pick up the crate and carry it into the Stores',1)}}
 const victim=a=>!a.hidden&&!(a.down>0)&&(isPlayer(a)?!a.out&&!a.drift&&a.pose!=='lie':a.role!=='raider'&&!a.gang);
 function raiderThink(a,s,dt){
   if(a.beaten){if(a.down<=0&&!a.hidden){a.hidden=true;a.state='aboard';a.pose=null;s.last=s.t;for(let i=0;i<14;i++)bit(a.x+rnd(-.5,.5),rnd(.1,.6),a.z+rnd(-.5,.5),0,rnd(1,4),0,.6,'#ff8a78',.8)}return}
@@ -1034,14 +1035,14 @@ const boxes=[],STORES=zones.find(z=>z.name==='Stores').id,MEDBAY=zones.find(z=>z
 const makeBox=(k,n,x,z,by=null)=>{const b={id:++uid,kind:k,n:Math.round(n),x,z,by,age:0};boxes.push(b);if(by)by.carry=true;return b};
 const boxesOf=a=>boxes.filter(b=>b.by===a),heldBy=p=>boxesOf(p).length+(p.drag?1:0),slotsOf=p=>p.kit.back==='arms'?2:1,twoGuns=p=>p.kit.back==='arms'&&p.kit.gun2!=null&&!heldBy(p);
 const loadSpeed=p=>{const a=p.kit.back==='arms'?1:0;return PLAN.carry.box[a]**boxesOf(p).length*(p.drag?PLAN.carry.drag[a]:1)};
-function setDown(b,a){b.by=null;b.age=0;const x=a.x+Math.sin(a.face)*.55,z=a.z+Math.cos(a.face)*.55;[b.x,b.z]=grid.open(x,z)?[x,z]:[a.x,a.z]}
+function setDown(b,a){b.by=null;b.age=0;const x=a.x+Math.sin(a.face)*.55,z=a.z+Math.cos(a.face)*.55;[b.x,b.z]=grid.open(x,z)?[x,z]:grid.open(a.x,a.z)?[a.x,a.z]:(c=>c>=0?grid.pos(c):[a.x,a.z])(grid.nearest(a.x,a.z,6))}
 function letGo(a){for(const b of boxesOf(a))setDown(b,a);a.carry=false}
 function undrag(p){const a=p.drag;if(!a)return;p.drag=null;a.dragged=null;a.y=.27;if(!grid.open(a.x,a.z)){const c=grid.nearest(a.x,a.z,4);if(c>=0)[a.x,a.z]=grid.pos(c)}}
 function putDown(p){const b=boxesOf(p).at(-1);if(b)setDown(b,p);else undrag(p);p.carry=boxesOf(p).length>0}
 function dropAll(p){letGo(p);undrag(p)}
 const reachFor=p=>{if(heldBy(p)>=slotsOf(p)||p.seated)return null;let r=null,d=1.35;if(!p.drag)for(const a of people)if(a.down>1&&!a.dragged&&!a.beaten&&!isPlayer(a)){const l=Math.min(Math.hypot(a.x-p.x,a.z-p.z),Math.hypot(a.x-Math.sin(a.yaw)*1.3-p.x,a.z-Math.cos(a.yaw)*1.3-p.z));if(l<d){d=l;r=a}}if(r)return r;d=1.1;for(const b of boxes)if(!b.by){const l=Math.hypot(b.x-p.x,b.z-p.z);if(l<d){d=l;r=b}}return r};
 function takeUp(p){const t=reachFor(p);if(!t)return false;if(p.armed&&heldBy(p)+2>slotsOf(p))setGun(p,false,p.kit.gun);
-  if(t.role){p.drag=t;t.dragged=p;tell(p,'Drag '+(t.name||'them')+' to the medbay')}else{t.by=p;p.carry=true;tell(p,t.n+' '+STORE[t.kind].name.toLowerCase()+'. Take it to the stores')}return true}
+  if(t.role){p.drag=t;t.dragged=p;tell(p,'Drag '+(t.name||'them')+' to the medbay')}else{t.by=p;p.carry=true;tell(p,t.n+' '+STORE[t.kind].name.toLowerCase()+'. Follow the arrow to the Stores')}return true}
 function knock(a,t){if(a.goal)release(a);a.path=[];letGo(a);a.haul=null;a.run=false;a.pose='lie';a.y=.27;a.down=t;say(who(a)+' is hurt in '+(zones[zoneAt(a.x,a.z)]?.name||'the airlock'),1)}
 function heal(a,p){undrag(p);a.down=0;a.pose=null;a.y=0;a.hurts=0;if(a.role==='guard')a.hp=PLAN.guard.hp;stock.salvage+=PLAN.carry.reward;say(who(a)+' is back on their feet. Thanks: '+PLAN.carry.reward+' salvage')}
 let haulT=0;
@@ -1194,7 +1195,7 @@ function present(dt){
   {const L=Object.keys(me.buff).filter(k=>me.buff[k]>0).map(k=>PLAN.buffs[k].name+' '+Math.floor(me.buff[k]/60)+':'+String(Math.floor(me.buff[k]%60)).padStart(2,'0'));once('buffs',L.join(', '),v=>{$('buffs').hidden=!v;$('buffs').textContent=v})}
   once('zone',me.zone,v=>{const n=zones[v].name;if(TIPS[n]&&!tipped[n]&&newsT<4&&!newsHi){tipped[n]=1;say(TIPS[n])}});for(const t of spots)if(t.mark&&t.use==='harvest')t.mark.visible=t.crop<=0;
   sheets(dt);drawBars();drawFlight(dt);maps(dt)}
-const tipped={},TIPS={Canteen:'Canteen: eat to move faster','Crew quarters':'Crew quarters: sleep for extra health',Medbay:'Medbay: heal up or buy med patches','Cargo bay':'Cargo bay: suits, boots and breathers','Workshop':'Workshop: guns, tuning and tools',Stores:'Stores: recycle salvage into supplies',Greenhouse:'Greenhouse: harvest for life support','Flyer bay':'Flyer bay: fly out, or upgrade the flyers'};
+const tipped={},TIPS={Canteen:'Canteen: eat to move faster','Crew quarters':'Crew quarters: sleep for extra health',Medbay:'Medbay: heal up or buy med patches','Cargo bay':'Cargo bay: suits, boots and breathers','Workshop':'Workshop: guns, tuning and tools',Stores:'Stores: walk crates in here, or recycle salvage',Greenhouse:'Greenhouse: harvest for life support','Flyer bay':'Flyer bay: fly out, or upgrade the flyers'};
 // ---------- equipment and shop screens
 let sheet='',sheetKey='',doll=null,shopSeen=0;
 function setSheet(v){if(v===sheet)return;sheet=v;sheetKey='';$('sheet').hidden=!v;if(v){setPanel(false);setMap(false);$('sheet').scrollTop=0;$('shX').focus({preventScroll:true})}}
@@ -1250,10 +1251,13 @@ const canMesh=new T.InstancedMesh(new T.BoxGeometry(.62,.62,.62),new T.MeshBasic
 const DR=130,dotTex=(()=>{const c=document.createElement('canvas');c.width=c.height=32;const x=c.getContext('2d'),g=x.createRadialGradient(16,16,0,16,16,16);g.addColorStop(0,'#fff');g.addColorStop(.45,'#fff');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(0,0,32,32);return new T.CanvasTexture(c)})();
 const dust=[[260,1.4,.4,.25],[130,2,.55,.55],[55,2.9,.7,1]].map(([n,size,opacity,rate])=>{const at=[...Array(n)].map(()=>[rnd(-DR,DR),rnd(-DR,DR)]),p=new T.Points(new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(new Float32Array(n*3),3)),new T.PointsMaterial({color:'#ffe3c9',map:dotTex,size:size*Math.min(devicePixelRatio||1,2),sizeAttenuation:false,transparent:true,opacity,depthWrite:false}));p.frustumCulled=false;p.visible=false;scene.add(p);return{p,at,rate}});
 const flat=new T.Object3D;
-const boxLook=new Map,boxGeo={};
-function drawBoxes(){const live=new Set;for(const b of boxes){live.add(b.id);let m=boxLook.get(b.id);if(!m){boxGeo[b.kind]??=(()=>{const q=new Build;bx(q,STORE[b.kind].col,.52,.44,.46,0,.22,0);bx(q,C.kick,.54,.07,.48,0,.22,0);bx(q,'#fff6ea',.16,.16,.02,0,.24,.24);return q.mesh(personMat).geometry})();m=new T.Mesh(boxGeo[b.kind],personMat);m.castShadow=true;layer.things.add(m);boxLook.set(b.id,m)}
+const boxLook=new Map,boxGeo={},markLook=new Map,markMat=new T.MeshBasicMaterial({color:'#ffd27a',transparent:true,depthTest:false}),
+  markGeo=[new T.RingGeometry(.5,.62,24).rotateX(-Math.PI/2),new T.ConeGeometry(.2,.34,4).rotateX(Math.PI).translate(0,0,0)];
+function markBox(b){let k=markLook.get(b.id);const on=!b.by&&b.lost&&!me.fly;if(!k){if(!on)return;k=new T.Group;k.add(new T.Mesh(markGeo[0],markMat),new T.Mesh(markGeo[1],markMat));for(const m of k.children)m.renderOrder=8;layer.overlay.add(k);markLook.set(b.id,k)}
+  k.visible=on;if(!on)return;const t=clock*3;k.position.set(b.x,.04,b.z);k.children[0].scale.setScalar(1+.18*Math.sin(t));k.children[1].position.y=1.05+.14*Math.sin(t*1.4);k.children[1].rotation.y=t*.6}
+function drawBoxes(){const live=new Set;for(const b of boxes){live.add(b.id);markBox(b);let m=boxLook.get(b.id);if(!m){boxGeo[b.kind]??=(()=>{const q=new Build;bx(q,STORE[b.kind].col,.52,.44,.46,0,.22,0);bx(q,C.kick,.54,.07,.48,0,.22,0);bx(q,'#fff6ea',.16,.16,.02,0,.24,.24);return q.mesh(personMat).geometry})();m=new T.Mesh(boxGeo[b.kind],personMat);m.castShadow=true;layer.things.add(m);boxLook.set(b.id,m)}
     const a=b.by;m.visible=!a?.hidden;if(a){const i=boxesOf(a).indexOf(b),up=.8+i*.62+(a.armed&&a.kit?.back==='arms'?.55:0),f=.54;m.position.set(a.x+Math.sin(a.yaw)*f,a.y+up,a.z+Math.cos(a.yaw)*f);m.rotation.y=a.yaw}else{m.position.set(b.x,0,b.z);m.rotation.y=b.id}}
-  for(const[id,m]of boxLook)if(!live.has(id)){layer.things.remove(m);boxLook.delete(id)}}
+  for(const[id,m]of boxLook)if(!live.has(id)){layer.things.remove(m);boxLook.delete(id)}for(const[id,k]of markLook)if(!live.has(id)){layer.overlay.remove(k);markLook.delete(id)}}
 function drawFlight(dt){drawBoxes();
   flyers.forEach((f,i)=>{const{g,jets}=flyLook[i];g.position.set(f.x,f.y+(f.state==='fly'?Math.sin(clock*2.4+i)*.12:0),f.z);g.rotation.set(0,f.yaw,-f.tilt+(f.broken?.22:0));g.visible=!(f.safe>0&&clock%.16<.06);for(const j of jets){j.visible=f.push>.05;j.scale.set(1,Math.max(.05,f.push*rnd(.8,1.2)),1)}if(f.broken&&Math.random()<dt*5)bit(f.x+rnd(-.5,.5),1,f.z+rnd(-.5,.5),0,rnd(1,2),0,.8,'#6d5b6e',1.5)});
   const live=new Set;for(const q of field){live.add(q.id);let m=rockLook.get(q.id);if(!m){m=new T.Group;const body=new T.Mesh(rockGeo[q.shape],q.comet?iceMat:rockMat[q.shape]);body.scale.setScalar(q.r);m.add(body);const o=new T.Mesh(oreGeo,oreMat[q.kind]);o.scale.setScalar(q.r*.98);body.userData.mat=body.material;m.add(o);m.userData={body,o};
@@ -1264,6 +1268,11 @@ function drawFlight(dt){drawBoxes();
   pickups.forEach((c,i)=>{flat.position.set(c.x,FL.height+Math.sin(clock*3+c.id)*.2,c.z);flat.rotation.set(clock*1.4+c.id,clock+c.id,0);flat.scale.setScalar(c.left<6&&clock%.4<.15?.01:.75+c.n*.05);flat.updateMatrix();canMesh.setMatrixAt(i,flat.matrix);canMesh.setColorAt(i,dc.set(STORE[c.kind].col))});canMesh.count=pickups.length;canMesh.instanceMatrix.needsUpdate=true;canMesh.instanceColor.needsUpdate=true;
   const nz=Math.min(80,shots.length);for(let i=0;i<nz;i++){const b=shots[i];flat.position.set(b.x,FL.height,b.z);flat.rotation.set(0,Math.atan2(b.vx,b.vz),0);flat.scale.setScalar(1);flat.updateMatrix();zapMesh.setMatrixAt(i,flat.matrix)}zapMesh.count=nz;zapMesh.instanceMatrix.needsUpdate=true;
   for(const{p,at,rate}of dust){p.visible=!!me.fly;if(!me.fly)continue;const a=p.geometry.attributes.position,w=(v,c)=>((v-c*rate+DR)%(DR*2)+DR*2)%(DR*2)-DR+c;at.forEach((q,i)=>a.setXYZ(i,w(q[0],look.x),-30,w(q[1],look.z)));a.needsUpdate=true}}
+// while you carry a crate, an arrow shows the way to the stores, and hangs over the room once it is in view
+const STOREZ=zones[STORES];
+function stowing(){const el=$('stow');if(!boxesOf(me).length||me.fly||mapOpen||sheet||me.zone===STORES||!STOREZ.mid){el.hidden=true;return}
+  seekV.set(STOREZ.mid[0],1.5,STOREZ.mid[1]).project(cam);const x=(seekV.x+1)/2*W,y=(1-seekV.y)/2*Ht,m=40,top=190,bot=150,in_=seekV.z<1&&x>m&&x<W-m&&y>top&&y<Ht-bot,X=Math.max(m,Math.min(W-m,x)),Y=Math.max(top,Math.min(Ht-bot,y));
+  el.hidden=false;el.style.transform=`translate(${X}px,${in_?Y-34:Y}px)`;el.firstChild.style.transform=`rotate(${in_?90:Math.atan2(y-Y,x-X)*57.3}deg)`;el.lastChild.textContent='Stores '+Math.round(Math.hypot(me.x-STOREZ.mid[0],me.z-STOREZ.mid[1]))+' m'}
 // the way back to the bay
 function homing(){const f=me.fly,el=$('home');if(!f||f.state!=='fly'||mapOpen||sheet||atGate(f)){el.hidden=true;return}
   seekV.set(f.gate[0],2,f.gate[1]).project(cam);const x=(seekV.x+1)/2*W,y=(1-seekV.y)/2*Ht,m=40,top=190,bot=70,in_=x>m&&x<W-m&&y>top&&y<Ht-bot,X=Math.max(m,Math.min(W-m,x)),Y=Math.max(top,Math.min(Ht-bot,y));el.hidden=false;el.style.transform=`translate(${X}px,${in_?Y-34:Y}px)`;el.firstChild.style.transform=`rotate(${in_?90:Math.atan2(y-Y,x-X)*57.3}deg)`;el.lastChild.textContent=Math.round(Math.hypot(f.x-f.gate[0],f.z-f.gate[1]))+' m'}
@@ -1283,6 +1292,7 @@ function drawMap(cv,big){const box=cv.clientWidth;if(!box)return;REACH=me.fly?FL
   const k=box/2/REACH,c=Math.cos(az),n=Math.sin(az),at=(x,z)=>[box/2+(x*n-z*c)*k,box/2+(x*c+z*n)*k],blink=calm||clock%1<.6,U=big?1:.62;
   const poly=(pts,fillC,line,w=1)=>{g.beginPath();pts.forEach((q,i)=>{const u=at(...q);i?g.lineTo(...u):g.moveTo(...u)});g.closePath();if(fillC){g.fillStyle=fillC;g.fill()}if(line){g.strokeStyle=line;g.lineWidth=w;g.stroke()}},dot=(x,z,q,col,edge)=>{const u=at(x,z);g.beginPath();g.arc(...u,q*U,0,7);g.fillStyle=col;g.fill();if(edge){g.strokeStyle=edge;g.lineWidth=1.5;g.stroke()}};
   for(const q of zones){const here=q.id===me.zone&&!me.drift;poly(q.shape,q.kind==='room'?q.color+(here?'':'99'):here?'#a98fb5':q.kind==='pad'?'#6b5a55':'#5b4a69',big?'#1d1528':null,1.5)}
+  if(!me.fly&&boxesOf(me).length&&STOREZ.shape)poly(STOREZ.shape,null,blink?'#ffd27a':'#fff6ea',3*U);
   if(B){poly(bayShape(B.bay),blink?'#ff4a3a':'#8a2f33');const u=at(B.bay.hole.x,B.bay.hole.z);g.strokeStyle='#ffe3d2';g.lineWidth=2*U;for(let i=0;i<4;i++){const t=i*.785;g.beginPath();g.moveTo(u[0]-7*U*Math.cos(t),u[1]-7*U*Math.sin(t));g.lineTo(u[0]+7*U*Math.cos(t),u[1]+7*U*Math.sin(t));g.stroke()}}
   for(const b of berths)if(b.ring){const u=at(b.x,b.z);if(b.broken){if(blink){g.strokeStyle='#ff5a46';g.lineWidth=3*U;const w=6*U;g.beginPath();g.moveTo(u[0]-w,u[1]-w);g.lineTo(u[0]+w,u[1]+w);g.moveTo(u[0]+w,u[1]-w);g.lineTo(u[0]-w,u[1]+w);g.stroke()}}else if(!b.ship)dot(b.x,b.z,3.5,'#5fd0c0')}
   if(me.fly){for(const q of field)dot(q.x,q.z,Math.max(1.6,q.r*k*1.5/U),q.comet?'#bff4f7':STORE[q.kind].col);for(const c of pickups)dot(c.x,c.z,1.3,'#fff6ea')}
@@ -1331,7 +1341,7 @@ function tick(ms){requestAnimationFrame(tick);const dt=Math.min(.05,(ms-last)/10
   placeCam();cut.uP.value.set(me.fly?1e4:me.x,.85,me.z);cut.uD.value.copy(dir);
   if(!calm)lights.forEach((m,i)=>m.material.color.set((ms/160|0)%lights.length===i?'#fff3e6':C.coral));
   if(saveT!==null&&(saveT-=dt)<=0){saveT=5;save()}
-  seek();homing();if(!sheet&&!mapOpen||!skip++)gl.render(scene,cam);if(skip>8)skip=0}
+  seek();homing();stowing();if(!sheet&&!mapOpen||!skip++)gl.render(scene,cam);if(skip>8)skip=0}
 window.station={PLAN,zones,grid,obstacles,me,goods,boxes,makeBox,knock,heldBy,tech,maxHp,speedOf,spots,swapSuit:()=>command(me,{do:'suit'}),stock,flyers,field,pickups,comet,breakRing,STORE,raid,startRaid,raiders,setGun:(on=me.armed,k=me.gun)=>setGun(me,on,k),bolts,clearShot,storm,startStorm,strike,setGrab,bays,breach:()=>B,people,ships,berths,log,goTo,setRoofs,layer,sim:s=>{for(let t=0;t<s;t+=.05)simulate(.05)},players,addPlayer,removePlayer,command,snapshot,simulate};     // handle for the next parts
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({x:me.x,z:me.z,roof:roofMode,grid:gridOn,turn,zoom,suited:me.suited}));
