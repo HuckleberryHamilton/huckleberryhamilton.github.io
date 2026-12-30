@@ -130,7 +130,7 @@ body:not(.playing) #fsplay{display:none}
 <div id="toast" aria-live="polite"></div>
 <div class="screen" id="screen"><div class="wrap" id="wrap"></div></div>
 <a id="maker" href="/#fantasy" aria-label="Made by HAM. Back to all games" hidden><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a>
-<div id="rev">rev 7</div>
+<div id="rev">rev 8</div>
 <dialog id="fsnote" aria-labelledby="fsnh"><h2 id="fsnh">Full screen is blocked here</h2><p>This window does not allow full screen. Open the game in Chrome or Safari to play it full screen.</p><button id="fsnok">Got it</button></dialog>
 <div id="keep"><button data-fs hidden id="fsb">Full screen</button></div>
 
@@ -754,6 +754,41 @@ function Pool(geo,mat,cap,o={}){
 const FRAMES={};
 for(const k in MODELS){if(k==='cleric')continue;const cap=FOES[k].boss?3:k==='skull'||k==='shambler'||k==='rat'?200:k==='urn'?12:110;
   FRAMES[k]=[0,1,2,3].map(f=>{const g3=model(p=>MODELS[k](p,[0,1,0,-1][f],f%2));return[Pool(g3.lit,vmat,cap,{cast:FOES[k].boss}),g3.glow&&Pool(g3.glow,emat,cap)]})}
+
+/* sculpted monsters: 4-pose walk meshes baked from rigged models (models/*.glb). Boxes stay as stand-ins until a model loads, and for monsters without one. */
+/* the sculpts are grey stone; a two-colour ramp (shadow, light) paints each one in the game's palette */
+const SCULPT={shambler:['shambler',0,'#2b1f18','#b9c99b'],archer:['skeleton',0,'#352c3c','#f1e8d2'],ghoul:['ghoul',0,'#25301f','#b4c48e'],bloat:['bloated_parishioner',0,'#3a3a22','#cdd98f'],
+  colossus:['complaints_department',0,'#3a2c22','#eadfc4'],lich:['robed_lich',4,'#1a1026','#a48fc4']};
+const rampMat=(lo,hi)=>{const m=new T.MeshPhongMaterial({shininess:4,specular:0x0c0c10,side:T.DoubleSide}),u={lo:{value:new T.Color(lo)},hi:{value:new T.Color(hi)}};
+  m.onBeforeCompile=sh=>{vmat.onBeforeCompile(sh);Object.assign(sh.uniforms,u);sh.fragmentShader='uniform vec3 lo,hi;\n'+sh.fragmentShader.replace('#include <map_fragment>',
+    '#include <map_fragment>\nfloat lum=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(lo,hi,smoothstep(.05,.8,lum))*(.75+.5*lum);')};return m};
+function readGLB(buf){const dv=new DataView(buf),jl=dv.getUint32(12,true),json=JSON.parse(new TextDecoder().decode(new Uint8Array(buf,20,jl))),bin=20+jl+8;
+  const view=i=>{const b=json.bufferViews[i];return[bin+(b.byteOffset||0),b.byteLength]};
+  const acc=i=>{const a=json.accessors[i],[o]=view(a.bufferView),n={SCALAR:1,VEC2:2,VEC3:3,VEC4:4}[a.type],off=o+(a.byteOffset||0),len=a.count*n;
+    const A={5126:Float32Array,5123:Uint16Array,5125:Uint32Array,5121:Uint8Array}[a.componentType];let d=new A(buf.slice(off,off+len*A.BYTES_PER_ELEMENT));
+    if(a.normalized&&A!==Float32Array){const m=A===Uint8Array?255:65535;d=Float32Array.from(d,v=>v/m)}return{d,n}};
+  const geo=mi=>{const pr=json.meshes[mi].primitives[0],at=pr.attributes,G=new T.BufferGeometry();
+    G.setAttribute('position',new T.BufferAttribute(acc(at.POSITION).d,3));G.setAttribute('normal',new T.BufferAttribute(acc(at.NORMAL).d,3));
+    if(at.TEXCOORD_0!==undefined)G.setAttribute('uv',new T.BufferAttribute(acc(at.TEXCOORD_0).d,2));
+    if(at.COLOR_0!==undefined){const c=acc(at.COLOR_0),k=c.d.length/c.n,rgb=new Float32Array(k*3);for(let i=0;i<k;i++)for(let j=0;j<3;j++)rgb[i*3+j]=Math.pow(c.d[i*c.n+j],1/2.2);G.setAttribute('color',new T.BufferAttribute(rgb,3))}
+    if(pr.indices!==undefined)G.setIndex(new T.BufferAttribute(acc(pr.indices).d,1));return G};
+  const img=ti=>{const im=json.images[json.textures[ti].source],[o,l]=view(im.bufferView);const u=URL.createObjectURL(new Blob([new Uint8Array(buf,o,l)],{type:im.mimeType})),e=new Image();e.src=u;return e.decode().then(()=>{URL.revokeObjectURL(u);return e})};
+  return{json,geo,img}}
+async function loadSculpt(k){const[file,lift,lo,hi]=SCULPT[k],r=await fetch('models/'+file+'.glb');if(!r.ok)throw new Error(file+' '+r.status);
+  const g=readGLB(await r.arrayBuffer()),J=g.json,node=n=>J.nodes.find(x=>x.name===n),M0=J.materials[0];
+  const tex=async ti=>{const t=new T.Texture(await g.img(ti));t.flipY=false;t.anisotropy=4;t.needsUpdate=true;return t};
+  const mat=rampMat(lo,hi);mat.map=await tex(M0.pbrMetallicRoughness.baseColorTexture.index);
+  if(M0.normalTexture){mat.normalMap=await tex(M0.normalTexture.index);mat.normalScale.set(.9,-.9)}
+  const old=FRAMES[k][0][0].m.geometry;old.computeBoundingBox();const oldH=old.boundingBox.max.y-old.boundingBox.min.y;
+  const b0=g.geo(node('body_0').mesh);b0.computeBoundingBox();const s=oldH/(b0.boundingBox.max.y-b0.boundingBox.min.y);
+  const fit=G=>{G.scale(s,s,s);G.translate(0,lift,0);return G};
+  const cap=FOES[k].boss?3:k==='shambler'?200:110,boss=!!FOES[k].boss;
+  const frames=[0,1,2,3].map(f=>{const body=Pool(fit(g.geo(node('body_'+f).mesh)),mat,cap,{cast:boss}),pn=node('props_'+f),gn=node('glow_'+f);
+    const parts=[body];if(pn)parts.push(Pool(fit(g.geo(pn.mesh)),vmat,cap,{cast:boss}));
+    const lit={m:body.m,add(...a){for(const P of parts)P.add(...a)}};
+    return[lit,gn?Pool(fit(g.geo(gn.mesh)),emat,cap):null]});
+  FRAMES[k]=frames}
+if(window.fetch&&window.TextDecoder)for(const k in SCULPT)loadSculpt(k).catch(e=>console.warn('sculpt',k,e));
 const heroSets={},ghostMat=new T.MeshBasicMaterial({color:0x2c1e0a,blending:T.AdditiveBlending,depthFunc:T.GreaterDepth,depthWrite:false}),dashMat=new T.MeshBasicMaterial({color:0x6a5a9a,transparent:true,opacity:.35,blending:T.AdditiveBlending,depthWrite:false});
 function heroSet(id){if(heroSets[id])return heroSets[id];CP=PAL[id]||PAL.agnes;
   const set=[0,1,2,3].map(f=>{const g3=model(p=>MODELS.cleric(p,[0,1,0,-1][f],f%2));const grp=new T.Group(),a=new T.Mesh(g3.lit,vmat),b=new T.Mesh(g3.glow,emat),
@@ -990,7 +1025,7 @@ function world(time){
   for(let i=0;i<22;i++){const span=520,x=px+((hash(i,1)*span+Math.sin(time+i)*14-px)%span+span*1.5)%span-span/2,z=pz+((hash(i,2)*span-pz)%span+span*1.5)%span-span/2;glowAt(x,(time*(9+i%4*4)+i*19)%90,z,2.6,[255,175,85],.9)}
   for(let i=0;i<(tier?0:8);i++){const span=900,x=px+((hash(i,5)*span+time*(9+i)-px)%span+span*1.5)%span-span/2,z=pz+((hash(i,6)*span-pz)%span+span*1.5)%span-span/2;fx.mist.add(x,6,z,130,42,1,0,undefined,camQ)}
 }
-return{frame:frame3,project,usage:()=>Object.fromEntries(Object.entries(props).map(([k,v])=>[k,v[0].n+'/'+v[0].m.count]))};
+return{frame:frame3,frames:FRAMES,project,usage:()=>Object.fromEntries(Object.entries(props).map(([k,v])=>[k,v[0].n+'/'+v[0].m.count]))};
 }
 
 function overlay(time){
