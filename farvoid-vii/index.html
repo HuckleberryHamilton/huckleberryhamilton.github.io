@@ -1703,6 +1703,7 @@ function coopBoot(){
     try{if(navigator.share){await navigator.share({title:'Farvoid VII',text,url});return}await navigator.clipboard.writeText(url);sayCoop('Invite link copied. '+$('coopSay').textContent,true)}catch(e){if(e?.name!=='AbortError')sayCoop(url,true)}};
   const code=new URLSearchParams(location.search).get('join');if(code){setPanel(true);$('coopForm').hidden=false;$('coopCode').value=code.toUpperCase();if(net.name)join(code);else{sayCoop('Type your name, then press Join.');nm.focus()}}}
 window.station={net,netState,guestState,mirror,PLAN,zones,grid,obstacles,me,goods,boxes,makeBox,knock,heldBy,tech,maxHp,speedOf,spots,swapSuit:()=>command(me,{do:'suit'}),stock,flyers,field,pickups,comet,breakRing,STORE,raid,startRaid,raiders,setGun:(on=me.armed,k=me.gun)=>setGun(me,on,k),bolts,clearShot,storm,startStorm,strike,setGrab,bays,breach:()=>B,people,ships,berths,log,goTo,setRoofs,layer,sim:s=>{for(let t=0;t<s;t+=.05)simulate(.05)},players,addPlayer,removePlayer,command,snapshot,simulate};     // handle for the next parts
+if(/[?&]test\b/.test(location.search))window.station.ev=s=>eval(s);   // test pages only: read or poke anything in the game
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({x:me.x,z:me.z,roof:roofMode,grid:gridOn,turn,zoom,suited:me.suited}));
 const start=d=>{try{unpack(JSON.parse(localStorage.getItem(SAVE)))}catch(e){}
