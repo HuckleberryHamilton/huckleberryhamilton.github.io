@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>Farvoid VII</title>
 <meta name="description" content="Keep a ring station alive at the far edge of nowhere, with no help and a little duct tape. Dock traders, fight off raiders, ride out asteroid storms, fly out to mine, and gear up. Made by HAM.">
-<meta name="claude:search" content="Farvoid VII, an isometric 3D space station game set far from any help. A wide hub joins an outer ring by four spokes; one runs on to a brig for captured bandits, another through a glass promenade to an observation deck with a telescope. Docking collars and a landing pad sit outside the ring. Drag anywhere to walk, or tap a spot. Workers use a canteen, quarters, medbay, cargo bay, workshop and greenhouse while ships dock and leave. Asteroid storms tear open hallways: hold Grab hold until the breach doors shut. Raiders steal crates: draw a weapon and it fires by itself, with a guard helping. Flick to dash. Trade supplies, fly out to mine asteroids, hold Fire in a flyer to cripple a raider ship so its crew are stranded, arrest them and walk them to the brig, haul crates, drag the injured to the medbay, then buy guns, suits and gear. Has a live map. Jumpsuit is fast, spacesuit is safe. Settings fade, hide or show the roofs and grid. Bone-white hull in deep space with a small distant planet. Also: isometric base, walkable 3D map.">
+<meta name="claude:search" content="Farvoid VII, an isometric 3D space station game set far from any help. A wide hub joins an outer ring by four spokes; one runs on to a brig for captured bandits, another through a glass promenade to an observation deck with a telescope. Docking collars and a landing pad sit outside the ring. Drag anywhere to walk, or tap a spot. Workers use a canteen, quarters, medbay, cargo bay, workshop and greenhouse while ships dock and leave. Visiting traders set up stalls in the hub; upgrades are at the Supply desk. Eggstroids latch onto the hull and bore in: skitters, lurchers and greys pour out until the egg is destroyed. Asteroid storms tear open hallways: hold Grab hold until the breach doors shut. Raiders steal crates: draw a weapon and it fires by itself, with a guard helping. Flick to dash. Trade supplies, fly out to mine asteroids, hold Fire in a flyer to cripple a raider ship so its crew are stranded, arrest them and walk them to the brig, haul crates, drag the injured to the medbay, then buy guns, suits and gear. Has a live map. Jumpsuit is fast, spacesuit is safe. Settings fade, hide or show the roofs and grid. Bone-white hull in deep space with a small distant planet. Also: isometric base, walkable 3D map.">
 <meta name="theme-color" content="#1d1528">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/svg+xml" href="/brand/ham-icon.svg">
@@ -94,7 +94,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 <header><h1 id="where">Farvoid VII</h1><p id="news"></p><div id="stock"><span id="s-fuel" role="img" style="--c:#ff9a6b"><svg viewBox="0 0 24 24"><path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/></svg><i><u></u></i></span><span id="s-power" role="img" style="--c:#f0b84a"><svg viewBox="0 0 24 24"><path d="M13 2 5 13h6l-1 9 9-12h-6z"/></svg><i><u></u></i></span><span id="s-air" role="img" style="--c:#5fd0c0"><svg viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3M3 19h6"/></svg><i><u></u></i></span><span id="s-salvage" role="img"><svg viewBox="0 0 24 24"><path d="M12 3l8 5v8l-8 5-8-5V8zM4 8l8 5 8-5M12 13v8"/></svg><b>0</b></span></div>
 <p id="buffs" hidden></p><span id="hull" class="bar" hidden><b>Hull</b><i><u></u></i></span><span id="hold" class="bar" hidden><b>Cargo</b><i><u></u></i></span><span id="job" class="bar" hidden><b id="jobT">Repair</b><i><u></u></i></span><span id="hp" class="bar" hidden><b>Health</b><i><u></u></i></span><span id="air" class="bar" hidden><b>Air</b><i><u></u></i></span></header>
 <p id="msg">Farvoid VII<br>Far out. No help coming. Some duct tape.</p>
-<div id="hurt"></div><div id="home" hidden><svg viewBox="0 0 24 24"><path d="M21 12 5 4l4 8-4 8z"/></svg><span></span></div><div id="stow" hidden><svg viewBox="0 0 24 24"><path d="M21 12 5 4l4 8-4 8z"/></svg><span>Stores</span></div><div id="seek" hidden><svg viewBox="0 0 24 24"><path d="M21 12 5 4l4 8-4 8z"/></svg></div>
+<div id="hurt"></div><div id="home" hidden><svg viewBox="0 0 24 24"><path d="M21 12 5 4l4 8-4 8z"/></svg><span></span></div><div id="stow" hidden><svg viewBox="0 0 24 24"><path d="M21 12 5 4l4 8-4 8z"/></svg><span>Supply</span></div><div id="seek" hidden><svg viewBox="0 0 24 24"><path d="M21 12 5 4l4 8-4 8z"/></svg></div>
 <div id="dark"></div>
 <div id="stick" aria-hidden="true" hidden><div id="knob"></div></div>
 <button id="fire" class="pad" hidden aria-label="Fire the cannon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.500"/><circle cx="12" cy="12" r="1.500"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg><span>Fire</span></button>
@@ -115,6 +115,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
  <div><h2>Overlays</h2><div class="set"><button id="grid" aria-pressed="false">Grid and routes</button></div></div>
  <div><h2>Asteroid storms</h2><div class="set"><button id="storms" aria-pressed="true">Random storms</button><button id="stormNow">Start one now</button></div></div>
  <div><h2>Raiders</h2><div class="set"><button id="raidsOn" aria-pressed="true">Random raids</button><button id="raidNow">Start one now</button></div></div>
+ <div><h2>Aliens</h2><div class="set"><button id="eggsOn" aria-pressed="true">Random eggstroids</button><button id="eggNow">Send one now</button></div></div>
  <div><h2>Screen</h2><div class="set"><button data-fs hidden>Full screen</button><a href="/#space">More games</a></div></div>
  <div><h2>Saved progress on this device</h2><div class="set"><button id="reset">Start over</button></div></div>
  <div><h2>Camera</h2><div class="set"><button id="all" aria-pressed="false">Overview</button>
@@ -145,7 +146,7 @@ const PLAN={
   roomDoor:1.6, roomOut:32,                // rooms sit outside the ring; at = centre angle, half = half width in degrees
   rooms:[{name:'Canteen',at:75,half:13,col:'must',floor:['#b98d6d','#c09677','#b08363']},{name:'Crew quarters',at:113,half:13,col:'rose',floor:['#85709a','#8c78a1','#7d6891']},
     {name:'Medbay',at:178,half:11,col:'teal',floor:['#c9c2cb','#d3cdd4','#beb6c1']},{name:'Cargo bay',at:205,half:12.5,col:'coral',floor:['#857a74','#8d827c','#7c716c']},
-    {name:'Workshop',at:264,half:11.5,col:'must',floor:['#77828c','#808b95','#6e7983']},{name:'Flyer bay',at:15,half:11,col:'must',floor:['#66717d','#6f7a86','#5e6874'],gates:[-5.6,5.6]},{name:'Stores',at:315,half:11,col:'coral',floor:['#6f7a80','#78838a','#677177']},{name:'Greenhouse',at:345,half:15,col:'teal',floor:['#8d9579','#969e83','#838b70']}],
+    {name:'Workshop',at:264,half:11.5,col:'must',floor:['#77828c','#808b95','#6e7983']},{name:'Flyer bay',at:15,half:11,col:'must',floor:['#66717d','#6f7a86','#5e6874'],gates:[-5.6,5.6]},{name:'Supply',at:315,half:11,col:'coral',floor:['#6f7a80','#78838a','#677177']},{name:'Greenhouse',at:345,half:15,col:'teal',floor:['#8d9579','#969e83','#838b70']}],
   // two spokes run on through the ring and the room belt: a hall to the brig (a box, from..to metres out, half width) and a glass promenade to the round observation deck (mid = its centre)
   brig:{at:135, from:35, to:43, half:6, col:'coral', floor:['#6d6a78','#75727f','#65626f']},
   deck:{at:225, mid:40, r:6.5, col:'glass', floor:['#9a8a7a','#a39383','#918171']},
@@ -608,7 +609,7 @@ const blockDist=(o,x,z)=>{const dx=x-o.x,dz=z-o.z;if(o.r)return Math.hypot(dx,dz
  ['Ring 6','vend',266,21.45,0,{c:C.rose}],['Ring 6','plant',262.5,21.4],['Ring 6','plant',269.5,21.4],['Ring 6','bench',253,25.65,180,{c:C.teal}],
  ['Ring 7','crates',301,25.35,180,{k:0}],['Ring 7','bench',301,21.35,0,{c:C.must}],['Ring 7','plant',327,25.55],['Ring 7','bench',331,21.35,0],
  ['Ring 8','bench',0,21.35,0,{c:C.teal}],['Ring 8','bench',0,25.65,180,{c:C.teal}],['Ring 8','plant',18,21.4],['Ring 8','plant',341,21.4],
- ['Stores','fuel',308.9,31.2],['Stores','cells',315,31.45],['Stores','oxygen',321.1,31.2],['Stores','desk',309,26.8,0,{c:'#ffcf9e',c2:'#8ff0dd'}],['Stores','crates',322.1,26.95,0,{k:1,low:1}],
+ ['Supply','fuel',308.9,31.2],['Supply','cells',315,31.45],['Supply','oxygen',321.1,31.2],['Supply','desk',309,26.8,0,{c:'#ffcf9e',c2:'#8ff0dd'}],['Supply','crates',322.1,26.95,0,{k:1,low:1}],
  ['Spoke A','plant',45,11,90,{off:1.65}],['Spoke A','bench',45,16.2,-90,{off:-1.7,c:C.coral}],['Spoke B','plant',135,11,90,{off:-1.65}],['Spoke B','bench',135,16.2,90,{off:1.7,c:C.teal}],
  ['Spoke C','plant',225,11,90,{off:1.65}],['Spoke C','bench',225,16.2,-90,{off:-1.7,c:C.must}],['Spoke D','plant',315,11,90,{off:-1.65}],['Spoke D','bench',315,16.2,90,{off:1.7,c:C.rose}],
  // the brig: four cells along the back wall, a guard desk and lockers by the door
@@ -780,7 +781,7 @@ function giveWay(dt){for(let i=0;i<people.length;i++)for(let j=i+1;j<people.leng
   let dx=a.x-b.x,dz=a.z-b.z,d=Math.hypot(dx,dz);if(d>.66)continue;if(d<.01){dx=.01;dz=.004;d=.011}
   const t=a.going||b.going?.85:0,ux=(dx*Math.cos(t)-dz*Math.sin(t))/d,uz=(dx*Math.sin(t)+dz*Math.cos(t))/d,k=Math.min(.66-d+.01,3.2*dt);
   if(!isPlayer(a))slide(a,ux*k,uz*k);if(!isPlayer(b))slide(b,-ux*k,-uz*k)}}
-function pose(a,dt){wrapTo(a,dt);const f=a.fig;a.amt+=((a.going?1:0)-a.amt)*Math.min(1,dt*12);a.step+=dt*(4.5+a.speed*1.3)*a.gait;
+function pose(a,dt){if(ALIEN[a.role])return alienPose(a,dt);wrapTo(a,dt);const f=a.fig;a.amt+=((a.going?1:0)-a.amt)*Math.min(1,dt*12);a.step+=dt*(4.5+a.speed*1.3)*a.gait;
   const sw=Math.sin(a.step)*.75*a.amt*Math.min(1,.45+a.gait*.55),idle=(1-a.amt)*Math.sin(a.step*.18)*.12;
   const p=a.gang?null:a.pose,k=Math.min(1,dt*7),to=(o,key,v)=>o[key]+=(v-o[key])*k,busy=Math.sin(a.step*.9),sit=p==='sit'||p==='eat'||p==='desk',hands=p==='work'||p==='desk'||p==='eat';
   a.sit=(a.sit||0)+((sit?1:0)-(a.sit||0))*k;a.hands=(a.hands||0)+((hands?1:0)-(a.hands||0))*k;if(p==='tumble')f.body.rotation.x+=dt*2.6;else{f.body.rotation.x=wrap(f.body.rotation.x);to(f.body.rotation,'x',p==='lie'?-Math.PI/2:p==='cling'?1.3:p==='float'?.7:0)}
@@ -812,7 +813,7 @@ function command(p,c){if(net.guest&&p===me)return guestCmd(c);
   if(c.do==='gun'){if(c.on)while(heldBy(p)+1>slotsOf(p))putDown(p);setGun(p,!!c.on,p.kit.gun);return true}
   if(c.do==='buy')return buy(p,c.id);
   if(c.do==='equip')return equip(p,c.slot,c.id);
-  if(c.do==='act'){if(p.can==='arrest')return arrest(p);if(p.can==='pick'||p.can==='drag')return takeUp(p);if(p.can==='down'){putDown(p);return true}if(p.can==='patch'){p.path=[];p.patching=true}else if(p.can==='ring'){p.path=[];standUp(p);p.fixing=brokenBy(p);p.fixAt=[p.x,p.z]}else if(p.can==='fly')board(p,flyerBy(p));else if(p.can==='use')return useRoom(p);else if(p.can==='dock'){p.fly.state='dock';p.fly.t=0;p.fly.from=[p.fly.x,p.fly.y,p.fly.z,p.fly.yaw]}else return false;return true}
+  if(c.do==='act'){if(p.can==='eggfix'){p.path=[];standUp(p);p.eggfix=true;return true}if(p.can==='arrest')return arrest(p);if(p.can==='pick'||p.can==='drag')return takeUp(p);if(p.can==='down'){putDown(p);return true}if(p.can==='patch'){p.path=[];p.patching=true}else if(p.can==='ring'){p.path=[];standUp(p);p.fixing=brokenBy(p);p.fixAt=[p.x,p.z]}else if(p.can==='fly')board(p,flyerBy(p));else if(p.can==='use')return useRoom(p);else if(p.can==='dock'){p.fly.state='dock';p.fly.t=0;p.fly.from=[p.fly.x,p.fly.y,p.fly.z,p.fly.yaw]}else return false;return true}
   return false}
 // the three outfits as figures. Armour is the spacesuit shape with plates on
 function outfits(L,space){const a=figure({suit:'#66718a',trim:C.must,visor:'#ffb36b',armour:true});a.root.visible=false;
@@ -920,7 +921,7 @@ function atSpot(a,dt){const t=a.goal;if(!t)return false;if(a.path.length||a.gang
   if(!a.using){if(Math.hypot(a.x-t.x,a.z-t.z)>1){drop();return false}a.using=true;if(t.seat){a.seated=t;a.gang=[[...t.seat]];return true}}
   a.pose=t.pose;a.face=t.face;if((a.stay-=dt)>0)return true;
   drop();if(t.seat)a.gang=[[t.x,0,t.z]];return true}
-function workerThink(a,dt){if(a.job)return repair(a,dt);if(flee(a,dt)){if(a.carry)letGo(a);a.haul=null;return}if(a.haul)return haul(a,dt);if(atSpot(a,dt)||a.path.length||a.gang)return;if((a.wait-=dt)>0){if(Math.random()<dt*.35)a.face=rnd(-3,3);return}
+function workerThink(a,dt){if(a.job)return repair(a,dt);if(a.eggJob)return eggRepair(a,dt);if(flee(a,dt)){if(a.carry)letGo(a);a.haul=null;return}if(a.haul)return haul(a,dt);if(atSpot(a,dt)||a.path.length||a.gang)return;if((a.wait-=dt)>0){if(Math.random()<dt*.35)a.face=rnd(-3,3);return}
   a.wait=rnd(.5,2);const k=Math.random();                       // mostly their own trade, then food, then anything
   const t=pick(freeSpots(q=>k<.55?q.room===a.trade:k<.75?q.room==='Canteen':q.pose!=='lie'||Math.random()<.4));
   if(t&&useSpot(a,t,t.pose==='lie'?rnd(14,24):rnd(6,14)))return;
@@ -973,7 +974,7 @@ function crewThink(a,s,dt){
   if(a.gang)return;
   if(a.state==='wait'){if((a.wait-=dt)<=0){a.state='out';a.hidden=false;[a.x,a.y,a.z]=s.b.gang[0];a.gang=s.b.gang.slice(1).map(q=>[...q]);if(a.cargo)makeBox(a.cargo.k,a.cargo.n,a.x,a.z,a)}return}
   if(a.state==='out'){a.state='roam';a.wait=0;
-    if(a.cargo){a.cargo=null;const t=pick(freeSpots(q=>q.room==='Stores'&&q.pose==='work')),h=s.b.gang.at(-1),go=t&&grid.path(a.x,a.z,t.x,t.z),back=go&&grid.path(t.x,t.z,h[0],h[2]);    // walk it to the stores if there is time, or leave it by the lock
+    if(a.cargo){a.cargo=null;const t=pick(freeSpots(q=>q.room==='Supply'&&q.pose==='work')),h=s.b.gang.at(-1),go=t&&grid.path(a.x,a.z,t.x,t.z),back=go&&grid.path(t.x,t.z,h[0],h[2]);    // walk it to the stores if there is time, or leave it by the lock
       if(back&&length(go,a.x,a.z)+length(back,t.x,t.z)+3*a.speed<=(s.leave-s.t-6)*a.speed){useSpot(a,t,2);return}letGo(a)}}
   if(atSpot(a,dt)||a.gang||a.path.length)return;
   if(a.state==='roam'){if((a.wait-=dt)>0)return;
@@ -992,7 +993,7 @@ function shipThink(s,dt){s.t+=dt;const b=s.b,pad=b.kind==='pad';if(s.t<0)return;
       else if(people.some(a=>!a.hidden&&Math.hypot(a.x-b.x,a.z-b.z)<3.7)){if(!s.held){s.held=1;say(s.name+' is waiting for a clear pad')}place(s,0,11+Math.sin(s.t*2)*.15,0,0,.55)}
       else{grid.block(b.x,b.z,3.35,1);next(s,'land')}}}
   else if(s.state==='land'){const u=c01(s.t/4);place(s,0,11*(1-u)**1.7,0,0,.6*(1-u*u));if(u>=1)next(s,'open')}
-  else if(s.state==='open'){place(s,0,0,0,0,0);b.want=1;if(s.t>1.2){next(s,'docked');s.leave=s.foe?4:rnd(...PLAN.shipStay);s.last=0;if(s.foe)return boardUs(s);makeDeal(s);
+  else if(s.state==='open'){place(s,0,0,0,0,0);b.want=1;if(s.t>1.2){next(s,'docked');s.leave=s.foe?4:rnd(...PLAN.shipStay);s.last=0;if(s.foe)return boardUs(s);makeDeal(s);kioskShip(s);
     const n=Math.round(rnd(PLAN.crew[0]-.5,PLAN.crew[1]+.5));for(let i=0;i<n;i++){const a=person('crew',b.x,b.z,rnd(2.65,3.1),{suit:i%2?'#e6dcec':'#fff6ea',trim:s.col});a.hidden=true;a.state='wait';a.wait=.3+i*1.2;a.cargo=s.freight?.[i]||null;s.crew.push(a)}}}
   else if(s.state==='docked'){if(s.deal)trade(s,dt);for(const a of s.crew)(s.foe?raiderThink:crewThink)(a,s,dt);
     if(b.broken&&s.t>=s.leave&&!s.told3){s.told3=1;say(s.name+' is stuck until the '+b.name+' ring is fixed')}
@@ -1006,7 +1007,7 @@ function shipThink(s,dt){s.t+=dt;const b=s.b,pad=b.kind==='pad';if(s.t<0)return;
 function gone(s){scene.remove(s.root);s.jets.forEach(j=>j.geometry.dispose());ships.splice(ships.indexOf(s),1);s.b.ship=null}
 const log=[];let nextShip=2,lastBerth=null;
 function traffic(dt){
-  if(storm.phase!=='calm'||raid.ship||raid.due)nextShip=Math.max(nextShip,3);       // new arrivals wait for a storm to pass
+  if(storm.phase!=='calm'||raid.ship||raid.due||alienOn())nextShip=Math.max(nextShip,3);       // new arrivals wait for a storm to pass
   if((nextShip-=dt)<=0){const n=Math.random()<PLAN.twoShips?2:1;nextShip=rnd(...PLAN.shipEvery);
     for(let i=0;i<n;i++){let f=berths.filter(b=>!b.ship&&!b.broken);if(f.length>1)f=f.filter(b=>b!==lastBerth);if(!f.length)break;lastBerth=f[Math.random()*f.length|0];launch(lastBerth,i*4)}}
   for(const s of[...ships])shipThink(s,dt);
@@ -1195,7 +1196,7 @@ function storms(dt){
   for(let i=0;i<2;i++){const u=holes.uHole.value[i];u.w+=(holeTo[i]-u.w)*Math.min(1,dt*(holeTo[i]?22:3))}
   flyStuff(dt);
   // what the big button would do for each player right now
-  for(const p of players)p.can=p.fly?(p.fly.state==='fly'&&atGate(p.fly)?'dock':''):p.near&&p.kit.boots!=='mag'&&B&&(B.state==='in'||B.state==='open')?'grab':canPatch(p)&&!p.patching?'patch':!p.out&&!p.drift&&!p.fixing&&!p.patching&&!p.task&&!p.seated&&(p.nab=nabFor(p))?'arrest':!p.out&&!p.drift&&!p.fixing&&!p.patching&&!p.task&&(p.reach=reachFor(p))?(p.reach.role?'drag':'pick'):!p.fixing&&!p.patching&&!p.out&&!p.drift&&brokenBy(p)?'ring':!p.out&&!p.drift&&!p.fixing&&flyerBy(p)?'fly':!p.out&&!p.drift&&!p.fixing&&!p.task&&(p.use=useBy(p))?'use':!p.out&&!p.drift&&!p.fixing&&!p.patching&&!p.task&&heldBy(p)?'down':''}
+  for(const p of players)p.can=p.fly?(p.fly.state==='fly'&&atGate(p.fly)?'dock':''):p.near&&p.kit.boots!=='mag'&&B&&(B.state==='in'||B.state==='open')?'grab':!p.eggfix&&canEggFix(p)?'eggfix':canPatch(p)&&!p.patching?'patch':!p.out&&!p.drift&&!p.fixing&&!p.patching&&!p.task&&!p.seated&&(p.nab=nabFor(p))?'arrest':!p.out&&!p.drift&&!p.fixing&&!p.patching&&!p.task&&(p.reach=reachFor(p))?(p.reach.role?'drag':'pick'):!p.fixing&&!p.patching&&!p.out&&!p.drift&&brokenBy(p)?'ring':!p.out&&!p.drift&&!p.fixing&&flyerBy(p)?'fly':!p.out&&!p.drift&&!p.fixing&&!p.task&&(p.use=useBy(p))?'use':!p.out&&!p.drift&&!p.fixing&&!p.patching&&!p.task&&heldBy(p)?'down':''}
 
 /* ---------- 6d. RAIDERS AND WEAPONS ---------- */
 const raid={t:PLAN.raid.first,on:true,ship:null,due:false,wins:0,lost:0,lostRow:0};
@@ -1224,12 +1225,13 @@ combatReady=true;players.forEach(giveGuns);
 
 // bolts are real things in the air, so you can step out of the way of one
 const bolts=[],boltMesh=new T.InstancedMesh(new T.BoxGeometry(.11,.11,1),new T.MeshBasicMaterial({color:'#ffffff'}),120);boltMesh.frustumCulled=false;boltMesh.count=0;boltMesh.setColorAt(0,new T.Color);scene.add(boltMesh);
-function fire(a,foe,w){const d=Math.hypot(foe.x-a.x,foe.z-a.z),lead=a.role!=='raider'&&foe.path.length?d/w.speed*foe.speed:0,q=foe.path[0],l=q?Math.hypot(q[0]-foe.x,q[1]-foe.z)||1:1,tx=foe.x+(lead?(q[0]-foe.x)/l*lead:0),tz=foe.z+(lead?(q[1]-foe.z)/l*lead:0),t=Math.atan2(tx-a.x,tz-a.z);
-  for(let i=0;i<(w.shots||1);i++){const u=t+(w.spread?rnd(-w.spread,w.spread):0),c=Math.cos(u),n=Math.sin(u);if(bolts.length<120)bolts.push({x:a.x+n*.55,z:a.z+c*.55,vx:n*w.speed,vz:c*w.speed,left:w.range+1.5,dmg:w.dmg,mine:a.role!=='raider',by:a,col:w.col,len:w.len})}
+function fire(a,foe,w){const d=Math.hypot(foe.x-a.x,foe.z-a.z),lead=!isFoe(a)&&foe.path?.length?d/w.speed*foe.speed:0,q=foe.path[0],l=q?Math.hypot(q[0]-foe.x,q[1]-foe.z)||1:1,tx=foe.x+(lead?(q[0]-foe.x)/l*lead:0),tz=foe.z+(lead?(q[1]-foe.z)/l*lead:0),t=Math.atan2(tx-a.x,tz-a.z);
+  for(let i=0;i<(w.shots||1);i++){const u=t+(w.spread?rnd(-w.spread,w.spread):0),c=Math.cos(u),n=Math.sin(u);if(bolts.length<120)bolts.push({x:a.x+n*.55,z:a.z+c*.55,vx:n*w.speed,vz:c*w.speed,left:w.range+1.5,dmg:w.dmg,mine:!isFoe(a),by:a,col:w.col,len:w.len})}
   FX.muzzle(w.len>=1.5?1:0,a.x+Math.sin(t)*.62,1.05,a.z+Math.cos(t)*.62,Math.sin(t),Math.cos(t),w.col,w.range)}
 function hurt(a,dmg,by){
   if(isPlayer(a)){if(a.kit.belt==='shield'&&a.shieldT<=0){a.shieldT=6;for(let i=0;i<8;i++)bit(a.x+rnd(-.5,.5),rnd(.6,1.6),a.z+rnd(-.5,.5),0,1,0,.3,'#9fd0ff',.8);return}
-    a.hp-=dmg*armourOf(a);a.hurtT=5;a.hits++;a.patching=false;if(a.hp<=0&&!a.out&&a.kit.patches>0){a.kit.patches--;a.hp=maxHp(a)*.6;tell(a,'Med patch used. '+a.kit.patches+' left',1);return}if(a.hp<=0&&!a.out){a.hp=0;blackout(a,'med','Raiders knocked you out. Medbay patched you up')}return}
+    a.hp-=dmg*armourOf(a);a.hurtT=5;a.hits++;a.patching=false;if(a.hp<=0&&!a.out&&a.kit.patches>0){a.kit.patches--;a.hp=maxHp(a)*.6;tell(a,'Med patch used. '+a.kit.patches+' left',1);return}if(a.hp<=0&&!a.out){a.hp=0;blackout(a,'med',(ALIEN[by?.role]?'The aliens':'Raiders')+' knocked you out. Medbay patched you up')}return}
+  if(ALIEN[a.role])return hurtAlien(a,dmg,by);
   if(a.role==='raider'){a.hp-=dmg;a.angry=6;a.at=by;if(a.hp<=0){a.path=[];a.gang=null;a.aiming=false;a.down=1.6;a.beaten=true;stock.salvage+=3;a.pose='lie';a.y=.27;dropLoot(a);burst(a.x,1,a.z,10,3)}return}
   if(a.role==='guard'){a.hp-=dmg;if(a.hp<=0){a.aiming=false;a.hp=PLAN.guard.hp;knock(a,30)}return}
   a.hurts=(a.hurts||0)+dmg;if(a.hurts>=2){a.hurts=0;knock(a,PLAN.carry.downTime)}}
@@ -1237,7 +1239,7 @@ function fly(dt){
   for(let i=bolts.length;i--;){const b=bolts[i],v=Math.hypot(b.vx,b.vz),n=Math.max(1,Math.ceil(v*dt/.16));let dead=false;
     for(let k=0;k<n&&!dead;k++){b.x+=b.vx*dt/n;b.z+=b.vz*dt/n;b.left-=v*dt/n;if(b.left<=0){dead=true;break}
       if(solidAt(b.x,b.z)){dead=true;FX.impact(0,b.x-b.vx*.012,1.05,b.z-b.vz*.012,b.col,-b.vx,-b.vz);break}
-      for(const a of people){if(a.hidden||a.down>0||a.yielded||(a.role==='raider')!==b.mine||isPlayer(a)&&(a.out||a.drift||a.pose==='lie'||a.dodgeT>0))continue;if(Math.hypot(a.x-b.x,a.z-b.z)<(b.mine?.52:.4)){dead=true;hurt(a,b.dmg,b.by);FX.impact(1,b.x,1.1,b.z,b.col,b.vx,b.vz);break}}}
+      for(const a of people){if(a.hidden||a.down>0||a.yielded||isFoe(a)!==b.mine||isPlayer(a)&&(a.out||a.drift||a.pose==='lie'||a.dodgeT>0))continue;if(Math.hypot(a.x-b.x,a.z-b.z)<(b.mine?.52:.4)){dead=true;hurt(a,b.dmg,b.by);FX.impact(1,b.x,1.1,b.z,b.col,b.vx,b.vz);break}}if(!dead&&b.mine&&eggHit(b))dead=true}
     if(dead)bolts.splice(i,1)}
   drawBolts()}
 function drawBolts(){
@@ -1248,7 +1250,7 @@ function drawBolts(){
 const lock=new T.Mesh(new T.RingGeometry(.42,.54,4).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#ff5a46'}));lock.visible=false;layer.overlay.add(lock);
 function weapon(p,dt){const w=PLAN.weapons[p.gun],ok=p.armed&&!p.fly&&!p.out&&!p.drift&&!p.grab&&!p.seated&&!p.patching&&!p.fixing&&!p.task&&p.swap<=0;p.cool2-=dt;
   const w2=twoGuns(p)?PLAN.weapons[p.kit.gun2]:null,far=Math.max(w.range,w2?.range||0);p.cool3-=dt;for(const m of p.second||[])m.visible=p.armed&&!!w2;
-  if(!ok)p.foe=null;else if((p.look-=dt)<=0){p.look=.1;p.foe=raiders().map(a=>[Math.hypot(a.x-p.x,a.z-p.z),a]).filter(q=>q[0]<far&&solidAt(q[1].x,q[1].z)===false).sort((u,v)=>u[0]-v[0]).find(q=>clearShot(p.x,p.z,q[1].x,q[1].z))?.[1]||null}
+  if(!ok)p.foe=null;else if((p.look-=dt)<=0){p.look=.1;p.foe=hostiles().map(a=>[Math.hypot(a.x-p.x,a.z-p.z),a]).filter(q=>q[0]<far&&solidAt(q[1].x,q[1].z)===false).sort((u,v)=>u[0]-v[0]).find(q=>clearShot(p.x,p.z,q[1].x,q[1].z))?.[1]||null}
   if(p.foe&&(p.foe.down>0||p.foe.hidden||p.foe.yielded))p.foe=null;
   p.aiming=!!p.foe;if(p.foe){p.face=Math.atan2(p.foe.x-p.x,p.foe.z-p.z);const d=Math.hypot(p.foe.x-p.x,p.foe.z-p.z);if(p.cool2<=0&&d<w.range){p.cool2=w.wait;fire(p,p.foe,{...w,dmg:w.dmg*(1+PLAN.tune*(p.kit.tune[p.gun]||0))})}
     if(w2&&p.cool3<=0&&d<w2.range){p.cool3=w2.wait;fire(p,p.foe,{...w2,dmg:w2.dmg*(1+PLAN.tune*(p.kit.tune[p.kit.gun2]||0))})}}
@@ -1256,9 +1258,9 @@ function weapon(p,dt){const w=PLAN.weapons[p.gun],ok=p.armed&&!p.fly&&!p.out&&!p
 
 function boardUs(s){const n=Math.max(PLAN.raid.size[0],Math.min(2+Math.floor(raid.wins/2)-raid.lostRow+(Math.random()<.35?1:0),PLAN.raid.size[1]));raid.size=n;for(const p of players)tell(p,n+' raiders at '+s.b.name+(s.dead?'. Their ship is crippled, so they give up':p.armed?'':'! Draw your weapon'),1);
   for(let i=0;i<n;i++){const a=person('raider',s.b.x,s.b.z,PLAN.raid.speed*rnd(.92,1.08),{suit:'#443650',trim:'#e2483d',visor:'#ff5a46',raider:true});Object.assign(a,{hidden:true,state:'wait',wait:.2+i*.8,hp:PLAN.raid.hp,look:0,foe:null,shoot:.6,side:0,sv:0,angry:0,hunt:0});holdGun(a.fig,3).q.visible=false;s.crew.push(a)}}
-const LOOT=['Stores','Stores','Cargo bay','Workshop','Medbay','Canteen'];
-function dropLoot(a){if(a.goal){a.goal.taken=null;a.goal=null}if(a.carry){for(const b of boxesOf(a))b.lost=true;letGo(a);say('Raider down. Pick up the crate and carry it into the Stores',1)}}
-const victim=a=>!a.hidden&&!(a.down>0)&&(isPlayer(a)?!a.out&&!a.drift&&a.pose!=='lie':a.role!=='raider'&&!a.gang);
+const LOOT=['Supply','Supply','Cargo bay','Workshop','Medbay','Canteen'];
+function dropLoot(a){if(a.goal){a.goal.taken=null;a.goal=null}if(a.carry){for(const b of boxesOf(a))b.lost=true;letGo(a);say('Raider down. Pick up the crate and carry it into Supply',1)}}
+const victim=a=>!a.hidden&&!(a.down>0)&&!a.cocoon&&a.role!=='vendor'&&(isPlayer(a)?!a.out&&!a.drift&&a.pose!=='lie':!isFoe(a)&&!a.gang);
 function raiderThink(a,s,dt){
   if(s.dead)return yieldUp(a,s,dt);           // their ship is crippled: no way home, so they give up
   if(a.beaten){if(a.down<=0&&!a.hidden){a.hidden=true;a.state='aboard';a.pose=null;s.last=s.t;for(let i=0;i<14;i++)bit(a.x+rnd(-.5,.5),rnd(.1,.6),a.z+rnd(-.5,.5),0,rnd(1,4),0,.6,'#ff8a78',.8)}return}
@@ -1283,8 +1285,8 @@ function raidOver(s){if(s.dead)return raidCaught(s);if(canBreak()&&Math.random()
   say(k?'Raiders got away with '+k+(k>1?' crates':' crate'):'Raid over. Nothing stolen',1)}
 function startRaid(){if(raid.ship)return;const b=pick(berths.filter(b=>b.kind==='dock'&&!b.ship&&!b.broken));if(!b){raid.due=true;return}raid.due=false;raid.stolen=0;raid.ship=launch(b,0,true);raid.ship.hp=raid.ship.hpMax=shipHp()}
 // workers run from raiders and hide out as far away as they can
-function flee(a,dt){if(!raid.ship){a.run=false;return false}
-  const R=raiders();if(a.run&&a.path.length)return true;
+function flee(a,dt){if(!raid.ship&&!alienOn()){a.run=false;return false}
+  const R=[...raiders(),...aliensLive()];if(a.run&&a.path.length)return true;
   const far=(x,z)=>Math.min(...R.map(q=>Math.hypot(q.x-x,q.z-z)));
   if(R.length&&far(a.x,a.z)<11&&!a.gang){if(a.goal)release(a);const t=[...Array(8)].map(()=>randomSpot(INSIDE)).filter(Boolean).sort((p,q)=>far(...q)-far(...p))[0];a.run=true;if(t&&route(a,...t))a.wait=4;return true}
   a.run=false;return false}
@@ -1292,11 +1294,11 @@ function flee(a,dt){if(!raid.ship){a.run=false;return false}
 for(const q of PLAN.staff.filter(q=>q.role==='guard')){const p=randomSpot([zones.find(z=>z.name==='Ring 1').id]),a=person('guard',...p,2.85,{suit:'#3f5f8f',trim:'#f7efe2',visor:'#9fd0ff',guard:true});Object.assign(a,{name:q.name,hp:PLAN.guard.hp,look:0,cd:0,foe:null,chase:0,wait:1});holdGun(a.fig,0).q.visible=false}
 const HALLS=zones.filter(z=>['ring','spoke','hub'].includes(z.kind)).map(z=>z.id);
 function guardThink(a,dt){const g=PLAN.guard.gun;a.cd-=dt;
-  if((a.look-=dt)<=0){a.look=.15;const R=raiders().sort((p,q)=>Math.hypot(p.x-a.x,p.z-a.z)-Math.hypot(q.x-a.x,q.z-a.z));a.near=R[0]||null;a.foe=R.find(q=>Math.hypot(q.x-a.x,q.z-a.z)<g.range&&!solidAt(q.x,q.z)&&clearShot(a.x,a.z,q.x,q.z))||null}
+  if((a.look-=dt)<=0){a.look=.15;const R=hostiles().sort((p,q)=>Math.hypot(p.x-a.x,p.z-a.z)-Math.hypot(q.x-a.x,q.z-a.z));a.near=R[0]||null;a.foe=R.find(q=>Math.hypot(q.x-a.x,q.z-a.z)<g.range&&!solidAt(q.x,q.z)&&clearShot(a.x,a.z,q.x,q.z))||null}
   if(a.foe&&(a.foe.down>0||a.foe.hidden||a.foe.yielded))a.foe=null;
   if(a.foe){a.run=false;a.path=[];a.aiming=true;a.face=Math.atan2(a.foe.x-a.x,a.foe.z-a.z);if(a.cd<=0){a.cd=g.wait;fire(a,a.foe,g)}return}
   a.aiming=false;
-  if(raid.ship&&(a.near||['in','open','docked'].includes(raid.ship.state))){a.run=true;if((a.chase-=dt)<=0&&!(a.near&&a.near.down>0)){a.chase=.8;const q=a.near&&!solidAt(a.near.x,a.near.z)?[a.near.x,a.near.z]:P((PLAN.ringIn+PLAN.ringOut)/2,raid.ship.b.angle+.12);if(Math.hypot(q[0]-a.x,q[1]-a.z)>1.5)route(a,...q)}return}
+  if((raid.ship||alienOn())&&(a.near||raid.ship&&['in','open','docked'].includes(raid.ship.state))){a.run=true;if((a.chase-=dt)<=0&&!(a.near&&a.near.down>0)){a.chase=.8;const q=a.near&&!solidAt(a.near.x,a.near.z)?[a.near.x,a.near.z]:P((PLAN.ringIn+PLAN.ringOut)/2,raid.ship.b.angle+.12);if(Math.hypot(q[0]-a.x,q[1]-a.z)>1.5)route(a,...q)}return}
   if(guardEscort(a,dt))return;
   a.run=false;if(a.path.length)return;if((a.wait-=dt)>0){if(Math.random()<dt*.4)a.face=rnd(-3,3);return}a.wait=rnd(1,4);const p=randomSpot(HALLS);if(p)route(a,...p)}
 
@@ -1357,7 +1359,7 @@ function yieldUp(a,s,dt){if(a.yielded||s.state!=='docked')return;
   surrender(a)}
 function surrender(a){Object.assign(a,{yielded:true,state:'caught',foe:null,at:null,angry:0,aiming:false,run:false,path:[],y:0,pose:'surrender',escort:null,wait:0});
   if(a.goal){a.goal.taken=null;a.goal=null}
-  if(a.carry){for(const b of boxesOf(a))b.lost=true;letGo(a);say('A bandit dropped the crate. Carry it back to the Stores',1)}
+  if(a.carry){for(const b of boxesOf(a))b.lost=true;letGo(a);say('A bandit dropped the crate. Carry it back to Supply',1)}
   for(let i=0;i<8;i++)bit(a.x,1.9,a.z,rnd(-1,1),rnd(1,2.5),rnd(-1,1),.6,'#fff6ea',.7)}
 // arrest: the bandit walks a step behind you (several can follow one person) until they reach the brig
 const nabFor=p=>people.filter(a=>a.yielded&&!a.cell&&a.escort!==p&&!a.hidden&&!a.gang&&!(a.down>0)).map(a=>[Math.hypot(a.x-p.x,a.z-p.z),a]).filter(q=>q[0]<1.5).sort((u,v)=>u[0]-v[0])[0]?.[1];
@@ -1391,6 +1393,206 @@ function guardEscort(a,dt){const C=cellsOf(),mine=people.find(q=>q.escort===a&&q
 // a saved game keeps its prisoners
 function jailFrom(n){const C=cellsOf();n=Math.min(n|0,C.length);for(let i=0;i<n;i++){const t=C[i];if(t.held)continue;const a=person('raider',t.x,t.z,PLAN.raid.speed,{suit:'#443650',trim:'#e2483d',visor:'#ff5a46',raider:true});
   Object.assign(a,{state:'caught',hp:PLAN.raid.hp,look:0,foe:null,shoot:.6,side:0,sv:0,angry:0,hunt:0,yielded:true,cell:t,seated:t,pose:'sit',jailT:clock-n+i});holdGun(a.fig,3).q.visible=false;t.held=a;if(t.seat)[a.x,a.y,a.z]=t.seat;a.face=a.yaw=t.face}}
+
+/* ---------- 6d2. EGGSTROIDS AND ALIENS ----------
+   Now and then one rock in a storm is not a rock. It latches onto a room's outer wall, bores through, and aliens pour out
+   until the egg is destroyed. Then the hole it leaves leaks air until someone patches it.
+   Skitters: small fast packs that bite. Lurchers: lunge, and drag downed crew back to the egg. Greys: tall, slow,
+   a phaser that glows before it fires, so step out of its line. Everything here runs on the host; guests draw it. */
+PLAN.alien={first:420,every:[300,460],alone:70,fly:3.2,latch:4,bore:7,hp:34,hpUp:8,spawn:[2.6,4.2],cap:6,most:12,budget:22,budgetUp:6,spent:35,leak:.22,fix:8,reward:20,
+  skitter:{hp:1.5,speed:5,dmg:.4,reach:.8,wait:.75,salvage:1,bar:.85},
+  lurcher:{hp:5,speed:3.3,dmg:1.2,reach:1,wait:1.5,lunge:3.4,salvage:2,bar:2.05},
+  grey:{hp:8,speed:2.1,dmg:2,range:9.5,charge:.95,wait:2.8,shot:{range:11,speed:24,col:'#7dffb0',len:1.6},salvage:3,bar:2.75}};
+const ALIEN={skitter:PLAN.alien.skitter,lurcher:PLAN.alien.lurcher,grey:PLAN.alien.grey};
+const isFoe=a=>a?.role==='raider'||!!ALIEN[a?.role];
+const aliensLive=()=>people.filter(a=>ALIEN[a.role]&&!a.dead&&!a.hidden);
+let egg=null,eggN=0;const eggClock={t:PLAN.alien.first,due:false,on:true,wait:0};
+const alienOn=()=>!!egg&&['latch','bore','open'].includes(egg.st)||aliensLive().length>0;
+const eggTargets=()=>egg&&egg.tgt&&egg.st==='open'&&!egg.tgt.hidden?[egg.tgt]:[];
+const hostiles=()=>[...raiders(),...aliensLive(),...eggTargets()];
+
+// ---------- the creatures. Each figure has the same parts as a person (root, body, la, ra, ll, rl) so the rest of the game can treat it as one
+const alienMat=std({roughness:.55}),alienGlow=new T.MeshBasicMaterial({vertexColors:true}),alienGeo={};
+const geoOf=(k,f)=>alienGeo[k]??=(()=>{const b=new Build;f(b);return b.p.length?b.mesh(alienMat).geometry:null})(),glowOf=(k,f)=>alienGeo['g'+k]??=(()=>{const b=new Build;f(b);return b.mesh(alienGlow).geometry})();
+const limbGeo=(k,parts)=>geoOf(k,b=>{for(const[g,c]of parts)b.geo(g,c)});
+function alienFig(role){const root=new T.Group,body=new T.Group;root.add(body);const add=(g,mat,o,x=0,y=0,z=0)=>{const m=new T.Mesh(g,mat);m.position.set(x,y,z);m.castShadow=mat===alienMat;o.add(m);return m};
+  const piv=(o,x,y,z)=>{const g=new T.Group;g.position.set(x,y,z);o.add(g);return g},f={root,body,role};
+  if(role==='skitter'){const sh='#3b2f46',sh2='#57465f',belly='#8a7a6a';
+    add(geoOf('skB',b=>{b.geo(new T.SphereGeometry(.3,14,10).scale(1,.62,1.25).translate(0,.32,.02),sh);b.geo(new T.SphereGeometry(.27,14,10).scale(1,.78,1.35).translate(0,.38,-.46),sh2);
+      for(let i=0;i<3;i++)b.geo(new T.TorusGeometry(.2-i*.03,.025,5,14).rotateY(Math.PI/2).rotateZ(Math.PI/2).translate(0,.4,-.32-i*.14),sh);
+      b.geo(new T.SphereGeometry(.17,12,8).scale(1.1,.8,1.1).translate(0,.3,.38),sh2);for(const s of[-1,1]){b.geo(new T.ConeGeometry(.04,.22,5).rotateX(Math.PI/2+.3).rotateY(-s*.35).translate(s*.07,.24,.56),belly);b.geo(new T.ConeGeometry(.03,.28,4).rotateZ(-s*.9).rotateX(-.5).translate(s*.14,.62,-.2),sh)}
+      b.geo(new T.SphereGeometry(.22,10,6).scale(1,.3,1.2).translate(0,.2,0),belly)}),alienMat,body);
+    add(glowOf('skE',b=>{for(const s of[-1,1])for(const k of[0,1])b.geo(new T.SphereGeometry(.035+.01*k,8,6).translate(s*(.06+.05*k),.36+.03*k,.5-.04*k),'#b6ff5a');b.geo(new T.SphereGeometry(.06,8,6).scale(1.6,.6,2).translate(0,.52,-.5),'#7dff6a')}),alienGlow,body);
+    const leg=limbGeo('skL',[[new T.CylinderGeometry(.028,.034,.36,6).rotateZ(Math.PI/2-.7).translate(.15,.12,0),'#2b2232'],[new T.CylinderGeometry(.022,.012,.42,6).rotateZ(.25).translate(.32,-.06,0),'#2b2232'],[new T.SphereGeometry(.04,6,4).translate(.29,.25,0),'#57465f']]);
+    f.legs=[];for(const s of[-1,1])for(let i=0;i<3;i++){const g=piv(body,s*.2,.3,.2-i*.22),m=add(leg,alienMat,g);g.scale.x=s;g.rotation.y=s*(i-1)*.35;f.legs.push({g,s,i,ph:(i+(s>0?1:0))%2*Math.PI})}
+    f.la=f.ra=f.ll=f.rl=piv(body,0,0,0)}
+  else if(role==='lurcher'){const sk='#73806a',dk='#46523f',bone='#e8dfc6';
+    add(geoOf('luB',b=>{b.geo(new T.CapsuleGeometry(.24,.42,5,12).rotateX(.75).translate(0,1.08,.08),sk);b.geo(new T.SphereGeometry(.26,12,8).scale(1.1,.7,1).translate(0,.78,-.08),dk);
+      for(let i=0;i<5;i++)b.geo(new T.ConeGeometry(.05,.18,4).rotateX(-.9).translate(0,1.05+i*.07,-.2+i*.1),bone);
+      b.geo(new T.SphereGeometry(.17,12,10).scale(.95,.9,1.7).translate(0,1.42,.46),sk);b.geo(new T.SphereGeometry(.12,10,8).scale(.9,.6,1.4).translate(0,1.31,.58),dk);
+      for(let i=0;i<4;i++)for(const s of[-1,1])b.geo(new T.ConeGeometry(.018,.07,4).rotateX(Math.PI).translate(s*(.03+i*.025),1.27,.72-i*.04),bone);
+      for(const s of[-1,1]){b.geo(new T.SphereGeometry(.1,8,6).translate(s*.27,1.3,.22),dk);b.geo(new T.ConeGeometry(.04,.26,4).rotateX(-1.2).translate(s*.08,1.6,.25),dk)}}),alienMat,body);
+    add(glowOf('luE',b=>{for(const s of[-1,1])b.geo(new T.SphereGeometry(.04,8,6).scale(1.6,.6,1).translate(s*.09,1.47,.68),'#d8ff5a')}),alienGlow,body);
+    const arm=limbGeo('luA',[[new T.CapsuleGeometry(.07,.38,4,8).translate(0,-.25,0),sk],[new T.CapsuleGeometry(.06,.36,4,8).rotateX(-.5).translate(0,-.66,.1),dk],
+      ...[-1,0,1].map(q=>[new T.ConeGeometry(.025,.34,4).rotateX(-.25).translate(q*.05,-1.02,.2),bone])]);
+    const leg=limbGeo('luL',[[new T.CapsuleGeometry(.1,.26,4,8).rotateX(.5).translate(0,-.17,.08),sk],[new T.CapsuleGeometry(.07,.3,4,8).rotateX(-.55).translate(0,-.5,.08),dk],[new T.BoxGeometry(.14,.06,.3).translate(0,-.7,.18),dk],
+      ...[-1,1].map(q=>[new T.ConeGeometry(.02,.12,4).rotateX(Math.PI/2).translate(q*.04,-.7,.38),bone])]);
+    f.la=piv(body,-.3,1.25,.25);f.ra=piv(body,.3,1.25,.25);add(arm,alienMat,f.la);add(arm,alienMat,f.ra);f.ll=piv(body,-.15,.74,-.05);f.rl=piv(body,.15,.74,-.05);add(leg,alienMat,f.ll);add(leg,alienMat,f.rl)}
+  else{const sk='#b8bfc8',sk2='#9aa2ad',st='#4a5263';
+    add(geoOf('grB',b=>{b.geo(new T.CapsuleGeometry(.17,.5,5,12).translate(0,1.42,0),sk);b.geo(new T.CylinderGeometry(.2,.16,.16,12).translate(0,1.1,0),st);b.geo(new T.TorusGeometry(.17,.03,6,14).rotateX(Math.PI/2).translate(0,1.72,0),st);
+      b.geo(new T.CylinderGeometry(.045,.055,.24,8).translate(0,1.86,0),sk2);b.geo(new T.SphereGeometry(.3,18,14).scale(1,1.12,1.05).translate(0,2.15,.02),sk);b.geo(new T.SphereGeometry(.16,12,8).scale(1,.9,1).translate(0,1.98,.12),sk);
+      for(const s of[-1,1])b.geo(new T.SphereGeometry(.13,12,8).scale(1,.55,.45).rotateZ(-s*.55).rotateX(-.35).translate(s*.13,2.2,.25),'#0d0b12');b.geo(new T.BoxGeometry(.06,.012,.02).translate(0,1.93,.27),'#5b5f6a');
+      bx(b,st,.08,.5,.03,.06,1.42,.17,0)}),alienMat,body);
+    const arm=limbGeo('grA',[[new T.CapsuleGeometry(.045,.36,4,8).translate(0,-.22,0),sk],[new T.CapsuleGeometry(.04,.34,4,8).translate(0,-.62,0),sk2],...[-1,0,1].map(q=>[new T.CapsuleGeometry(.012,.1,3,4).translate(q*.025,-.88,.02),sk2])]);
+    const leg=limbGeo('grL',[[new T.CapsuleGeometry(.065,.38,4,8).translate(0,-.24,0),sk],[new T.CapsuleGeometry(.05,.4,4,8).translate(0,-.68,0),sk2],[new T.BoxGeometry(.1,.05,.24).translate(0,-.94,.05),sk2]]);
+    f.la=piv(body,-.24,1.66,0);f.ra=piv(body,.24,1.66,0);add(arm,alienMat,f.la);add(arm,alienMat,f.ra);f.ll=piv(body,-.1,1,0);f.rl=piv(body,.1,1,0);add(leg,alienMat,f.ll);add(leg,alienMat,f.rl);
+    add(geoOf('grG',b=>{b.geo(new T.CapsuleGeometry(.05,.3,4,10).rotateX(Math.PI/2).translate(0,-.9,.14),'#3c4658');b.geo(new T.SphereGeometry(.07,10,8).scale(1,1,1.6).translate(0,-.9,-.04),'#5d6b82');bx(b,'#2a3140',.04,.12,.06,0,-.98,0,0)}),alienMat,f.ra);
+    f.tip=add(glowOf('grT',b=>b.geo(new T.SphereGeometry(.07,10,8).translate(0,0,0),'#7dffd0')),alienGlow,f.ra,0,-.9,.34);
+    add(glowOf('grE',b=>{b.geo(new T.BoxGeometry(.03,.03,.1).translate(0,-.9,.3),'#7dffd0')}),alienGlow,f.ra)}
+  layer.actors.add(root);return f}
+function alienDress(a){if(a.fig?.root)layer.actors.remove(a.fig.root);a.fig=alienFig(a.role);const T0=ALIEN[a.role];a.hpMax=T0.hp;a.barY=T0.bar}
+function spawnAlien(role,x,z){const T0=ALIEN[role],a=person(role,x,z,T0.speed*rnd(.92,1.08),{});alienDress(a);Object.assign(a,{hp:T0.hp+(role==='skitter'?0:eggN*.5),cd:rnd(.3,.8),look:0,hunt:0,foe:null,emerge:.6,face:rnd(-3,3)});return a}
+// how each creature moves. Called for every alien on host and guest screens alike
+function alienPose(a,dt){wrapTo(a,dt);const f=a.fig,role=a.role;if(dt>0){const mv=Math.hypot(a.x-(a.px??a.x),a.z-(a.pz??a.z))/dt;a.mov=(a.mov||0)+(mv-(a.mov||0))*Math.min(1,dt*8)}a.px=a.x;a.pz=a.z;a.amt+=((a.mov>.4?1:0)-a.amt)*Math.min(1,dt*10);a.step+=dt*(role==='skitter'?14:role==='lurcher'?7:4.5)*(.35+.65*a.amt);
+  const dead=a.down>0&&a.pose==='lie';a.die=dead?(a.die||0)+dt:0;a.emerge=Math.max(0,(a.emerge||0)-dt);
+  f.root.position.set(a.x,a.y-(a.emerge>0?a.emerge*.9:0)-(a.die>.6?(a.die-.6)*.6:0),a.z);f.root.rotation.y=a.yaw;f.root.visible=!a.hidden;
+  const s=Math.max(.01,1-Math.max(0,a.die-.8)*1.4);f.root.scale.setScalar(s);
+  if(role==='skitter'){f.body.position.y=Math.abs(Math.sin(a.step))*.03*a.amt;f.body.rotation.z=dead?Math.min(Math.PI,a.die*7):0;
+    for(const L of f.legs){const w=Math.sin(a.step+L.ph);L.g.rotation.y=L.s*(L.i-1)*.35+w*.45*a.amt*L.s;L.g.rotation.z=-L.s*Math.max(0,w)*.4*a.amt+(dead?L.s*.6*Math.sin(a.die*20):0)}
+    if(a.bite>0){a.bite-=dt;f.body.rotation.x=-.35*Math.sin(a.bite*12)}else f.body.rotation.x=0;return}
+  const sw=Math.sin(a.step)*.7*a.amt;f.ll.rotation.x=sw;f.rl.rotation.x=-sw;
+  if(role==='lurcher'){a.lng=Math.max(0,(a.lng||0)-dt);const lunge=a.lng>0||a.lunging;f.body.rotation.x=dead?-Math.min(1.5,a.die*4):lunge?.45:.12+Math.sin(a.step*.5)*.04;
+    f.la.rotation.x=-sw*.6-(lunge?1.6:.25);f.ra.rotation.x=sw*.6-(lunge?1.6:.25);if(a.swipe>0){a.swipe-=dt;f.ra.rotation.x=-2.4+a.swipe*6}
+    if(a.drag){f.la.rotation.x=-.9;f.ra.rotation.x=-.9;f.body.rotation.x=.35}f.la.rotation.z=-.25;f.ra.rotation.z=.25;return}
+  f.body.rotation.x=dead?-Math.min(1.5,a.die*3):0;f.la.rotation.x=-sw*.5;f.la.rotation.z=-.12;f.ra.rotation.z=.12;
+  a.aimA=(a.aimA||0)+((a.aiming?1:0)-(a.aimA||0))*Math.min(1,dt*10);f.ra.rotation.x=sw*.5*(1-a.aimA)-1.5*a.aimA;
+  const g=a.aiming?.6+Math.sin(clock*30)*.25+(a.chg||0)*1.4:.35;f.tip.scale.setScalar(g)}
+// ---------- the egg: flies in with a storm, latches, bores, opens, spawns, dies, leaves a hole
+const eggMat=grit(std({roughness:.95,flatShading:true}),'rock','object'),eggGlowM=new T.MeshBasicMaterial({vertexColors:true}),fleshMat=std({roughness:.5});
+const eggParts=(()=>{const g=new T.IcosahedronGeometry(1,2),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),n=1+.13*Math.sin(x*5.3+z*2)+.1*Math.sin(y*7+x*3)+.07*Math.sin(z*9);p.setXYZ(i,x*n*1.05,y*n*.95,z*n*1.55)}g.computeVertexNormals();
+  const shell=new Build;shell.geo(g,'#5c4c55');for(let i=0;i<14;i++){const u=i*2.39,v=Math.acos(1-2*(i+.5)/14),x=Math.sin(v)*Math.cos(u),y=Math.sin(v)*Math.sin(u),z=Math.cos(v);shell.geo(new T.IcosahedronGeometry(.16+.06*(i%3),0).translate(x*1.08,y*.98,z*1.6),i%2?'#463a44':'#6f5a63')}
+  const glow=new Build;for(let i=0;i<9;i++){const u=i*.7,pts=[];for(let k=0;k<=8;k++){const t=-1+k/4,w=u+t*1.3,r=Math.sqrt(Math.max(0,1-t*t*.55));pts.push(new T.Vector3(Math.cos(w)*r*1.04,Math.sin(w)*r*.96,t*1.5))}glow.geo(new T.TubeGeometry(new T.CatmullRomCurve3(pts),16,.035,4,false),'#7dff6a')}
+  for(let i=0;i<10;i++){const u=i*1.9+.4,v=.4+i*.24,x=Math.sin(v)*Math.cos(u),y=Math.sin(v)*Math.sin(u),z=Math.cos(v);glow.geo(new T.SphereGeometry(.09,8,6).translate(x*1.06,y*.97,z*1.58),'#c6ff7a')}
+  const bore=new Build;bore.geo(new T.TorusGeometry(.62,.2,8,20),'#5a2a3d');for(let i=0;i<10;i++){const u=i/10*6.283;bore.geo(new T.ConeGeometry(.08,.42,5).rotateZ(-Math.PI/2).translate(.5,0,0).rotateZ(u).translate(0,0,.12),'#7a3a4c')}
+  bore.geo(new T.SphereGeometry(.5,14,10).scale(1,1,.35),'#2a1424');
+  const boreG=new Build;boreG.geo(new T.CircleGeometry(.36,18),'#9dff6a');for(let i=0;i<6;i++){const u=i/6*6.283+.3;boreG.geo(new T.BoxGeometry(.5,.035,.02).translate(.6,0,.1).rotateZ(u),'#7dff6a')}
+  const hole=new Build;hole.geo(new T.CircleGeometry(.66,20),'#0b0910');for(let i=0;i<12;i++){const u=i/12*6.283;hole.geo(new T.ConeGeometry(.09,.3+.12*(i%3),4).rotateZ(Math.PI/2).translate(.74,0,0).rotateZ(u).translate(0,0,.02),'#8a7f88')}
+  const plate=new Build;plate.geo(new T.BoxGeometry(1.8,1.6,.08),C.cap);plate.geo(new T.BoxGeometry(1.5,1.3,.1),C.must);for(const x of[-.7,.7])for(const y of[-.6,.6])plate.geo(new T.CylinderGeometry(.05,.05,.12,6).rotateX(Math.PI/2).translate(x,y,0),C.kick);
+  return{shell:shell.mesh(eggMat).geometry,glow:glow.mesh(eggGlowM).geometry,bore:bore.mesh(fleshMat).geometry,boreG:boreG.mesh(eggGlowM).geometry,hole:hole.mesh(fleshMat).geometry,plate:plate.mesh(fleshMat).geometry}})();
+const eggVis=(()=>{const outer=new T.Group,shell=new T.Mesh(eggParts.shell,eggMat),glow=new T.Mesh(eggParts.glow,eggGlowM);shell.castShadow=true;outer.add(shell,glow);outer.visible=false;scene.add(outer);
+  const wall=new T.Group,bore=new T.Mesh(eggParts.bore,fleshMat),boreG=new T.Mesh(eggParts.boreG,eggGlowM),hole=new T.Mesh(eggParts.hole,fleshMat),plate=new T.Mesh(eggParts.plate,fleshMat);wall.add(bore,boreG,hole,plate);wall.visible=false;layer.walls.add(wall);
+  const lamp=new T.PointLight('#8dff6a',0,7,1.6);scene.add(lamp);return{outer,shell,glow,wall,bore,boreG,hole,plate,lamp}})();
+const RO=PLAN.roomOut,EGGR=PLAN.rooms.filter(r=>!r.gates).map(r=>r.name);
+// a place on a room's outer wall with floor in front of it and nothing standing against it
+let eggSpots=null;
+function eggSpot(){if(!eggSpots){eggSpots=[];for(const R of PLAN.rooms.filter(r=>!r.gates))for(let d=-(R.half-3);d<=R.half-3;d+=1){const a=rad(R.at+d),c=grid.nearest(...P(RO-1.5,a),1.1);
+      if(c<0||obstacles.some(o=>blockDist(o,...P(RO-.4,a))<.4))continue;eggSpots.push({room:R.name,a})}}
+  const L=eggSpots.filter(q=>{const c=grid.nearest(...P(RO-1.5,q.a),1.1);return c>=0&&!grid.busy[c]}),rooms=[...new Set(L.map(q=>q.room))],r=pick(rooms);return r?pick(L.filter(q=>q.room===r)):null}
+function eggPlace(e){const a=e.a,yaw=Math.atan2(-Math.cos(a),-Math.sin(a));e.yaw=yaw;e.inn=P(RO-1.5,a);e.hit=P(RO-.5,a);
+  const c=grid.nearest(...e.inn,3);if(c>=0)e.inn=grid.pos(c)}
+// where the egg is drawn for its stage: far out and coming in, sitting on the hull, pushing through as it bores
+function eggPose(e,dt){const V=eggVis,a=e.a,st=e.st,u=e.u||0;let r=RO+1.75,y=1.3,sp=0;
+  if(st==='fly'){const k=1-u;r=RO+1.75+70*k*k;y=1.3+26*k*k;sp=8*k}
+  else if(st==='bore')r=RO+1.75-1.1*u;else if(st==='open')r=RO+.65;
+  const[x,z]=P(r,a);V.outer.position.set(x+(st==='bore'?rnd(-.04,.04):0),y,z);V.outer.rotation.set(0,e.yaw,0);if(sp)V.shell.rotation.z+=dt*sp;else V.shell.rotation.z*=Math.exp(-dt*3);
+  V.outer.visible=['fly','latch','bore','open'].includes(st);const sq=st==='open'?1+Math.sin(clock*3)*.025+(e.hot>0?.06:0):1;V.outer.scale.set(sq,sq,1/sq);
+  const[wx,wz]=P(RO-.06,a);V.wall.position.set(wx,1.25,wz);V.wall.rotation.y=e.yaw;V.wall.visible=['bore','open','dead','hole','plate'].includes(st);
+  const b=st==='bore'?u:st==='open'?1:0;V.bore.visible=V.boreG.visible=b>0;V.bore.scale.setScalar(Math.max(.01,b));V.boreG.scale.setScalar(Math.max(.01,b*(1+Math.sin(clock*5)*.1)));V.boreG.rotation.z+=dt*.6;
+  V.hole.visible=st==='dead'||st==='hole';V.plate.visible=st==='plate';V.glow.visible=st!=='fly'||u>.3;
+  V.lamp.position.set(...P(RO-.9,a).flatMap((q,i)=>i?[1.3,q]:[q]));V.lamp.intensity=st==='open'?2.2+Math.sin(clock*4)*.6+(e.hot>0?3:0):st==='bore'?1.2*u:0;
+  e.hot=(e.hot||0)-dt}
+function eggClear(){egg=null;const V=eggVis;V.outer.visible=V.wall.visible=false;V.lamp.intensity=0}
+// a new egg: picks a wall and starts flying in
+function sendEgg(){if(egg||raid.ship)return false;const s=eggSpot();if(!s)return false;egg={id:++uid,room:s.room,a:s.a,st:'fly',t:0,u:0,hp:PLAN.alien.hp+PLAN.alien.hpUp*eggN,spent:0,spawnT:.4,fix:0,age:0};egg.hpMax=egg.hp;
+  egg.budget=PLAN.alien.budget+PLAN.alien.budgetUp*eggN;eggPlace(egg);egg.tgt={id:egg.id,role:'egg',x:egg.hit[0],z:egg.hit[1],path:[],speed:0,hp:egg.hp,down:0,hidden:false};eggClock.due=false;
+  say('Something big is falling '+(storm.phase==='on'?'out of the storm':'out of the dark')+' towards '+s.room,1);return true}
+function eggLatch(e){e.st='latch';e.t=0;shake=Math.max(shake,.3);const[x,z]=P(RO+.8,e.a);burst(x,1.4,z,24,6);say('Something latched onto the hull outside '+e.room+'. It looks like an egg',1)}
+function eggOpen(e){e.st='open';e.t=0;const[x,z]=P(RO-.3,e.a);burst(x,1.3,z,30,5);for(let i=0;i<16;i++)bit(x,rnd(.6,2),z,rnd(-3,3),rnd(0,3),rnd(-3,3),rnd(.5,1.1),i%2?'#7dff6a':'#5a2a3d',rnd(.6,1.4));shake=Math.max(shake,.45);
+  for(const p of players)tell(p,'It broke through into '+e.room+'! Aliens are coming out'+(p.armed?'':'. Draw your weapon'),1)}
+function hurtEgg(dmg){const e=egg;if(!e||e.st!=='open')return;e.hp-=dmg;e.tgt.hp=e.hp;e.hot=.12;if(e.hp<=0)eggDie(e,false)}
+const eggHit=b=>{const e=egg;if(!e||e.st!=='open')return false;if(Math.hypot(b.x-e.hit[0],b.z-e.hit[1])>.9)return false;hurtEgg(b.dmg);FX.impact(1,b.x,1.2,b.z,'#9dff6a',b.vx,b.vz);return true};
+function eggDie(e,spent){e.st='dead';e.t=0;e.tgt.hidden=true;const[x,z]=P(RO+.4,e.a);burst(x,1.3,z,40,8);FX.impact(3,x,1.3,z,'#7dff6a',0,0,.8);for(let i=0;i<30;i++)bit(x,rnd(.5,2.2),z,rnd(-6,6),rnd(0,5),rnd(-6,6),rnd(.6,1.4),pick(['#7dff6a','#5c4c55','#5a2a3d','#c6ff7a']),rnd(.8,2));shake=Math.max(shake,.5);
+  for(const a of people)if(a.cocoon){a.cocoon=false;a.dragged=null;a.down=PLAN.carry.downTime;const c=grid.nearest(...e.inn,3);if(c>=0)[a.x,a.z]=grid.pos(c)}
+  say(spent?'The eggstroid shrivelled up. It left a hole in '+e.room+'. Patch it before the air leaks out':'Eggstroid destroyed! It left a hole in '+e.room+'. Patch it before the air leaks out',1)}
+function eggPatched(e){e.st='plate';e.t=0;eggN++;stock.salvage+=PLAN.alien.reward;for(const p of players)p.eggfix=false;for(const a of people)if(a.eggJob){a.eggJob=null;a.pose=null;if(a.base){a.speed=a.base}}
+  say(e.room+' patched. Alien goo sold for '+PLAN.alien.reward+' salvage',1)}
+const canEggFix=p=>!!egg&&egg.st==='hole'&&!p.out&&!p.drift&&!p.fly&&!p.seated&&Math.hypot(p.x-egg.inn[0],p.z-egg.inn[1])<1.7;
+// what comes out next: skitter packs at first, lurchers soon, greys after a few seconds (and more of everything with each egg beaten)
+function eggSpawn(e){const L=aliensLive(),n=k=>L.filter(a=>a.role===k).length,cap=Math.min(PLAN.alien.most,PLAN.alien.cap+eggN);if(L.length>=cap||e.spent>=e.budget)return;
+  const r=Math.random(),out=[];if((e.age>10||eggN>0)&&r<.24+.04*eggN&&n('grey')<1+Math.floor(eggN/2))out.push('grey');else if(r<.6&&n('lurcher')<2+Math.floor(eggN/2))out.push('lurcher');else for(let i=Math.round(rnd(2,3+eggN*.5));i--;)out.push('skitter');
+  out.forEach((k,i)=>{if(aliensLive().length>=cap)return;const a=spawnAlien(k,e.inn[0]+rnd(-.3,.3),e.inn[1]+rnd(-.3,.3));a.emerge=.6+i*.12;e.spent++});
+  for(let i=0;i<8;i++)bit(e.inn[0],rnd(.3,1.4),e.inn[1],rnd(-2,2),rnd(0,2),rnd(-2,2),.6,'#7dff6a',.8)}
+function hurtAlien(a,dmg,by){if(a.dead)return;a.hp-=dmg;a.angry=4;a.at=by;if(a.hp>0)return;const T0=ALIEN[a.role];a.dead=true;a.down=1.5;a.pose='lie';a.path=[];a.aiming=false;a.foe=null;stock.salvage+=T0.salvage;
+  if(a.drag){const v=a.drag;v.dragged=null;a.drag=null;const c=grid.nearest(v.x,v.z,3);if(c>=0)[v.x,v.z]=grid.pos(c)}
+  for(let i=0;i<10;i++)bit(a.x,rnd(.2,1),a.z,rnd(-2.5,2.5),rnd(.5,3),rnd(-2.5,2.5),rnd(.4,.9),i%3?'#7dff6a':'#3b2f46',rnd(.5,1.1))}
+// a target for an alien: the closest crew member it can see, players first, never a trader at their stall
+const prey=a=>!a.hidden&&!(a.down>0)&&!a.cocoon&&a.role!=='vendor'&&!isFoe(a)&&(isPlayer(a)?!a.out&&!a.drift&&!a.fly&&a.pose!=='lie':!a.gang);
+function alienThink(a,dt){if(a.dead||a.emerge>.3)return;const T0=ALIEN[a.role];a.cd-=dt;a.hunt-=dt;
+  if(a.drag){const v=a.drag,e=egg;if(!people.includes(v)||!(v.down>0)||!e||e.st!=='open'){if(people.includes(v))v.dragged=null;a.drag=null}
+    else{const d=Math.hypot(a.x-e.inn[0],a.z-e.inn[1]);a.speed=T0.speed*.55;if(d<1){v.cocoon=true;v.dragged='egg';a.drag=null;v.x=e.inn[0];v.z=e.inn[1];say(who(v)+' was dragged into the eggstroid! Destroy it to get them back',1)}
+      else{if(!a.path.length&&a.hunt<=0){a.hunt=.6;route(a,...e.inn)}const bx2=Math.sin(a.yaw)*.9;v.x=a.x-bx2;v.z=a.z-Math.cos(a.yaw)*.9;v.yaw=v.face=a.yaw+Math.PI;v.y=.2}return}}
+  a.speed=T0.speed*(a.base||1);
+  if((a.look-=dt)<=0){a.look=.3;
+    if(a.role==='lurcher'){const down=people.filter(q=>q.down>0&&!q.dragged&&!q.cocoon&&!isPlayer(q)&&!isFoe(q)&&q.role!=='vendor'&&!q.hidden&&!q.beaten&&Math.hypot(q.x-a.x,q.z-a.z)<12)[0];if(down&&egg?.st==='open'){a.grab=down}else a.grab=null}
+    a.foe=people.filter(prey).map(q=>[Math.hypot(q.x-a.x,q.z-a.z)-(isPlayer(q)?2.5:0),q]).sort((p,q)=>p[0]-q[0])[0]?.[1]||null}
+  if(a.grab){const v=a.grab;if(!(v.down>0)||v.dragged||v.cocoon){a.grab=null}else{const d=Math.hypot(v.x-a.x,v.z-a.z);if(d<1.1){a.path=[];a.drag=v;v.dragged=a;a.grab=null;return}if(!a.path.length||a.hunt<=0){a.hunt=.5;route(a,v.x,v.z)}return}}
+  const f=a.foe;if(!f||!prey(f)){a.foe=null;a.aiming=false;if(!a.path.length&&a.hunt<=0){a.hunt=2;const p=randomSpot(INSIDE);if(p)route(a,...p)}return}
+  const d=Math.hypot(f.x-a.x,f.z-a.z),see=d<14&&clearShot(a.x,a.z,f.x,f.z),toF=Math.atan2(f.x-a.x,f.z-a.z);
+  if(a.role==='skitter'){if(d<T0.reach){a.path=[];a.face=toF;if(a.cd<=0){a.cd=T0.wait*rnd(.85,1.15);a.bite=.25;hurt(f,T0.dmg,a);FX.impact(1,f.x,.7,f.z,'#b6ff5a',f.x-a.x,f.z-a.z)}}
+    else if(see&&d<3){a.path=[];slide(a,Math.sin(toF)*a.speed*dt,Math.cos(toF)*a.speed*dt);a.face=toF;a.going=1}else if(!a.path.length||a.hunt<=0){a.hunt=.45;route(a,f.x,f.z)}return}
+  if(a.role==='lurcher'){if(a.lunging>0){a.lunging-=dt;a.path=[];const v=10*dt;slide(a,Math.sin(a.lungeA)*v,Math.cos(a.lungeA)*v);a.going=1;a.face=a.lungeA;
+      if(!a.struck&&d<T0.reach+.2){a.struck=true;a.swipe=.3;hurt(f,T0.dmg,a);FX.impact(1,f.x,1,f.z,'#d8ff5a',Math.sin(a.lungeA),Math.cos(a.lungeA))}if(a.lunging<=0)a.lunging=0;return}
+    if(d<T0.reach){a.path=[];a.face=toF;if(a.cd<=0){a.cd=T0.wait;a.swipe=.3;hurt(f,T0.dmg,a)}return}
+    if(see&&d<T0.lunge&&a.cd<=0){a.cd=T0.wait*1.2;a.lunging=.34;a.lungeA=toF;a.struck=false;a.lng=.5;return}
+    if(!a.path.length||a.hunt<=0){a.hunt=.5;route(a,f.x,f.z)}return}
+  // grey: keeps its distance, plants its feet, glows, fires along the line it chose when the glow started
+  if(a.charge>0){a.charge-=dt;a.path=[];a.face=a.aimA2;a.chg=1-a.charge/T0.charge;if(a.charge<=0){a.aiming=false;a.chg=0;a.cd=T0.wait*rnd(.85,1.2);const w=T0.shot,u=a.aimA2,n=Math.sin(u),c=Math.cos(u);
+      if(bolts.length<120)bolts.push({x:a.x+n*.6,z:a.z+c*.6,vx:n*w.speed,vz:c*w.speed,left:w.range,dmg:T0.dmg,mine:false,by:a,col:w.col,len:w.len});FX.muzzle(0,a.x+n*.7,1.05,a.z+c*.7,n,c,w.col,w.range)}return}
+  if(see&&d<T0.range&&a.cd<=0){a.charge=T0.charge;a.aimA2=toF;a.aiming=true;a.path=[];a.face=toF;return}
+  if(see&&d<4.5){if(a.hunt<=0){a.hunt=1;const back=[a.x-Math.sin(toF)*3,a.z-Math.cos(toF)*3];if(grid.open(...back))route(a,...back)}return}
+  if(!see||d>T0.range*.85){if(!a.path.length||a.hunt<=0){a.hunt=.8;route(a,f.x,f.z)}return}
+  a.path=[];a.face=toF}
+// the egg's life, once a frame on the host
+function eggs(dt){const A=PLAN.alien;kioskSync();
+  for(const a of[...people])if(ALIEN[a.role]&&a.dead&&!(a.down>0)){const i=people.indexOf(a);people.splice(i,1);layer.actors.remove(a.fig.root)}
+  if(!egg){if(eggClock.on&&!raid.ship&&!raid.due){eggClock.t-=dt;if(eggClock.t<=0){eggClock.due=true;eggClock.wait+=dt;if(storm.phase==='on'||eggClock.wait>A.alone||!storm.on){if(sendEgg()){eggClock.wait=0;eggClock.t=rnd(...A.every)}else eggClock.t=5}}}}
+  else{const e=egg;e.t+=dt;
+    if(e.st==='fly'){e.u=c01(e.t/A.fly);if(Math.random()<dt*30){const[x,z]=P(RO+1.75+70*(1-e.u)**2,e.a);bit(x,1.3+26*(1-e.u)**2,z,rnd(-1,1),rnd(-1,1),rnd(-1,1),.5,'#7dff6a',1.2)}if(e.u>=1)eggLatch(e)}
+    else if(e.st==='latch'){if(e.t>=A.latch){e.st='bore';e.t=0;say('The egg is boring through the wall of '+e.room+'! Get ready',1)}}
+    else if(e.st==='bore'){e.u=c01(e.t/A.bore);if(Math.random()<dt*20){const[x,z]=P(RO-.2,e.a);bit(x,rnd(.8,1.8),z,rnd(-2,2),rnd(0,2.5),rnd(-2,2),.4,pick(['#ffe9b8','#7dff6a','#8a7f88']),.7)}if(e.u>=1)eggOpen(e)}
+    else if(e.st==='open'){e.age+=dt;if((e.spawnT-=dt)<=0){e.spawnT=rnd(...A.spawn)*(1-Math.min(.35,eggN*.05));eggSpawn(e)}if(e.spent>=e.budget&&(e.spentT=(e.spentT||0)+dt)>A.spent)eggDie(e,true)}
+    else if(e.st==='dead'){if(e.t>1.2){e.st='hole';e.t=0}}
+    else if(e.st==='hole'){stock.air=Math.max(0,stock.air-A.leak*dt);if(Math.random()<dt*8){const[x,z]=P(RO-.25,e.a);bit(x,rnd(.8,1.7),z,0,0,0,.8,C.bone2,rnd(.3,.6),false)}
+      for(const p of players){if(p.eggfix&&(!canEggFix(p)||p.going||p.dashT>0)){p.eggfix=false;if(p.pose==='work')p.pose=null}if(p.eggfix){p.pose='work';p.face=Math.atan2(e.hit[0]-p.x,e.hit[1]-p.z);e.fix+=dt*1.6*(p.kit.belt==='tool'?2:1);weld(p)}}
+      if(!aliensLive().length&&!people.some(a=>a.eggJob)){const w=people.filter(a=>a.role==='worker'&&!a.job&&!a.haul&&!(a.down>0)&&!a.gang).sort((p,q)=>(q.trade==='Workshop')-(p.trade==='Workshop'))[0];if(w&&e.t>6){release(w);w.base=w.speed;w.speed=3.6;w.eggJob=e;w.wait=0}}
+      if(e.fix>=A.fix)eggPatched(e)}
+    else if(e.st==='plate'){if(e.t>90)eggClear()}}
+  for(const a of people)if(a.cocoon&&egg){a.x=egg.inn[0];a.z=egg.inn[1];a.y=.2;a.pose='lie'}
+  if(egg)eggPose(egg,dt)}
+function eggRepair(a,dt){const e=a.eggJob;if(!e||e!==egg||e.st!=='hole'){a.eggJob=null;a.pose=null;if(a.base)a.speed=a.base;return}if(a.gang||a.path.length)return;
+  if(Math.hypot(a.x-e.inn[0],a.z-e.inn[1])>1.2){if((a.wait-=dt)<=0){a.wait=1;route(a,...e.inn)}return}
+  a.pose='work';a.face=Math.atan2(e.hit[0]-a.x,e.hit[1]-a.z);e.fix+=dt;if(Math.random()<dt*14)bit(a.x+Math.sin(a.face)*.6,rnd(.7,1.4),a.z+Math.cos(a.face)*.6,rnd(-2,2),rnd(1,3),rnd(-2,2),.35,'#ffe9b8',.6)}
+function eggScope(){if(egg&&['fly','latch','bore','open'].includes(egg.st))return'. An eggstroid is on the hull at '+egg.room;if(eggClock.on&&!egg&&eggClock.t<110)return'. One rock out there looks wrong, shaped like an egg. It will come with a storm';return''}
+// the map's list of what needs you
+function eggListing(L,at){const e=egg,A=aliensLive();
+  if(e&&['latch','bore','open'].includes(e.st))L.push(at({s:'Needs you',c:'#8dff6a',bad:1,t:e.st==='open'?'Eggstroid open in '+e.room+'. Destroy it':'Eggstroid boring into '+e.room},e.hit[0],e.hit[1]));
+  if(A.length)L.push(at({s:'Needs you',c:'#8dff6a',bad:1,t:A.length+(A.length>1?' aliens':' alien')+' aboard, closest in '+(zoneOf(A.sort((p,q)=>Math.hypot(p.x-me.x,p.z-me.z)-Math.hypot(q.x-me.x,q.z-me.z))[0])?.name||'the airlock')},A[0].x,A[0].z));
+  if(e&&e.st==='hole')L.push(at({s:'Needs you',c:'#ffb36b',bad:1,t:'Hole in '+e.room+' is leaking air. Patch it'},e.inn[0],e.inn[1]))}
+// guests: the egg as the host has it
+const eggNet=()=>egg?[egg.id,r2(egg.a),egg.st,r2(egg.u||0),r2(egg.hp),egg.hpMax,r2(egg.fix),egg.room,(egg.hot||0)>0?1:0]:null;
+function eggApply(o){if(!Array.isArray(o)){if(egg&&!net.host)eggClear();return}if(!egg||egg.id!==o[0]){egg={id:o[0],a:+o[1]||0,room:String(o[7]||'').slice(0,24),fix:0};eggPlace(egg);egg.tgt={id:o[0],role:'egg',x:egg.hit[0],z:egg.hit[1],path:[],speed:0,down:0}}
+  const was=egg.st;Object.assign(egg,{st:String(o[2]),u:+o[3]||0,hp:+o[4]||0,hpMax:+o[5]||1,fix:+o[6]||0});if(o[8])egg.hot=.12;egg.tgt.hidden=egg.st!=='open';
+  if(was==='fly'&&egg.st==='latch'){shake=Math.max(shake,.3)}if(was!=='open'&&egg.st==='open'&&was){shake=Math.max(shake,.45);const[x,z]=P(RO-.3,egg.a);burst(x,1.3,z,30,5)}if(was&&was!=='dead'&&egg.st==='dead'){const[x,z]=P(RO+.4,egg.a);burst(x,1.3,z,40,8)}}
+// looks, every frame on every screen: the egg, its life bar, the grey's aim line on the floor
+const aimMesh=new T.InstancedMesh(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#ffffff',transparent:true,opacity:.55,depthWrite:false,blending:T.AdditiveBlending}),8);aimMesh.frustumCulled=false;aimMesh.count=0;aimMesh.setColorAt(0,new T.Color);aimMesh.renderOrder=4;scene.add(aimMesh);
+function drawAliens(dt){if(net.guest&&egg)eggPose(egg,dt);kioskFrame(dt);let k=0;
+  for(const a of people){if(a.role!=='grey'||!a.aiming||a.hidden||k>=8)continue;const u=a.yaw,L=PLAN.alien.grey.shot.range,n=Math.sin(u),c=Math.cos(u),fl=.35+.25*Math.sin(clock*40);
+    bitO.position.set(a.x+n*(L/2+.5),.05,a.z+c*(L/2+.5));bitO.rotation.set(0,u,0);bitO.scale.set(.32,1,L);bitO.updateMatrix();aimMesh.setMatrixAt(k,bitO.matrix);aimMesh.setColorAt(k++,dc.set('#7dffb0').multiplyScalar(fl))}
+  aimMesh.count=k;aimMesh.instanceMatrix.needsUpdate=true;if(k)aimMesh.instanceColor.needsUpdate=true}
+// a moment after the page opens, draw each creature, stall and egg once far out of sight, so the first one to show up later does not stutter
+setTimeout(()=>{try{const g=new T.Group;g.position.set(0,-400,0);scene.add(g);for(const r in ALIEN){const f=alienFig(r);layer.actors.remove(f.root);g.add(f.root)}
+  for(const k in KIOSK){const G=kioskLook(k);g.add(new T.Mesh(G.b,kioskMat));if(G.g)g.add(new T.Mesh(G.g,kioskGlow))}for(const[q,m]of[['shell',eggMat],['glow',eggGlowM],['bore',fleshMat]])g.add(new T.Mesh(eggParts[q],m));
+  gl.compile(scene,cam);scene.remove(g)}catch(e){}},2500);
 
 /* ---------- 6e. STORES, TRADE AND DOCKING RINGS ---------- */
 const STORE={salvage:{name:'Salvage',col:'#d9b48a'},fuel:{name:'Fuel',col:'#ff9a6b'},power:{name:'Power',col:C.must},air:{name:'Life support',col:'#5fd0c0'}},KINDS=['fuel','power','air'],stock={salvage:0},lowSaid={};
@@ -1469,10 +1671,78 @@ function flight(dt){
     if(gone)pickups.splice(i,1)}
   for(const f of flyers)if(f.state==='parked'&&!f.broken)f.hp=Math.min(hullMax(),f.hp+dt*.6)}
 
+/* ---------- 6f2. SUPPLY AND THE HUB TRADERS ----------
+   The old Stores is now Supply: crates go in, and its desk does upgrades and recycling.
+   Gear is sold from stalls that visiting traders set up in the hub for a few minutes, one kind each.
+   Swapping and putting gear on is done at the crew quarters lockers. */
+for(const k of['mag','run','breather'])PLAN.gear[k].shop='suit';for(const k of['tool','arms','shield'])PLAN.gear[k].shop='extra';PLAN.outfits.armour.shop='suit';for(const k in PLAN.tech)PLAN.tech[k].shop='supply';
+PLAN.kiosk={stay:[180,240],most:2,chance:.7,unfold:1.2,at:[[6.6,0],[6.6,180],[6.8,270]]};
+const KIOSK={weapons:{name:'Weapons trader',stall:'weapons stall',col:C.coral,look:{suit:'#5a3c44',trim:C.coral,hat:'#2b2230',skin:'#c98f6b'}},
+  suit:{name:'Suit trader',stall:'suits and armour stall',col:C.teal,look:{suit:'#3d5a66',trim:C.teal,hat:'#e9dccb',skin:'#8a5a42'}},
+  extra:{name:'Extras trader',stall:'extras stall',col:C.must,look:{suit:'#5f5640',trim:C.must,hat:'#7a6478',skin:'#efc3a0'}}};
+let wishK=null,kioskEver=false;
+const kioskMat=grit(std({roughness:.7}),'hull','object'),kioskGlow=new T.MeshBasicMaterial({vertexColors:true});
+// one stall per kind: a counter, a striped canopy on poles, a sign, and what it sells on show. Built facing +z, the hub side
+const kioskGeo={};
+function kioskLook(kind){if(kioskGeo[kind])return kioskGeo[kind];const b=new Build,g=new Build,c=KIOSK[kind].col,dk='#3a2a44';
+  bx(b,C.bone2,2.5,.92,.7,0,.46,0);bx(b,c,2.56,.12,.76,0,.98,0);bx(b,C.kick,2.4,.08,.6,0,.05,0);bx(b,dk,2.3,.5,.02,0,.55,.36);
+  for(const x of[-1.2,1.2])for(const z of[-.95,.3])cy(b,C.hull2,.045,.045,2.3,x,1.15,z,8);
+  for(let i=0;i<6;i++){const x=-1.25+i*.5+.25;b.geo(new T.BoxGeometry(.5,.06,1.6).rotateX(-.16).translate(x,2.36,-.3),i%2?c:C.bone)}
+  b.geo(new T.BoxGeometry(2.62,.16,.08).translate(0,2.28,.5),c);for(let i=0;i<6;i++)b.geo(new T.ConeGeometry(.21,.22,3).rotateX(Math.PI).rotateY(Math.PI/6).translate(-1.05+i*.42,2.12,.52),i%2?c:C.bone);
+  bx(b,dk,1.5,.42,.06,0,2.62,-.3);bx(g,c,1.36,.1,.03,0,2.68,-.26);bx(g,'#fff6ea',.9,.05,.03,0,2.55,-.26);
+  bx(b,C.kick,2.3,.95,.08,0,.52,-1.02);bx(b,c,2.34,.1,.12,0,1.02,-1.02);
+  if(kind==='weapons'){for(let i=0;i<3;i++)b.geo(gunGeo[i].clone().rotateZ(-Math.PI/2).rotateY(.25-i*.25).translate(-.75+i*.52,1.1,.08),C.bone);
+    bx(b,'#54465c',.42,.3,.32,.82,1.19,-.05);bx(b,C.must,.44,.06,.34,.82,1.35,-.05);bx(g,'#ff9a86',.06,.06,.06,.82,1.4,.12);
+    for(let i=0;i<3;i++)b.geo(gunGeo[i].clone().translate(-.6+i*.6,2.05,-.98),C.bone);bx(b,C.kick,1.9,.06,.06,0,2.08,-.98)}
+  if(kind==='suit'){cy(b,C.hull2,.06,.12,.9,.65,1.4,-.55,8);b.geo(new T.CapsuleGeometry(.25,.32,4,10).translate(.65,1.95,-.55),'#828ea6');for(const s of[-1,1])bx(b,'#828ea6',.22,.18,.3,.65+s*.33,2.12,-.55);
+    b.geo(new T.SphereGeometry(.22,14,10).translate(.65,2.45,-.55),'#66718a');b.geo(new T.SphereGeometry(.17,12,8).scale(1,.8,1).translate(.65,2.46,-.42),'#ffb36b');bx(b,C.must,.42,.08,.3,.65,1.75,-.55);
+    b.geo(new T.SphereGeometry(.2,12,10).translate(-.35,1.2,.05),'#f1ecef');b.geo(new T.SphereGeometry(.15,12,8).scale(1,.8,1).translate(-.35,1.2,.18),'#3a2a44');
+    for(const s of[-1,1]){bx(b,C.coral,.18,.16,.32,-.9+s*.13,1.12,.08);bx(b,'#fff6ea',.19,.04,.33,-.9+s*.13,1.05,.08)}bx(g,'#5fd0c0',.18,.1,.08,.25,1.1,.12)}
+  if(kind==='extra'){const k='#8a96ad';bx(b,C.kick,.4,.45,.16,.5,1.3,-.8);for(const s of[-1,1]){b.geo(new T.CylinderGeometry(.05,.05,.6,8).rotateZ(-s*.55).translate(.5+s*.3,1.72,-.8),k);ball(b,C.must,.09,.5+s*.46,1.97,-.8);
+      b.geo(new T.CylinderGeometry(.045,.045,.6,8).rotateZ(s*.3).translate(.5+s*.55,2.24,-.8),k);bx(b,C.must,.13,.13,.12,.5+s*.62,2.52,-.8);for(const q of[-1,1])bx(b,k,.03,.14,.1,.5+s*.62+q*.05,2.64,-.8)}
+    bx(b,C.must,.36,.2,.24,-.55,1.1,.05);cy(b,C.kick,.05,.05,.32,-.32,1.12,.12,8);bx(b,'#2b2230',.12,.12,.1,-.75,1.1,.05);cy(b,'#9fd0ff',.24,.24,.06,.25,1.06,.08,18);bx(b,'#ffffff',.1,.08,.08,.25,1.1,.32);bx(g,'#ffe08a',.05,.05,.05,-.12,1.12,.12)}
+  return kioskGeo[kind]={b:b.mesh(kioskMat).geometry,g:g.p.length?g.mesh(kioskGlow).geometry:null}}
+// stall places around the holo table. Each has a shop spot in front, kept off (bad) while nobody trades there
+const kiosks=PLAN.kiosk.at.map(([r,d],i)=>{const a=rad(d),[x,z]=P(r,a),yaw=Math.atan2(-Math.cos(a),-Math.sin(a)),cs=Math.cos(yaw),sn=Math.sin(yaw),w=(u,v)=>[x+u*cs+v*sn,z-u*sn+v*cs];
+  const root=new T.Group;root.position.set(x,0,z);root.rotation.y=yaw;root.visible=false;layer.things.add(root);
+  const t={room:'Hub',type:'kiosk',zone:0,x:w(0,1.05)[0],z:w(0,1.05)[1],seat:null,face:wrap(yaw+Math.PI),pose:'work',taken:null,bad:true,use:null,crop:0};spots.push(t);
+  const m=new T.Mesh(new T.RingGeometry(.3,.37,26).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:C.must}));m.position.set(t.x,.02,t.z);m.visible=false;layer.overlay.add(m);t.kmark=m;
+  return{i,x,z,yaw,root,spot:t,front:w(0,1.05),back:w(0,-.62),kind:null,st:'off',u:0,left:0,vendor:null,blk:false,
+    inside:(px,pz)=>{const dx=px-x,dz=pz-z,u=dx*cs-dz*sn,v=dx*sn+dz*cs;return Math.abs(u)<1.42&&v>-1.25&&v<.5}}});
+function kioskDress(k,kind){if(k.shown===kind)return;k.shown=kind;k.root.clear();if(!kind)return;const G=kioskLook(kind),m=new T.Mesh(G.b,kioskMat);m.castShadow=m.receiveShadow=true;k.root.add(m);if(G.g)k.root.add(new T.Mesh(G.g,kioskGlow))}
+function kioskBlock(k,on){if(k.blk===on)return;k.blk=on;grid.blockIf(k.inside,on?1:-1);if(on)for(const a of people){if(a.hidden||a.gang||a.seated||!k.inside(a.x,a.z)||a===k.vendor)continue;const c=grid.nearest(a.x,a.z,4);if(c>=0)[a.x,a.z]=grid.pos(c)}}
+const kioskOpen=kind=>kiosks.some(k=>k.kind===kind&&k.st!=='leaving');
+// a trade ship may bring a trader with a stall. The first trader of a run always comes, and the trade radio can ask for a kind
+function kioskShip(s){if(s.foe||s.b.kind==='pad'&&!s.b.gang)return;const free=kiosks.filter(k=>!k.kind),busy=kiosks.filter(k=>k.kind).length;if(!free.length||busy>=PLAN.kiosk.most)return;
+  let kind=wishK&&!kioskOpen(wishK)?wishK:null;if(!kind&&kioskEver&&Math.random()>PLAN.kiosk.chance)return;
+  if(!kind)kind=pick(Object.keys(KIOSK).filter(q=>!kioskOpen(q)));if(!kind)return;if(kind===wishK)wishK=null;kioskEver=true;
+  const k=pick(free),a=person('vendor',s.b.x,s.b.z,2.7,KIOSK[kind].look);Object.assign(a,{hidden:true,state:'wait',wait:2.4,name:KIOSK[kind].name,k,ship:s,hunt:0,tries:0});k.kind=kind;k.st='coming';k.vendor=a;k.left=rnd(...PLAN.kiosk.stay);k.hello=0}
+function vendorThink(a,dt){const k=a.k;if(!k){a.hidden=true;return}
+  if(a.state==='wait'){if((a.wait-=dt)<=0){const g=a.ship?.b?.gang;a.state='out';a.hidden=false;if(g){[a.x,a.y,a.z]=g[0];a.gang=g.slice(1).map(q=>[...q])}}return}
+  if(a.gang)return;
+  if(a.state==='out'){a.state='walk';a.hunt=0}
+  if(a.state==='walk'){a.tries+=dt;if(Math.hypot(a.x-k.front[0],a.z-k.front[1])<1.1||a.tries>45){a.path=[];a.state='sell';k.st='open';kioskBlock(k,true);a.x=k.back[0];a.z=k.back[1];a.face=a.yaw=k.yaw;
+      say(KIOSK[k.kind].name+' set up a '+KIOSK[k.kind].stall+' in the hub');return}
+    if(!a.path.length&&(a.hunt-=dt)<=0){a.hunt=1;route(a,...k.front)}return}
+  if(a.state==='sell'){a.path=[];a.x=k.back[0];a.z=k.back[1];a.face=k.yaw;a.pose=Math.sin(clock*.4+k.i)>.6?'work':null;k.left-=dt;
+    if(k.left<=0&&!players.some(p=>p.use===k.spot&&p.can==='use')){a.state='pack';k.st='closing';say(KIOSK[k.kind].name+' is packing up in the hub')}return}
+  if(a.state==='pack'){a.pose='work';if((a.packT=(a.packT||0)+dt)>PLAN.kiosk.unfold){kioskBlock(k,false);a.pose=null;a.x=k.front[0];a.z=k.front[1];a.state='leave';a.tries=0;
+      const h=berths.filter(b=>b.gang).map(b=>b.gang.at(-1)).sort((p,q)=>Math.hypot(p[0]-a.x,p[2]-a.z)-Math.hypot(q[0]-a.x,q[2]-a.z))[0];a.home=h?[h[0],h[2]]:[0,0];route(a,...a.home)}return}
+  if(a.state==='leave'){a.tries+=dt;if(Math.hypot(a.x-a.home[0],a.z-a.home[1])<1.5||a.tries>40){k.kind=null;k.st='off';k.vendor=null;a.k=null;a.hidden=true;const i=people.indexOf(a);if(i>=0)people.splice(i,1);layer.actors.remove(a.fig.root);return}
+    if(!a.path.length&&(a.hunt-=dt)<=0){a.hunt=1;route(a,...a.home)}}}
+// every frame, host and guest: stalls unfold and fold, the shop spot follows
+function kioskFrame(dt){for(const k of kiosks){const want=k.st==='open'?1:0;k.u+=(want-k.u)*Math.min(1,dt/PLAN.kiosk.unfold*3);if(Math.abs(want-k.u)<.01)k.u=want;
+  kioskDress(k,k.kind);k.root.visible=!!k.kind&&k.u>.01;k.root.scale.set(1,Math.max(.01,ease(c01(k.u))),1);
+}kioskSync()}
+function kioskSync(){for(const k of kiosks){const on=k.st==='open'&&!!k.kind;k.spot.bad=!on;k.spot.use=on?k.kind:null;k.spot.kmark.visible=on}}
+const kioskNet=()=>kiosks.map(k=>k.kind?[k.kind,k.st]:0);
+function kioskApply(L){if(!Array.isArray(L))return;kiosks.forEach((k,i)=>{const o=L[i];if(o&&KIOSK[o[0]]){k.kind=o[0];k.st=['coming','open','closing'].includes(o[1])?o[1]:'coming'}else{k.kind=null;k.st='off'}kioskBlock(k,k.st==='open'||k.st==='closing'&&k.u>.05)});kioskSync()}
+
 /* ---------- 6g. WHAT THE ROOMS ARE FOR: shops, food, beds, medbay, crops, comms ---------- */
 let wish=null,hailT=0;
-const USES={'Hub:desk':'comms','Canteen:counter':'eat','Canteen:vend':'eat','Crew quarters:bed':'sleep','Crew quarters:lockers':'kit','Medbay:medbed':'treat','Medbay:lockers':'med','Workshop:workbench':'guns','Workshop:printer':'guns','Cargo bay:rack':'gear','Cargo bay:crates':'gear','Ring 1:suits':'gear','Stores:desk':'recycle','Greenhouse:planter':'harvest','Flyer bay:lockers':'flyers','Observation deck:scope':'scope','Brig:cell':null},
-  VERB={comms:'Call ship',eat:'Eat',sleep:'Sleep',kit:'Lockers',treat:'Heal',med:'Medical',guns:'Workbench',gear:'Outfitter',recycle:'Recycler',harvest:'Harvest',flyers:'Upgrades',scope:'Look out'},SHOPS=['comms','kit','med','guns','gear','recycle','flyers'];
+const USES={'Hub:desk':'comms','Canteen:counter':'eat','Canteen:vend':'eat','Crew quarters:bed':'sleep','Crew quarters:lockers':'kit','Medbay:medbed':'treat','Medbay:lockers':'med','Workshop:workbench':'guns','Workshop:printer':'guns','Cargo bay:rack':'gear','Cargo bay:crates':'gear','Ring 1:suits':'gear','Supply:desk':'recycle','Greenhouse:planter':'harvest','Flyer bay:lockers':'flyers','Observation deck:scope':'scope','Brig:cell':null},
+  VERB={comms:'Call ship',eat:'Eat',sleep:'Sleep',kit:'Lockers',treat:'Heal',med:'Medical',guns:'Workbench',gear:'Outfitter',recycle:'Recycler',harvest:'Harvest',flyers:'Upgrades',scope:'Look out'},SHOPS=['comms','kit','med','weapons','suit','extra','supply'];
+Object.assign(USES,{'Workshop:workbench':null,'Workshop:printer':null,'Cargo bay:rack':null,'Cargo bay:crates':null,'Ring 1:suits':null,'Flyer bay:lockers':null,'Supply:desk':'supply'});Object.assign(VERB,{weapons:'Browse weapons',suit:'Browse suits',extra:'Browse extras',supply:'Supply desk'});
 for(const t of spots){t.use=USES[t.room+':'+t.type];if(t.use==='treat'&&t.pose!=='lie')t.use=null;t.crop=0}
 {const seenAt={};for(const t of spots)if(t.use&&!t.bad){const m=new T.Mesh(new T.RingGeometry(.3,.37,26).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:SHOPS.includes(t.use)?C.must:'#5fd0c0'}));m.position.set(t.x,.02,t.z);t.mark=m;layer.overlay.add(m)}}
 const useBy=p=>{let b=null,d=1.15;for(const t of spots){if(!t.use||t.bad)continue;const l=Math.hypot(t.x-p.x,t.z-p.z);if(l>=d||(t.use==='sleep'||t.use==='treat')&&t.taken||t.use==='treat'&&p.hp>=maxHp(p)-.05||t.use==='harvest'&&t.crop>0)continue;d=l;b=t}return b};
@@ -1489,28 +1759,30 @@ function tasks(p,dt){p.shieldT-=dt;for(const k in p.buff)if(p.buff[k]>0){p.buff[
   if(k.k==='scope')lookOut(p);
   if(k.k==='harvest'){k.at.crop=PLAN.harvest.regrow;stock.air=Math.min(100,stock.air+PLAN.harvest.give);tell(p,'Harvested: life support up '+PLAN.harvest.give)}}
 // one list of everything for sale, so the shop screen and the rules can never disagree
-function goods(p,shop){const K=p.kit,L=[],W=PLAN.weapons;
-  if(shop==='guns'){W.forEach((w,i)=>{const lv=K.tune[i]||0,own=K.guns.includes(i),info='Damage '+(w.shots?w.shots+' x ':'')+(w.dmg*(1+PLAN.tune*lv)).toFixed(1).replace('.0','')+', a shot every '+w.wait+' s, reach '+w.range+' m';
-      if(!own)L.push({id:'gun:'+i,name:w.name,info,note:['Steady all-rounder.','Six pellets. Deadly up close.','Slow, long reach, huge hit.'][i],cost:PLAN.gunCost[i]});else if(lv<2)L.push({id:'tune:'+i,name:'Tune '+w.name+' to level '+(lv+2),info,note:'35% more damage.',cost:PLAN.tuneCost[lv]})})}
-  if(shop==='gear')for(const k in PLAN.outfits){const o=PLAN.outfits[k];if(o.shop&&!K.suits.includes(k))L.push({id:'suit:'+k,name:o.name,note:o.note,info:'Takes '+Math.round(o.armour*100)+'% damage, speed '+o.speed,cost:o.cost})}
+function goods(p,shop){const K=p.kit,L=[],W=PLAN.weapons,gi=(w,i)=>'Damage '+(w.shots?w.shots+' x ':'')+(w.dmg*(1+PLAN.tune*(K.tune[i]||0))).toFixed(1).replace('.0','')+', a shot every '+w.wait+' s, reach '+w.range+' m';
+  if(shop==='weapons')W.forEach((w,i)=>{if(!K.guns.includes(i))L.push({id:'gun:'+i,name:w.name,info:gi(w,i),note:['Steady all-rounder.','Six pellets. Deadly up close.','Slow, long reach, huge hit.','Light and quick.'][i],cost:PLAN.gunCost[i]})});
+  if(shop==='supply')W.forEach((w,i)=>{const lv=K.tune[i]||0;if(K.guns.includes(i)&&lv<2)L.push({id:'tune:'+i,name:'Tune '+w.name+' to level '+(lv+2),info:gi(w,i),note:'35% more damage.',cost:PLAN.tuneCost[lv]})});
+  for(const k in PLAN.outfits){const o=PLAN.outfits[k];if(o.shop===shop&&!K.suits.includes(k))L.push({id:'suit:'+k,name:o.name,note:o.note,info:'Takes '+Math.round(o.armour*100)+'% damage, speed '+o.speed,cost:o.cost})}
   for(const k in PLAN.gear){const g=PLAN.gear[k];if(g.shop===shop&&!K.gear.includes(k))L.push({id:'gear:'+k,name:g.name,note:g.note,info:{boots:'Worn on your feet',mask:'Worn on your face',belt:'Worn on your belt',back:'Worn on your back'}[g.slot],cost:g.cost})}
   for(const k in PLAN.tech){const g=PLAN.tech[k];if(g.shop===shop&&tech[k]<g.max)L.push({id:'tech:'+k,name:g.name,note:g.note,info:'For the whole station, level '+(tech[k]+1)+' of '+g.max,cost:Math.round(g.cost*(1+tech[k]*.6))})}
   if(shop==='med')L.push({id:'patch',name:'Med patch',note:'Saves you from one knockout, by itself.',info:'Carrying '+K.patches+' of '+PLAN.maxPatches,cost:PLAN.patchCost,no:K.patches>=PLAN.maxPatches?'Full':''});
-  if(shop==='recycle')for(const k of KINDS)L.push({id:'cycle:'+k,name:'Turn salvage into '+STORE[k].name.toLowerCase(),note:'Get '+PLAN.recycle[1]+' for the station.',info:STORE[k].name+' is at '+Math.round(stock[k])+'%',cost:PLAN.recycle[0],no:stock[k]>99?'Full':''});
-  if(shop==='comms')for(const k of KINDS)L.push({id:'hail:'+k,name:'Ask for '+STORE[k].name.toLowerCase(),note:'The next trader brings some.',info:STORE[k].name+' is at '+Math.round(stock[k])+'%',cost:PLAN.hail.cost,pay:'power',no:wish?'On its way':hailT>0?'Wait '+Math.ceil(hailT)+' s':''});
+  if(shop==='supply')for(const k of KINDS)L.push({id:'cycle:'+k,name:'Turn salvage into '+STORE[k].name.toLowerCase(),note:'Get '+PLAN.recycle[1]+' for the station.',info:STORE[k].name+' is at '+Math.round(stock[k])+'%',cost:PLAN.recycle[0],no:stock[k]>99?'Full':''});
+  if(shop==='comms'){for(const k of KINDS)L.push({id:'hail:'+k,name:'Ask for '+STORE[k].name.toLowerCase(),note:'The next trader brings some.',info:STORE[k].name+' is at '+Math.round(stock[k])+'%',cost:PLAN.hail.cost,pay:'power',no:wish?'On its way':hailT>0?'Wait '+Math.ceil(hailT)+' s':''});
+    for(const k in KIOSK)L.push({id:'call:'+k,name:'Ask for a '+KIOSK[k].stall,note:'The next trade ship brings a trader who sets up in the hub.',info:'Traders stay a few minutes',cost:PLAN.hail.cost,pay:'power',no:kioskOpen(k)?'In the hub now':wishK?'On its way':hailT>0?'Wait '+Math.ceil(hailT)+' s':''})}
   return L}
 function buy(p,id){const shop=p.use?.use;if(p.can!=='use'||!shop)return false;const g=goods(p,shop).find(q=>q.id===id),pay=g?.pay||'salvage';if(!g||g.no||stock[pay]<g.cost)return false;stock[pay]-=g.cost;const[t,v]=id.split(':'),K=p.kit;
   if(t==='gun'){K.guns.push(+v);K.guns.sort();K.gun=+v;setGun(p,p.armed,+v)}
   if(t==='tune')K.tune[v]=(K.tune[v]||0)+1;
-  if(t==='suit'){K.suits.push(v);equip(p,'suit',v)}
-  if(t==='gear'){K.gear.push(v);equip(p,PLAN.gear[v].slot,v)}
+  p.buying=true;if(t==='suit'){K.suits.push(v);equip(p,'suit',v)}
+  if(t==='gear'){K.gear.push(v);equip(p,PLAN.gear[v].slot,v)}p.buying=false;
   if(t==='tech')tech[v]++;if(t==='patch')K.patches++;
   if(t==='cycle')stock[v]=Math.min(100,stock[v]+PLAN.recycle[1]);
+  if(t==='call'){wishK=v;hailT=PLAN.hail.wait;nextShip=Math.min(nextShip,1.5);tell(p,'Message sent. A trader is on the way')}
   if(t==='hail'){wish=v;hailT=PLAN.hail.wait;nextShip=Math.min(nextShip,1.5);tell(p,'Message sent. A trader is on the way')}
   return true}
 // You carry one weapon, or two with robo arms; the rest wait in lockers
-const atLocker=p=>p.can==='use'&&['kit','guns'].includes(p.use?.use);
-function equip(p,slot,id){const K=p.kit;
+const atLocker=p=>p.can==='use'&&p.use?.use==='kit';
+function equip(p,slot,id){const K=p.kit;if(!['gun','gun2'].includes(slot)&&!atLocker(p)&&!p.buying)return false;
   if(slot==='gun'){if(!K.guns.includes(id)||!atLocker(p))return false;if(K.gun2===id){K.gun2=K.gun;K.gun=id;dress(p)}K.gun=id;setGun(p,p.armed,id);return true}
   if(slot==='gun2'){if(K.back!=='arms'||!atLocker(p)||id!==null&&(!K.guns.includes(id)||id===K.gun))return false;K.gun2=id;dress(p);return true}
   if(slot==='suit'){if(!K.suits.includes(id))return false;K.suit=id;if(p.suited)wear(p,true);return true}
@@ -1518,12 +1790,12 @@ function equip(p,slot,id){const K=p.kit;
 // the telescope: what is coming, in plain words. Now and then it spots a comet, and then one turns up
 let cometSeen=0;const roughly=t=>t<50?'under a minute':t<80?'about a minute':'about '+Math.round(t/60)+' minutes';
 function lookOut(p){const S=storm.phase!=='calm'?'storm overhead':storm.on?'storm in '+roughly(storm.t):'no storm on the way',R=raid.ship?'raiders already here':raid.on&&raid.t<100?'raiders in '+roughly(raid.t):'no raiders in sight';
-  let C='';if(clock>(p.scopeAt||-99)&&!field.some(q=>q.comet)&&!cometSeen){p.scopeAt=clock+90;if(Math.random()<.4){cometSeen=8;C='. You spot a comet heading in'}}tell(p,'Telescope: '+S+', '+R+C)}
+  let C='';if(clock>(p.scopeAt||-99)&&!field.some(q=>q.comet)&&!cometSeen){p.scopeAt=clock+90;if(Math.random()<.4){cometSeen=8;C='. You spot a comet heading in'}}tell(p,'Telescope: '+S+', '+R+C+eggScope())}
 function rooms(dt){hailT-=dt;if(cometSeen>0&&(cometSeen-=dt)<=0){cometSeen=0;if(!field.some(q=>q.comet))comet()}for(const t of spots)if(t.crop>0)t.crop-=dt}
 
 /* ---------- 6h. HANDS: crates to haul and people to drag ---------- */
 // a box belongs to whoever holds it (by) or lies on the floor (by null). Anything carried into the stores is added to the stock
-const boxes=[],STORES=zones.find(z=>z.name==='Stores').id,MEDBAY=zones.find(z=>z.name==='Medbay').id,who=a=>a.name||(a.role==='guard'?'The guard':'A crew member');
+const boxes=[],STORES=zones.find(z=>z.name==='Supply').id,MEDBAY=zones.find(z=>z.name==='Medbay').id,who=a=>a.name||(a.role==='guard'?'The guard':'A crew member');
 const makeBox=(k,n,x,z,by=null)=>{const b={id:++uid,kind:k,n:Math.round(n),x,z,by,age:0};boxes.push(b);if(by)by.carry=true;return b};
 const boxesOf=a=>boxes.filter(b=>b.by===a),heldBy=p=>boxesOf(p).length+(p.drag?1:0),slotsOf=p=>p.kit.back==='arms'?2:1,twoGuns=p=>p.kit.back==='arms'&&p.kit.gun2!=null&&!heldBy(p);
 const loadSpeed=p=>{const a=p.kit.back==='arms'?1:0;return PLAN.carry.box[a]**boxesOf(p).length*(p.drag?PLAN.carry.drag[a]:1)};
@@ -1534,7 +1806,7 @@ function putDown(p){const b=boxesOf(p).at(-1);if(b)setDown(b,p);else undrag(p);p
 function dropAll(p){letGo(p);undrag(p)}
 const reachFor=p=>{if(heldBy(p)>=slotsOf(p)||p.seated)return null;let r=null,d=1.35;if(!p.drag)for(const a of people)if(a.down>1&&!a.dragged&&!a.beaten&&!isPlayer(a)){const l=Math.min(Math.hypot(a.x-p.x,a.z-p.z),Math.hypot(a.x-Math.sin(a.yaw)*1.3-p.x,a.z-Math.cos(a.yaw)*1.3-p.z));if(l<d){d=l;r=a}}if(r)return r;d=1.1;for(const b of boxes)if(!b.by){const l=Math.hypot(b.x-p.x,b.z-p.z);if(l<d){d=l;r=b}}return r};
 function takeUp(p){const t=reachFor(p);if(!t)return false;if(p.armed&&heldBy(p)+2>slotsOf(p))setGun(p,false,p.kit.gun);
-  if(t.role){p.drag=t;t.dragged=p;tell(p,'Drag '+(t.name||'them')+' to the medbay')}else{t.by=p;p.carry=true;tell(p,t.n+' '+STORE[t.kind].name.toLowerCase()+'. Follow the arrow to the Stores')}return true}
+  if(t.role){p.drag=t;t.dragged=p;tell(p,'Drag '+(t.name||'them')+' to the medbay')}else{t.by=p;p.carry=true;tell(p,t.n+' '+STORE[t.kind].name.toLowerCase()+'. Follow the arrow to Supply')}return true}
 function knock(a,t){if(a.goal)release(a);a.path=[];letGo(a);a.haul=null;a.run=false;a.pose='lie';a.y=.27;a.down=t;say(who(a)+' is hurt in '+(zones[zoneAt(a.x,a.z)]?.name||'the airlock'),1)}
 function heal(a,p){undrag(p);a.down=0;a.pose=null;a.y=0;a.hurts=0;if(a.role==='guard')a.hp=PLAN.guard.hp;stock.salvage+=PLAN.carry.reward;say(who(a)+' is back on their feet. Thanks: '+PLAN.carry.reward+' salvage')}
 let haulT=0;
@@ -1544,29 +1816,32 @@ function hands(dt){
   for(const p of players){const a=p.drag;if(!a)continue;if(!people.includes(a)||!(a.down>0)){p.drag=null;a.dragged=null;continue}
     const dx=a.x-p.x,dz=a.z-p.z,d=Math.hypot(dx,dz)||.01,R=PLAN.carry.rope;if(d>R){a.x=p.x+dx/d*R;a.z=p.z+dz/d*R}a.yaw=a.face=Math.atan2(dx,dz);a.y=.2;if(zoneAt(p.x,p.z)===MEDBAY&&zoneAt(a.x,a.z)===MEDBAY)heal(a,p)}
   // the cargo hand picks up anything left lying around, and others help if it sits too long
-  if((haulT-=dt)<=0){haulT=1;for(const b of boxes){if(b.by||b.age<9||raiders().length||people.some(a=>a.haul===b)||B&&B.bay.has(b.x,b.z))continue;const w=people.filter(a=>a.role==='worker'&&!a.haul&&!a.job&&!a.run&&!a.gang&&!(a.down>0)&&(a.trade==='Cargo bay'||b.age>45))[0];if(w){release(w);w.haul=b;w.wait=0}}}}
+  if((haulT-=dt)<=0){haulT=1;for(const b of boxes){if(b.by||b.age<9||hostiles().length||people.some(a=>a.haul===b)||B&&B.bay.has(b.x,b.z))continue;const w=people.filter(a=>a.role==='worker'&&!a.haul&&!a.job&&!a.run&&!a.gang&&!(a.down>0)&&(a.trade==='Cargo bay'||b.age>45))[0];if(w){release(w);w.haul=b;w.wait=0}}}}
 function haul(a,dt){const b=a.haul;if(!boxes.includes(b)||b.by&&b.by!==a||B&&B.bay.has(b.x,b.z)&&b.by!==a){a.haul=null;return}if(a.gang||a.path.length)return;
   if(b.by!==a&&Math.hypot(b.x-a.x,b.z-a.z)<1.2){b.by=a;a.carry=true;a.wait=0;return}
-  if((a.wait-=dt)>0)return;a.wait=1;const t=b.by===a?spots.find(t=>t.room==='Stores'&&!t.bad&&t.pose==='work'):b;route(a,t.x,t.z)}
+  if((a.wait-=dt)>0)return;a.wait=1;const t=b.by===a?spots.find(t=>t.room==='Supply'&&!t.bad&&t.pose==='work'):b;route(a,t.x,t.z)}
 
 // life bars over raiders
 const barR=new T.Vector3(),barMesh=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({color:'#ffffff',depthTest:false,transparent:true}),40);barMesh.frustumCulled=false;barMesh.renderOrder=9;barMesh.count=0;barMesh.setColorAt(0,new T.Color);scene.add(barMesh);
 function raids(dt){
-  if(raid.due)startRaid();else if(raid.on&&!raid.ship&&!B&&storm.phase==='calm'&&(raid.t-=dt)<=0)startRaid();
-  for(const p of players)weapon(p,dt);fly(dt);foes(dt)}
-function drawBars(){const R=raiders();let k=0;for(const a of R){if(a.hp>=PLAN.raid.hp)continue;for(const[w,h,c]of[[.86,.17,'#2a1220'],[.78*a.hp/PLAN.raid.hp,.1,'#ff6a55']]){bitO.position.set(a.x,2.15,a.z);bitO.quaternion.copy(cam.quaternion);bitO.scale.set(w,h,1);bitO.updateMatrix();barMesh.setMatrixAt(k,bitO.matrix);barMesh.setColorAt(k++,dc.set(c))}}
+  if(raid.due)startRaid();else if(raid.on&&!raid.ship&&!B&&!alienOn()&&storm.phase==='calm'&&(raid.t-=dt)<=0)startRaid();
+  for(const p of players)weapon(p,dt);fly(dt);foes(dt);eggs(dt)}
+function drawBars(){const R=[...raiders(),...aliensLive()];let k=0;for(const a of R){const M=a.hpMax||PLAN.raid.hp;if(a.hp>=M||k>30)continue;for(const[w,h,c]of[[.86,.17,'#2a1220'],[.78*Math.max(0,a.hp)/M,.1,ALIEN[a.role]?'#8dff6a':'#ff6a55']]){bitO.position.set(a.x,a.barY||2.15,a.z);bitO.quaternion.copy(cam.quaternion);bitO.scale.set(w,h,1);bitO.updateMatrix();barMesh.setMatrixAt(k,bitO.matrix);barMesh.setColorAt(k++,dc.set(c))}}
   for(const s of ships){if(!s.foe||s.dead||!s.hpMax||s.hp>=s.hpMax||!s.root.visible||k>33)continue;const[x,z]=shipMid(s);barR.set(1,0,0).applyQuaternion(cam.quaternion);   // a big bar over the ship, emptying from the right
     for(const[w,h,c]of[[6.3,.62,'#fbf1e4'],[6,.4,'#2a1220'],[6*Math.max(0,s.hp)/s.hpMax,.4,'#ff6a55']]){bitO.position.set(x,s.root.position.y+4.6,z).addScaledVector(barR,(w-6)/2*(w<6.2));bitO.quaternion.copy(cam.quaternion);bitO.scale.set(Math.max(.01,w),h,1);bitO.updateMatrix();barMesh.setMatrixAt(k,bitO.matrix);barMesh.setColorAt(k++,dc.set(c))}}
+  if(egg&&egg.st==='open'&&egg.hp<egg.hpMax&&k<36){barR.set(1,0,0).applyQuaternion(cam.quaternion);for(const[w,h,c]of[[2.4,.3,'#fbf1e4'],[2.24,.18,'#2a1220'],[2.24*Math.max(0,egg.hp)/egg.hpMax,.18,'#8dff6a']]){bitO.position.set(egg.hit[0],3.1,egg.hit[1]).addScaledVector(barR,(w-2.24)/2*(w<2.3));bitO.quaternion.copy(cam.quaternion);bitO.scale.set(Math.max(.01,w),h,1);bitO.updateMatrix();barMesh.setMatrixAt(k,bitO.matrix);barMesh.setColorAt(k++,dc.set(c))}}
   barMesh.count=k;barMesh.instanceMatrix.needsUpdate=true;barMesh.instanceColor.needsUpdate=true;
 }
 // a pointer to the closest raider whenever they are off screen or under a roof
 const seekV=new T.Vector3;
-function seek(){const a=raiders().sort((p,q)=>Math.hypot(p.x-me.x,p.z-me.z)-Math.hypot(q.x-me.x,q.z-me.z))[0],el=$('seek');if(!a||mapOpen||sheet||me.fly){el.hidden=true;return}
+function seek(){const a=hostiles().sort((p,q)=>Math.hypot(p.x-me.x,p.z-me.z)-Math.hypot(q.x-me.x,q.z-me.z))[0],el=$('seek');if(!a||mapOpen||sheet||me.fly){el.hidden=true;return}
   seekV.set(a.x,1,a.z).project(cam);const x=(seekV.x+1)/2*W,y=(1-seekV.y)/2*Ht,z=zones[grid.zone[grid.at(a.x,a.z)]],m=34,top=112,bot=140,in_=x>m&&x<W-m&&y>top&&y<Ht-bot;
   if(in_&&!(z?.roof&&z.fade>.5)){el.hidden=true;return}
   const X=Math.max(m,Math.min(W-m,x)),Y=in_?y-26:Math.max(top,Math.min(Ht-bot,y));el.hidden=false;el.style.transform=`translate(${X}px,${Y}px) rotate(${in_?90:Math.atan2(y-Y,x-X)*57.3}deg)`}
 $('raidsOn').onclick=()=>{raid.on=!raid.on;$('raidsOn').setAttribute('aria-pressed',raid.on)};
 $('raidNow').onclick=()=>{startRaid();setPanel(false)};
+$('eggsOn').onclick=()=>{eggClock.on=!eggClock.on;$('eggsOn').setAttribute('aria-pressed',eggClock.on)};
+$('eggNow').onclick=()=>{if(sendEgg())setPanel(false);else shout(egg?'An eggstroid is already here':'Not while raiders are aboard')};
 
 /* ---------- 7. ROOFS: fade the one overhead plus the closest few, hide all, or show all ---------- */
 let roofMode='near',faded=new Set;
@@ -1684,7 +1959,7 @@ function controls(){let kx=stick.x,ky=stick.y;for(const k of keys){kx+=KM[k][0];
 let clock=0;
 function simulate(dt){clock+=dt;                     // the whole game. No page elements in here
   for(const p of players)stepPlayer(p,dt);
-  for(const a of people)if(a.down>0){a.going=0;if(!a.dragged&&(a.down-=dt)<=0&&!a.beaten){a.pose=null;a.y=0}}else if(!isPlayer(a)&&!a.hold){if(a.role==='worker')workerThink(a,dt);else if(a.role==='guard')guardThink(a,dt);follow(a,dt)}
+  for(const a of people)if(a.down>0){a.going=0;if(!a.dragged&&(a.down-=dt)<=0&&!a.beaten){a.pose=null;a.y=0}}else if(!isPlayer(a)&&!a.hold){if(a.role==='worker')workerThink(a,dt);else if(a.role==='guard')guardThink(a,dt);else if(a.role==='vendor')vendorThink(a,dt);else if(ALIEN[a.role])alienThink(a,dt);follow(a,dt)}
   giveWay(dt);traffic(dt);storms(dt);raids(dt);docks(dt);flight(dt);supplies(dt);rooms(dt);for(const p of players)tasks(p,dt);hands(dt);for(const p of players)lifeSupport(p,dt);for(const a of people)pose(a,dt)}
 // everything a second screen would need to draw the same station
 const r2=v=>Math.round(v*100)/100;
@@ -1704,11 +1979,11 @@ function present(dt){gritFrame(dt);FX.frame(dt);
   once('need',raiders().length>0&&!me.armed,v=>$('gun').classList.toggle('need',v));
   once('fly',!!me.fly,v=>{$('suit').hidden=$('gun').hidden=v;$('home').hidden=true});show('hull',me.fly);show('hold',me.fly);if(me.fly){fill('hull',Math.max(0,me.fly.hp)/hullMax());fill('hold',me.fly.load/holdMax())}
   once('salv',Math.round(stock.salvage),v=>{$('s-salvage').querySelector('b').textContent=v;$('s-salvage').setAttribute('aria-label','Salvage '+v)});
-  once('act',me.can+'|'+(me.can==='use'?me.use.use:''),()=>{const v=me.can;$('act').hidden=!v;if(v)$('act').querySelector('path').setAttribute('d',ICON[v]);$('act').className=['fly','dock','use','pick','down'].includes(v)?'calm':'';$('actT').textContent={patch:'Patch hull',ring:brokenBy(me)?.home?'Fix flyer':'Fix ring',fly:'Fly',dock:'Dock',use:VERB[me.use?.use],pick:'Pick up',drag:'Drag',down:'Put down'}[v]||'Grab hold';if(v){$('tip')?.remove();if(v==='grab'){setMap(false);setSheet('')}}});once('held',me.grab,v=>$('act').classList.toggle('held',v));
+  once('act',me.can+'|'+(me.can==='use'?me.use.use:''),()=>{const v=me.can;$('act').hidden=!v;if(v)$('act').querySelector('path').setAttribute('d',ICON[v]);$('act').className=['fly','dock','use','pick','down'].includes(v)?'calm':'';$('actT').textContent={eggfix:'Patch hole',patch:'Patch hull',ring:brokenBy(me)?.home?'Fix flyer':'Fix ring',fly:'Fly',dock:'Dock',use:VERB[me.use?.use],pick:'Pick up',drag:'Drag',down:'Put down'}[v]||'Grab hold';if(v){$('tip')?.remove();if(v==='grab'){setMap(false);setSheet('')}}});once('held',me.grab,v=>$('act').classList.toggle('held',v));
   once('dark',me.out>0,v=>$('dark').style.opacity=v?1:0);once('woke',me.woke,v=>{if(v)look.set(me.x,0,me.z)});
   once('hits',me.hits,v=>{if(!v)return;setMap(false);setSheet('');shake=Math.max(shake,.12);$('hurt').style.opacity=.8;setTimeout(()=>$('hurt').style.opacity=0,110)});
-  show('air',me.air<1);fill('air',me.air);show('hp',me.hp<maxHp(me)-.01||raiders().length);fill('hp',Math.min(1,me.hp/maxHp(me)));
-  const job=me.task?me.task.t/TASK[me.task.k]:me.fixing?me.fixing.fix/PLAN.ringBreak.fix:me.patching&&B?B.fix/7:0;show('job',job>0);once('jobT',me.task?VERB[me.task.k]:'Repair',v=>$('jobT').textContent=v);fill('job',Math.min(1,job));
+  show('air',me.air<1);fill('air',me.air);show('hp',me.hp<maxHp(me)-.01||hostiles().length);fill('hp',Math.min(1,me.hp/maxHp(me)));
+  const job=me.task?me.task.t/TASK[me.task.k]:me.fixing?me.fixing.fix/PLAN.ringBreak.fix:me.patching&&B?B.fix/7:me.pose==='work'&&egg?.st==='hole'&&canEggFix(me)?egg.fix/PLAN.alien.fix:0;show('job',job>0);once('jobT',me.task?VERB[me.task.k]:'Repair',v=>$('jobT').textContent=v);fill('job',Math.min(1,job));
   lock.visible=!!me.foe;if(me.foe){lock.position.set(me.foe.x,.06,me.foe.z);lock.rotation.y+=dt*3}
   const red=storm.phase!=='calm'||!!B&&B.state!=='sealed';once('alarm',red,v=>$('alarm').className=v?'on':'');
   dim+=((stock.power<=0?.3:stock.power<PLAN.stores.low?.75:1)-dim)*Math.min(1,dt*2);sky2.intensity=GFX.hemi*(.4+.6*dim);glowMat.color.set(red||raid.ship&&raid.ship.state==='docked'?'#ff9a86':'#ffffff').multiplyScalar(dim);
@@ -1716,11 +1991,11 @@ function present(dt){gritFrame(dt);FX.frame(dt);
     for(const k of KINDS){const e=$('s-'+k),v=Math.round(stock[k]);fill('s-'+k,v/100);e.className=v<PLAN.stores.low?'low':'';e.setAttribute('aria-label',STORE[k].name+' '+v+' percent')}}
   {const L=Object.keys(me.buff).filter(k=>me.buff[k]>0).map(k=>PLAN.buffs[k].name+' '+Math.floor(me.buff[k]/60)+':'+String(Math.floor(me.buff[k]%60)).padStart(2,'0'));once('buffs',L.join(', '),v=>{$('buffs').hidden=!v;$('buffs').textContent=v})}
   once('zone',me.zone,v=>{const n=zones[v].name;if(TIPS[n]&&!tipped[n]&&newsT<4&&!newsHi){tipped[n]=1;shout(TIPS[n])}});for(const t of spots)if(t.mark&&t.use==='harvest')t.mark.visible=t.crop<=0;
-  sheets(dt);drawBars();drawFlight(dt);maps(dt)}
-const tipped={},TIPS={Canteen:'Canteen: eat to move faster','Crew quarters':'Crew quarters: sleep for extra health',Medbay:'Medbay: heal up or buy med patches','Cargo bay':'Cargo bay: suits, boots and breathers','Workshop':'Workshop: guns, tuning and tools',Stores:'Stores: walk crates in here, or recycle salvage',Greenhouse:'Greenhouse: harvest for life support','Flyer bay':'Flyer bay: fly out, or upgrade the flyers',Brig:'Brig: lock up stranded bandits here','Observation deck':'Observation deck: use the telescope to see what\'s coming'};
+  sheets(dt);drawBars();drawAliens(dt);drawFlight(dt);maps(dt)}
+const tipped={},TIPS={Canteen:'Canteen: eat to move faster','Crew quarters':'Crew quarters: sleep for extra health',Medbay:'Medbay: heal up or buy med patches','Cargo bay':'Cargo bay: crates come and go here','Workshop':'Workshop: where Mirren keeps things running',Supply:'Supply: walk crates in here. Upgrades and recycling at the desk',Greenhouse:'Greenhouse: harvest for life support','Flyer bay':'Flyer bay: fly out. Flyer upgrades are at the Supply desk',Brig:'Brig: lock up stranded bandits here','Observation deck':'Observation deck: use the telescope to see what\'s coming'};
 // the cannon's shots and the raider ship's bolts, the ship flashing when hit, a crippled ship's smoke and dying engines, the Fire button and Arrest
 const burntMat=grit(std({roughness:.95,color:'#7d6b74'}),'hull','object'),flashMat=new T.MeshBasicMaterial({vertexColors:true,color:'#fff1e0'}),ballMesh=new T.InstancedMesh(new T.BoxGeometry(.4,.4,2.1),new T.MeshBasicMaterial({color:'#ffffff'}),60);ballMesh.frustumCulled=false;ballMesh.count=0;ballMesh.setColorAt(0,new T.Color);scene.add(ballMesh);
-ICON.arrest='M3.500 15a3.500 3.500 0 1 0 7 0a3.500 3.500 0 1 0-7 0M13.500 15a3.500 3.500 0 1 0 7 0a3.500 3.500 0 1 0-7 0M8 11.800 10.500 9h3l2.500 2.800';
+ICON.eggfix=WRENCH;ICON.arrest='M3.500 15a3.500 3.500 0 1 0 7 0a3.500 3.500 0 1 0-7 0M13.500 15a3.500 3.500 0 1 0 7 0a3.500 3.500 0 1 0-7 0M8 11.800 10.500 9h3l2.500 2.800';
 function drawFoes(dt){
   if(net.guest)for(const b of cannon){b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt}
   const n=Math.min(60,cannon.length);for(let i=0;i<n;i++){const b=cannon[i];flat.position.set(b.x,b.y,b.z);flat.lookAt(b.x+b.vx,b.y+b.vy,b.z+b.vz);flat.scale.setScalar(b.foe?1.15:1);flat.updateMatrix();ballMesh.setMatrixAt(i,flat.matrix);ballMesh.setColorAt(i,dc.set(b.foe?'#ff3d2e':'#ffc46b'))}
@@ -1745,7 +2020,7 @@ function makeDoll(){const cv=el('canvas',{id:'doll'});cv.setAttribute('aria-labe
     sc.add(new T.HemisphereLight('#fff3e2','#8d5f78',2.1));const k=new T.DirectionalLight('#ffe9cf',2.4);k.position.set(-2,4,4);sc.add(k);const d={figs:outfits(L,figure({trim:L.trim})),kit:me.kit};for(const n in d.figs)sc.add(d.figs[n].root);d.guns=Object.values(d.figs).map(f=>holdGun(f,0));cm.position.set(0,1.35,5);cm.lookAt(0,.86,0);return{cv,g,sc,cm,d}}catch(e){return{cv}}}
 function drawDoll(){if(!doll?.g||!doll.cv.isConnected)return;const{cv,g,sc,cm,d}=doll,w=cv.clientWidth,h=cv.clientHeight;if(!w)return;if(doll.w!==w||doll.h!==h){doll.w=w;doll.h=h;g.setSize(w,h,false);cm.aspect=w/h;cm.updateProjectionMatrix()}
   const on=doll.on||'jump';for(const n in d.figs){const f=d.figs[n];f.root.visible=n===on;f.root.rotation.y=calm?.4:Math.sin(clock*.7)*.75+.15;f.ra.rotation.x=-1.25;f.la.rotation.z=-.2;f.la.rotation.x=.05;f.ll.rotation.x=f.rl.rotation.x=0}if(d.robo)roboPose(d,0,clock);for(const q of d.guns){q.h.visible=true;q.q.visible=false;q.h.geometry=gunGeo[PLAN.weapons[d.kit.gun].geo??d.kit.gun]}g.render(sc,cm)}
-const SHOPT={guns:'Workbench',gear:'Outfitter',med:'Medical locker',recycle:'Recycler',flyers:'Flyer upgrades',comms:'Trade radio'};
+const SHOPT={weapons:'Weapons trader',suit:'Suits and armour',extra:'Extras trader',supply:'Supply desk',med:'Medical locker',comms:'Trade radio'};
 const SLOTS=[['gun','Weapon','M3 7h17v4h-8l-1.500 3H8.500L7 19H3.500L5 11H3z'],['gun2','Second','M3 7h17v4h-8l-1.500 3H8.500L7 19H3.500L5 11H3zM18 15v5M15.500 17.500h5'],['suit','Suit','M4 13a8 8 0 0 1 16 0v3a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM8 10h8a2 2 0 0 1 2 2v2H6v-2a2 2 0 0 1 2-2z'],['boots','Boots','M7 3v11l-2 3v4h14v-3l-6-3V3zM7 17h10'],['mask','Mask','M5 8h14v5a7 7 0 0 1-14 0zM9 12h.1M12 12h.1M15 12h.1M12 20v2'],['belt','Belt','M2 9h20v6H2zM9 8h6v8H9z'],['back','Back','M8 8h8v11H8zM8 11 4 8l2-5M16 11l4-3-2-5'],['patches','Patches','M9 3h6v6h6v6h-6v6H9v-6H3V9h6z']];
 const itemName=(K,id)=>{const[t,v]=id.split(':');return t==='gun'?PLAN.weapons[v].name+(K.tune[v]?' '+(K.tune[v]+1):''):t==='suit'?PLAN.outfits[v].name:t==='gear'?PLAN.gear[v].name:'Nothing'};
 // what the kit would be with this item on, without changing anything
@@ -1754,15 +2029,15 @@ const statsOf=(K,o)=>{const w=PLAN.weapons[K.gun],O=PLAN.outfits[o];return[['Spe
 let pickSlot='gun',pickId='';
 const outfitFor=id=>{const[t,v]=(id||'').split(':');return t==='suit'?v:id==='gear:breather'?'jump':me.suited?me.kit.suit:'jump'};
 function choices(){const K=me.kit;if(sheet!=='kit')return goods(me,sheet).map(q=>({id:q.id,name:q.name,side:q.no||q.cost+(q.pay==='power'?' power':''),note:q.note+' '+(q.id.startsWith('gun')||q.id.startsWith('tune')||q.id.startsWith('suit')?'':q.info+'.'),go:q.no||(stock[q.pay||'salvage']<q.cost?'Need '+Math.ceil(q.cost-stock[q.pay||'salvage'])+' more '+(q.pay||'salvage'):'Buy for '+q.cost+' '+(q.pay||'salvage')),off:!!q.no||stock[q.pay||'salvage']<q.cost,run:()=>command(me,{do:'buy',id:q.id})}));
-  if(pickSlot==='gun')return K.guns.map(i=>{const on=K.gun===i,ok=atLocker(me);return{id:'gun:'+i,name:itemName(K,'gun:'+i),side:on?'Carrying':'In locker',note:on?(K.back==='arms'?'Your main weapon.':'You carry one weapon. More at the workshop.'):'Stored. Swap at the workshop or the crew quarters lockers.',go:on?'Carrying':ok?'Carry this':'Swap at a locker',off:on||!ok,on,run:()=>command(me,{do:'equip',slot:'gun',id:i})}});
+  if(pickSlot==='gun')return K.guns.map(i=>{const on=K.gun===i,ok=atLocker(me);return{id:'gun:'+i,name:itemName(K,'gun:'+i),side:on?'Carrying':'In locker',note:on?(K.back==='arms'?'Your main weapon.':'You carry one weapon. Weapons traders in the hub sell more.'):'Stored. Swap at the crew quarters lockers.',go:on?'Carrying':ok?'Carry this':'Swap at the crew lockers',off:on||!ok,on,run:()=>command(me,{do:'equip',slot:'gun',id:i})}});
   if(pickSlot==='gun2'&&K.back!=='arms')pickSlot='gun';
-  if(pickSlot==='gun2'){const ok=atLocker(me),go=t=>ok?t:'Change at a locker',L=K.guns.filter(i=>i!==K.gun).map(i=>{const on=K.gun2===i;return{id:'gun2:'+i,name:itemName(K,'gun:'+i),side:on?'Carrying':'In locker',note:'Your robo arms fire this when they are free.',go:go('Give it to the arms'),off:!ok,on,run:()=>command(me,{do:'equip',slot:'gun2',id:i})}});return[...L,{id:'none:gun2',name:'Nothing',side:K.gun2==null?'Now':'',note:L.length?'Leave the arms free.':'Buy another gun at the workshop first.',go:go('Put it back'),off:!ok,on:K.gun2==null,run:()=>command(me,{do:'equip',slot:'gun2',id:null})}]}
-  if(pickSlot==='suit')return K.suits.map(k=>{const on=K.suit===k;return{id:'suit:'+k,name:PLAN.outfits[k].name,side:on?'Ready':'',note:PLAN.outfits[k].note+(K.suits.length<2?' More in the cargo bay.':''),go:on?'This is your suit':'Use this suit',off:on,on,run:()=>command(me,{do:'equip',slot:'suit',id:k})}});
+  if(pickSlot==='gun2'){const ok=atLocker(me),go=t=>ok?t:'Change at the crew lockers',L=K.guns.filter(i=>i!==K.gun).map(i=>{const on=K.gun2===i;return{id:'gun2:'+i,name:itemName(K,'gun:'+i),side:on?'Carrying':'In locker',note:'Your robo arms fire this when they are free.',go:go('Give it to the arms'),off:!ok,on,run:()=>command(me,{do:'equip',slot:'gun2',id:i})}});return[...L,{id:'none:gun2',name:'Nothing',side:K.gun2==null?'Now':'',note:L.length?'Leave the arms free.':'Buy another gun from a weapons trader first.',go:go('Put it back'),off:!ok,on:K.gun2==null,run:()=>command(me,{do:'equip',slot:'gun2',id:null})}]}
+  if(pickSlot==='suit')return K.suits.map(k=>{const on=K.suit===k;return{id:'suit:'+k,name:PLAN.outfits[k].name,side:on?'Ready':'',note:PLAN.outfits[k].note+(K.suits.length<2?' Suit traders in the hub sell more.':''),go:on?'This is your suit':atLocker(me)?'Use this suit':'Change at the crew lockers',off:on||!atLocker(me),on,run:()=>command(me,{do:'equip',slot:'suit',id:k})}});
   if(pickSlot==='patches')return[{id:'patches',name:K.patches+' of '+PLAN.maxPatches+' carried',side:'',note:'Each one saves you from a knockout. Sold in the medbay.',go:'Works by itself',off:true,on:true}];
-  const own=K.gear.filter(q=>PLAN.gear[q].slot===pickSlot),none={id:'none:'+pickSlot,name:'Nothing',side:K[pickSlot]?'':'Now',note:own.length?'Go without.':pickSlot==='belt'||pickSlot==='back'?'Sold in the workshop.':'Sold in the cargo bay.',go:K[pickSlot]?'Take off':'Nothing worn',off:!K[pickSlot],on:!K[pickSlot],run:()=>command(me,{do:'equip',slot:pickSlot,id:null})};
-  return[...own.map(q=>{const on=K[pickSlot]===q;return{id:'gear:'+q,name:PLAN.gear[q].name,side:on?'Wearing':'',note:PLAN.gear[q].note,go:on?'Wearing':'Wear this',off:on,on,run:()=>command(me,{do:'equip',slot:pickSlot,id:q})}}),none]}
+  const own=K.gear.filter(q=>PLAN.gear[q].slot===pickSlot),none={id:'none:'+pickSlot,name:'Nothing',side:K[pickSlot]?'':'Now',note:own.length?'Go without.':pickSlot==='belt'||pickSlot==='back'?'Extras traders in the hub sell these.':'Suit traders in the hub sell these.',go:K[pickSlot]?(atLocker(me)?'Take off':'Change at the crew lockers'):'Nothing worn',off:!K[pickSlot]||!atLocker(me),on:!K[pickSlot],run:()=>command(me,{do:'equip',slot:pickSlot,id:null})};
+  return[...own.map(q=>{const on=K[pickSlot]===q;return{id:'gear:'+q,name:PLAN.gear[q].name,side:on?'Wearing':'',note:PLAN.gear[q].note,go:on?'Wearing':atLocker(me)?'Wear this':'Change at the crew lockers',off:on||!atLocker(me),on,run:()=>command(me,{do:'equip',slot:pickSlot,id:q})}}),none]}
 const icon=d=>{const t=el('span');t.innerHTML='<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>';return t.firstChild};
-function sheetView(L,cur){const kit=sheet==='kit',wear=kit||sheet==='guns'||sheet==='gear',out=[];
+function sheetView(L,cur){const kit=sheet==='kit',wear=kit||['weapons','suit','extra','supply'].includes(sheet),out=[];
   if(wear){const st=el('div',{id:'stage'},doll.cv);if(kit)for(const[side,a]of[['l',0],['r',4]])st.append(el('div',{className:'slots '+side},...SLOTS.slice(a,a+4).filter(q=>q[0]!=='gun2'||me.kit.back==='arms').map(([k,n,d])=>{const has=k==='patches'?me.kit.patches>0:k==='gun'||k==='suit'||me.kit[k]!=null,b=el('button',{type:'button',className:has?'':'off',onclick:()=>{pickSlot=k;pickId=''}},icon(d),el('span',{textContent:n}));b.setAttribute('aria-pressed',k===pickSlot);return b})));out.push(st);
     const now=statsOf(me.kit,outfitFor('')),nxt=statsOf(tryOn(me.kit,cur?.id),outfitFor(cur?.id));out.push(el('div',{},...now.map(([n,v,max,f],i)=>{const w=nxt[i][1],d=w-v,c=Math.abs(d)<.01?'':d>0?'up':'dn',bar=el('i',{},el('u',{className:c,style:'width:'+Math.min(100,Math.max(v,w)/max*100)+'%'}),el('u',{style:'width:'+Math.min(100,Math.min(v,w)/max*100)+'%'}));return el('div',{className:'stat'},el('span',{textContent:n}),bar,el('b',{className:c,textContent:c?f(v)+' → '+f(w):f(v)}))})))}
   out.push(el('div',{className:'pick'},...L.map(q=>{const b=el('button',{type:'button',onclick:()=>pickId=q.id},el('span',{textContent:q.name}),el('span',{textContent:q.side}));b.setAttribute('aria-pressed',q===cur);return b})));
@@ -1773,12 +2048,12 @@ function sheets(){if(me.shopN&&me.shopN!==shopSeen){shopSeen=me.shopN;pickId='';
   once('shS',sheet==='comms'?'Power '+Math.floor(stock.power):'Salvage '+Math.floor(stock.salvage),v=>$('shS').textContent=v);drawDoll()}
 // ---------- progress is kept in this browser only
 const SAVE='station-save-1';let saveT=5;
-const packed=()=>net.guest?{...(net.mine||{}),v:1,kit:me.kit,tech:net.mine?.tech||{},stock:net.mine?.stock||{},raids:net.mine?.raids||0}:({v:1,kit:me.kit,tech:{...tech},stock:{...stock},raids:raid.wins,jail:people.filter(a=>a.cell).length});
-function unpack(d){if(!d||d.v!==1)return;Object.assign(me.kit,d.kit);Object.assign(tech,d.tech);for(const k in stock)if(Number.isFinite(d.stock?.[k]))stock[k]=k==='salvage'?d.stock[k]:Math.max(35,d.stock[k]);raid.wins=d.raids||0;wear(me,me.suited);setGun(me,false,me.kit.gun);dress(me);for(const f of flyers)f.hp=hullMax();jailFrom(d.jail)}
+const packed=()=>net.guest?{...(net.mine||{}),v:1,kit:me.kit,tech:net.mine?.tech||{},stock:net.mine?.stock||{},raids:net.mine?.raids||0}:({v:1,kit:me.kit,tech:{...tech},stock:{...stock},raids:raid.wins,eggs:eggN,jail:people.filter(a=>a.cell).length});
+function unpack(d){if(!d||d.v!==1)return;Object.assign(me.kit,d.kit);Object.assign(tech,d.tech);for(const k in stock)if(Number.isFinite(d.stock?.[k]))stock[k]=k==='salvage'?d.stock[k]:Math.max(35,d.stock[k]);raid.wins=d.raids||0;eggN=Math.max(0,d.eggs|0);wear(me,me.suited);setGun(me,false,me.kit.gun);dress(me);for(const f of flyers)f.hp=hullMax();jailFrom(d.jail)}
 const save=()=>{try{localStorage.setItem(SAVE,JSON.stringify(packed()))}catch(e){}};
 addEventListener('pagehide',()=>{if(saveT!==null)save()});
 {let sure=0;$('reset').onclick=()=>{if(!sure){sure=1;$('reset').textContent='Tap again to erase everything';setTimeout(()=>{sure=0;$('reset').textContent='Start over'},4000);return}saveT=null;try{localStorage.removeItem(SAVE)}catch(e){}
-  Object.assign(me.kit,{guns:[3],tune:{},suits:['space'],gear:[],gun:3,suit:'space',boots:null,mask:null,belt:null,back:null,gun2:null,patches:0});for(const k in tech)tech[k]=0;stock.salvage=0;raid.wins=raid.lostRow=0;wear(me,me.suited);setGun(me,false,3);dress(me);saveT=5;sure=0;$('reset').textContent='Done. Starting fresh'}}
+  Object.assign(me.kit,{guns:[3],tune:{},suits:['space'],gear:[],gun:3,suit:'space',boots:null,mask:null,belt:null,back:null,gun2:null,patches:0});for(const k in tech)tech[k]=0;stock.salvage=0;raid.wins=raid.lostRow=0;eggN=0;wear(me,me.suited);setGun(me,false,3);dress(me);saveT=5;sure=0;$('reset').textContent='Done. Starting fresh'}}
 $('reset').addEventListener('click',()=>{if($('reset').textContent==='Done. Starting fresh')for(const a of people.filter(a=>a.cell))unjail(a)});     // Start over empties the brig too
 // drawing the flyers, rocks, cargo and shots. One mesh per thing, made when it first shows up in the state
 const flyLook=flyers.map((f,i)=>{const b=new Build,c=[C.coral,C.teal][i];b.geo(new T.CapsuleGeometry(.52,1.1,5,14).rotateX(Math.PI/2),C.bone);b.geo(new T.SphereGeometry(.44,16,10).scale(1,.85,1.35).translate(0,.34,.25),C.glass);b.geo(new T.BoxGeometry(2,.12,.75).translate(0,-.05,-.3),C.bone2);b.geo(new T.BoxGeometry(1.1,.14,.3).translate(0,.02,.62),c);
@@ -1857,7 +2132,7 @@ function drawFlight(dt){drawBoxes();
 const STOREZ=zones[STORES];
 function stowing(){const el=$('stow');if(!boxesOf(me).length||me.fly||mapOpen||sheet||me.zone===STORES||!STOREZ.mid){el.hidden=true;return}
   seekV.set(STOREZ.mid[0],1.5,STOREZ.mid[1]).project(cam);const x=(seekV.x+1)/2*W,y=(1-seekV.y)/2*Ht,m=40,top=190,bot=150,in_=seekV.z<1&&x>m&&x<W-m&&y>top&&y<Ht-bot,X=Math.max(m,Math.min(W-m,x)),Y=Math.max(top,Math.min(Ht-bot,y));
-  el.hidden=false;el.style.transform=`translate(${X}px,${in_?Y-34:Y}px)`;el.firstChild.style.transform=`rotate(${in_?90:Math.atan2(y-Y,x-X)*57.3}deg)`;el.lastChild.textContent='Stores '+Math.round(Math.hypot(me.x-STOREZ.mid[0],me.z-STOREZ.mid[1]))+' m'}
+  el.hidden=false;el.style.transform=`translate(${X}px,${in_?Y-34:Y}px)`;el.firstChild.style.transform=`rotate(${in_?90:Math.atan2(y-Y,x-X)*57.3}deg)`;el.lastChild.textContent='Supply '+Math.round(Math.hypot(me.x-STOREZ.mid[0],me.z-STOREZ.mid[1]))+' m'}
 // the way back to the bay
 function homing(){const f=me.fly,el=$('home');if(!f||f.state!=='fly'||mapOpen||sheet||atGate(f)){el.hidden=true;return}
   seekV.set(f.gate[0],2,f.gate[1]).project(cam);const x=(seekV.x+1)/2*W,y=(1-seekV.y)/2*Ht,m=40,top=190,bot=70,in_=x>m&&x<W-m&&y>top&&y<Ht-bot,X=Math.max(m,Math.min(W-m,x)),Y=Math.max(top,Math.min(Ht-bot,y));el.hidden=false;el.style.transform=`translate(${X}px,${in_?Y-34:Y}px)`;el.firstChild.style.transform=`rotate(${in_?90:Math.atan2(y-Y,x-X)*57.3}deg)`;el.lastChild.textContent=Math.round(Math.hypot(f.x-f.gate[0],f.z-f.gate[1]))+' m'}
@@ -1887,7 +2162,7 @@ function drawMap(cv,big){const box=cv.clientWidth;if(!box)return;REACH=me.fly?FL
   if(big&&!me.fly){g.fillStyle='#fff6ea';g.strokeStyle='#1d1528cc';g.lineWidth=3.5;g.lineJoin='round';g.font='600 13px Saira,sans-serif';g.textAlign='center';g.textBaseline='middle';const put=(t,x,z)=>{const u=at(x,z),L=t.split(' ');L.forEach((w,i)=>{const y=u[1]+(i-(L.length-1)/2)*14;g.strokeText(w,u[0],y);g.fillText(w,u[0],y)})};
     for(const q of zones)if(q.mid)put(q.name,...q.mid);{const u=[me.x,me.z],far=Math.hypot(...u)>6;put('Hub',far?0:-Math.sign(u[0]||1)*5,far?0:-Math.sign(u[1]||1)*5)};for(const b of berths)if(b.ring){const l=at(b.x*1.03,b.z*1.03);if(!b.ship)put(b.name.replace(' ','\u00a0'),b.x*1.17,b.z*1.17)}else if(!b.ship)put('Pad',b.x,b.z)}
   if(me.path.length&&big){g.setLineDash([3,4]);g.strokeStyle='#fff0cf';g.lineWidth=2;g.beginPath();g.moveTo(...at(me.x,me.z));for(const q of me.path)g.lineTo(...at(...q));g.stroke();g.setLineDash([])}
-  for(const a of people){if(a.hidden||isPlayer(a))continue;if(a.role==='raider'&&!a.yielded){if(a.down>0)continue;const u=at(a.x,a.z),w=6.500*U;g.beginPath();g.moveTo(u[0],u[1]-w);g.lineTo(u[0]+w,u[1]+w*.8);g.lineTo(u[0]-w,u[1]+w*.8);g.closePath();g.fillStyle='#ff4a3a';g.fill();g.strokeStyle='#1d1528';g.lineWidth=1.5;g.stroke()}
+  for(const a of people){if(a.hidden||isPlayer(a))continue;if(a.role==='raider'&&!a.yielded){if(a.down>0)continue;const u=at(a.x,a.z),w=6.500*U;g.beginPath();g.moveTo(u[0],u[1]-w);g.lineTo(u[0]+w,u[1]+w*.8);g.lineTo(u[0]-w,u[1]+w*.8);g.closePath();g.fillStyle='#ff4a3a';g.fill();g.strokeStyle='#1d1528';g.lineWidth=1.5;g.stroke()}else if(ALIEN[a.role]&&!(a.down>0)){const u=at(a.x,a.z),w=(a.role==='skitter'?3.6:5)*U;g.beginPath();g.arc(u[0],u[1],w,0,7);g.fillStyle='#8dff6a';g.fill();g.strokeStyle='#1d1528';g.lineWidth=1.5;g.stroke()}
     else if(big||a.role==='guard')dot(a.x,a.z,a.role==='crew'?3.2:4.6,a.role==='guard'?'#7fb2ff':a.role==='crew'?'#fff6ea':a.color,'#1d1528')}
   if(!me.fly){for(const b of boxes)if(!b.by){const u=at(b.x,b.z),w=5*U;g.fillStyle=STORE[b.kind].col;g.fillRect(u[0]-w/2,u[1]-w/2,w,w);g.strokeStyle='#1d1528';g.lineWidth=1;g.strokeRect(u[0]-w/2,u[1]-w/2,w,w)}
     for(const a of people)if(a.down>0&&!a.beaten&&!a.hidden){const u=at(a.x,a.z),w=6*U;g.lineCap='round';for(const[c,l]of[['#1d1528',5.5],['#ffb36b',3]]){g.strokeStyle=c;g.lineWidth=l*U;g.beginPath();g.moveTo(u[0]-w,u[1]);g.lineTo(u[0]+w,u[1]);g.moveTo(u[0],u[1]-w);g.lineTo(u[0],u[1]+w);g.stroke()}}}
@@ -1895,12 +2170,12 @@ function drawMap(cv,big){const box=cv.clientWidth;if(!box)return;REACH=me.fly?FL
   cv.toWorld=(X,Y)=>{const u=(X-box/2)/k,v=(Y-box/2)/k;return[u*n+v*c,-u*c+v*n]}}
 $('big').onclick=e=>{const b=$('big').getBoundingClientRect(),p=$('big').toWorld?.(e.clientX-b.left,e.clientY-b.top);if(p&&grid.nearest(...p,3)>=0){goTo(...p);setMap(false)}};
 // the list under the map: problems first, then ships, then who is doing what
-const doing=a=>{if(net.guest)return a.dg||'';const z=zoneOf(a)?.name||'the airlock',g=a.goal;if(a.down>0)return'Knocked down in '+z;if(a.hold)return'Holding on in '+z;if(a.role==='guard')return a.foe?'Fighting in '+z:raid.ship?'Heading for the raiders':'Patrolling '+z;
-  if(a.job)return(a.job.ring?'Fixing '+a.job.name:'Patching '+a.job.bay.name)+(a.pose==='work'?'':', on the way');if(a.run)return'Hiding from raiders';if(a.haul)return a.carry?'Hauling a crate to the stores':'Fetching a crate';if(!g)return'Walking through '+z;return a.using?{eat:'Eating',lie:'Asleep',sit:'Taking a break',desk:'At a desk',work:'Working'}[a.pose||'work']+' in '+g.room:'Heading to '+g.room};
+const doing=a=>{if(net.guest)return a.dg||'';if(a.role==='vendor')return a.state==='sell'?'Selling in the hub':a.state==='pack'||a.state==='leave'?'Packing up':'Heading to the hub';const z=zoneOf(a)?.name||'the airlock',g=a.goal;if(a.down>0)return'Knocked down in '+z;if(a.hold)return'Holding on in '+z;if(a.role==='guard')return a.foe?'Fighting in '+z:raid.ship?'Heading for the raiders':'Patrolling '+z;
+  if(a.job)return(a.job.ring?'Fixing '+a.job.name:'Patching '+a.job.bay.name)+(a.pose==='work'?'':', on the way');if(a.run)return alienOn()?'Hiding from aliens':'Hiding from raiders';if(a.haul)return a.carry?'Hauling a crate to Supply':'Fetching a crate';if(!g)return'Walking through '+z;return a.using?{eat:'Eating',lie:'Asleep',sit:'Taking a break',desk:'At a desk',work:'Working'}[a.pose||'work']+' in '+g.room:'Heading to '+g.room};
 function listing(){const L=[],at=(p,x,z)=>({...p,x,z}),R=raiders().sort((p,q)=>Math.hypot(p.x-me.x,p.z-me.z)-Math.hypot(q.x-me.x,q.z-me.z)),K=PLAN.stores;
   if(B)L.push(at({s:'Needs you',c:'#ff5a46',bad:1,t:'Hull breach in '+B.bay.name+(B.state==='sealed'?', sealed off':'')},...B.bay.doors[0].out));
   for(const b of berths)if(b.broken)L.push(at({s:'Needs you',c:'#ff5a46',bad:1,t:b.name+' ring is broken'+(b.ship&&b.ship.state==='docked'?', '+b.ship.name+' stuck':'')},lockOf(b)[0],lockOf(b)[2]));
-  if(R.length)L.push(at({s:'Needs you',c:'#ff5a46',bad:1,t:R.length+(R.length>1?' raiders':' raider')+' aboard, closest in '+(zoneOf(R[0])?.name||'the airlock')},R[0].x,R[0].z));
+  eggListing(L,at);if(R.length)L.push(at({s:'Needs you',c:'#ff5a46',bad:1,t:R.length+(R.length>1?' raiders':' raider')+' aboard, closest in '+(zoneOf(R[0])?.name||'the airlock')},R[0].x,R[0].z));
   {const S=people.filter(a=>a.yielded&&!a.cell&&!a.hidden&&!a.escort);if(S.length)L.push(at({s:'Needs you',c:'#ffb36b',bad:1,t:S.length+(S.length>1?' bandits gave up':' bandit gave up')+' in '+(zoneOf(S[0])?.name||'the airlock')+(cellsOf().length?'. Arrest and take to the Brig':'')},S[0].x,S[0].z))}
   for(const a of people)if(a.down>0&&!a.beaten&&!a.hidden&&!isPlayer(a))L.push(at({s:'Needs you',c:'#ffb36b',bad:1,t:who(a)+' is hurt in '+(zoneOf(a)?.name||'the airlock')},a.x,a.z));
   if(storm.phase!=='calm')L.push({s:'Needs you',c:'#a3897f',bad:1,t:storm.phase==='warn'?'Asteroid storm incoming':'Asteroid storm overhead'});
@@ -1915,7 +2190,7 @@ function listing(){const L=[],at=(p,x,z)=>({...p,x,z}),R=raiders().sort((p,q)=>M
 function drawList(){const L=listing(),key=L.map(q=>q.s+q.t).join('|');for(const q of L)if(q.el)q.el=null;drawList.L=L;if(key===listKey)return;listKey=key;const box=$('list'),out=[];let sec='';
   L.forEach((q,i)=>{if(q.s!==sec){sec=q.s;const h=document.createElement('h3');h.textContent=sec;out.push(h)}const b=document.createElement('button'),m=document.createElement('i'),t=document.createElement('span');m.style.setProperty('--c',q.c);t.textContent=q.t;if(q.bad)b.className='bad';b.append(m,t);b.onclick=()=>{const w=drawList.L[i];if(w?.x===undefined)return;goTo(w.x,w.z);setMap(false)};out.push(b)});box.replaceChildren(...out)}
 function maps(dt){if((mapT-=dt)>0)return;mapT=mapOpen?.05:.1;if(mapOpen){drawMap($('big'),true);if((listT-=.05)<=0){listT=.5;drawList()}}else drawMap($('mini').firstChild,false);
-  once('mini',!!B||raiders().length>0||berths.some(b=>b.broken),v=>$('mini').classList.toggle('alert',v))}
+  once('mini',!!B||hostiles().length>0||egg?.st==='hole'||berths.some(b=>b.broken),v=>$('mini').classList.toggle('alert',v))}
 function tick(ms){requestAnimationFrame(tick);const dt=Math.min(.05,(ms-last)/1000||0);last=ms;
   controls();if(!net.guest)simulate(dt);else try{mirror(dt)}catch(e){console.error(e)}try{coopFrame(dt)}catch(e){console.error(e)}present(dt);drawPaths();
   leanDash(dt);
@@ -2036,7 +2311,7 @@ function netState(full){const r=r2,id=a=>a?.id||0;
   return{c:r(clock),
     pl:players.map(p=>({s:p.slot,n:p.name,b:body(p),su:+p.suited,ar:+p.armed,g:p.gun,hp:r(p.hp),air:r(p.air),out:r(p.out),dr:p.drift?1:0,gr:p.grab?1:0,se:p.seated?1:0,ne:p.near?1:0,sw:r(p.swap),
       fl:p.fly?flyers.indexOf(p.fly):-1,k:p.kit,bf:p.buff,can:p.can||'',us:p.use?spots.indexOf(p.use):-1,tk:p.task?[p.task.k,r(p.task.t)]:0,fx:p.fixing?r(p.fixing.fix):-1,pa:p.patching?1:0,fo:id(p.foe),hi:p.hits,wo:p.woke,sh:p.shop||'',sn:p.shopN||0,dg:id(p.drag),z:p.zone})),
-    pe:people.filter(a=>!isPlayer(a)).map(a=>{const o=body(a);o.push(a.role,a.role==='raider'?r(a.hp):0);if(full)o.push(a.lk||{},a.name||'',a.color||'',a.name?doing(a):'');return o}),
+    pe:people.filter(a=>!isPlayer(a)).map(a=>{const o=body(a);o.push(a.role,a.role==='raider'||ALIEN[a.role]?r(a.hp):0);if(full)o.push(a.lk||{},a.name||'',a.color||'',a.name?doing(a):'');return o}),
     sp:ships.map(q=>{const R=q.root,j=q.jets.find(j=>j.visible);return[q.id,q.kind,q.col,berths.indexOf(q.b),q.state,q.foe?1:0,q.name,R.visible?1:0,r(R.position.x),r(R.position.y),r(R.position.z),r(R.rotation.y),j?r(j.scale.y):0,full?q.deal||0:null]}),
     be:berths.map(b=>[b.broken?1:0,r(b.fix||0),b.want||0]),
     bay:B?[bays.indexOf(B.bay),B.state,r(B.fix)]:null,pt:plates.map(q=>bays.indexOf(q[0])),pb:padBlocked()?1:0,
@@ -2048,7 +2323,7 @@ function netState(full){const r=r2,id=a=>a?.id||0;
     fd:field.map(q=>[q.id,r(q.x),r(q.z),r(q.vx),r(q.vz),q.size,q.kind,q.comet?1:0,q.shape,r(q.spin),r(q.r),(q.hot||0)>0?1:0]),
     pk:pickups.map(c=>[c.id,r(c.x),r(c.z),r(c.vx),r(c.vz),c.kind,c.n,r(c.left)]),
     so:shots.map(b=>[r(b.x),r(b.z),r(b.vx),r(b.vz)]),bo:bolts.map(b=>[r(b.x),r(b.z),r(b.vx),r(b.vz),b.col,b.len]),
-    cr:spots.map((t,i)=>t.crop>0?i:-1).filter(i=>i>=0),sh:r(shake),fx:FX.take()}}
+    cr:spots.map((t,i)=>t.crop>0?i:-1).filter(i=>i>=0),sh:r(shake),eg:eggNet(),ki:kioskNet(),fx:FX.take()}}
 function hostSend(dt){if(!net.host||net.state!=='on'||!net.ws||net.ws.readyState!==1||(net.t-=dt)>0)return;net.t=1/NET.hz;if(!players.some(p=>p.remote))return;
   send({t:'state',s:netState(net.n++%5===0)});for(const p of players)if(p.remote&&p.inbox.length)send({t:'to',slot:p.slot,m:{say:p.inbox.splice(0,8)}})}
 
@@ -2060,7 +2335,7 @@ function becomeGuest(m){net.guest=true;try{net.mine=JSON.parse(localStorage.getI
   for(const s of[...ships])gone(s);boxes.length=field.length=pickups.length=shots.length=bolts.length=bits.length=0;FX.clear();for(const k of rocks)scene.remove(k.m);rocks.length=0;
   if(B&&B.state==='sealed')grid.blockIf(B.bay.band,-1);B=null;for(const b of bays)b.want=0;holeTo[0]=holeTo[1]=0;for(const f of flyers)f.pilot=null;
   standUp(me);me.fly=null;me.hidden=false;Object.assign(me,{path:[],task:null,fixing:null,patching:false,drag:null,seated:null,out:0,drift:null,swap:0});me.name=net.name;reskin(me,m.slot);
-  for(const id of['storms','raidsOn','reset'])$(id).parentElement.parentElement.hidden=true;setPanel(false);shout('Joined '+(m.host||'a friend')+"'s station",1)}
+  for(const id of['storms','raidsOn','eggsOn','reset'])$(id).parentElement.parentElement.hidden=true;setPanel(false);shout('Joined '+(m.host||'a friend')+"'s station",1)}
 function applyBody(a,b,own){a.tx=b[1];a.ty=b[2];a.tz=b[3];if(a.x===undefined||a.fresh){a.x=b[1];a.y=b[2];a.z=b[3];a.yaw=b[4];a.fresh=false}
   if(!own){a.face=b[4];a.going=b[6]}else if(b[7])a.face=b[4];
   a.pose=b[5]||null;a.aiming=!!b[7];a.carry=!!b[8];a.down=b[9];a.hidden=!!b[10];a.run=!!b[11]}
@@ -2068,8 +2343,8 @@ function guestState(s){if(!s||!Array.isArray(s.pl))return;const ids=net.ids;
   // the crew, ship people and raiders
   const seen=new Set;
   for(const o of s.pe||[]){let a=ids.get(o[0]);
-    if(!a){if(o.length<15)continue;const lk=cleanLook(o[14]),role=['worker','guard','crew','raider'].includes(o[12])?o[12]:'crew';a=person(role,o[1],o[3],role==='raider'?3:2.4,lk);a.lk=lk;a.id=o[0];a.fresh=true;
-      if(role==='raider')holdGun(a.fig,3).q.visible=false;if(role==='guard')holdGun(a.fig,0).q.visible=false;ids.set(o[0],a)}
+    if(!a){if(o.length<15)continue;const lk=cleanLook(o[14]),role=['worker','guard','crew','raider','vendor','skitter','lurcher','grey'].includes(o[12])?o[12]:'crew';a=person(role,o[1],o[3],role==='raider'?3:2.4,lk);a.lk=lk;a.id=o[0];a.fresh=true;
+      if(role==='raider')holdGun(a.fig,3).q.visible=false;if(role==='guard')holdGun(a.fig,0).q.visible=false;if(ALIEN[role])alienDress(a);ids.set(o[0],a)}
     seen.add(a);applyBody(a,o,false);a.hp=o[13];if(o.length>15){a.name=o[15]||undefined;if(okCol(o[16]))a.color=o[16];a.dg=String(o[17]||'')}}
   for(const a of[...people])if(!isPlayer(a)&&!seen.has(a)){people.splice(people.indexOf(a),1);layer.actors.remove(a.fig.root);ids.delete(a.id)}
   // the players, this one included
@@ -2114,7 +2389,7 @@ function guestState(s){if(!s||!Array.isArray(s.pl))return;const ids=net.ids;
   cannon.length=0;for(const o of s.ca||[])if(cannon.length<60)cannon.push({x:o[0],y:o[1],z:o[2],vx:o[3],vy:o[4],vz:o[5],foe:!!o[6]});
   for(const o of s.sx||[]){const q=ids.get(o[0]);if(!q||!ships.includes(q))continue;if(q.hits!==undefined&&q.hits<o[4])hitFx(q);Object.assign(q,{hp:o[1],hpMax:o[2],dead:!!o[3],hits:o[4]})}
   {const y=new Map((s.sr||[]).map(o=>[o[0],o[1]]));for(const a of people)if(a.role==='raider'){a.yielded=y.has(a.id);a.cell=y.get(a.id)?1:null}}if(s.rd===0)raid.ship=null;
-  shake=Math.max(shake,+s.sh||0);if(Array.isArray(s.fx))for(const e of s.fx.slice(0,60))FX.play(e)}
+  eggApply(s.eg);kioskApply(s.ki);shake=Math.max(shake,+s.sh||0);if(Array.isArray(s.fx))for(const e of s.fx.slice(0,60))FX.play(e)}
 // a guest's screen: no rules run here. People glide to where the host says, this screen's player walks by itself
 function mirror(dt){clock+=dt;const k=1-Math.exp(-dt*12);
   for(const a of people){if(a===me&&net.own||a.tx===undefined)continue;const d=Math.hypot(a.tx-a.x,a.tz-a.z);if(d>4){a.x=a.tx;a.z=a.tz;a.y=a.ty}else{a.x+=(a.tx-a.x)*k;a.z+=(a.tz-a.z)*k;a.y+=(a.ty-a.y)*k}}
