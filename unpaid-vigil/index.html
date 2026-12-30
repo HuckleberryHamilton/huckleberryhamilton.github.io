@@ -130,7 +130,7 @@ body:not(.playing) #fsplay{display:none}
 <div id="toast" aria-live="polite"></div>
 <div class="screen" id="screen"><div class="wrap" id="wrap"></div></div>
 <a id="maker" href="/#fantasy" aria-label="Made by HAM. Back to all games" hidden><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a>
-<div id="rev">rev 8</div>
+<div id="rev">rev 9</div>
 <dialog id="fsnote" aria-labelledby="fsnh"><h2 id="fsnh">Full screen is blocked here</h2><p>This window does not allow full screen. Open the game in Chrome or Safari to play it full screen.</p><button id="fsnok">Got it</button></dialog>
 <div id="keep"><button data-fs hidden id="fsb">Full screen</button></div>
 
@@ -758,7 +758,8 @@ for(const k in MODELS){if(k==='cleric')continue;const cap=FOES[k].boss?3:k==='sk
 /* sculpted monsters: 4-pose walk meshes baked from rigged models (models/*.glb). Boxes stay as stand-ins until a model loads, and for monsters without one. */
 /* the sculpts are grey stone; a two-colour ramp (shadow, light) paints each one in the game's palette */
 const SCULPT={shambler:['shambler',0,'#2b1f18','#b9c99b'],archer:['skeleton',0,'#352c3c','#f1e8d2'],ghoul:['ghoul',0,'#25301f','#b4c48e'],bloat:['bloated_parishioner',0,'#3a3a22','#cdd98f'],
-  colossus:['complaints_department',0,'#3a2c22','#eadfc4'],lich:['robed_lich',4,'#1a1026','#a48fc4']};
+  colossus:['complaints_department',0,'#3a2c22','#eadfc4'],lich:['robed_lich',4,'#1a1026','#a48fc4'],
+  skull:['skull',1,'#1e1822','#c4b9a0',.85]}; /* the skull is cut from the skeleton sculpt; an optional 5th number scales a sculpt against its old box model */
 const rampMat=(lo,hi)=>{const m=new T.MeshPhongMaterial({shininess:4,specular:0x0c0c10,side:T.DoubleSide}),u={lo:{value:new T.Color(lo)},hi:{value:new T.Color(hi)}};
   m.onBeforeCompile=sh=>{vmat.onBeforeCompile(sh);Object.assign(sh.uniforms,u);sh.fragmentShader='uniform vec3 lo,hi;\n'+sh.fragmentShader.replace('#include <map_fragment>',
     '#include <map_fragment>\nfloat lum=dot(diffuseColor.rgb,vec3(.3,.59,.11));diffuseColor.rgb=mix(lo,hi,smoothstep(.05,.8,lum))*(.75+.5*lum);')};return m};
@@ -774,15 +775,15 @@ function readGLB(buf){const dv=new DataView(buf),jl=dv.getUint32(12,true),json=J
     if(pr.indices!==undefined)G.setIndex(new T.BufferAttribute(acc(pr.indices).d,1));return G};
   const img=ti=>{const im=json.images[json.textures[ti].source],[o,l]=view(im.bufferView);const u=URL.createObjectURL(new Blob([new Uint8Array(buf,o,l)],{type:im.mimeType})),e=new Image();e.src=u;return e.decode().then(()=>{URL.revokeObjectURL(u);return e})};
   return{json,geo,img}}
-async function loadSculpt(k){const[file,lift,lo,hi]=SCULPT[k],r=await fetch('models/'+file+'.glb');if(!r.ok)throw new Error(file+' '+r.status);
+async function loadSculpt(k){const[file,lift,lo,hi,big=1]=SCULPT[k],r=await fetch('models/'+file+'.glb');if(!r.ok)throw new Error(file+' '+r.status);
   const g=readGLB(await r.arrayBuffer()),J=g.json,node=n=>J.nodes.find(x=>x.name===n),M0=J.materials[0];
   const tex=async ti=>{const t=new T.Texture(await g.img(ti));t.flipY=false;t.anisotropy=4;t.needsUpdate=true;return t};
   const mat=rampMat(lo,hi);mat.map=await tex(M0.pbrMetallicRoughness.baseColorTexture.index);
   if(M0.normalTexture){mat.normalMap=await tex(M0.normalTexture.index);mat.normalScale.set(.9,-.9)}
   const old=FRAMES[k][0][0].m.geometry;old.computeBoundingBox();const oldH=old.boundingBox.max.y-old.boundingBox.min.y;
-  const b0=g.geo(node('body_0').mesh);b0.computeBoundingBox();const s=oldH/(b0.boundingBox.max.y-b0.boundingBox.min.y);
+  const b0=g.geo(node('body_0').mesh);b0.computeBoundingBox();const s=big*oldH/(b0.boundingBox.max.y-b0.boundingBox.min.y);
   const fit=G=>{G.scale(s,s,s);G.translate(0,lift,0);return G};
-  const cap=FOES[k].boss?3:k==='shambler'?200:110,boss=!!FOES[k].boss;
+  const cap=FOES[k].boss?3:k==='shambler'||k==='skull'?200:110,boss=!!FOES[k].boss;
   const frames=[0,1,2,3].map(f=>{const body=Pool(fit(g.geo(node('body_'+f).mesh)),mat,cap,{cast:boss}),pn=node('props_'+f),gn=node('glow_'+f);
     const parts=[body];if(pn)parts.push(Pool(fit(g.geo(pn.mesh)),vmat,cap,{cast:boss}));
     const lit={m:body.m,add(...a){for(const P of parts)P.add(...a)}};
@@ -793,7 +794,15 @@ const heroSets={},ghostMat=new T.MeshBasicMaterial({color:0x2c1e0a,blending:T.Ad
 function heroSet(id){if(heroSets[id])return heroSets[id];CP=PAL[id]||PAL.agnes;
   const set=[0,1,2,3].map(f=>{const g3=model(p=>MODELS.cleric(p,[0,1,0,-1][f],f%2));const grp=new T.Group(),a=new T.Mesh(g3.lit,vmat),b=new T.Mesh(g3.glow,emat),
     ghost=new T.Mesh(g3.lit,ghostMat);a.castShadow=true;ghost.renderOrder=1;a.renderOrder=b.renderOrder=2;grp.add(ghost,a,b);grp.visible=false;scene.add(grp);grp.lit=g3.lit;return grp});
-  CP=PAL.agnes;return heroSets[id]=set}
+  CP=PAL.agnes;heroSets[id]=set;if(window.fetch&&window.TextDecoder)loadCleric(id,set).catch(e=>console.warn('cleric',id,e));return set}
+/* sculpted clerics: base bodies slimmed and robed, 4 walk poses with what each one carries (models/cleric_*.glb, metres). Box clerics stay until one loads. */
+const CLERIC_H=34,cmat=vmat.clone();cmat.side=T.DoubleSide;cmat.onBeforeCompile=vmat.onBeforeCompile;
+async function loadCleric(id,set){const r=await fetch('models/cleric_'+id+'.glb');if(!r.ok)throw new Error(id+' '+r.status);
+  const g=readGLB(await r.arrayBuffer()),J=g.json,node=n=>J.nodes.find(x=>x.name===n);
+  set.forEach((grp,f)=>{const bn=node('body_'+f),gn=node('glow_'+f);if(!bn)return;const body=g.geo(bn.mesh).scale(CLERIC_H,CLERIC_H,CLERIC_H);
+    const a=new T.Mesh(body,cmat),ghost=new T.Mesh(body,ghostMat);a.castShadow=true;ghost.renderOrder=1;a.renderOrder=2;
+    const kids=[ghost,a];if(gn){const b=new T.Mesh(g.geo(gn.mesh).scale(CLERIC_H,CLERIC_H,CLERIC_H),emat);b.renderOrder=2;kids.push(b)}
+    grp.clear();grp.add(...kids);grp.lit=body})}
 let hero=heroSet('agnes');
 const after=Array.from({length:6},()=>{const m=new T.Mesh(heroSets.agnes[0].lit,dashMat);m.visible=false;m.renderOrder=3;scene.add(m);return m});
 const props={};
