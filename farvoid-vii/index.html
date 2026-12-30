@@ -160,7 +160,7 @@ const PLAN={
   // micro flyers: speeds in metres a second. field = the ring of space where rocks drift, rocks = big ones kept in it
   flyer:{speed:19, push:30, drag:1.7, hull:10, hold:60, fuel:2, height:7.5, gun:{range:23,wait:.17,speed:52,cone:.42}, field:[54,108], edge:122, rocks:15, comet:[45,80]},
   // everything a person can own. Prices are in salvage. shop = which counter sells it
-  outfits:{jump:{name:'Jumpsuit',speed:6,armour:1},space:{name:'Spacesuit',speed:3.8,armour:.5,note:'Sealed, with its own air. Halves damage.'},armour:{name:'Armoured suit',speed:2.9,armour:.15,cost:80,shop:'gear',note:'Sealed and very heavy. You take almost no damage, slowly.'}},
+  outfits:{jump:{name:'Jumpsuit',speed:6.8,armour:1},space:{name:'Spacesuit',speed:4.3,armour:.5,note:'Sealed, with its own air. Halves damage.'},armour:{name:'Armoured suit',speed:3.3,armour:.15,cost:80,shop:'gear',note:'Sealed and very heavy. You take almost no damage, slowly.'}},
   gear:{mag:{slot:'boots',name:'Magboots',cost:35,shop:'gear',speed:.93,note:'Escaping air cannot drag you. A touch slower.'},run:{slot:'boots',name:'Runner boots',cost:30,shop:'gear',speed:1.15,note:'Move 15% faster in anything.'},
     breather:{slot:'mask',name:'Breather tube',cost:25,shop:'gear',note:'Breathe through breaches and thin air, as long as you are inside.'},
     tool:{slot:'belt',name:'Power welder',cost:30,shop:'guns',note:'Fix rings, flyers and hull twice as fast.'},arms:{slot:'back',name:'Robo arms',cost:90,shop:'guns',note:'A second pair of hands: two guns, two crates, or fight while you carry or drag.'},shield:{slot:'belt',name:'Deflector belt',cost:60,shop:'guns',note:'Soaks up one hit, then recharges in 6 seconds.'}},
@@ -744,6 +744,7 @@ function removePlayer(p){standUp(p);dropAll(p);if(p.fly)parkFlyer(p.fly);players
 function command(p,c){if(net.guest&&p===me)return guestCmd(c);
   if(p.out||p.drift||p.fly&&c.do!=='act')return false;
   if(c.do==='go'){if(p.grab)return false;p.patching=false;standUp(p);return route(p,c.x,c.z)}
+  if(c.do==='dash')return dash(p,c.x,c.z);
   if(c.do==='suit'){if(p.swap>0)return false;p.swap=.8;p.swapped=false;return true}
   if(c.do==='gun'){if(c.on)while(heldBy(p)+1>slotsOf(p))putDown(p);setGun(p,!!c.on,p.kit.gun);return true}
   if(c.do==='buy')return buy(p,c.id);
@@ -768,8 +769,23 @@ const maxHp=p=>PLAN.health+(p.buff.rested>0?PLAN.buffs.rested.health:0),armourOf
 function wear(p,on){p.suited=on;const k=on?p.kit.suit:'jump';p.fig=p.figs[k];for(const n in p.figs)if(n!==k)p.figs[n].root.visible=false}
 function standUp(p){if(!p.seated)return;const t=p.seated;p.seated=null;p.pose=null;t.taken=null;p.x=t.x;p.z=t.z;p.y=0}
 function blackout(p,to,why){dropAll(p);p.out=1.6;p.to=to;p.why=why;p.path=[];p.patching=false}
+// a flick dash: a quick burst one way, stopped by walls and shut doors. Bolts aimed at you miss for the first moment of it
+const DASH={len:3,time:.18,cool:1,dodge:.15,suit:{jump:1,space:.8,armour:.62},mag:.85};
+function dash(p,x,z){const l=Math.hypot(x,z);if(!(l>.01)||p.dashCd>0||p.dashT>0||p.seated||p.swap>0||p.grab||p.out||p.drift||p.fly||p.drag||p.near&&p.kit.boots!=='mag'&&!!B&&(B.state==='in'||B.state==='open'))return false;
+  const len=DASH.len*(DASH.suit[p.suited?p.kit.suit:'jump']??.8)*(p.kit.boots==='mag'?DASH.mag:1);Object.assign(p,{dashX:x/l,dashZ:z/l,dashV:len/DASH.time,dashT:DASH.time,dodgeT:DASH.dodge,dashCd:DASH.cool*(p.remote?.7:1)});
+  p.path=[];if(p.patching){p.patching=false;p.pose=null}p.face=Math.atan2(p.dashX,p.dashZ);for(let i=0;i<6;i++)dashDust(p,1);return true}
+const dashDust=(p,k)=>bit(p.x-p.dashX*.3+rnd(-.2,.2),.12,p.z-p.dashZ*.3+rnd(-.2,.2),-p.dashX*rnd(.5,1.6)*k+rnd(-.5,.5),rnd(.3,1.1),-p.dashZ*rnd(.5,1.6)*k+rnd(-.5,.5),rnd(.3,.5),C.bone2,rnd(.25,.45));
+// small steps, so a dash can never skip through a thin wall or a shut breach door
+function dashStep(p,dt){p.dashCd=(p.dashCd||0)-dt;p.dodgeT=(p.dodgeT||0)-dt;if(!(p.dashT>0))return false;if(p.swap>0||p.out||p.drift||p.grab||p.seated||p.drag){p.dashT=0;return false}
+  let left=p.dashV*Math.min(dt,p.dashT);p.dashT-=dt;p.going=1;p.gait=1;p.speed=speedOf(p);p.face=Math.atan2(p.dashX,p.dashZ);
+  while(left>1e-4){const s=Math.min(.1,left);left-=s;if(!slide(p,p.dashX*s,p.dashZ*s)){p.dashT=0;break}}
+  if(Math.random()<dt*45)dashDust(p,1);return true}
+// leaning into a dash: the whole figure tips forward from the feet for a moment
+function leanDash(dt){for(const p of players){const to=p.dashT>0?.38:0;p.leanA=(p.leanA||0)+(to-(p.leanA||0))*Math.min(1,dt*(to?30:12));if(p.leanA<.002&&!to)p.leanA=0;
+  for(const g of Object.values(p.figs)){g.root.rotation.order='YXZ';g.root.rotation.x=p.leanA}}}
 function stepPlayer(p,dt){if(p.fly){p.grab=false;p.path=[];return flyStep(p,p.fly,dt)}if(p.remote)return remoteStep(p,dt);const i=p.input,l=Math.hypot(i.x,i.z);p.grab=i.grab&&p.can==='grab';if(p.grab)standUp(p);
   const c=grid.at(p.x,p.z);if(c>=0&&grid.zone[c]>=0)p.zone=grid.zone[c];
+  if(dashStep(p,dt))return;
   if(p.swap>0||p.out||p.drift||p.grab){p.going=0;p.path=[]}
   else if(l>.12){if(p.patching){p.patching=false;p.pose=null}standUp(p);p.path=[];p.gait=Math.min(1,l);p.speed=speedOf(p);const v=p.speed*(p.armed?PLAN.drawnSpeed:1)*dt*p.gait/l;p.face=Math.atan2(i.x,i.z);p.going=slide(p,i.x*v,i.z*v)}
   else{p.gait=1;p.speed=speedOf(p);follow(p,dt)}}
@@ -789,7 +805,7 @@ const me=addPlayer('You');
 /* ---------- 6b. STATION STAFF AND WHAT THEY DO ALL DAY ---------- */
 function randomSpot(ids){for(let t=0;t<40;t++){const c=zones[ids[Math.random()*ids.length|0]].cells,i=(Math.random()*c.length/2|0)*2;if(grid.open(c[i],c[i+1]))return[c[i],c[i+1]]}return null}
 const INSIDE=zones.filter(z=>['hub','ring','spoke','room'].includes(z.kind)).map(z=>z.id);
-for(const q of PLAN.staff.filter(q=>q.role==='worker')){const hat=C[q.hat],p=randomSpot(uid<2?[0]:INSIDE),w=person('worker',...p,rnd(1.9,2.4),{suit:q.suit,trim:hat,hat,skin:q.skin});Object.assign(w,{wait:rnd(.5,3),trade:q.trade,name:q.name})}
+for(const q of PLAN.staff.filter(q=>q.role==='worker')){const hat=C[q.hat],p=randomSpot(uid<2?[0]:INSIDE),w=person('worker',...p,rnd(2.1,2.65),{suit:q.suit,trim:hat,hat,skin:q.skin});Object.assign(w,{wait:rnd(.5,3),trade:q.trade,name:q.name})}
 // using furniture: walk to the spot, climb on if it has a seat, stay a while, get off again
 const freeSpots=f=>spots.filter(t=>!t.taken&&!t.bad&&t.type!=='cell'&&!(B&&B.bay.has(t.x,t.z))&&f(t)), pick=l=>l[Math.random()*l.length|0];
 function useSpot(a,t,stay){if(!route(a,t.x,t.z))return false;t.taken=a;a.goal=t;a.stay=stay;a.using=false;return true}
@@ -871,7 +887,7 @@ function shipThink(s,dt){s.t+=dt;const b=s.b,pad=b.kind==='pad';if(s.t<0)return;
       else{grid.block(b.x,b.z,3.35,1);next(s,'land')}}}
   else if(s.state==='land'){const u=c01(s.t/4);place(s,0,11*(1-u)**1.7,0,0,.6*(1-u*u));if(u>=1)next(s,'open')}
   else if(s.state==='open'){place(s,0,0,0,0,0);b.want=1;if(s.t>1.2){next(s,'docked');s.leave=s.foe?4:rnd(...PLAN.shipStay);s.last=0;if(s.foe)return boardUs(s);makeDeal(s);
-    const n=Math.round(rnd(PLAN.crew[0]-.5,PLAN.crew[1]+.5));for(let i=0;i<n;i++){const a=person('crew',b.x,b.z,rnd(2.4,2.8),{suit:i%2?'#e6dcec':'#fff6ea',trim:s.col});a.hidden=true;a.state='wait';a.wait=.3+i*1.2;a.cargo=s.freight?.[i]||null;s.crew.push(a)}}}
+    const n=Math.round(rnd(PLAN.crew[0]-.5,PLAN.crew[1]+.5));for(let i=0;i<n;i++){const a=person('crew',b.x,b.z,rnd(2.65,3.1),{suit:i%2?'#e6dcec':'#fff6ea',trim:s.col});a.hidden=true;a.state='wait';a.wait=.3+i*1.2;a.cargo=s.freight?.[i]||null;s.crew.push(a)}}}
   else if(s.state==='docked'){if(s.deal)trade(s,dt);for(const a of s.crew)(s.foe?raiderThink:crewThink)(a,s,dt);
     if(b.broken&&s.t>=s.leave&&!s.told3){s.told3=1;say(s.name+' is stuck until the '+b.name+' ring is fixed')}
     if(!b.broken&&s.t>=s.leave&&s.t>s.last+.8&&s.crew.every(a=>a.state==='aboard')){s.late=s.t-s.leave;b.want=0;for(const a of s.crew){people.splice(people.indexOf(a),1);layer.actors.remove(a.fig.root)}s.crew=[];next(s,'close');if(s.foe)raidOver(s);else say(s.name+' leaving '+(pad?'the pad':b.name))}}
@@ -1021,7 +1037,7 @@ function fly(dt){
   for(let i=bolts.length;i--;){const b=bolts[i],v=Math.hypot(b.vx,b.vz),n=Math.max(1,Math.ceil(v*dt/.16));let dead=false;
     for(let k=0;k<n&&!dead;k++){b.x+=b.vx*dt/n;b.z+=b.vz*dt/n;b.left-=v*dt/n;if(b.left<=0){dead=true;break}
       if(solidAt(b.x,b.z)){dead=true;for(let j=0;j<4;j++)bit(b.x-b.vx*.01,1.05,b.z-b.vz*.01,rnd(-2,2),rnd(0,3),rnd(-2,2),.3,b.col,.7);break}
-      for(const a of people){if(a.hidden||a.down>0||(a.role==='raider')!==b.mine||isPlayer(a)&&(a.out||a.drift||a.pose==='lie'))continue;if(Math.hypot(a.x-b.x,a.z-b.z)<(b.mine?.52:.4)){dead=true;hurt(a,b.dmg,b.by);for(let j=0;j<5;j++)bit(b.x,1.1,b.z,rnd(-2,2),rnd(0,3),rnd(-2,2),.3,b.col,.8);break}}}
+      for(const a of people){if(a.hidden||a.down>0||(a.role==='raider')!==b.mine||isPlayer(a)&&(a.out||a.drift||a.pose==='lie'||a.dodgeT>0))continue;if(Math.hypot(a.x-b.x,a.z-b.z)<(b.mine?.52:.4)){dead=true;hurt(a,b.dmg,b.by);for(let j=0;j<5;j++)bit(b.x,1.1,b.z,rnd(-2,2),rnd(0,3),rnd(-2,2),.3,b.col,.8);break}}}
     if(dead)bolts.splice(i,1)}
   drawBolts()}
 function drawBolts(){
@@ -1072,7 +1088,7 @@ function flee(a,dt){if(!raid.ship){a.run=false;return false}
   if(R.length&&far(a.x,a.z)<11&&!a.gang){if(a.goal)release(a);const t=[...Array(8)].map(()=>randomSpot(INSIDE)).filter(Boolean).sort((p,q)=>far(...q)-far(...p))[0];a.run=true;if(t&&route(a,...t))a.wait=4;return true}
   a.run=false;return false}
 // the guard walks the halls, and heads straight for trouble when raiders show up
-for(const q of PLAN.staff.filter(q=>q.role==='guard')){const p=randomSpot([zones.find(z=>z.name==='Ring 1').id]),a=person('guard',...p,2.6,{suit:'#3f5f8f',trim:'#f7efe2',visor:'#9fd0ff'});Object.assign(a,{name:q.name,hp:PLAN.guard.hp,look:0,cd:0,foe:null,chase:0,wait:1});holdGun(a.fig,0).q.visible=false}
+for(const q of PLAN.staff.filter(q=>q.role==='guard')){const p=randomSpot([zones.find(z=>z.name==='Ring 1').id]),a=person('guard',...p,2.85,{suit:'#3f5f8f',trim:'#f7efe2',visor:'#9fd0ff'});Object.assign(a,{name:q.name,hp:PLAN.guard.hp,look:0,cd:0,foe:null,chase:0,wait:1});holdGun(a.fig,0).q.visible=false}
 const HALLS=zones.filter(z=>['ring','spoke','hub'].includes(z.kind)).map(z=>z.id);
 function guardThink(a,dt){const g=PLAN.guard.gun;a.cd-=dt;
   if((a.look-=dt)<=0){a.look=.15;const R=raiders().sort((p,q)=>Math.hypot(p.x-a.x,p.z-a.z)-Math.hypot(q.x-a.x,q.z-a.z));a.near=R[0]||null;a.foe=R.find(q=>Math.hypot(q.x-a.x,q.z-a.z)<g.range&&!solidAt(q.x,q.z)&&clearShot(a.x,a.z,q.x,q.z))||null}
@@ -1303,6 +1319,29 @@ const scale=f=>{if(me.fly&&!overview){flyZoom=Math.min(40,Math.max(9,flyZoom*f))
 const up=e=>{if(!pts.delete(e.pointerId))return;pinch=0;if(e.pointerId===stick.id)endStick();if(mode==='tap'&&e.type==='pointerup')tap(e.clientX,e.clientY);if(!pts.size)mode=''};
 view.addEventListener('pointerup',up);view.addEventListener('pointercancel',up);
 view.addEventListener('wheel',e=>{e.preventDefault();scale(Math.exp(e.deltaY*.0012))},{passive:false});
+// flick to dash: a quick swipe that lets go (finger or mouse), or a sharp flick of the stick out from the middle, dashes that way. Shift dashes too
+const scrDir=(sx,sy)=>[-Math.cos(az)*sy+Math.sin(az)*sx,-Math.sin(az)*sy-Math.cos(az)*sx];   // screen right/up to the floor, the same turn controls() uses
+const dashTo=(sx,sy)=>{const[x,z]=scrDir(sx,sy),ok=command(me,{do:'dash',x,z});if(ok){dashTip(null);pan.set(0,0,0);if(overview)setOver(false)}return ok};
+let flick=null,dashTipT=0;
+function dashTip(t){const o=$('dashTip');if(!t){if(o)o.remove();dashTipT=-1;try{localStorage.setItem('farvoid-dash-tip','1')}catch(e){}return}
+  if(dashTipT<0||o||$('tip')||me.fly||me.seated)return;try{if(localStorage.getItem('farvoid-dash-tip'))return dashTipT=-1}catch(e){}
+  const p=document.createElement('p');p.id='dashTip';p.textContent=t;p.style.cssText='position:fixed;left:50%;bottom:132px;transform:translateX(-50%);margin:0;background:var(--panel);border-radius:10px;padding:8px 14px;font-size:15px;pointer-events:none;white-space:nowrap';
+  document.body.append(p);dashTipT=-1;try{localStorage.setItem('farvoid-dash-tip','1')}catch(e){}setTimeout(()=>p.remove(),5000)}
+view.addEventListener('pointerdown',e=>{if(pts.size!==1||mode!=='tap'){flick=null;return}const t=e.timeStamp||performance.now();flick={id:e.pointerId,t0:t,x0:e.clientX,y0:e.clientY,pt:t,px:e.clientX,py:e.clientY,low:true,lowX:0,lowY:0,ready:true,done:false,walk:0,touch:e.pointerType==='touch'}});
+// a flick is the knob leaving the middle and reaching the rim within 90 ms, the thumb moving faster than 750 px a second. A thumb resting still sends nothing, so the start of the flick is taken from the last move before it
+view.addEventListener('pointermove',e=>{const f=flick;if(!f||e.pointerId!==f.id)return;if(mode==='two'||mode==='pan'){flick=null;return}const t=e.timeStamp||performance.now(),x=e.clientX,y=e.clientY;
+  if(mode==='stick'){f.walk=t-f.t0;const k=Math.hypot(stick.x,stick.y);
+    if(k<.45){f.low=true;f.lowX=stick.x;f.lowY=stick.y;f.ready=true}
+    else{if(f.low){f.low=false;f.lt=t-f.pt<40?f.pt:t-16;f.lx=f.px;f.ly=f.py}
+      if(k>.92&&f.ready&&t-f.lt<90&&Math.hypot(x-f.lx,y-f.ly)/Math.max(8,t-f.lt)*1000>750){f.ready=false;f.done=true;dashTo(stick.x-f.lowX,stick.y-f.lowY)}}}
+  f.pt=t;f.px=x;f.py=y});
+view.addEventListener('pointerup',e=>{const f=flick;if(!f||e.pointerId!==f.id)return;flick=null;const t=e.timeStamp||performance.now(),dx=e.clientX-f.x0,dy=e.clientY-f.y0;
+  if(!f.done&&t-f.t0<250&&Math.hypot(dx,dy)>30){dashTo(dx,-dy);return}
+  if(f.walk>1200&&!f.done)dashTip(f.touch?'Flick to dash':'Flick or Shift to dash')});
+view.addEventListener('pointercancel',e=>{if(flick&&e.pointerId===flick.id)flick=null});
+addEventListener('keydown',e=>{if(e.key!=='Shift'||e.repeat||e.ctrlKey||e.metaKey||typing())return;let kx=0,ky=0;for(const k of keys){kx+=KM[k][0];ky+=KM[k][1]}
+  if(Math.hypot(kx,ky)>.1){e.preventDefault();dashTo(kx,ky)}else if(command(me,{do:'dash',x:Math.sin(me.face),z:Math.cos(me.face)}))dashTip(null)});
+{let kt=0;addEventListener('keyup',e=>{if(!KM[e.key.toLowerCase()])return;if(keys.size===0&&kt&&performance.now()-kt>1500)dashTip('Shift to dash');if(!keys.size)kt=0});addEventListener('keydown',e=>{if(KM[e.key.toLowerCase()]&&!kt)kt=performance.now()})}
 // while you type in a box the game keys go to the box: one switch for every text field, the chat box included
 const isField=e=>!!e&&(e.tagName==='INPUT'||e.tagName==='TEXTAREA'||e.isContentEditable);let typingOn=false;const typing=()=>typingOn||isField(document.activeElement);
 const setTyping=v=>{typingOn=!!v;if(typing()){keys.clear();setGrab(false)}};
@@ -1397,7 +1436,7 @@ const SLOTS=[['gun','Weapon','M3 7h17v4h-8l-1.500 3H8.500L7 19H3.500L5 11H3z'],[
 const itemName=(K,id)=>{const[t,v]=id.split(':');return t==='gun'?PLAN.weapons[v].name+(K.tune[v]?' '+(K.tune[v]+1):''):t==='suit'?PLAN.outfits[v].name:t==='gear'?PLAN.gear[v].name:'Nothing'};
 // what the kit would be with this item on, without changing anything
 function tryOn(K,id){const n=structuredClone(K),[t,v]=(id||'').split(':');if(t==='gun')n.gun=+v;if(t==='gun2')n.gun2=+v;if(t==='tune'){n.gun=+v;n.tune[v]=(n.tune[v]||0)+1}if(t==='suit')n.suit=v;if(t==='gear')n[PLAN.gear[v].slot]=v;if(t==='none')n[v]=null;return n}
-const statsOf=(K,o)=>{const w=PLAN.weapons[K.gun],O=PLAN.outfits[o];return[['Speed',O.speed*(PLAN.gear[K.boots]?.speed||1),7,v=>v.toFixed(1)],['Armour',100-O.armour*100,100,v=>Math.round(v)+'%'],['Damage',[K.gun,...K.back==='arms'&&K.gun2!=null?[K.gun2]:[]].reduce((n,i)=>{const q=PLAN.weapons[i];return n+q.dmg*(q.shots||1)*(1+PLAN.tune*(K.tune[i]||0))/q.wait},0),16,v=>v.toFixed(1)],['Reach',w.range,14,v=>v+'m']]};
+const statsOf=(K,o)=>{const w=PLAN.weapons[K.gun],O=PLAN.outfits[o];return[['Speed',O.speed*(PLAN.gear[K.boots]?.speed||1),8,v=>v.toFixed(1)],['Armour',100-O.armour*100,100,v=>Math.round(v)+'%'],['Damage',[K.gun,...K.back==='arms'&&K.gun2!=null?[K.gun2]:[]].reduce((n,i)=>{const q=PLAN.weapons[i];return n+q.dmg*(q.shots||1)*(1+PLAN.tune*(K.tune[i]||0))/q.wait},0),16,v=>v.toFixed(1)],['Reach',w.range,14,v=>v+'m']]};
 let pickSlot='gun',pickId='';
 const outfitFor=id=>{const[t,v]=(id||'').split(':');return t==='suit'?v:id==='gear:breather'?'jump':me.suited?me.kit.suit:'jump'};
 function choices(){const K=me.kit;if(sheet!=='kit')return goods(me,sheet).map(q=>({id:q.id,name:q.name,side:q.no||q.cost+(q.pay==='power'?' power':''),note:q.note+' '+(q.id.startsWith('gun')||q.id.startsWith('tune')||q.id.startsWith('suit')?'':q.info+'.'),go:q.no||(stock[q.pay||'salvage']<q.cost?'Need '+Math.ceil(q.cost-stock[q.pay||'salvage'])+' more '+(q.pay||'salvage'):'Buy for '+q.cost+' '+(q.pay||'salvage')),off:!!q.no||stock[q.pay||'salvage']<q.cost,run:()=>command(me,{do:'buy',id:q.id})}));
@@ -1439,13 +1478,16 @@ const DR=130,dotTex=(()=>{const c=document.createElement('canvas');c.width=c.hei
 const dust=[[260,1.4,.4,.25],[130,2,.55,.55],[55,2.9,.7,1]].map(([n,size,opacity,rate])=>{const at=[...Array(n)].map(()=>[rnd(-DR,DR),rnd(-DR,DR)]),p=new T.Points(new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(new Float32Array(n*3),3)),new T.PointsMaterial({color:'#ffe3c9',map:dotTex,size:size*Math.min(devicePixelRatio||1,2),sizeAttenuation:false,transparent:true,opacity,depthWrite:false}));p.frustumCulled=false;p.visible=false;scene.add(p);return{p,at,rate}});
 // ---------- grit: harsher light with a cold rim, dust hanging in the air, film grain. The Clean look puts it all back
 const rim=new T.DirectionalLight('#6f8cff',0);rim.position.set(34,16,-46);scene.add(rim);
-const motes=(()=>{const n=170,a=new Float32Array(n*3),v=new Float32Array(n*3);for(let i=0;i<n;i++){a[i*3]=rnd(-20,20);a[i*3+1]=rnd(.2,2.6);a[i*3+2]=rnd(-20,20);v[i*3]=rnd(-.14,.14);v[i*3+1]=rnd(-.04,.04);v[i*3+2]=rnd(-.14,.14)}
-  const p=new T.Points(new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(a,3)),new T.PointsMaterial({color:'#f1d9c2',map:dotTex,size:2.6*Math.min(devicePixelRatio||1,2),sizeAttenuation:false,transparent:true,opacity:.3,depthWrite:false}));
-  p.frustumCulled=false;p.renderOrder=3;p.visible=false;scene.add(p);return{p,a,v,n}})();
+const motes=(()=>{const n=170,a=new Float32Array(n*3),v=new Float32Array(n*3),d=new Float32Array(n*3),h=new Float32Array(n);for(let i=0;i<n;i++){a[i*3]=rnd(-20,20);a[i*3+1]=rnd(.2,2.6);a[i*3+2]=rnd(-20,20);v[i*3]=rnd(-.14,.14);v[i*3+1]=rnd(-.04,.04);v[i*3+2]=rnd(-.14,.14);h[i]=rnd(.55,1)}
+  const p=new T.Points(new T.BufferGeometry().setAttribute('position',new T.BufferAttribute(d,3)),new T.PointsMaterial({color:'#f1d9c2',map:dotTex,size:2.6*Math.min(devicePixelRatio||1,2),sizeAttenuation:false,transparent:true,opacity:.3,depthWrite:false}));
+  p.frustumCulled=false;p.renderOrder=3;p.visible=false;scene.add(p);return{p,a,v,d,h,n}})();
+// dust only hangs where there is air: indoor floors, not the open pad or space. Each mote has its own reach, so the edge is a soft round fray, never a square
+const dusty=(x,z)=>{const c=grid.at(x,z),id=c<0?-1:grid.zone[c];return id>=0&&zones[id].kind!=='pad'};
+function showMotes(L){const{a,d,h,n}=motes;let k=0;for(let i=0;i<n;i++){const x=a[i*3],z=a[i*3+2],r=Math.hypot(x-look.x,z-look.z)/L;if(r>h[i]||!dusty(x,z))continue;d[k*3]=x;d[k*3+1]=a[i*3+1];d[k*3+2]=z;k++}motes.p.geometry.setDrawRange(0,k)}
 function gritFrame(dt){const on=GFX.on&&!me.fly&&!overview;motes.p.visible=on;if(!on)return;const{a,v,n}=motes,s=calm?.2:1,L=20;
   for(let i=0;i<n*3;i+=3){a[i]+=v[i]*dt*s;a[i+1]+=v[i+1]*dt*s;a[i+2]+=v[i+2]*dt*s;
     if(a[i]-look.x>L)a[i]-=2*L;else if(look.x-a[i]>L)a[i]+=2*L;if(a[i+2]-look.z>L)a[i+2]-=2*L;else if(look.z-a[i+2]>L)a[i+2]+=2*L;if(a[i+1]>2.7||a[i+1]<.15)v[i+1]*=-1}
-  motes.p.geometry.attributes.position.needsUpdate=true}
+  showMotes(L);motes.p.geometry.attributes.position.needsUpdate=true}
 function applyLook(){const on=GFX.on;if(on)gritReady();GRIT.uGrit.value=on?1:0;GFX.hemi=on?1.05:1.7;
   sky2.color.set(on?'#ffe6d0':'#fff3e2');sky2.groundColor.set(on?'#2b2135':'#8d5f78');sun.color.set(on?'#ffe0bc':'#ffe9cf');sun.intensity=on?3.1:2.1;rim.intensity=on?.75:0;
   document.body.classList.toggle('grit',on);for(const b of document.querySelectorAll('#looks button'))b.setAttribute('aria-pressed',b.dataset.l===(on?'grit':'clean'));if(W>1)sky()}
@@ -1559,6 +1601,7 @@ function maps(dt){if((mapT-=dt)>0)return;mapT=mapOpen?.05:.1;if(mapOpen){drawMap
   once('mini',!!B||raiders().length>0||berths.some(b=>b.broken),v=>$('mini').classList.toggle('alert',v))}
 function tick(ms){requestAnimationFrame(tick);const dt=Math.min(.05,(ms-last)/1000||0);last=ms;
   controls();if(!net.guest)simulate(dt);else try{mirror(dt)}catch(e){console.error(e)}try{coopFrame(dt)}catch(e){console.error(e)}present(dt);drawPaths();
+  leanDash(dt);
   if((scan-=dt)<=0){scan=.12;const n=me.drift?'Adrift':me.fly?me.fly.name:zones[me.zone].name;if($('where').textContent!==n)$('where').textContent=n;pickRoofs()}
   fadeRoofs(dt);
   const e=calm?1:1-Math.exp(-dt*4.2);
@@ -1652,14 +1695,17 @@ function hostInput(p,m){const n=v=>Number.isFinite(v)?v:0,c=v=>Math.max(-1,Math.
   if(Number.isFinite(m.x)&&Number.isFinite(m.z)){p.tx=m.x;p.tz=m.z;p.tf=n(m.f);p.tgo=m.w?1:0}}
 // a guest's walking: they move on their own screen, and the host follows as far as its own floor allows
 function remoteStep(p,dt){const i=p.input;p.grab=i.grab&&p.can==='grab';if(p.grab)standUp(p);
+  p.dashCd=(p.dashCd||0)-dt;p.dodgeT=(p.dodgeT||0)-dt;p.dashT=(p.dashT??-1)-dt;const fast=p.dashT>-.35;if(p.dashT>0&&Math.random()<dt*45)dashDust(p,1);
   const c=grid.at(p.x,p.z);if(c>=0&&grid.zone[c]>=0)p.zone=grid.zone[c];p.going=0;
   if(p.seated&&Math.hypot(i.x,i.z)>.12)standUp(p);
   if(p.swap>0||p.out||p.drift||p.grab||p.seated||p.near&&p.kit.boots!=='mag')return;
-  const dx=p.tx-p.x,dz=p.tz-p.z,d=Math.hypot(dx,dz);if(d<.02||d>4)return;
+  const dx=p.tx-p.x,dz=p.tz-p.z,d=Math.hypot(dx,dz);if(d<.02||d>(fast?8:4))return;
   if(p.patching){p.patching=false;p.pose=null}p.speed=speedOf(p);
-  const step=Math.min(d,p.speed*(p.armed?PLAN.drawnSpeed:1)*1.4*dt+.03);if(slide(p,dx/d*step,dz/d*step)){p.going=p.tgo||d>.1?1:0;if(!p.aiming)p.face=p.tf}}
+  let step=Math.min(d,p.speed*(p.armed?PLAN.drawnSpeed:1)*1.4*dt+.03);if(fast)step=Math.min(d,Math.max(step,p.dashV*1.3*dt));
+  let moved=0;for(let left=step;left>1e-4;){const s=Math.min(.1,left);left-=s;if(!slide(p,dx/d*s,dz/d*s))break;moved=1}if(moved){p.going=p.tgo||d>.1?1:0;if(!p.aiming)p.face=p.tf}}
 function hostCmd(p,c){if(!c||typeof c!=='object')return;const d=c.do;
   if(d==='go'){if(!p.grab&&!p.out&&!p.drift&&!p.fly){p.patching=false;standUp(p)}return}
+  if(d==='dash'&&Number.isFinite(c.x)&&Number.isFinite(c.z))return command(p,{do:'dash',x:c.x,z:c.z});
   if(d==='suit'||d==='act')return command(p,{do:d});
   if(d==='gun')return command(p,{do:'gun',on:!!c.on});
   if(d==='buy'&&typeof c.id==='string')return command(p,{do:'buy',id:c.id.slice(0,40)});
@@ -1765,6 +1811,7 @@ function guestSend(dt){if(!net.guest||net.state!=='on'||(net.ti-=dt)>0)return;ne
   if(net.own)Object.assign(m,{x:r2(me.x),z:r2(me.z),f:r2(me.face),w:me.going?1:0});send(m)}
 function guestCmd(c){if(net.state!=='on')return false;
   if(c.do==='go'){if(me.grab||me.out||me.drift||me.fly)return false;me.patching=false;const ok=route(me,c.x,c.z);if(ok)send({t:'cmd',c:{do:'go'}});return ok}
+  if(c.do==='dash'){const ok=net.own&&dash(me,c.x,c.z);if(ok)send({t:'cmd',c:{do:'dash',x:r2(me.dashX),z:r2(me.dashZ)}});return ok}
   send({t:'cmd',c});return true}
 function coopFrame(dt){if(net.host)hostSend(dt);else if(net.guest)guestSend(dt)}
 // the Play together part of the settings panel
