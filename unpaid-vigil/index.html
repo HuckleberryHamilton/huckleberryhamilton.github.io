@@ -130,7 +130,7 @@ body:not(.playing) #fsplay{display:none}
 <div id="toast" aria-live="polite"></div>
 <div class="screen" id="screen"><div class="wrap" id="wrap"></div></div>
 <a id="maker" href="/#fantasy" aria-label="Made by HAM. Back to all games" hidden><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a>
-<div id="rev">rev 6</div>
+<div id="rev">rev 7</div>
 <dialog id="fsnote" aria-labelledby="fsnh"><h2 id="fsnh">Full screen is blocked here</h2><p>This window does not allow full screen. Open the game in Chrome or Safari to play it full screen.</p><button id="fsnok">Got it</button></dialog>
 <div id="keep"><button data-fs hidden id="fsb">Full screen</button></div>
 
@@ -411,13 +411,13 @@ function weapons(dt){
   const tick=(k,p,fn)=>{R.cd[k]=(R.cd[k]??.3)-dt;if(R.cd[k]<=0){if(fn()!==false)R.cd[k]=p*cdMul();else R.cd[k]=.1}};
   const bl=B('bolt'),A=areaMul(),D=durMul();
   if(bl)tick('bolt',.85-.05*bl,()=>{const n=1+Math.floor(bl/2),t=nearest(1)[0];if(!t)return false;const a=Math.atan2(t.y-R.y,t.x-R.x);const m=n+2*B('e_bolt');for(let i=0;i<m;i++)fire(R.x,R.y,a+(i-(m-1)/2)*.15,10+1.5*bl,!!B('e_bolt'));snd(520,.06,'triangle',.025,200)});
-  if(B('censer')){const l=B('censer'),n=Math.ceil(l/2)+(l>=4?1:0),rad=(52+l*5+28*B('e_censer'))*A;R.ang+=dt*(2.6+l*.15);R.orbs=[];
+  if(B('censer')){const l=B('censer'),n=l,rad=(52+l*5+28*B('e_censer'))*A;R.ang+=dt*(2.6+l*.15);R.orbs=[];
     for(let i=0;i<n;i++){const a=R.ang+i*TAU/n,o={x:R.x+Math.cos(a)*rad,y:R.y+Math.sin(a)*rad};R.orbs.push(o);
       for(const e of R.foes)if(Math.hypot(e.x-o.x,e.y-o.y)<e.r+9*A&&!(e.hit.c>R.t)){e.hit.c=R.t+.45;hurt(e,(8+2*l)*(1+.6*B('e_censer')),Math.cos(a)*120,Math.sin(a)*120,'censer')}}}
   if(B('water')){const l=B('water');tick('water',3.4,()=>{const c=nearest(8);if(!c.length)return false;for(let i=0;i<(l>=4?2:1);i++){const t=pick(c);R.lobs.push({x0:R.x,y0:R.y,x:t.x,y:t.y,t:-i*.12,dur:.55,pool:{x:t.x,y:t.y,r:(30+l*6)*(1+.5*B('e_water'))*A,t:(2+l*.35+2*B('e_water'))*D,d:4+2*l,tk:0}})}snd(300,.18,'triangle',.05,350)})}
   if(B('smite')){const l=B('smite');tick('smite',2.6-.15*l,()=>{const c=nearest(20);if(!c.length)return false;for(let i=0;i<l*(1+B('e_smite'))&&c.length;i++){const e=c.splice(Math.random()*c.length|0,1)[0];R.fx.push({zap:1,x:e.x,y:e.y,t:.18});hurt(e,22+4*l,0,0,'smite')}snd(900,.12,'sawtooth',.04,-700)})}
   if(B('nova')){const l=B('nova');tick('nova',4.6-.25*l,()=>{blast((70+l*14)*(1+.4*B('e_nova')),10+5*l,'nova');R.hp=Math.min(R.max,R.hp+3*B('e_nova'));snd(220,.3,'sine',.07,220)})}
-  if(B('hammer')){const l=B('hammer');tick('hammer',2.8,()=>{const t=nearest(1)[0];if(!t)return false;const a=Math.atan2(t.y-R.y,t.x-R.x),n=(l>=5?3:l>=3?2:1)*(1+B('e_hammer'));for(let i=0;i<n;i++){const aa=a+i*TAU/n;R.hams.push({x:R.x,y:R.y,vx:Math.cos(aa)*280,vy:Math.sin(aa)*280,t:0,d:15+5*l,hit:new Set,back:0})}})}
+  if(B('hammer')){const l=B('hammer');tick('hammer',2.8,()=>{const t=nearest(1)[0];if(!t)return false;const a=Math.atan2(t.y-R.y,t.x-R.x),n=l*(1+B('e_hammer'));for(let i=0;i<n;i++){const aa=a+i*TAU/n;R.hams.push({x:R.x,y:R.y,vx:Math.cos(aa)*280,vy:Math.sin(aa)*280,t:0,d:16+3*l,hit:new Set,back:0})}})}
   if(B('whip')){const l=B('whip'),pro=B('e_whip');tick('whip',1.35-.06*l,()=>{
       const t=nearest(1)[0];let a=t&&Math.hypot(t.x-R.x,t.y-R.y)<160?Math.atan2(t.y-R.y,t.x-R.x):Math.atan2(R.dy,R.dx);
       const reach=(64+9*l)*A,dmg=12+4*l,dirs=pro?[0,1.571,3.142,4.712]:l>=2?[0,3.142]:[0],half=pro?.85:1.05;
