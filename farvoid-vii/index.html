@@ -477,7 +477,7 @@ for(const[q,name,glass]of[[PLAN.brig,'Brig hall',0],[PLAN.deck,'Promenade',1]]){
  z.f.bar(a,r0+.4,r1-2.75,-.09,.09,-.02,.01,col);
  for(const s of[-1,1])wallSide(z,a,r0-WT,r1+WT,w,s);
  const t=a+Math.PI/2;wallSide(z,t,-w-WT,-h,-r0,1);wallSide(z,t,h,w+WT,-r0,1);wallSide(z,t,-w,w,-(r1+WT),1);
- doorFrame(z,a,r0-.15,h,col);barRoof(z,a,r0-WT-.1,r1+WT+.1,w,col);z.r.bar(a,r0+1.5,r1-1.5,-1,1,H+.5,H+.75,C.cap,C.hull2)}
+ doorFrame(z,a,r0-.15,h,col);barRoof(z,a,r0-WT-.1,r1+WT+.1,w,col);for(const u of[r0+2.2,r1-2.2])for(const o of[-2.6,2.6]){z.r.bar(a,u-1,u+1,o-1.2,o+1.2,H+.5,H+.72,C.cap,C.hull2);z.r.bar(a,u-.75,u+.75,o-.95,o+.95,H+.72,H+.77,C.glass)}}
 // the observation deck: round, nearly all glass, under a glass dome
 {const q=PLAN.deck,a=rad(q.at),h=PLAN.spokeHalf,R=q.r,[cx,cz]=P(q.mid,a),col=C[q.col],e=q.mid-Math.sqrt(R*R-h*h),door=barSdf(a,h,e-1,e+1);
  const z=zone('Observation deck','room',col,(x,y)=>Math.min(door(x,y),Math.hypot(x-cx,y-cz)-R));z.angle=a;z.deck={x:cx,z:cz,r:R};z.mapShape=()=>ringPts(cx,cz,R);z.mid=[cx,cz];
@@ -1268,7 +1268,7 @@ function fadeRoofs(dt){for(const z of zones)if(z.roof){
   m.opacity=z.fade;z.roof.visible=z.fade>.01;z.roof.castShadow=z.fade>.6}}
 
 /* ---------- 8. CAMERA AND INPUT ---------- */
-const OVER={x:-6,z:-1.8,h:30,w:42},overSize=()=>Math.max(OVER.h*Math.min(W,Ht)/Ht,OVER.w*Math.min(W,Ht)/W);     // the overview: where it looks, and half the height and width it must show
+const OVER={x:-7,z:-.9,h:30,w:44},overSize=()=>Math.max(OVER.h*Math.min(W,Ht)/Ht,OVER.w*Math.min(W,Ht)/W);     // the overview: where it looks, and half the height and width it must show
 let turn=0,flyZoom=17,az=rad(45),zoom=8,shown=calm?8:36,overview=false,W=1,Ht=1;
 const EL=Math.atan(1/Math.SQRT2),pan=new T.Vector3,look=new T.Vector3(me.x,0,me.z),dir=new T.Vector3,ray=new T.Raycaster;
 if(!calm)look.set(OVER.x,0,OVER.z);
