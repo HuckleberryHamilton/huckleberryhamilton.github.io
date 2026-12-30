@@ -2,7 +2,7 @@
 <html lang="en"><head><meta charset="utf-8">
 <title>Farvoid VII</title>
 <meta name="description" content="Keep a ring station alive at the far edge of nowhere, with no help and a little duct tape. Dock traders, fight off raiders, ride out asteroid storms, fly out to mine, and gear up. Made by HAM.">
-<meta name="claude:search" content="Farvoid VII, an isometric 3D space station game set far from any help. A hub joins an outer ring by three spokes, with docking collars and a landing pad. Drag anywhere to walk, or tap a spot. Workers use a canteen, quarters, medbay, cargo bay, workshop and greenhouse while ships dock and leave. Asteroid storms tear open hallways: hold Grab hold until the breach doors shut. Raiders steal crates: draw a weapon and it fires by itself, with a guard helping. Trade supplies, fly out to mine asteroids, haul crates, drag the injured to the medbay, then buy guns, suits and gear. Has a live map. Jumpsuit is fast, spacesuit is safe. Settings fade, hide or show the roofs and grid. Bone-white hull in deep space with a small distant planet. Also: isometric base, walkable 3D map.">
+<meta name="claude:search" content="Farvoid VII, an isometric 3D space station game set far from any help. A wide hub joins an outer ring by four spokes; one runs on to a brig for captured bandits, another through a glass promenade to an observation deck with a telescope. Docking collars and a landing pad sit outside the ring. Drag anywhere to walk, or tap a spot. Workers use a canteen, quarters, medbay, cargo bay, workshop and greenhouse while ships dock and leave. Asteroid storms tear open hallways: hold Grab hold until the breach doors shut. Raiders steal crates: draw a weapon and it fires by itself, with a guard helping. Flick to dash. Trade supplies, fly out to mine asteroids, hold Fire in a flyer to cripple a raider ship so its crew are stranded, arrest them and walk them to the brig, haul crates, drag the injured to the medbay, then buy guns, suits and gear. Has a live map. Jumpsuit is fast, spacesuit is safe. Settings fade, hide or show the roofs and grid. Bone-white hull in deep space with a small distant planet. Also: isometric base, walkable 3D map.">
 <meta name="theme-color" content="#1d1528">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
 <link rel="icon" type="image/svg+xml" href="/brand/ham-icon.svg">
@@ -65,6 +65,7 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
 .pick{display:grid;gap:6px}.pick button{display:flex;justify-content:space-between;align-items:center;gap:12px;width:100%;background:var(--panel);padding:0 16px;min-height:48px;text-align:left}.pick button span:last-child{color:#d9b48a;white-space:nowrap}.pick button[aria-pressed=true]{background:#5a4668;color:var(--ink);font-weight:600}
 .foot{position:sticky;bottom:-28px;margin:0 -16px -28px;padding:10px 16px 22px;background:#1d1528;display:grid;gap:10px}#sheetIn>.pick:first-child{margin-top:14px}#say{margin:0;font-size:16px;min-height:44px}#go{background:var(--on);color:#2a1220;font-weight:600;font-size:17px;min-height:54px;border-radius:14px;width:100%}#go:disabled{background:var(--panel);color:#a797ad;cursor:default}
 #hurt{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 70px 14px #ff3d3d;opacity:0;transition:opacity .35s}
+#fire{right:14px;background:#6b2632;border:3px solid #ff7a5c;touch-action:none;-webkit-touch-callout:none}#fire.held{background:var(--on);color:#2a1220}
 #stow{position:fixed;left:0;top:0;width:60px;margin:-30px;pointer-events:none;color:#ffd27a;text-align:center;font-size:14px;font-weight:600;text-shadow:0 0 4px #1d1528,0 0 4px #1d1528}#stow[hidden]{display:none}#stow svg{width:36px;height:36px;fill:currentColor;stroke:#1d1528;stroke-width:1.5;display:block;margin:0 auto}
 #seek{position:fixed;left:0;top:0;width:40px;height:40px;margin:-20px;pointer-events:none;color:#ff6a55}#seek[hidden]{display:none}#seek svg{width:40px;height:40px;fill:currentColor;stroke:#2a1220;stroke-width:1.5}
 #suit[hidden]{display:none}#suit{position:fixed;right:14px;bottom:26px;width:88px;height:88px;border-radius:50%;background:var(--panel);font-size:14px;align-content:center;gap:3px;padding:0}
@@ -72,6 +73,7 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
 #suit svg{width:32px;height:32px}
 #tip{position:fixed;left:50%;bottom:132px;transform:translateX(-50%);margin:0;background:var(--panel);border-radius:10px;padding:8px 14px;font-size:15px;pointer-events:none;white-space:nowrap}
 #act{position:fixed;right:14px;bottom:128px;width:116px;height:116px;border-radius:50%;background:var(--on);color:#2a1220;font-size:17px;font-weight:600;align-content:center;gap:4px;padding:0;border:4px solid var(--ink);touch-action:none;-webkit-touch-callout:none}
+@media(max-height:460px){#act{right:212px;bottom:22px;width:100px;height:100px}}   /* short landscape phones: keep the big button clear of the side buttons */
 #act[hidden]{display:none}#act.held{background:var(--ink)}#act svg{width:36px;height:36px}
 #alarm{position:fixed;inset:0;pointer-events:none;box-shadow:inset 0 0 110px 10px #ff5a46;opacity:0;transition:opacity .4s}
 #alarm.on{opacity:.75;animation:al 1.7s ease-in-out infinite alternate}@keyframes al{from{opacity:.3}to{opacity:.8}}
@@ -95,6 +97,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 <div id="hurt"></div><div id="home" hidden><svg viewBox="0 0 24 24"><path d="M21 12 5 4l4 8-4 8z"/></svg><span></span></div><div id="stow" hidden><svg viewBox="0 0 24 24"><path d="M21 12 5 4l4 8-4 8z"/></svg><span>Stores</span></div><div id="seek" hidden><svg viewBox="0 0 24 24"><path d="M21 12 5 4l4 8-4 8z"/></svg></div>
 <div id="dark"></div>
 <div id="stick" aria-hidden="true" hidden><div id="knob"></div></div>
+<button id="fire" class="pad" hidden aria-label="Fire the cannon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.500"/><circle cx="12" cy="12" r="1.500"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg><span>Fire</span></button>
 <p id="tip">Drag anywhere to walk</p>
 <button id="act" hidden><svg viewBox="0 0 24 24"><path d="M8 12V5.5a1.5 1.5 0 0 1 3 0V11V4a1.5 1.5 0 0 1 3 0v7V5.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7c-3 0-4.500-1.500-6-4.500L2.600 13a1.500 1.500 0 0 1 2.700-1.300L8 15z"/></svg><span id="actT">Grab hold</span></button>
 <button id="gun" class="pad" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M3 7h17v4h-8l-1.500 3H8.500L7 19H3.500L5 11H3z"/></svg><span id="gunT">Draw</span></button>
@@ -153,6 +156,8 @@ const PLAN={
   health:8, drawnSpeed:.85,     // the spacesuit halves damage; walking with a gun out is a bit slower
   weapons:[{name:'Blaster',range:9,wait:.34,dmg:1,speed:24,col:'#8ff0dd',len:.6},{name:'Scatter',range:5.2,wait:.85,dmg:1,shots:6,spread:.2,speed:20,col:'#ffd27a',len:.35},{name:'Rail rifle',range:14,wait:1.35,dmg:4,speed:46,col:'#ffb0e0',len:1.8},{name:'Phaser pistol',range:7.5,wait:.5,dmg:.8,speed:21,col:'#ffe08a',len:.4,geo:4}],
   raid:{first:80, every:[140,220], size:[2,5], hp:5, range:8.5, speed:3, lootTime:7, giveUp:80, shot:{range:8.5,dmg:1,speed:12,spread:.07,col:'#ff5a46',len:.5}},
+  // the flyer's cannon (hold Fire) and the raider ship it can cripple. A crippled ship never leaves, its crew give up and go to the brig: bounty when locked up, ransom later
+  cannon:{wait:.2,speed:46,range:26,cone:.5,dmg:1}, raidShip:{hp:24,perWin:3,most:45,r:3.2,gun:{range:22,wait:1.4,speed:15,dmg:1},strip:40,salvage:[24,36]}, jail:{bounty:10,ransom:[20,30],every:240,guard:25},
   guard:{hp:6, gun:{range:8,wait:1.15,dmg:1,speed:22,col:'#9fd0ff',len:.55}},
   // stores run from 0 to 100. use = units a second; fuel runs the reactor, so with no fuel the power drains three times as fast
   stores:{start:[55,80], use:{fuel:.065,power:.075,air:.06}, vent:1.3, give:[15,32], take:[7,19], keep:28, low:20},
@@ -727,6 +732,7 @@ function pose(a,dt){wrapTo(a,dt);const f=a.fig;a.amt+=((a.going?1:0)-a.amt)*Math
   f.la.rotation.x=-sw*.8+idle-a.hands*(1.1+busy*.18)-a.sit*(1-a.hands)*.5;f.ra.rotation.x=sw*.8-idle-a.hands*(p==='eat'?1.3+Math.max(0,busy)*.9:1.1-busy*.18)-a.sit*(1-a.hands)*.5;f.body.position.y=Math.abs(Math.cos(a.step))*.05*a.amt+a.sit*.05+a.lift*.55;
   if(a.lift>.01){const w=Math.sin(a.step*3)*.35;f.ll.rotation.x+=a.lift*w;f.rl.rotation.x-=a.lift*w;f.la.rotation.x-=a.lift*(p==='cling'?2.9:1.6+w);f.ra.rotation.x-=a.lift*(p==='cling'?2.9:1.6-w)}
   a.aim=(a.aim||0)+((a.aiming||a.carry?1:0)-(a.aim||0))*Math.min(1,dt*14);if(a.aim>.01){f.ra.rotation.x+=(-1.52-f.ra.rotation.x)*a.aim;f.la.rotation.x+=((a.carry?-1.5:-1.25)-f.la.rotation.x)*a.aim}
+  a.hup=(a.hup||0)+((p==='surrender'?1:0)-(a.hup||0))*k;if(a.hup>.01){f.la.rotation.x+=(-2.75-f.la.rotation.x)*a.hup;f.ra.rotation.x+=(-2.75-f.ra.rotation.x)*a.hup}f.la.rotation.z=-.16-.32*a.hup;f.ra.rotation.z=.16+.32*a.hup;if(a.role==='raider'&&f.ra.children[0])f.ra.children[0].visible=!a.yielded;   // hands up: surrendered, gun dropped
   f.root.position.set(a.x,a.y,a.z);f.root.rotation.y=a.yaw;f.root.visible=!a.hidden}
 /* ---------- 6a. PLAYERS ----------
    Rules for getting this ready for multiplayer. Keep to them when adding things:
@@ -749,7 +755,7 @@ function command(p,c){if(net.guest&&p===me)return guestCmd(c);
   if(c.do==='gun'){if(c.on)while(heldBy(p)+1>slotsOf(p))putDown(p);setGun(p,!!c.on,p.kit.gun);return true}
   if(c.do==='buy')return buy(p,c.id);
   if(c.do==='equip')return equip(p,c.slot,c.id);
-  if(c.do==='act'){if(p.can==='pick'||p.can==='drag')return takeUp(p);if(p.can==='down'){putDown(p);return true}if(p.can==='patch'){p.path=[];p.patching=true}else if(p.can==='ring'){p.path=[];standUp(p);p.fixing=brokenBy(p);p.fixAt=[p.x,p.z]}else if(p.can==='fly')board(p,flyerBy(p));else if(p.can==='use')return useRoom(p);else if(p.can==='dock'){p.fly.state='dock';p.fly.t=0;p.fly.from=[p.fly.x,p.fly.y,p.fly.z,p.fly.yaw]}else return false;return true}
+  if(c.do==='act'){if(p.can==='arrest')return arrest(p);if(p.can==='pick'||p.can==='drag')return takeUp(p);if(p.can==='down'){putDown(p);return true}if(p.can==='patch'){p.path=[];p.patching=true}else if(p.can==='ring'){p.path=[];standUp(p);p.fixing=brokenBy(p);p.fixAt=[p.x,p.z]}else if(p.can==='fly')board(p,flyerBy(p));else if(p.can==='use')return useRoom(p);else if(p.can==='dock'){p.fly.state='dock';p.fly.t=0;p.fly.from=[p.fly.x,p.fly.y,p.fly.z,p.fly.yaw]}else return false;return true}
   return false}
 // the three outfits as figures. Armour is the spacesuit shape with plates on
 function outfits(L,space){const a=figure({suit:'#66718a',trim:C.must,visor:'#ffb36b'}),b=new Build;for(const s of[-1,1]){bx(b,'#828ea6',.24,.2,.34,s*.36,1.14,0);bx(b,C.must,.25,.05,.35,s*.36,1.05,0)}bx(b,'#828ea6',.46,.36,.12,0,.98,.25);bx(b,C.must,.12,.12,.04,0,1,.33);bx(b,'#828ea6',.56,.16,.5,0,.66,0);const m=new T.Mesh(b.mesh(personMat).geometry,personMat);m.castShadow=true;a.body.add(m);a.root.visible=false;
@@ -890,12 +896,12 @@ function shipThink(s,dt){s.t+=dt;const b=s.b,pad=b.kind==='pad';if(s.t<0)return;
     const n=Math.round(rnd(PLAN.crew[0]-.5,PLAN.crew[1]+.5));for(let i=0;i<n;i++){const a=person('crew',b.x,b.z,rnd(2.65,3.1),{suit:i%2?'#e6dcec':'#fff6ea',trim:s.col});a.hidden=true;a.state='wait';a.wait=.3+i*1.2;a.cargo=s.freight?.[i]||null;s.crew.push(a)}}}
   else if(s.state==='docked'){if(s.deal)trade(s,dt);for(const a of s.crew)(s.foe?raiderThink:crewThink)(a,s,dt);
     if(b.broken&&s.t>=s.leave&&!s.told3){s.told3=1;say(s.name+' is stuck until the '+b.name+' ring is fixed')}
-    if(!b.broken&&s.t>=s.leave&&s.t>s.last+.8&&s.crew.every(a=>a.state==='aboard')){s.late=s.t-s.leave;b.want=0;for(const a of s.crew){people.splice(people.indexOf(a),1);layer.actors.remove(a.fig.root)}s.crew=[];next(s,'close');if(s.foe)raidOver(s);else say(s.name+' leaving '+(pad?'the pad':b.name))}}
+    if(!b.broken&&!s.dead&&s.t>=s.leave&&s.t>s.last+.8&&s.crew.every(a=>a.state==='aboard')){s.late=s.t-s.leave;b.want=0;if(!s.foe){for(const a of s.crew){people.splice(people.indexOf(a),1);layer.actors.remove(a.fig.root)}s.crew=[]}next(s,'close');if(s.foe)say('Raider ship pulling away from '+b.name+(raid.stolen?' with '+raid.stolen+(raid.stolen>1?' crates':' crate'):''),1);else say(s.name+' leaving '+(pad?'the pad':b.name))}}
   else if(s.state==='close'){if(s.t>1.3)next(s,'out')}
   else if(s.state==='out'){const T0=pad?8:11,u=c01(s.t/T0);
     if(pad){const k=u**2.2;place(s,60*u**3.2,30*k,-14*k*s.swing,Math.PI*ease(c01((u-.15)/.4)),.95);if(u>.3&&!s.clear){s.clear=1;grid.block(b.x,b.z,3.35,-1)}}
     else place(s,11*ease(c01(u/.4))+85*c01((u-.52)/.48)**2.4,0,0,Math.PI*ease(c01((u-.22)/.34))*s.swing,c01((u-.5)*5));
-    if(u>=1){gone(s);if(!s.foe)log.push({name:s.name,berth:b.name,late:+s.late.toFixed(1)});if(log.length>50)log.shift()}}
+    if(u>=1){if(s.foe)escaped(s);gone(s);if(!s.foe)log.push({name:s.name,berth:b.name,late:+s.late.toFixed(1)});if(log.length>50)log.shift()}}
   if(s.ramp){const o=b.open;s.ramp.visible=o>.03;s.ramp.scale.z=Math.max(.02,o)}}
 function gone(s){scene.remove(s.root);s.jets.forEach(j=>j.geometry.dispose());ships.splice(ships.indexOf(s),1);s.b.ship=null}
 const log=[];let nextShip=2,lastBerth=null;
@@ -1007,11 +1013,11 @@ function storms(dt){
   for(let i=0;i<2;i++){const u=holes.uHole.value[i];u.w+=(holeTo[i]-u.w)*Math.min(1,dt*(holeTo[i]?22:3))}
   flyStuff(dt);
   // what the big button would do for each player right now
-  for(const p of players)p.can=p.fly?(p.fly.state==='fly'&&atGate(p.fly)?'dock':''):p.near&&p.kit.boots!=='mag'&&B&&(B.state==='in'||B.state==='open')?'grab':canPatch(p)&&!p.patching?'patch':!p.out&&!p.drift&&!p.fixing&&!p.patching&&!p.task&&(p.reach=reachFor(p))?(p.reach.role?'drag':'pick'):!p.fixing&&!p.patching&&!p.out&&!p.drift&&brokenBy(p)?'ring':!p.out&&!p.drift&&!p.fixing&&flyerBy(p)?'fly':!p.out&&!p.drift&&!p.fixing&&!p.task&&(p.use=useBy(p))?'use':!p.out&&!p.drift&&!p.fixing&&!p.patching&&!p.task&&heldBy(p)?'down':''}
+  for(const p of players)p.can=p.fly?(p.fly.state==='fly'&&atGate(p.fly)?'dock':''):p.near&&p.kit.boots!=='mag'&&B&&(B.state==='in'||B.state==='open')?'grab':canPatch(p)&&!p.patching?'patch':!p.out&&!p.drift&&!p.fixing&&!p.patching&&!p.task&&!p.seated&&(p.nab=nabFor(p))?'arrest':!p.out&&!p.drift&&!p.fixing&&!p.patching&&!p.task&&(p.reach=reachFor(p))?(p.reach.role?'drag':'pick'):!p.fixing&&!p.patching&&!p.out&&!p.drift&&brokenBy(p)?'ring':!p.out&&!p.drift&&!p.fixing&&flyerBy(p)?'fly':!p.out&&!p.drift&&!p.fixing&&!p.task&&(p.use=useBy(p))?'use':!p.out&&!p.drift&&!p.fixing&&!p.patching&&!p.task&&heldBy(p)?'down':''}
 
 /* ---------- 6d. RAIDERS AND WEAPONS ---------- */
 const raid={t:PLAN.raid.first,on:true,ship:null,due:false,wins:0,lost:0,lostRow:0};
-const raiders=()=>people.filter(a=>a.role==='raider'&&!a.hidden&&!(a.down>0));
+const raiders=()=>people.filter(a=>a.role==='raider'&&!a.hidden&&!(a.down>0)&&!a.yielded);
 // a shot passes over furniture but not through walls or shut breach doors
 const solidAt=(x,z)=>zoneAt(x,z)<0||!!B&&B.state==='sealed'&&B.bay.band(x,z);
 function clearShot(x0,z0,x1,z1){const d=Math.hypot(x1-x0,z1-z0),n=Math.ceil(d/.14);for(let i=1;i<n;i++)if(solidAt(x0+(x1-x0)*i/n,z0+(z1-z0)*i/n))return false;return true}
@@ -1037,7 +1043,7 @@ function fly(dt){
   for(let i=bolts.length;i--;){const b=bolts[i],v=Math.hypot(b.vx,b.vz),n=Math.max(1,Math.ceil(v*dt/.16));let dead=false;
     for(let k=0;k<n&&!dead;k++){b.x+=b.vx*dt/n;b.z+=b.vz*dt/n;b.left-=v*dt/n;if(b.left<=0){dead=true;break}
       if(solidAt(b.x,b.z)){dead=true;for(let j=0;j<4;j++)bit(b.x-b.vx*.01,1.05,b.z-b.vz*.01,rnd(-2,2),rnd(0,3),rnd(-2,2),.3,b.col,.7);break}
-      for(const a of people){if(a.hidden||a.down>0||(a.role==='raider')!==b.mine||isPlayer(a)&&(a.out||a.drift||a.pose==='lie'||a.dodgeT>0))continue;if(Math.hypot(a.x-b.x,a.z-b.z)<(b.mine?.52:.4)){dead=true;hurt(a,b.dmg,b.by);for(let j=0;j<5;j++)bit(b.x,1.1,b.z,rnd(-2,2),rnd(0,3),rnd(-2,2),.3,b.col,.8);break}}}
+      for(const a of people){if(a.hidden||a.down>0||a.yielded||(a.role==='raider')!==b.mine||isPlayer(a)&&(a.out||a.drift||a.pose==='lie'||a.dodgeT>0))continue;if(Math.hypot(a.x-b.x,a.z-b.z)<(b.mine?.52:.4)){dead=true;hurt(a,b.dmg,b.by);for(let j=0;j<5;j++)bit(b.x,1.1,b.z,rnd(-2,2),rnd(0,3),rnd(-2,2),.3,b.col,.8);break}}}
     if(dead)bolts.splice(i,1)}
   drawBolts()}
 function drawBolts(){
@@ -1049,21 +1055,22 @@ const lock=new T.Mesh(new T.RingGeometry(.42,.54,4).rotateX(-Math.PI/2),new T.Me
 function weapon(p,dt){const w=PLAN.weapons[p.gun],ok=p.armed&&!p.fly&&!p.out&&!p.drift&&!p.grab&&!p.seated&&!p.patching&&!p.fixing&&!p.task&&p.swap<=0;p.cool2-=dt;
   const w2=twoGuns(p)?PLAN.weapons[p.kit.gun2]:null,far=Math.max(w.range,w2?.range||0);p.cool3-=dt;for(const m of p.second||[])m.visible=p.armed&&!!w2;
   if(!ok)p.foe=null;else if((p.look-=dt)<=0){p.look=.1;p.foe=raiders().map(a=>[Math.hypot(a.x-p.x,a.z-p.z),a]).filter(q=>q[0]<far&&solidAt(q[1].x,q[1].z)===false).sort((u,v)=>u[0]-v[0]).find(q=>clearShot(p.x,p.z,q[1].x,q[1].z))?.[1]||null}
-  if(p.foe&&(p.foe.down>0||p.foe.hidden))p.foe=null;
+  if(p.foe&&(p.foe.down>0||p.foe.hidden||p.foe.yielded))p.foe=null;
   p.aiming=!!p.foe;if(p.foe){p.face=Math.atan2(p.foe.x-p.x,p.foe.z-p.z);const d=Math.hypot(p.foe.x-p.x,p.foe.z-p.z);if(p.cool2<=0&&d<w.range){p.cool2=w.wait;fire(p,p.foe,{...w,dmg:w.dmg*(1+PLAN.tune*(p.kit.tune[p.gun]||0))})}
     if(w2&&p.cool3<=0&&d<w2.range){p.cool3=w2.wait;fire(p,p.foe,{...w2,dmg:w2.dmg*(1+PLAN.tune*(p.kit.tune[p.kit.gun2]||0))})}}
   if((p.hurtT-=dt)<=0&&!p.out)p.hp=Math.min(maxHp(p),p.hp+dt*.8)}
 
-function boardUs(s){const n=Math.max(PLAN.raid.size[0],Math.min(2+Math.floor(raid.wins/2)-raid.lostRow+(Math.random()<.35?1:0),PLAN.raid.size[1]));raid.size=n;for(const p of players)tell(p,n+' raiders at '+s.b.name+(p.armed?'':'! Draw your weapon'),1);
+function boardUs(s){const n=Math.max(PLAN.raid.size[0],Math.min(2+Math.floor(raid.wins/2)-raid.lostRow+(Math.random()<.35?1:0),PLAN.raid.size[1]));raid.size=n;for(const p of players)tell(p,n+' raiders at '+s.b.name+(s.dead?'. Their ship is crippled, so they give up':p.armed?'':'! Draw your weapon'),1);
   for(let i=0;i<n;i++){const a=person('raider',s.b.x,s.b.z,PLAN.raid.speed*rnd(.92,1.08),{suit:'#443650',trim:'#e2483d',visor:'#ff5a46'});Object.assign(a,{hidden:true,state:'wait',wait:.2+i*.8,hp:PLAN.raid.hp,look:0,foe:null,shoot:.6,side:0,sv:0,angry:0,hunt:0});holdGun(a.fig,3).q.visible=false;s.crew.push(a)}}
 const LOOT=['Stores','Stores','Cargo bay','Workshop','Medbay','Canteen'];
 function dropLoot(a){if(a.goal){a.goal.taken=null;a.goal=null}if(a.carry){for(const b of boxesOf(a))b.lost=true;letGo(a);say('Raider down. Pick up the crate and carry it into the Stores',1)}}
 const victim=a=>!a.hidden&&!(a.down>0)&&(isPlayer(a)?!a.out&&!a.drift&&a.pose!=='lie':a.role!=='raider'&&!a.gang);
 function raiderThink(a,s,dt){
+  if(s.dead)return yieldUp(a,s,dt);           // their ship is crippled: no way home, so they give up
   if(a.beaten){if(a.down<=0&&!a.hidden){a.hidden=true;a.state='aboard';a.pose=null;s.last=s.t;for(let i=0;i<14;i++)bit(a.x+rnd(-.5,.5),rnd(.1,.6),a.z+rnd(-.5,.5),0,rnd(1,4),0,.6,'#ff8a78',.8)}return}
   if(a.gang||a.hold||a.state==='aboard')return;
   if(a.state==='wait'){if((a.wait-=dt)<=0){a.state='go';a.hidden=false;[a.x,a.y,a.z]=s.b.gang[0];a.gang=s.b.gang.slice(1).map(q=>[...q])}return}
-  if(a.state==='in'){a.state='aboard';a.hidden=true;a.aiming=false;s.last=s.t;if(a.carry){raid.stolen++;for(let i=boxes.length;i--;)if(boxes[i].by===a)boxes.splice(i,1);a.carry=false}return}
+  if(a.state==='in'){a.state='aboard';a.hidden=true;a.aiming=false;s.last=s.t;if(a.carry){raid.stolen++;a.loot=boxesOf(a).map(b=>[b.kind,b.n]);for(let i=boxes.length;i--;)if(boxes[i].by===a)boxes.splice(i,1);a.carry=false}return}
   if(s.t>PLAN.raid.giveUp&&a.state!=='home'){a.state='home';a.path=[];a.pose=null;if(a.goal){a.goal.taken=null;a.goal=null}}
   a.angry-=dt;
   if(!a.carry&&(a.look-=dt)<=0){a.look=.22;const was=a.foe;a.foe=people.filter(victim).map(q=>[Math.hypot(q.x-a.x,q.z-a.z)-(isPlayer(q)?3:0),q]).filter(q=>Math.hypot(q[1].x-a.x,q[1].z-a.z)<PLAN.raid.range).sort((p,q)=>p[0]-q[0]).find(q=>clearShot(a.x,a.z,q[1].x,q[1].z))?.[1]||null;if(a.foe&&!was)a.shoot=rnd(.5,.9)}
@@ -1078,9 +1085,9 @@ function raiderThink(a,s,dt){
     if(Math.hypot(a.goal.x-a.x,a.goal.z-a.z)>1.2){if((a.wait-=dt)<=0){a.wait=.5;if(!route(a,a.goal.x,a.goal.z)){a.goal.taken=null;a.goal=null}}return}
     a.pose='work';a.face=a.goal.face;if((a.stay-=dt)<=0){a.goal.taken=null;a.goal=null;a.pose=null;a.carry=true;{const k=pick(KINDS.filter(q=>stock[q]>12))||'fuel',n=Math.min(stock[k],rnd(8,15));stock[k]-=n;makeBox(k,n,a.x,a.z,a);say('A raider has '+STORE[k].name.toLowerCase()+'. Stop them!',1)}a.state='home'}return}
   const h=s.b.gang.at(-1);if(Math.hypot(a.x-h[0],a.z-h[2])<1.45){a.state='in';a.gang=[...s.b.gang].reverse().map(q=>[...q])}else if((a.wait-=dt)<=0){a.wait=.4;route(a,h[0],h[2])}}
-function raidOver(s){if(canBreak()&&Math.random()<PLAN.ringBreak.raid)breakRing(s.b);const k=raid.stolen,b=raid.beaten||0;raid.ship=null;raid.t=rnd(...PLAN.raid.every);raid.lost+=k;if(!k){raid.wins++;raid.lostRow=0}else raid.lostRow=Math.min(3,raid.lostRow+1);      // beat them and they come back stronger, lose and they ease off
+function raidOver(s){if(s.dead)return raidCaught(s);if(canBreak()&&Math.random()<PLAN.ringBreak.raid)breakRing(s.b);const k=raid.stolen,b=raid.beaten||0;raid.ship=null;raid.t=rnd(...PLAN.raid.every);raid.lost+=k;if(!k){raid.wins++;raid.lostRow=0}else raid.lostRow=Math.min(3,raid.lostRow+1);      // beat them and they come back stronger, lose and they ease off
   say(k?'Raiders got away with '+k+(k>1?' crates':' crate'):'Raid over. Nothing stolen',1)}
-function startRaid(){if(raid.ship)return;const b=pick(berths.filter(b=>b.kind==='dock'&&!b.ship&&!b.broken));if(!b){raid.due=true;return}raid.due=false;raid.stolen=0;raid.ship=launch(b,0,true)}
+function startRaid(){if(raid.ship)return;const b=pick(berths.filter(b=>b.kind==='dock'&&!b.ship&&!b.broken));if(!b){raid.due=true;return}raid.due=false;raid.stolen=0;raid.ship=launch(b,0,true);raid.ship.hp=raid.ship.hpMax=shipHp()}
 // workers run from raiders and hide out as far away as they can
 function flee(a,dt){if(!raid.ship){a.run=false;return false}
   const R=raiders();if(a.run&&a.path.length)return true;
@@ -1092,11 +1099,104 @@ for(const q of PLAN.staff.filter(q=>q.role==='guard')){const p=randomSpot([zones
 const HALLS=zones.filter(z=>['ring','spoke','hub'].includes(z.kind)).map(z=>z.id);
 function guardThink(a,dt){const g=PLAN.guard.gun;a.cd-=dt;
   if((a.look-=dt)<=0){a.look=.15;const R=raiders().sort((p,q)=>Math.hypot(p.x-a.x,p.z-a.z)-Math.hypot(q.x-a.x,q.z-a.z));a.near=R[0]||null;a.foe=R.find(q=>Math.hypot(q.x-a.x,q.z-a.z)<g.range&&!solidAt(q.x,q.z)&&clearShot(a.x,a.z,q.x,q.z))||null}
-  if(a.foe&&(a.foe.down>0||a.foe.hidden))a.foe=null;
+  if(a.foe&&(a.foe.down>0||a.foe.hidden||a.foe.yielded))a.foe=null;
   if(a.foe){a.run=false;a.path=[];a.aiming=true;a.face=Math.atan2(a.foe.x-a.x,a.foe.z-a.z);if(a.cd<=0){a.cd=g.wait;fire(a,a.foe,g)}return}
   a.aiming=false;
   if(raid.ship&&(a.near||['in','open','docked'].includes(raid.ship.state))){a.run=true;if((a.chase-=dt)<=0&&!(a.near&&a.near.down>0)){a.chase=.8;const q=a.near&&!solidAt(a.near.x,a.near.z)?[a.near.x,a.near.z]:P((PLAN.ringIn+PLAN.ringOut)/2,raid.ship.b.angle+.12);if(Math.hypot(q[0]-a.x,q[1]-a.z)>1.5)route(a,...q)}return}
+  if(guardEscort(a,dt))return;
   a.run=false;if(a.path.length)return;if((a.wait-=dt)>0){if(Math.random()<dt*.4)a.face=rnd(-3,3);return}a.wait=rnd(1,4);const p=randomSpot(HALLS);if(p)route(a,...p)}
+
+// the flyer's cannon and the raider ship's hull. Cripple the ship and it can never leave: the raiders give up, and the brig holds them
+const RS=PLAN.raidShip,cannon=[],shipHp=()=>Math.min(RS.most,RS.hp+RS.perWin*raid.wins);
+const shipMid=s=>{const R=s.root,y=R.rotation.y;return[R.position.x-Math.sin(y)*3.5,R.position.z-Math.cos(y)*3.5]};      // the hull sits behind the nose
+const hittable=s=>s.foe&&!s.dead&&s.root.visible&&s.t>=0&&(['in','open','docked','close'].includes(s.state)||s.state==='out'&&s.t<6);
+// the brig: cells are spots with type 'cell' in the room called Brig. Prisoners are kept in t.held; t.taken stays set so nobody else sits there
+const cellsOf=()=>spots.filter(t=>t.room==='Brig'&&t.type==='cell'),brigId=()=>zones.find(z=>z.name==='Brig')?.id??cellsOf()[0]?.zone??-1,brig={t:PLAN.jail.every,idle:0};
+for(const t of cellsOf())t.taken=t;
+// held Fire: a shot out of the nose, nudged towards the best target ahead. Raider ships first, then rocks. Shots at a ship dip down to it
+function cannonFire(p,f,dt){const G=PLAN.cannon;f.gunT=(f.gunT||0)-dt;if(!p.input.fire||p.away||f.state!=='fly'||f.gunT>0)return;f.gunT=G.wait;
+  let best=null,bs=1e9;const look=(x,y,z,r,vx,vz,ship)=>{const dx=x-f.x,dz=z-f.z,d=Math.hypot(dx,dz),off=Math.abs(wrap(Math.atan2(dx,dz)-f.yaw));if(d-r>G.range||off>G.cone+Math.atan2(r,d)*.8)return;const sc=off+d/G.range*.5;if(sc<bs){bs=sc;best={x,y,z,vx,vz,d,ship}}};
+  for(const s of ships)if(hittable(s)){const[x,z]=shipMid(s);look(x,s.root.position.y+1.6,z,RS.r,s.mvx||0,s.mvz||0,true)}
+  if(!best)for(const q of field)look(q.x,FL.height,q.z,q.r,q.vx,q.vz,false);
+  const S=G.speed;let t=f.yaw,vy=0;if(best){const T=best.d/S;t=Math.atan2(best.x+best.vx*T-f.x,best.z+best.vz*T-f.z);if(best.ship)vy=(best.y-f.y)/Math.max(.25,T)}
+  f.side=-(f.side||1);const c=Math.cos(f.yaw),n=Math.sin(f.yaw),x=f.x+n*1.1+c*.45*f.side,z=f.z+c*1.1-n*.45*f.side;
+  cannon.push({x,y:f.y,z,vx:Math.sin(t)*S,vy,vz:Math.cos(t)*S,left:G.range/S*1.3,dmg:G.dmg*(1+.6*tech.guns),foe:false});f.vx-=n*.6;f.vz-=c*.6;
+  for(let i=0;i<3;i++)bit(x,f.y,z,Math.sin(t)*6+rnd(-2,2),rnd(-1,1),Math.cos(t)*6+rnd(-2,2),.15,'#ffd27a',.7)}
+// cannon shots hit raider ships and rocks; the ship's bolts hit flyers
+function cannons(dt){for(let i=cannon.length;i--;){const b=cannon[i];b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt;b.left-=dt;let hit=b.left<=0;
+  if(!hit&&b.foe){for(const f of flyers){if(f.state!=='fly'||!f.pilot||Math.hypot(f.x-b.x,f.z-b.z)>1.15||Math.abs(f.y-b.y)>1.4)continue;hit=true;burst(b.x,b.y,b.z,6,4);if(f.safe<=0){const p=f.pilot;f.safe=.6;f.hp-=RS.gun.dmg;p.hits++;if(f.hp<=0)wreck(p,f)}break}}
+  else if(!hit){for(const s of ships){if(!hittable(s))continue;const[x,z]=shipMid(s);if(Math.hypot(x-b.x,z-b.z)<RS.r&&b.y<s.root.position.y+5){hit=true;hurtShip(s,b.dmg,b.x,b.z);break}}
+    if(!hit&&Math.abs(b.y-FL.height)<2)for(const q of field){const dx=q.x-b.x,dz=q.z-b.z,t=Math.max(0,Math.min(dt,(dx*-b.vx+dz*-b.vz)/(b.vx**2+b.vz**2))),X=b.x-b.vx*t-q.x,Z=b.z-b.vz*t-q.z;if(X*X+Z*Z<q.r*q.r){hit=true;q.hp-=b.dmg;q.hot=.09;for(let j=0;j<3;j++)bit(b.x,FL.height+rnd(-.3,.3),b.z,rnd(-4,4),rnd(-2,3),rnd(-4,4),.3,STORE[q.kind].col,.9);if(q.hp<=0)crack(q);break}}}
+  if(hit)cannon.splice(i,1)}}
+function hitFx(s,x,z){s.hot=.09;const y=s.root.position.y+1.8;if(x===undefined)[x,z]=shipMid(s).map(v=>v+rnd(-1.4,1.4));for(let j=0;j<6;j++)bit(x,y+rnd(-.4,.6),z,rnd(-4,4),rnd(1,4),rnd(-4,4),rnd(.25,.5),j%2?'#ffd27a':'#ff8a50',rnd(.6,1.1))}
+function hurtShip(s,dmg,x,z){s.hp-=dmg;s.hits=(s.hits||0)+1;hitFx(s,x,z);if(s.hp<=0)disable(s)}
+function disable(s){s.dead=true;s.hp=0;const[x,z]=shipMid(s);burst(x,s.root.position.y+1.6,z,30,8);shake=Math.max(shake,.25);say('Raider ship disabled! They are stranded at '+s.b.name,1);
+  s.crew.forEach((a,i)=>{if(a.hidden)a.wait=.8+i*.9});
+  if(s.state==='close'||s.state==='out'){s.limp=s.state==='out'?c01(s.t/11):0;s.limpV=Math.max(s.limp,.05)/3.5;next(s,'limp')}}       // it was leaving: it limps back to the dock
+// a raider ship that got away takes its crew with it
+function escaped(s){for(const a of s.crew){const i=people.indexOf(a);if(i>=0)people.splice(i,1);layer.actors.remove(a.fig.root)}s.crew=[];raidOver(s)}
+function raidCaught(s){raid.ship=null;raid.t=rnd(...PLAN.raid.every);raid.wins++;raid.lostRow=0;raid.lost+=raid.stolen;s.over=true;s.strip=RS.strip;const n=s.crew.filter(a=>people.includes(a)).length;
+  say('Raid over. '+n+(n===1?' bandit':' bandits')+' stranded'+(cellsOf().length?'. Arrest them and walk them to the Brig':''),1)}
+// every frame on the host: ship damage and its gun, a crippled ship limping home and being stripped, the cannon, the bandits
+function foes(dt){
+  for(const s of[...ships]){if(!s.foe)continue;const[x,z]=shipMid(s);if(s.mx!==undefined&&dt>0){s.mvx=(x-s.mx)/dt;s.mvz=(z-s.mz)/dt}s.mx=x;s.mz=z;
+    if(!s.toldF&&s.root.visible&&!s.dead){s.toldF=1;for(const p of players)if(p.fly)tell(p,'Raider ship heading for '+s.b.name+'. Hold Fire to cripple it',1)}
+    if(s.dead){s.abort=false;s.stuck=0;s.leave=1e9;
+      if(s.state==='limp'){s.limp=Math.max(0,s.limp-s.limpV*dt);const u=s.limp;place(s,11*ease(c01(u/.4))+85*c01((u-.52)/.48)**2.4,0,0,Math.PI*ease(c01((u-.22)/.34))*s.swing,.2);if(u<=0){next(s,'docked');s.b.want=1;say('The crippled raider ship drifted back to '+s.b.name+'. Its crew are giving up',1)}}
+      if(s.over&&s.state==='docked'&&(s.strip-=dt)<=0){const n=Math.round(rnd(...RS.salvage));stock.salvage+=n;s.b.want=0;burst(x,1.5,z,24,6);say('The crew stripped the raider ship for '+n+' salvage',1);gone(s)}
+      continue}
+    // the ship fights back: a slow red bolt at the closest flyer in reach, aimed a little ahead of it
+    if(!['in','open','docked'].includes(s.state)||!s.root.visible)continue;s.gunT=(s.gunT??1)-dt;if(s.gunT>0)continue;
+    const f=flyers.filter(f=>f.state==='fly'&&f.pilot&&Math.hypot(f.x-x,f.z-z)<RS.gun.range).sort((p,q)=>Math.hypot(p.x-x,p.z-z)-Math.hypot(q.x-x,q.z-z))[0];if(!f)continue;
+    s.gunT=RS.gun.wait*rnd(.85,1.15);const y0=s.root.position.y+2.2,V=RS.gun.speed,T=Math.hypot(f.x-x,f.z-z)/V,tx=f.x+f.vx*T*.7,tz=f.z+f.vz*T*.7,t=Math.atan2(tx-x,tz-z),T2=Math.max(.3,Math.hypot(tx-x,tz-z)/V);
+    cannon.push({x,y:y0,z,vx:Math.sin(t)*V,vy:(f.y-y0)/T2,vz:Math.cos(t)*V,left:Math.max(T2*1.6,1.2),foe:true});for(let i=0;i<4;i++)bit(x,y0,z,rnd(-2,2),rnd(0,2),rnd(-2,2),.3,'#ff5a46',.8)}
+  const r=raid.ship;if(r?.dead&&r.state==='docked'&&r.crew.length&&r.crew.every(a=>!people.includes(a)||a.yielded||a.beaten&&a.down>0))raidOver(r);
+  for(const p of players)if(p.fly)cannonFire(p,p.fly,dt);
+  cannons(dt);bandits(dt)}
+// a raider whose ship is crippled: anyone aboard comes back out (with what they took), anyone knocked down gets up, and they all give up
+function yieldUp(a,s,dt){if(a.yielded||s.state!=='docked')return;
+  if(a.hidden){if((a.wait-=dt)>0)return;Object.assign(a,{hidden:false,beaten:false,down:0,pose:null,state:'out'});[a.x,a.y,a.z]=s.b.gang[0];a.gang=s.b.gang.slice(1).map(q=>[...q]);
+    if(a.loot){raid.stolen=Math.max(0,raid.stolen-1);for(const[k,n]of a.loot)makeBox(k,n,a.x,a.z,a);a.loot=null}return}
+  if(a.gang)return;
+  if(a.state==='in'){a.state='out';a.gang=s.b.gang.slice(1).map(q=>[...q]);return}       // was climbing back aboard: back out they come
+  if(a.down>0)return;if(a.beaten){a.beaten=false;a.y=0}
+  surrender(a)}
+function surrender(a){Object.assign(a,{yielded:true,state:'caught',foe:null,at:null,angry:0,aiming:false,run:false,path:[],y:0,pose:'surrender',escort:null,wait:0});
+  if(a.goal){a.goal.taken=null;a.goal=null}
+  if(a.carry){for(const b of boxesOf(a))b.lost=true;letGo(a);say('A bandit dropped the crate. Carry it back to the Stores',1)}
+  for(let i=0;i<8;i++)bit(a.x,1.9,a.z,rnd(-1,1),rnd(1,2.5),rnd(-1,1),.6,'#fff6ea',.7)}
+// arrest: the bandit walks a step behind you (several can follow one person) until they reach the brig
+const nabFor=p=>people.filter(a=>a.yielded&&!a.cell&&a.escort!==p&&!a.hidden&&!a.gang&&!(a.down>0)).map(a=>[Math.hypot(a.x-p.x,a.z-p.z),a]).filter(q=>q[0]<1.5).sort((u,v)=>u[0]-v[0])[0]?.[1];
+function arrest(p){const a=p.nab;if(!a||!a.yielded||a.cell)return false;a.escort=p;a.wait=0;tell(p,cellsOf().length?'Arrested. Walk them to the Brig':'Arrested. They follow you now');return true}
+function unjail(a){if(a.cell?.held===a)a.cell.held=null;a.cell=null;a.seated=null;const i=people.indexOf(a);if(i>=0)people.splice(i,1);layer.actors.remove(a.fig.root)}
+function ransom(a,quiet){const n=Math.round(rnd(...PLAN.jail.ransom));stock.salvage+=n;burst(a.x,1,a.z,10,3);unjail(a);if(!quiet)say('The bandit clan paid '+n+' salvage to get one of their own back',1);return n}
+function jail(a){const C=cellsOf();if(!C.length)return false;let t=C.find(t=>!t.held);if(!t){ransom(C.map(t=>t.held).sort((p,q)=>p.jailT-q.jailT)[0]);t=C.find(t=>!t.held)}if(!t)return false;   // full: the oldest is ransomed to make room
+  Object.assign(a,{escort:null,path:[],gang:null,cell:t,seated:t,pose:'sit',going:0,jailT:clock});t.held=a;if(t.seat)[a.x,a.y,a.z]=t.seat;else{a.x=t.x;a.z=t.z}a.face=a.yaw=t.face;
+  stock.salvage+=PLAN.jail.bounty;say('Bandit locked up. Bounty: '+PLAN.jail.bounty+' salvage',1);return true}
+function bandits(dt){const C=cellsOf(),id=brigId(),hostile=raiders().length;
+  for(const a of people){if(!a.yielded)continue;
+    if(a.cell){const t=a.cell;a.pose='sit';a.going=0;a.path=[];if(t.seat)[a.x,a.y,a.z]=t.seat;a.face=t.face;continue}
+    if(a.hold||a.gang||a.down>0||a.hidden)continue;a.pose='surrender';
+    const e=a.escort;if(e&&(!people.includes(e)||e.fly||e.out||e.drift||e.hidden||e.down>0||e.role==='guard'&&hostile||Math.hypot(e.x-a.x,e.z-a.z)>18)){a.escort=null;a.path=[];if(isPlayer(e)&&people.includes(e))tell(e,'Your prisoner stopped. Go back for them')}
+    if(!a.escort){a.path=[];continue}
+    const tail=people.filter(q=>q.yielded&&q.escort===e&&!q.cell),k=1.15+.8*tail.indexOf(a),d=Math.hypot(e.x-a.x,e.z-a.z);a.speed=Math.max(2.4,(e.speed||3)*(e.armed?PLAN.drawnSpeed:1));
+    if(d>k+.45){if((a.wait-=dt)<=0){a.wait=.3;route(a,e.x-Math.sin(e.face)*k,e.z-Math.cos(e.face)*k)}}else if(d<k-.1){a.path=[];a.face=Math.atan2(e.x-a.x,e.z-a.z)}
+    if(C.length&&zoneAt(a.x,a.z)===id)jail(a)}
+  // every few minutes the clan buys back the one held longest
+  for(const t of C)if(t.held&&!people.includes(t.held))t.held=null;const held=C.map(t=>t.held).filter(Boolean);
+  if(held.length){if((brig.t-=dt)<=0){brig.t=PLAN.jail.every;ransom(held.sort((p,q)=>p.jailT-q.jailT)[0])}}else brig.t=PLAN.jail.every;
+  // nobody arrests them: the guard takes them in. With no brig at all, the clan pays to have them all back
+  brig.idle=people.some(a=>a.yielded&&!a.cell&&!a.escort&&!a.hidden)&&!hostile?brig.idle+dt:0;
+  if(!C.length&&brig.idle>PLAN.jail.guard){let n=0;const all=people.filter(a=>a.yielded&&!a.cell);for(const a of all)n+=ransom(a,true);if(all.length)say('The bandit clan paid '+n+' salvage to get their people back',1);brig.idle=0}}
+function guardEscort(a,dt){const C=cellsOf(),mine=people.find(q=>q.escort===a&&q.yielded&&!q.cell);if(!C.length||!mine&&brig.idle<PLAN.jail.guard)return false;a.run=false;
+  if(mine){if(Math.hypot(mine.x-a.x,mine.z-a.z)>4.5){a.path=[];a.face=Math.atan2(mine.x-a.x,mine.z-a.z);return true}        // wait for them to catch up
+    if((a.chase-=dt)<=0){a.chase=1;const t=C.find(t=>!t.held)||C[0];route(a,t.x,t.z)}return true}
+  const q=people.filter(q=>q.yielded&&!q.cell&&!q.escort&&!q.hidden&&!q.gang&&!(q.down>0)).sort((p,q)=>Math.hypot(p.x-a.x,p.z-a.z)-Math.hypot(q.x-a.x,q.z-a.z))[0];if(!q)return false;
+  if(Math.hypot(q.x-a.x,q.z-a.z)<1.7){q.escort=a;q.wait=0;a.path=[];a.chase=0;say(a.name+' is taking a bandit to the brig');return true}
+  if((a.chase-=dt)<=0){a.chase=.8;route(a,q.x,q.z)}return true}
+// a saved game keeps its prisoners
+function jailFrom(n){const C=cellsOf();n=Math.min(n|0,C.length);for(let i=0;i<n;i++){const t=C[i];if(t.held)continue;const a=person('raider',t.x,t.z,PLAN.raid.speed,{suit:'#443650',trim:'#e2483d',visor:'#ff5a46'});
+  Object.assign(a,{state:'caught',hp:PLAN.raid.hp,look:0,foe:null,shoot:.6,side:0,sv:0,angry:0,hunt:0,yielded:true,cell:t,seated:t,pose:'sit',jailT:clock-n+i});holdGun(a.fig,3).q.visible=false;t.held=a;if(t.seat)[a.x,a.y,a.z]=t.seat;a.face=a.yaw=t.face}}
 
 /* ---------- 6e. STORES, TRADE AND DOCKING RINGS ---------- */
 const STORE={salvage:{name:'Salvage',col:'#d9b48a'},fuel:{name:'Fuel',col:'#ff9a6b'},power:{name:'Power',col:C.must},air:{name:'Life support',col:'#5fd0c0'}},KINDS=['fuel','power','air'],stock={salvage:0},lowSaid={};
@@ -1133,7 +1233,7 @@ const FL=PLAN.flyer,hullMax=()=>FL.hull+5*tech.hull,holdMax=()=>FL.hold+30*tech.
   return{id:++uid,name:'Flyer '+(i+1),ring:true,home:{x:q[0],z:q[1],yaw},gate:out,gang:[[b[0],0,b[1]]],x:q[0],y:.62,z:q[1],yaw,vx:0,vz:0,hp:hullMax(),hold:{},load:0,state:'parked',t:0,pilot:null,broken:false,fix:0,since:0,cool:0,safe:0,push:0,tilt:0}});
 const flyerBy=p=>flyers.filter(f=>f.state==='parked'&&!f.broken&&!f.pilot).map(f=>[Math.hypot(f.gang[0][0]-p.x,f.gang[0][2]-p.z),f]).filter(q=>q[0]<1.25).sort((a,b)=>a[0]-b[0])[0]?.[1];
 const atGate=f=>Math.hypot(f.x-f.gate[0],f.z-f.gate[1])<13;
-function board(p,f){if(!f)return;standUp(p);dropAll(p);p.fly=f;p.hidden=true;p.path=[];p.pose=null;p.aiming=false;f.pilot=p;f.state='launch';f.t=0;stock.fuel=Math.max(0,stock.fuel-FL.fuel);tell(p,'Drag to steer. Guns fire at rocks in front of you')}
+function board(p,f){if(!f)return;standUp(p);dropAll(p);p.fly=f;p.hidden=true;p.path=[];p.pose=null;p.aiming=false;f.pilot=p;f.state='launch';f.t=0;stock.fuel=Math.max(0,stock.fuel-FL.fuel);tell(p,'Drag to steer. Guns hit rocks by themselves. Hold Fire for the cannon')}
 function parkFlyer(f){const p=f.pilot;Object.assign(f,{x:f.home.x,y:.62,z:f.home.z,yaw:f.home.yaw,vx:0,vz:0,state:'parked',pilot:null,push:0,tilt:0});if(p){p.fly=null;p.hidden=false}return p}
 function unload(f){const got=[];for(const k in f.hold){const n=Math.round(f.hold[k]);if(!n)continue;stock[k]=k==='salvage'?stock[k]+n:Math.min(100,stock[k]+n);got.push(n+' '+STORE[k].name.toLowerCase())}f.hold={};f.load=0;return got}
 function flyStep(p,f,dt){f.t+=dt;f.cool-=dt;f.safe-=dt;
@@ -1256,11 +1356,13 @@ function haul(a,dt){const b=a.haul;if(!boxes.includes(b)||b.by&&b.by!==a||B&&B.b
   if((a.wait-=dt)>0)return;a.wait=1;const t=b.by===a?spots.find(t=>t.room==='Stores'&&!t.bad&&t.pose==='work'):b;route(a,t.x,t.z)}
 
 // life bars over raiders
-const barMesh=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({color:'#ffffff',depthTest:false,transparent:true}),40);barMesh.frustumCulled=false;barMesh.renderOrder=9;barMesh.count=0;barMesh.setColorAt(0,new T.Color);scene.add(barMesh);
+const barR=new T.Vector3(),barMesh=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({color:'#ffffff',depthTest:false,transparent:true}),40);barMesh.frustumCulled=false;barMesh.renderOrder=9;barMesh.count=0;barMesh.setColorAt(0,new T.Color);scene.add(barMesh);
 function raids(dt){
   if(raid.due)startRaid();else if(raid.on&&!raid.ship&&!B&&storm.phase==='calm'&&(raid.t-=dt)<=0)startRaid();
-  for(const p of players)weapon(p,dt);fly(dt)}
+  for(const p of players)weapon(p,dt);fly(dt);foes(dt)}
 function drawBars(){const R=raiders();let k=0;for(const a of R){if(a.hp>=PLAN.raid.hp)continue;for(const[w,h,c]of[[.86,.17,'#2a1220'],[.78*a.hp/PLAN.raid.hp,.1,'#ff6a55']]){bitO.position.set(a.x,2.15,a.z);bitO.quaternion.copy(cam.quaternion);bitO.scale.set(w,h,1);bitO.updateMatrix();barMesh.setMatrixAt(k,bitO.matrix);barMesh.setColorAt(k++,dc.set(c))}}
+  for(const s of ships){if(!s.foe||s.dead||!s.hpMax||s.hp>=s.hpMax||!s.root.visible||k>33)continue;const[x,z]=shipMid(s);barR.set(1,0,0).applyQuaternion(cam.quaternion);   // a big bar over the ship, emptying from the right
+    for(const[w,h,c]of[[6.3,.62,'#fbf1e4'],[6,.4,'#2a1220'],[6*Math.max(0,s.hp)/s.hpMax,.4,'#ff6a55']]){bitO.position.set(x,s.root.position.y+4.6,z).addScaledVector(barR,(w-6)/2*(w<6.2));bitO.quaternion.copy(cam.quaternion);bitO.scale.set(Math.max(.01,w),h,1);bitO.updateMatrix();barMesh.setMatrixAt(k,bitO.matrix);barMesh.setColorAt(k++,dc.set(c))}}
   barMesh.count=k;barMesh.instanceMatrix.needsUpdate=true;barMesh.instanceColor.needsUpdate=true;
 }
 // a pointer to the closest raider whenever they are off screen or under a roof
@@ -1284,7 +1386,7 @@ function fadeRoofs(dt){for(const z of zones)if(z.roof){
   m.opacity=z.fade;z.roof.visible=z.fade>.01;z.roof.castShadow=z.fade>.6}}
 
 /* ---------- 8. CAMERA AND INPUT ---------- */
-const OVER={x:-7,z:-.9,h:30,w:44},overSize=()=>Math.max(OVER.h*Math.min(W,Ht)/Ht,OVER.w*Math.min(W,Ht)/W);     // the overview: where it looks, and half the height and width it must show
+const OVER={x:-7,z:-.9,h:33,w:44},overSize=()=>Math.max(OVER.h*Math.min(W,Ht)/Ht,OVER.w*Math.min(W,Ht)/W);     // the overview: where it looks, and half the height and width it must show
 let turn=0,flyZoom=17,az=rad(45),zoom=8,shown=calm?8:36,overview=false,W=1,Ht=1;
 const EL=Math.atan(1/Math.SQRT2),pan=new T.Vector3,look=new T.Vector3(me.x,0,me.z),dir=new T.Vector3,ray=new T.Raycaster;
 if(!calm)look.set(OVER.x,0,OVER.z);
@@ -1422,6 +1524,24 @@ function present(dt){gritFrame(dt);
   once('zone',me.zone,v=>{const n=zones[v].name;if(TIPS[n]&&!tipped[n]&&newsT<4&&!newsHi){tipped[n]=1;shout(TIPS[n])}});for(const t of spots)if(t.mark&&t.use==='harvest')t.mark.visible=t.crop<=0;
   sheets(dt);drawBars();drawFlight(dt);maps(dt)}
 const tipped={},TIPS={Canteen:'Canteen: eat to move faster','Crew quarters':'Crew quarters: sleep for extra health',Medbay:'Medbay: heal up or buy med patches','Cargo bay':'Cargo bay: suits, boots and breathers','Workshop':'Workshop: guns, tuning and tools',Stores:'Stores: walk crates in here, or recycle salvage',Greenhouse:'Greenhouse: harvest for life support','Flyer bay':'Flyer bay: fly out, or upgrade the flyers',Brig:'Brig: lock up stranded bandits here','Observation deck':'Observation deck: use the telescope to see what\'s coming'};
+// the cannon's shots and the raider ship's bolts, the ship flashing when hit, a crippled ship's smoke and dying engines, the Fire button and Arrest
+const burntMat=grit(std({roughness:.95,color:'#7d6b74'}),'hull','object'),flashMat=new T.MeshBasicMaterial({vertexColors:true,color:'#fff1e0'}),ballMesh=new T.InstancedMesh(new T.BoxGeometry(.4,.4,2.1),new T.MeshBasicMaterial({color:'#ffffff'}),60);ballMesh.frustumCulled=false;ballMesh.count=0;ballMesh.setColorAt(0,new T.Color);scene.add(ballMesh);
+ICON.arrest='M3.500 15a3.500 3.500 0 1 0 7 0a3.500 3.500 0 1 0-7 0M13.500 15a3.500 3.500 0 1 0 7 0a3.500 3.500 0 1 0-7 0M8 11.800 10.500 9h3l2.500 2.800';
+function drawFoes(dt){
+  if(net.guest)for(const b of cannon){b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt}
+  const n=Math.min(60,cannon.length);for(let i=0;i<n;i++){const b=cannon[i];flat.position.set(b.x,b.y,b.z);flat.lookAt(b.x+b.vx,b.y+b.vy,b.z+b.vz);flat.scale.setScalar(b.foe?1.15:1);flat.updateMatrix();ballMesh.setMatrixAt(i,flat.matrix);ballMesh.setColorAt(i,dc.set(b.foe?'#ff3d2e':'#ffc46b'))}
+  ballMesh.count=n;ballMesh.instanceMatrix.needsUpdate=true;if(n)ballMesh.instanceColor.needsUpdate=true;
+  for(const s of ships){if(!s.foe)continue;const h=s.root.children[0];s.hot=(s.hot||0)-dt;h.material=s.hot>0?flashMat:s.dead?burntMat:shipMat;if(!s.dead||!s.root.visible)continue;
+    const[x,z]=shipMid(s),y=s.root.position.y;for(const j of s.jets){const on=Math.random()<.12;j.visible=on;j.scale.set(1,on?rnd(.08,.3):.01,1)}
+    if(Math.random()<dt*10)bit(x+rnd(-1.6,1.6),y+rnd(1.6,2.8),z+rnd(-1.6,1.6),rnd(-.4,.4),rnd(1.2,2.4),rnd(-.4,.4),rnd(1.4,2.4),pick(['#3a2f42','#54465c','#6d5b6e']),rnd(1.6,3));
+    if(Math.random()<dt*2.5)for(let i=0,sx=x+rnd(-2,2),sz=z+rnd(-2,2);i<5;i++)bit(sx,y+rnd(1,2.4),sz,rnd(-3,3),rnd(1,4),rnd(-3,3),.4,'#ffd27a',.7)}
+  once('fire',!!me.fly&&me.fly.state==='fly',v=>{$('fire').hidden=!v;if(!v){me.input.fire=false;$('fire').classList.remove('held')}});
+  once('arrest',me.can==='arrest',v=>{if(v){$('act').className='calm';$('actT').textContent='Arrest'}})}
+// the cannon: hold the Fire button, or F (Space too, while there is nowhere to dock)
+{const b=$('fire'),on=v=>{me.input.fire=v;b.classList.toggle('held',v)};b.addEventListener('contextmenu',e=>e.preventDefault());
+ b.addEventListener('pointerdown',e=>{e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(x){}on(true)});for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,()=>on(false));
+ addEventListener('keydown',e=>{if(e.ctrlKey||e.metaKey||typing()||!me.fly)return;const k=e.key.toLowerCase();if(k==='f'||k===' '&&!me.can){e.preventDefault();on(true)}});
+ addEventListener('keyup',e=>{const k=e.key.toLowerCase();if(k==='f'||k===' ')on(false)})}
 // ---------- equipment and shop screens
 let sheet='',sheetKey='',doll=null,shopSeen=0;
 function setSheet(v){if(v===sheet)return;sheet=v;sheetKey='';$('sheet').hidden=!v;if(v){setPanel(false);setMap(false);$('sheet').scrollTop=0;$('shX').focus({preventScroll:true})}}
@@ -1459,12 +1579,13 @@ function sheets(){if(me.shopN&&me.shopN!==shopSeen){shopSeen=me.shopN;pickId='';
   once('shS',sheet==='comms'?'Power '+Math.floor(stock.power):'Salvage '+Math.floor(stock.salvage),v=>$('shS').textContent=v);drawDoll()}
 // ---------- progress is kept in this browser only
 const SAVE='station-save-1';let saveT=5;
-const packed=()=>net.guest?{...(net.mine||{}),v:1,kit:me.kit,tech:net.mine?.tech||{},stock:net.mine?.stock||{},raids:net.mine?.raids||0}:({v:1,kit:me.kit,tech:{...tech},stock:{...stock},raids:raid.wins});
-function unpack(d){if(!d||d.v!==1)return;Object.assign(me.kit,d.kit);Object.assign(tech,d.tech);for(const k in stock)if(Number.isFinite(d.stock?.[k]))stock[k]=k==='salvage'?d.stock[k]:Math.max(35,d.stock[k]);raid.wins=d.raids||0;wear(me,me.suited);setGun(me,false,me.kit.gun);dress(me);for(const f of flyers)f.hp=hullMax()}
+const packed=()=>net.guest?{...(net.mine||{}),v:1,kit:me.kit,tech:net.mine?.tech||{},stock:net.mine?.stock||{},raids:net.mine?.raids||0}:({v:1,kit:me.kit,tech:{...tech},stock:{...stock},raids:raid.wins,jail:people.filter(a=>a.cell).length});
+function unpack(d){if(!d||d.v!==1)return;Object.assign(me.kit,d.kit);Object.assign(tech,d.tech);for(const k in stock)if(Number.isFinite(d.stock?.[k]))stock[k]=k==='salvage'?d.stock[k]:Math.max(35,d.stock[k]);raid.wins=d.raids||0;wear(me,me.suited);setGun(me,false,me.kit.gun);dress(me);for(const f of flyers)f.hp=hullMax();jailFrom(d.jail)}
 const save=()=>{try{localStorage.setItem(SAVE,JSON.stringify(packed()))}catch(e){}};
 addEventListener('pagehide',()=>{if(saveT!==null)save()});
 {let sure=0;$('reset').onclick=()=>{if(!sure){sure=1;$('reset').textContent='Tap again to erase everything';setTimeout(()=>{sure=0;$('reset').textContent='Start over'},4000);return}saveT=null;try{localStorage.removeItem(SAVE)}catch(e){}
   Object.assign(me.kit,{guns:[3],tune:{},suits:['space'],gear:[],gun:3,suit:'space',boots:null,mask:null,belt:null,back:null,gun2:null,patches:0});for(const k in tech)tech[k]=0;stock.salvage=0;raid.wins=raid.lostRow=0;wear(me,me.suited);setGun(me,false,3);dress(me);saveT=5;sure=0;$('reset').textContent='Done. Starting fresh'}}
+$('reset').addEventListener('click',()=>{if($('reset').textContent==='Done. Starting fresh')for(const a of people.filter(a=>a.cell))unjail(a)});     // Start over empties the brig too
 // drawing the flyers, rocks, cargo and shots. One mesh per thing, made when it first shows up in the state
 const flyLook=flyers.map((f,i)=>{const b=new Build,c=[C.coral,C.teal][i];b.geo(new T.CapsuleGeometry(.52,1.1,5,14).rotateX(Math.PI/2),C.bone);b.geo(new T.SphereGeometry(.44,16,10).scale(1,.85,1.35).translate(0,.34,.25),C.glass);b.geo(new T.BoxGeometry(2,.12,.75).translate(0,-.05,-.3),C.bone2);b.geo(new T.BoxGeometry(1.1,.14,.3).translate(0,.02,.62),c);
   for(const s of[-1,1]){b.geo(new T.BoxGeometry(.12,.5,.9).translate(s*1,.08,-.35),c);b.geo(new T.CylinderGeometry(.07,.07,.9,8).rotateX(Math.PI/2).translate(s*.75,-.12,.45),C.kick);b.geo(new T.CylinderGeometry(.24,.3,.6,12).rotateX(Math.PI/2).translate(s*.42,.02,-1.02),C.cap);b.geo(new T.BoxGeometry(.1,.12,1.1).translate(s*.45,-.52,0),C.kick)}
@@ -1528,6 +1649,7 @@ function drawBoxes(){const live=new Set;for(const b of boxes){live.add(b.id);mar
     const a=b.by;m.visible=!a?.hidden;if(a){const i=boxesOf(a).indexOf(b),up=.8+i*.62+(a.armed&&a.kit?.back==='arms'?.55:0),f=.54;m.position.set(a.x+Math.sin(a.yaw)*f,a.y+up,a.z+Math.cos(a.yaw)*f);m.rotation.y=a.yaw}else{m.position.set(b.x,0,b.z);m.rotation.y=b.id}}
   for(const[id,m]of boxLook)if(!live.has(id)){layer.things.remove(m);boxLook.delete(id)}for(const[id,k]of markLook)if(!live.has(id)){layer.overlay.remove(k);markLook.delete(id)}}
 function drawFlight(dt){drawBoxes();
+  drawFoes(dt);
   flyers.forEach((f,i)=>{const{g,jets}=flyLook[i];g.position.set(f.x,f.y+(f.state==='fly'?Math.sin(clock*2.4+i)*.12:0),f.z);g.rotation.set(0,f.yaw,-f.tilt+(f.broken?.22:0));g.visible=!(f.safe>0&&clock%.16<.06);for(const j of jets){j.visible=f.push>.05;j.scale.set(1,Math.max(.05,f.push*rnd(.8,1.2)),1)}if(f.broken&&Math.random()<dt*5)bit(f.x+rnd(-.5,.5),1,f.z+rnd(-.5,.5),0,rnd(1,2),0,.8,'#6d5b6e',1.5)});
   const live=new Set;for(const q of field){live.add(q.id);let m=rockLook.get(q.id);if(!m){m=new T.Group;const body=new T.Mesh(rockGeo[q.shape],q.comet?iceMat:rockMat[q.shape]);body.scale.setScalar(q.r);m.add(body);const o=new T.Mesh(oreGeo,oreMat[q.kind]);o.scale.setScalar(q.r*.98);body.userData.mat=body.material;m.add(o);m.userData={body,o};
       if(q.comet){const t=new T.Mesh(new T.ConeGeometry(2.2,26,14,1,true).translate(0,-13,0),tailMat);t.rotation.set(Math.PI/2,0,0);const h=new T.Group;h.add(t);h.rotation.y=Math.atan2(q.vx,q.vz);m.add(h)}scene.add(m);rockLook.set(q.id,m)}
@@ -1571,7 +1693,7 @@ function drawMap(cv,big){const box=cv.clientWidth;if(!box)return;REACH=me.fly?FL
   if(big&&!me.fly){g.fillStyle='#fff6ea';g.strokeStyle='#1d1528cc';g.lineWidth=3.5;g.lineJoin='round';g.font='600 13px Saira,sans-serif';g.textAlign='center';g.textBaseline='middle';const put=(t,x,z)=>{const u=at(x,z),L=t.split(' ');L.forEach((w,i)=>{const y=u[1]+(i-(L.length-1)/2)*14;g.strokeText(w,u[0],y);g.fillText(w,u[0],y)})};
     for(const q of zones)if(q.mid)put(q.name,...q.mid);{const u=[me.x,me.z],far=Math.hypot(...u)>6;put('Hub',far?0:-Math.sign(u[0]||1)*5,far?0:-Math.sign(u[1]||1)*5)};for(const b of berths)if(b.ring){const l=at(b.x*1.03,b.z*1.03);if(!b.ship)put(b.name.replace(' ','\u00a0'),b.x*1.17,b.z*1.17)}else if(!b.ship)put('Pad',b.x,b.z)}
   if(me.path.length&&big){g.setLineDash([3,4]);g.strokeStyle='#fff0cf';g.lineWidth=2;g.beginPath();g.moveTo(...at(me.x,me.z));for(const q of me.path)g.lineTo(...at(...q));g.stroke();g.setLineDash([])}
-  for(const a of people){if(a.hidden||isPlayer(a))continue;if(a.role==='raider'){if(a.down>0)continue;const u=at(a.x,a.z),w=6.500*U;g.beginPath();g.moveTo(u[0],u[1]-w);g.lineTo(u[0]+w,u[1]+w*.8);g.lineTo(u[0]-w,u[1]+w*.8);g.closePath();g.fillStyle='#ff4a3a';g.fill();g.strokeStyle='#1d1528';g.lineWidth=1.5;g.stroke()}
+  for(const a of people){if(a.hidden||isPlayer(a))continue;if(a.role==='raider'&&!a.yielded){if(a.down>0)continue;const u=at(a.x,a.z),w=6.500*U;g.beginPath();g.moveTo(u[0],u[1]-w);g.lineTo(u[0]+w,u[1]+w*.8);g.lineTo(u[0]-w,u[1]+w*.8);g.closePath();g.fillStyle='#ff4a3a';g.fill();g.strokeStyle='#1d1528';g.lineWidth=1.5;g.stroke()}
     else if(big||a.role==='guard')dot(a.x,a.z,a.role==='crew'?3.2:4.6,a.role==='guard'?'#7fb2ff':a.role==='crew'?'#fff6ea':a.color,'#1d1528')}
   if(!me.fly){for(const b of boxes)if(!b.by){const u=at(b.x,b.z),w=5*U;g.fillStyle=STORE[b.kind].col;g.fillRect(u[0]-w/2,u[1]-w/2,w,w);g.strokeStyle='#1d1528';g.lineWidth=1;g.strokeRect(u[0]-w/2,u[1]-w/2,w,w)}
     for(const a of people)if(a.down>0&&!a.beaten&&!a.hidden){const u=at(a.x,a.z),w=6*U;g.lineCap='round';for(const[c,l]of[['#1d1528',5.5],['#ffb36b',3]]){g.strokeStyle=c;g.lineWidth=l*U;g.beginPath();g.moveTo(u[0]-w,u[1]);g.lineTo(u[0]+w,u[1]);g.moveTo(u[0],u[1]-w);g.lineTo(u[0],u[1]+w);g.stroke()}}}
@@ -1585,6 +1707,7 @@ function listing(){const L=[],at=(p,x,z)=>({...p,x,z}),R=raiders().sort((p,q)=>M
   if(B)L.push(at({s:'Needs you',c:'#ff5a46',bad:1,t:'Hull breach in '+B.bay.name+(B.state==='sealed'?', sealed off':'')},...B.bay.doors[0].out));
   for(const b of berths)if(b.broken)L.push(at({s:'Needs you',c:'#ff5a46',bad:1,t:b.name+' ring is broken'+(b.ship&&b.ship.state==='docked'?', '+b.ship.name+' stuck':'')},lockOf(b)[0],lockOf(b)[2]));
   if(R.length)L.push(at({s:'Needs you',c:'#ff5a46',bad:1,t:R.length+(R.length>1?' raiders':' raider')+' aboard, closest in '+(zoneOf(R[0])?.name||'the airlock')},R[0].x,R[0].z));
+  {const S=people.filter(a=>a.yielded&&!a.cell&&!a.hidden&&!a.escort);if(S.length)L.push(at({s:'Needs you',c:'#ffb36b',bad:1,t:S.length+(S.length>1?' bandits gave up':' bandit gave up')+' in '+(zoneOf(S[0])?.name||'the airlock')+(cellsOf().length?'. Arrest and take to the Brig':'')},S[0].x,S[0].z))}
   for(const a of people)if(a.down>0&&!a.beaten&&!a.hidden&&!isPlayer(a))L.push(at({s:'Needs you',c:'#ffb36b',bad:1,t:who(a)+' is hurt in '+(zoneOf(a)?.name||'the airlock')},a.x,a.z));
   if(storm.phase!=='calm')L.push({s:'Needs you',c:'#a3897f',bad:1,t:storm.phase==='warn'?'Asteroid storm incoming':'Asteroid storm overhead'});
   for(const k of KINDS)if(stock[k]<K.low)L.push({s:'Needs you',c:STORE[k].col,bad:1,t:STORE[k].name+' at '+Math.round(stock[k])+'%'});
@@ -1692,6 +1815,7 @@ function hostJoined(m){const old=players.find(q=>q.slot===m.slot);if(old&&old!==
   Object.assign(p,{remote:true,inbox:[],tx:p.x,tz:p.z,tf:p.face,tgo:0});takeKit(p,m.hello?.kit);
   say(p.name+' came aboard',1);tell(p,'Welcome aboard Farvoid VII');coopCount()}
 function hostInput(p,m){const n=v=>Number.isFinite(v)?v:0,c=v=>Math.max(-1,Math.min(1,n(v)));p.input.x=c(m.ix);p.input.z=c(m.iz);p.input.grab=!!m.g;
+  p.input.fire=!!m.fi;
   if(Number.isFinite(m.x)&&Number.isFinite(m.z)){p.tx=m.x;p.tz=m.z;p.tf=n(m.f);p.tgo=m.w?1:0}}
 // a guest's walking: they move on their own screen, and the host follows as far as its own floor allows
 function remoteStep(p,dt){const i=p.input;p.grab=i.grab&&p.can==='grab';if(p.grab)standUp(p);
@@ -1726,6 +1850,7 @@ function netState(full){const r=r2,id=a=>a?.id||0;
     sk:Object.fromEntries(Object.entries(stock).map(([k,v])=>[k,Math.round(v*10)/10])),te:tech,wi:wish,ht:r(hailT),
     bx:boxes.map(b=>[b.id,b.kind,b.n,r(b.x),r(b.z),id(b.by),b.lost?1:0]),
     fy:flyers.map(f=>[r(f.x),r(f.y),r(f.z),r(f.yaw),f.state,r(f.hp),Math.round(f.load),f.broken?1:0,id(f.pilot),r(f.push),r(f.tilt),r(f.safe),r(f.fix||0),r(f.vx),r(f.vz)]),
+    ca:cannon.map(b=>[r(b.x),r(b.y),r(b.z),r(b.vx),r(b.vy),r(b.vz),b.foe?1:0]),sx:ships.filter(q=>q.foe).map(q=>[q.id,r(q.hp||0),q.hpMax||0,q.dead?1:0,q.hits||0]),sr:people.filter(a=>a.yielded).map(a=>[a.id,a.cell?1:0]),rd:raid.ship?1:0,
     fd:field.map(q=>[q.id,r(q.x),r(q.z),r(q.vx),r(q.vz),q.size,q.kind,q.comet?1:0,q.shape,r(q.spin),r(q.r),(q.hot||0)>0?1:0]),
     pk:pickups.map(c=>[c.id,r(c.x),r(c.z),r(c.vx),r(c.vz),c.kind,c.n,r(c.left)]),
     so:shots.map(b=>[r(b.x),r(b.z),r(b.vx),r(b.vz)]),bo:bolts.map(b=>[r(b.x),r(b.z),r(b.vx),r(b.vz),b.col,b.len]),
@@ -1791,6 +1916,10 @@ function guestState(s){if(!s||!Array.isArray(s.pl))return;const ids=net.ids;
   shots.length=0;for(const o of s.so||[])shots.push({x:o[0],z:o[1],vx:o[2],vz:o[3]});
   bolts.length=0;for(const o of s.bo||[])if(bolts.length<120)bolts.push({x:o[0],z:o[1],vx:o[2],vz:o[3],col:okCol(o[4])?o[4]:'#ffffff',len:+o[5]||1});
   {const cr=new Set(s.cr||[]);spots.forEach((t,i)=>t.crop=cr.has(i)?1:0)}
+  // the cannon, raider ship damage, and bandits who gave up
+  cannon.length=0;for(const o of s.ca||[])if(cannon.length<60)cannon.push({x:o[0],y:o[1],z:o[2],vx:o[3],vy:o[4],vz:o[5],foe:!!o[6]});
+  for(const o of s.sx||[]){const q=ids.get(o[0]);if(!q||!ships.includes(q))continue;if(q.hits!==undefined&&q.hits<o[4])hitFx(q);Object.assign(q,{hp:o[1],hpMax:o[2],dead:!!o[3],hits:o[4]})}
+  {const y=new Map((s.sr||[]).map(o=>[o[0],o[1]]));for(const a of people)if(a.role==='raider'){a.yielded=y.has(a.id);a.cell=y.get(a.id)?1:null}}if(s.rd===0)raid.ship=null;
   shake=Math.max(shake,+s.sh||0)}
 // a guest's screen: no rules run here. People glide to where the host says, this screen's player walks by itself
 function mirror(dt){clock+=dt;const k=1-Math.exp(-dt*12);
@@ -1808,6 +1937,7 @@ function mirror(dt){clock+=dt;const k=1-Math.exp(-dt*12);
   for(const q of field){q.x+=q.vx*dt;q.z+=q.vz*dt}for(const c of pickups){c.x+=c.vx*dt;c.z+=c.vz*dt;c.left-=dt}for(const b of shots){b.x+=b.vx*dt;b.z+=b.vz*dt}for(const b of bolts){b.x+=b.vx*dt;b.z+=b.vz*dt}
   drawBolts();for(const a of people)pose(a,dt)}
 function guestSend(dt){if(!net.guest||net.state!=='on'||(net.ti-=dt)>0)return;net.ti=1/NET.inHz;const m={t:'in',ix:r2(me.input.x),iz:r2(me.input.z),g:me.input.grab?1:0};
+  m.fi=me.input.fire?1:0;
   if(net.own)Object.assign(m,{x:r2(me.x),z:r2(me.z),f:r2(me.face),w:me.going?1:0});send(m)}
 function guestCmd(c){if(net.state!=='on')return false;
   if(c.do==='go'){if(me.grab||me.out||me.drift||me.fly)return false;me.patching=false;const ok=route(me,c.x,c.z);if(ok)send({t:'cmd',c:{do:'go'}});return ok}
