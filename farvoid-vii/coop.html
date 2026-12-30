@@ -29,7 +29,8 @@ header{position:fixed;left:12px;top:12px;background:var(--panel);border-radius:1
 #set h2{font-size:15px;font-weight:500;margin:0 0 5px}
 #coop .row{display:flex;gap:8px;align-items:center;margin-top:8px}#coop .row[hidden]{display:none}#coop .row span{font-size:14px;white-space:nowrap}
 #coop input{font:inherit;font-size:16px;color:inherit;background:#1f1629;border:0;border-radius:9px;min-height:44px;padding:0 10px;flex:1;width:100%}
-#coopCode{text-transform:uppercase;letter-spacing:.2em}#coop form button{background:var(--on);color:#1d1528;padding:0 18px}#coopSay{margin:8px 0 0;font-size:14px;line-height:1.4;overflow-wrap:anywhere}#coopSay[hidden]{display:none}
+#coopCode{text-transform:uppercase;letter-spacing:.15em}
+#coopAsk{position:fixed;left:50%;top:84px;transform:translateX(-50%);width:min(340px,calc(100vw - 24px));display:grid;gap:8px;z-index:5}#coopAsk[hidden]{display:none}#coopAsk>div{background:var(--panel);border-radius:14px;padding:12px 14px;box-shadow:0 6px 24px #0008}#coopAsk p{margin:0 0 8px}#coopAsk .set button:first-child{background:var(--on);color:#1d1528}#coop form button{background:var(--on);color:#1d1528;padding:0 18px}#coopSay{margin:8px 0 0;font-size:14px;line-height:1.4;overflow-wrap:anywhere}#coopSay[hidden]{display:none}
 .set{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:#1f1629;border-radius:12px;padding:3px}
 button{font:inherit;font-size:15px;color:inherit;background:none;border:0;border-radius:9px;min-height:44px;padding:0 6px;cursor:pointer;display:grid;place-items:center}
 button[aria-pressed=true],#gear[aria-expanded=true]{background:var(--on);color:#2a1220;font-weight:600}
@@ -98,7 +99,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 <button id="gear" aria-label="Settings" aria-expanded="false" aria-controls="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/><circle cx="12" cy="12" r="6.6"/></svg></button>
 <section id="set" aria-label="Settings" hidden>
  <div id="coop"><h2>Play together</h2><div class="set" id="coopBtns"><button id="coopHost">Host a game</button><button id="coopJoin">Join a game</button></div>
-  <form id="coopForm" class="row" hidden><input id="coopCode" maxlength="4" placeholder="Room code" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Room code"><button>Join</button></form>
+  <form id="coopForm" class="row" hidden><input id="coopCode" maxlength="6" placeholder="Room code" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Room code"><button>Join</button></form>
   <label class="row"><span>Your name</span><input id="coopName" maxlength="14" autocomplete="nickname" placeholder="Friend"></label>
   <p id="coopSay" hidden></p><div class="set" id="coopOn" hidden><button id="coopShare">Share invite</button><button id="coopLeave">Leave</button></div></div>
  <div><h2>Roofs</h2><div class="set" id="roofs"><button data-m="near" aria-pressed="true">Fade near</button><button data-m="off" aria-pressed="false">Hide</button><button data-m="on" aria-pressed="false">Show</button></div></div>
@@ -111,6 +112,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
   <button id="rl" aria-label="Rotate view left"><svg viewBox="0 0 24 24"><path d="M4 5v5h5M4.6 10A8 8 0 1 1 4 14"/></svg></button>
   <button id="rr" aria-label="Rotate view right"><svg viewBox="0 0 24 24"><path d="M20 5v5h-5M19.4 10A8 8 0 1 0 20 14"/></svg></button></div></div>
 </section>
+<div id="coopAsk" hidden></div>
 <section id="sheet" role="dialog" aria-label="Equipment and shops" hidden><div class="top"><div><h2 id="shT">Equipment</h2><p id="shS"></p></div><button id="shX" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="sheetIn"></div></section>
 <section id="map" role="dialog" aria-label="Station map" hidden><div id="mapTop"><h2>Farvoid VII</h2><button id="mapX" aria-label="Close map"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <div id="mapIn"><canvas id="big" aria-label="Live map. Tap a room to walk there."></canvas><div id="list"></div></div></section>
@@ -1130,22 +1132,26 @@ const scale=f=>{if(me.fly&&!overview){flyZoom=Math.min(40,Math.max(9,flyZoom*f))
 const up=e=>{if(!pts.delete(e.pointerId))return;pinch=0;if(e.pointerId===stick.id)endStick();if(mode==='tap'&&e.type==='pointerup')tap(e.clientX,e.clientY);if(!pts.size)mode=''};
 view.addEventListener('pointerup',up);view.addEventListener('pointercancel',up);
 view.addEventListener('wheel',e=>{e.preventDefault();scale(Math.exp(e.deltaY*.0012))},{passive:false});
+// while you type in a box the game keys go to the box: one switch for every text field, the chat box included
+const isField=e=>!!e&&(e.tagName==='INPUT'||e.tagName==='TEXTAREA'||e.isContentEditable);let typingOn=false;const typing=()=>typingOn||isField(document.activeElement);
+const setTyping=v=>{typingOn=!!v;if(typing()){keys.clear();setGrab(false)}};
+addEventListener('focusin',e=>{if(isField(e.target)){keys.clear();setGrab(false)}});
 const keys=new Set,KM={w:[0,1],arrowup:[0,1],s:[0,-1],arrowdown:[0,-1],a:[-1,0],arrowleft:[-1,0],d:[1,0],arrowright:[1,0]};
-addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(e.ctrlKey||e.metaKey||!KM[k])return;keys.add(k);e.preventDefault();if(overview)setOver(false)});
+addEventListener('keydown',e=>{if(typing())return;const k=e.key.toLowerCase();if(e.ctrlKey||e.metaKey||!KM[k])return;keys.add(k);e.preventDefault();if(overview)setOver(false)});
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',()=>keys.clear());
 const setGrab=v=>{me.input.grab=v;if(v)$('tip')?.remove()};
 $('suit').onclick=()=>command(me,{do:'suit'});$('gun').onclick=()=>command(me,{do:'gun',on:!me.armed});;
 {const b=$('act');b.addEventListener('contextmenu',e=>e.preventDefault());
  b.addEventListener('pointerdown',e=>{e.preventDefault();if(me.can==='grab'){b.setPointerCapture(e.pointerId);setGrab(true)}else command(me,{do:'act'})});
  for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,()=>setGrab(false))}
-addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey)return;const k=e.key.toLowerCase();
+addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||typing())return;const k=e.key.toLowerCase();
   if(k==='e')$('suit').click();else if(k==='q')$('gun').click();else if(k==='m')setMap(!mapOpen);else if(k==='i')setSheet(sheet?'':'kit');
   else if(k===' '&&me.can){e.preventDefault();if(me.can==='grab')setGrab(true);else command(me,{do:'act'})}});
 addEventListener('keyup',e=>{if(e.key===' ')setGrab(false)});
 $('storms').onclick=()=>{storm.on=!storm.on;$('storms').setAttribute('aria-pressed',storm.on)};
 $('stormNow').onclick=()=>{storm.sure=true;startStorm();setPanel(false)};
 const setPanel=v=>{$('set').hidden=!v;$('gear').setAttribute('aria-expanded',v)};
-$('gear').onclick=()=>setPanel($('set').hidden);addEventListener('keydown',e=>{if(e.key==='Escape'){setPanel(false);setMap(false);setSheet('')}});
+$('gear').onclick=()=>setPanel($('set').hidden);addEventListener('keydown',e=>{if(e.key==='Escape'){if(isField(document.activeElement)){document.activeElement.blur();return}setPanel(false);setMap(false);setSheet('')}});
 const setRoofs=m=>{roofMode=m;cut.uLow.value=m==='on'?0:1;document.querySelectorAll('#roofs button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===m))};
 $('roofs').onclick=e=>{const m=e.target.dataset.m;if(m)setRoofs(m)};
 const setGrid=v=>{gridOn=v;drawGrid(v);$('grid').setAttribute('aria-pressed',v)};
@@ -1357,13 +1363,21 @@ function tick(ms){requestAnimationFrame(tick);const dt=Math.min(.05,(ms-last)/10
    A guest's screen runs no rules. It draws the host's station (mirror) and sends its controls back:
    the same command(p,{...}) a button calls, plus where it walked to. A guest walks their own character on their
    own screen, so walking never lags, and the host checks each step against its own floor plan.
-   The link is the Rubber band war duel server on Ham's PC (lib/coop.js in that repo). */
+   The link is the Rubber band war duel server on Ham's PC (lib/coop.js in that repo). Guests ask with a 6-character code
+   and the host lets each one in. */
 const NET={repo:'HuckleberryHamilton/rubber-band-war',game:'farvoid',hz:10,inHz:20};
 const net={ws:null,state:'off',host:false,guest:false,code:'',slot:0,token:'',first:null,ids:new Map,t:0,ti:0,n:0,retry:0,own:false,far:0,mine:null,name:'',pad:false};
 const okCol=v=>typeof v==='string'&&/^#[0-9a-f]{3,8}$/i.test(v);
 const cleanLook=l=>{const o={};if(l&&typeof l==='object')for(const k of['suit','trim','hat','hair','skin','visor'])if(okCol(l[k]))o[k]=l[k];return o};
 const send=m=>{if(net.ws&&net.ws.readyState===1)net.ws.send(JSON.stringify(m))};
-const sayCoop=(t,on)=>{const s=$('coopSay');s.textContent=t||'';s.hidden=!t;$('coopBtns').hidden=!!on;$('coopOn').hidden=!on;if(on)$('coopForm').hidden=true};
+const sayCoop=(t,on)=>{const s=$('coopSay');s.textContent=t||'';s.hidden=!t;$('coopBtns').hidden=!!on;$('coopOn').hidden=!on;$('coopShare').hidden=!net.code;if(on)$('coopForm').hidden=true};
+// someone asks to come aboard: the host lets them in or says no. Each ask is its own card at the top of the screen
+function askShow(m){const box=$('coopAsk'),id=m.id|0;if(box.querySelector('[data-id="'+id+'"]'))return;
+  const card=document.createElement('div'),t=document.createElement('p'),row=document.createElement('div'),yes=document.createElement('button'),no=document.createElement('button');
+  card.dataset.id=id;t.textContent=String(m.name||'A friend').slice(0,14)+' wants to join your station';row.className='set';yes.textContent='Let them in';no.textContent='No thanks';
+  yes.onclick=()=>{send({t:'admit',id});askHide(id)};no.onclick=()=>{send({t:'deny',id});askHide(id)};
+  row.append(yes,no);card.append(t,row);box.append(card);box.hidden=false;shout(t.textContent,1)}
+function askHide(id){const c=$('coopAsk').querySelector('[data-id="'+(id|0)+'"]');c?.remove();$('coopAsk').hidden=!$('coopAsk').children.length}
 // where the server is: the PC publishes its tunnel address on the rubber-band-war repo's play-link branch
 async function coopServer(){
   const q=new URLSearchParams(location.search).get('server'),local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname);
@@ -1384,7 +1398,7 @@ async function coopOpen(first){
   ws.onclose=()=>{if(net.ws!==ws)return;net.ws=null;if(net.state!=='off')coopRetry()};
   ws.onerror=()=>{}}
 function coopRetry(){if(++net.retry>15)return coopEnd('Lost the connection to the co-op server.');if(net.state==='on')shout('Connection dropped. Reconnecting…');setTimeout(()=>{if(net.state!=='off'&&!net.ws)coopOpen()},Math.min(4000,500*net.retry))}
-function coopEnd(why){const was=net.guest;net.state='off';const ws=net.ws;net.ws=null;try{ws?.close()}catch(e){}net.token='';net.code='';
+function coopEnd(why){const was=net.guest;$('coopAsk').replaceChildren();$('coopAsk').hidden=true;$('coopShare').hidden=false;net.state='off';const ws=net.ws;net.ws=null;try{ws?.close()}catch(e){}net.token='';net.code='';
   if(net.host){net.host=false;for(const p of[...players])if(p.remote)removePlayer(p)}
   sayCoop(why||'');if(was){shout((why||'Left the game')+'. Back to your own station',1);save();saveT=null;setTimeout(()=>location.replace(location.pathname),2200)}}
 function coopCount(){const n=players.filter(p=>p.remote).length;sayCoop('Room '+net.code.toUpperCase()+'. Friends join with this code or your invite link. '+(n?n+(n>1?' friends':' friend')+' aboard.':'Nobody has joined yet.'),true)}
@@ -1392,10 +1406,13 @@ function coopGot(m){
   if(m.t==='room'){net.code=m.code;net.slot=m.slot;net.token=m.token;net.retry=0;const first=net.state!=='on';net.state='on';
     if(m.slot===0){net.host=true;me.name=net.name;coopCount();if(first)shout('Room '+m.code.toUpperCase()+' is open',1)}
     else{if(!net.guest)becomeGuest(m);sayCoop('You are on '+(m.host||'a friend')+"'s station, room "+m.code.toUpperCase()+'.',true)}return}
-  if(m.t==='error'){if(m.code==='none'||m.code==='full'||!net.code)coopEnd(m.error);else shout(m.error);return}
+  if(m.t==='wait'){sayCoop('Asking '+(m.host||'the host')+' to let you in…');$('coopBtns').hidden=true;$('coopForm').hidden=true;$('coopOn').hidden=false;$('coopShare').hidden=true;return}
+  if(m.t==='error'){if(['none','full','denied','busy'].includes(m.code)||!net.code)coopEnd(m.error);else shout(m.error);return}
   if(m.t==='closed')return coopEnd(m.why||'The room closed');
   if(net.host){
     if(m.t==='joined')return hostJoined(m);
+    if(m.t==='ask')return askShow(m);
+    if(m.t==='askGone')return askHide(m.id);
     const p=players.find(q=>q.remote&&q.slot===m.slot);if(!p)return;
     if(m.t==='left'){say(p.name+' left the station');removePlayer(p);coopCount();return}
     if(m.t==='away'){p.away=true;p.input.x=p.input.z=0;p.input.grab=false;shout(p.name+' lost connection. Waiting for them');return}
@@ -1545,7 +1562,7 @@ function coopBoot(){
   const name=()=>{net.name=nm.value.replace(/[^\p{L}\p{N} ._'-]/gu,'').trim().slice(0,14)||'Friend';try{localStorage.setItem('farvoid-name',net.name)}catch(e){}return net.name};
   $('coopHost').onclick=()=>{if(net.state!=='off')return;coopOpen({t:'host',game:NET.game,name:name()})};
   $('coopJoin').onclick=()=>{$('coopForm').hidden=!$('coopForm').hidden;if(!$('coopForm').hidden)$('coopCode').focus()};
-  const join=code=>{code=String(code||'').toLowerCase().replace(/[^a-z0-9]/g,'');if(code.length!==4){sayCoop('Room codes have 4 letters and numbers.');return}if(net.state!=='off')return;
+  const join=code=>{code=String(code||'').toLowerCase().replace(/[^a-z0-9]/g,'');if(code.length!==6){sayCoop('Room codes have 6 letters and numbers.');return}if(net.state!=='off')return;
     try{localStorage.setItem(SAVE,JSON.stringify(packed()))}catch(e){}coopOpen({t:'join',game:NET.game,code,name:name(),hello:{kit:me.kit}})};
   $('coopForm').onsubmit=e=>{e.preventDefault();join($('coopCode').value)};
   $('coopLeave').onclick=()=>{send({t:'leave'});coopEnd('You left the room')};
