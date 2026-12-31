@@ -1415,7 +1415,7 @@ function seal(){const b=B.bay;B.state='sealed';B.t=0;grid.blockIf(b.band,1);b.wa
   for(const a of people){a.hold=false;if(a.pose==='cling'||a.pose==='float')a.pose=null;if(a.hidden||a.seated||a.gang||a.drift)continue;
     if(!isPlayer(a)&&b.has(a.x,a.z)){const o=nearDoor(b,a).out;a.x=o[0];a.z=o[1]}
     else if(b.band(a.x,a.z)){const c=grid.nearest(a.x,a.z,3);if(c>=0)[a.x,a.z]=grid.pos(c)}}
-  for(const p of players)tell(p,b.has(p.x,p.z)&&!p.fly?(p.suited||p.kit.mask==='breather'?'Sealed in. Patch the hull':'Sealed in with no air. Suit up!'):'Breach doors shut: '+b.name,1);
+  if(AW.on)AW.heard('Hull breach in '+b.name,1);else for(const p of players)tell(p,b.has(p.x,p.z)&&!p.fly?(p.suited||p.kit.mask==='breather'?'Sealed in. Patch the hull':'Sealed in with no air. Suit up!'):'Breach doors shut: '+b.name,1);
   const w=people.filter(a=>a.role==='worker').sort((p,q)=>(q.trade==='Workshop')-(p.trade==='Workshop'))[0];if(w){if(!w.job)w.base=w.speed;w.job=B;w.door=null;w.speed=4;release(w)}}
 const nearDoor=(b,a)=>[...b.doors].sort((p,q)=>hyp(p.out[0]-a.x,p.out[1]-a.z)-hyp(q.out[0]-a.x,q.out[1]-a.z))[0];
 function repair(a,dt){if(a.job.ring)return repairRing(a,dt);if(a.job!==B){a.job=null;a.pose=null;a.speed=a.base;a.door=null;return}
@@ -1953,7 +1953,7 @@ function rockAt(x,z,vx,vz,size,kind){const q={id:++uid,x,z,vx,vz,size,kind,r:SIZ
 function bigRock(){const a=rnd(0,6.283),R=rnd(...FL.field),v=rnd(.8,2.6)*(Math.random()<.5?-1:1);rockAt(Math.cos(a)*R,Math.sin(a)*R,-Math.sin(a)*v,Math.cos(a)*v,3,weigh(Object.keys(ROCKS),k=>ROCKS[k]))}
 const drop=(x,z,kind,n)=>{if(pickups.length<90)pickups.push({id:++uid,x:x+rnd(-.6,.6),z:z+rnd(-.6,.6),vx:rnd(-3,3),vz:rnd(-3,3),kind,n,left:45})};
 let cometSay=-1;
-function comet(){const a=rnd(0,6.283),R=FL.edge+4,b=rnd(58,84)*(Math.random()<.5?-1:1),dx=-Math.cos(a),dz=-Math.sin(a),v=8.5,q=rockAt(Math.cos(a)*R-dz*b,Math.sin(a)*R+dx*b,dx*v,dz*v,3,'air');Object.assign(q,{comet:true,r:2.3,hp:30,spin:.6});const news=clock>cometSay;if(news)cometSay=clock+300;for(const p of players)if(news||p.fly)tell(p,'A comet is passing. Rich in fuel and life support')}      // pilots always hear of one, everybody else once in five minutes
+function comet(){const a=rnd(0,6.283),R=FL.edge+4,b=rnd(58,84)*(Math.random()<.5?-1:1),dx=-Math.cos(a),dz=-Math.sin(a),v=8.5,q=rockAt(Math.cos(a)*R-dz*b,Math.sin(a)*R+dx*b,dx*v,dz*v,3,'air');Object.assign(q,{comet:true,r:2.3,hp:30,spin:.6});const news=clock>cometSay;if(news)cometSay=clock+300;for(const p of players)if(!AW.on&&(news||p.fly))tell(p,'A comet is passing. Rich in fuel and life support')}      // pilots always hear of one, everybody else once in five minutes
 function crack(q){field.splice(field.indexOf(q),1);burst(q.x,FL.height,q.z,q.comet?40:8+q.size*7,3+q.size*2);FX.impact(5,q.x,FL.height,q.z,q.comet?'#9fe6ee':STORE[q.kind].col,0,0,q.comet?3:Math.min(3,+q.size||1));
   if(q.comet){for(let i=0;i<4;i++){drop(q.x,q.z,'air',Math.round(rnd(2,4)));drop(q.x,q.z,'fuel',Math.round(rnd(2,4)))}drop(q.x,q.z,'salvage',5);return}
   if(q.size>1){const t=rnd(0,6.28);for(let i=0;i<2;i++){const u=t+i*Math.PI+rnd(-.4,.4),v=rnd(2,4.5);rockAt(q.x+Math.cos(u)*q.r*.5,q.z+Math.sin(u)*q.r*.5,q.vx+Math.cos(u)*v,q.vz+Math.sin(u)*v,q.size-1,q.kind)}}
@@ -2987,7 +2987,7 @@ const MORE={
   lift(b,g){cy(b,C.kick,1.5,1.6,.06,0,.03,0,32);cy(b,C.cap,1.36,1.36,.03,0,.075,0,32);for(let i=0;i<4;i++){const u=i*1.571+.785;bx(b,C.must,.5,.012,.16,Math.cos(u)*1.02,.096,Math.sin(u)*1.02,-u)}g.geo(new T.TorusGeometry(1.43,.035,6,40).rotateX(Math.PI/2).translate(0,.09,0),'#ffd27a');for(const x of[-1.5,1.5]){bx(b,C.must,.14,1.1,.14,x,.55,-.7);bx(g,'#8ff0dd',.16,.12,.16,x,1.12,-.7)}bx(b,C.must,3.1,.08,.08,0,1.04,-.86);return{}},
   seat(b,g,o){bx(b,o.c||C.coral,.7,.16,.6,0,.5,0);bx(b,o.c||C.coral,.7,.8,.14,0,.95,-.28);bx(b,C.kick,.5,.45,.4,0,.22,0);return{foot:[.75,.7]}},
   helm(b,g){bx(b,C.kick,2.2,.9,.6,0,.45,0);bx(b,C.hull2,2.3,.06,.7,0,.92,0);for(const x of[-.55,.55]){bx(b,C.kick,.86,.5,.06,x,1.2,-.12);bx(g,x<0?'#8ff0dd':'#ffcf9e',.74,.38,.03,x,1.2,-.08)}return{foot:[2.3,.7],spots:[stand(0,1)]}},
-  board(b,g){cy(b,C.kick,.9,1.05,.9,0,.45,0,8);cy(b,C.hull2,.95,.95,.05,0,.92,0,8);g.geo(new T.CylinderGeometry(.85,.85,.03,8).translate(0,.95,0),'#24565c');return{round:1,spots:[stand(0,1.55)]}},
+  board(b,g){cy(b,C.kick,.9,1.05,.9,0,.45,0,8);cy(b,C.hull2,.95,.95,.05,0,.92,0,8);g.geo(new T.CylinderGeometry(.85,.85,.03,8).translate(0,.95,0),'#24565c');for(const r of[.28,.55])g.geo(new T.TorusGeometry(r,.014,4,28).rotateX(Math.PI/2).translate(0,.985,0),'#8ff0dd');for(const[x,z,c]of[[.38,.36,'#ff7a5c'],[-.5,.1,'#ffd27a'],[.05,-.3,'#8ff0dd']]){cy(g,c,.012,.012,.42,x,1.18,z,5);g.geo(new T.IcosahedronGeometry(.075,1).translate(x,1.42,z),c)}return{round:1,spots:[stand(0,1.55)]}},
   boulder(b,g,o){const q=new T.IcosahedronGeometry(o.r||1,1),p=q.attributes.position;for(let i=0;i<p.count;i++){const n=1+.2*Math.sin(p.getX(i)*5+(o.r||1)*9)+.14*Math.sin(p.getZ(i)*6);p.setXYZ(i,p.getX(i)*n,p.getY(i)*n*.8,p.getZ(i)*n)}q.computeVertexNormals();b.geo(q.translate(0,(o.r||1)*.35,0),o.c||'#7d7680');return{round:(o.r||1)*.95}}};
 // a layout can be used as drawn or as its mirror image, so one place gives two floor plans
 function flip(L,on){const W={rooms:L.rooms,doors:(L.doors||[]).map(d=>{const o=typeof d[5]==='string'?{n:d[5]}:d[5]||{};return[d[0],d[1],d[2]==='x'?0:d[2]==='z'?90:+d[2],d[3]??3.2,d[4]??2.6,o]}),props:L.props||[],dark:L.dark||[],solid:L.solid||[],start:L.start,marks:L.marks||{},falls:L.falls||[]};if(!on)return W;
@@ -3057,7 +3057,7 @@ function raise(def,seed,g,mirror){const L=flip(def.build||def,mirror),R=rngOf(se
   for(let k=0;k<n*n;k++){const c=o+k,[x,z]=grid.pos(c);let d=9,id=-1;for(const q of order){const v=q.sdf(x,z);if(v<d){d=v;if(v<0&&id<0)id=q.id}}if(d>=0)continue;far=Math.max(far,Math.abs(x-ox),Math.abs(z));grid.zone[c]=id;zones[id].cells.push(x,z);for(const b of obs)d=Math.max(d,-blockDist(b,x,z));if(d<-.42){grid.walk[c]=1;grid.cost[c]=d>-.95?1.6:1}}
   const seen=new Uint8Array(grid.walk.length),s0=grid.nearest(L.start[0]+ox,L.start[1],2),todo=[s0];if(s0<0)throw new Error(def.id+': nowhere to stand at the start');seen[s0]=1;while(todo.length){const c=todo.pop();for(const q of[c-1,c+1,c-n,c+n])if(grid.walk[q]&&!seen[q]){seen[q]=1;todo.push(q)}}for(let k=0;k<n*n;k++)if(!seen[o+k])grid.walk[o+k]=0;grid.ver++;
   for(const t of spots)if(t.pg===g&&!grid.open(t.x,t.z)){const c=grid.nearest(t.x,t.z,1.2);t.bad=c<0;if(c>=0)[t.x,t.z]=grid.pos(c)}
-  const S={def,L,seed,g,ox,mirror,root,mine,geos,doors:list,door:by,span:far+3,over:{x:ox,z:0,h:far*.72,w:far*1.02},box:L.dark.map(b=>new T.Vector4((b[0]+b[1])/2+ox,(b[2]+b[3])/2,(b[1]-b[0])/2,(b[3]-b[2])/2)),lv:L.dark.map(()=>def.lit?0:1),dk:new T.Vector4,start:[L.start[0]+ox,L.start[1]],gone:[],falling:[],n:++uid};
+  const S={def,L,seed,g,ox,mirror,root,mine,geos,doors:list,door:by,span:def.mapReach||far+3,over:{x:ox,z:0,h:far*.72,w:far*1.02},box:L.dark.map(b=>new T.Vector4((b[0]+b[1])/2+ox,(b[2]+b[3])/2,(b[1]-b[0])/2,(b[3]-b[2])/2)),lv:L.dark.map(()=>def.lit?0:1),dk:new T.Vector4,start:[L.start[0]+ox,L.start[1]],gone:[],falling:[],n:++uid};
   while(S.box.length<4)S.box.push(new T.Vector4(0,0,-1,-1));S.lv.forEach((v,i)=>S.dk['xyzw'[i]]=v);
   places[g]=S;for(const D of list)doorKit(S,D);for(const D of list)if(D.st0)setDoor(S,D,D.st0,true);delete root.userData.half;return S}
 // ---------- doors: 0 open, 1 shut, 2 locked
@@ -3090,7 +3090,7 @@ const cloth=()=>({suit:pick(['#8a6a4a','#5f7f94','#7a6b9a','#5a7f4e','#93705f','
 const fixes=[];
 const K={T,C,PART,THREE:T,scene,cam,gl,rnd,pick,hyp,rad,P,wrap,ease,c01,Build,bx,cy,ball,shade,tint,stand,seat,FURN,people,players,boxes,grid,zones,stock,PLAN,STORE,ALIEN,FX,bit,burst,isPlayer,isFoe,free,cloth,gone,hurt,
   mat:{floor:floorMat,wall:wallMat,low:lowMat,tall:tallMat,glow:glowMat,person:personMat,door:doorMat,ship:shipMat,flame:flameMat,holo:kioskGlow},get me(){return me},get clock(){return clock},get guest(){return net.guest},get calm(){return calm},get low(){return QL.lv===2},get grit(){return GFX.on},get scan(){return me.scan?scanReach():0},shake:v=>{shake=Math.max(shake,v)},
-  open:(x,z)=>grid.open(x,z),sight:(a,b,c,d)=>clearShot(a,b,c,d),room:(x,z)=>zones[zoneAt(x,z)]?.name||'',route,near:(x,z,r)=>{const c=grid.nearest(x,z,r||4);return c<0?null:grid.pos(c)},far:(a,b)=>hyp(a.x-b.x,a.z-b.z),
+  open:(x,z)=>grid.open(x,z),sight:(a,b,c,d)=>clearShot(a,b,c,d),room:(x,z)=>zones[zoneAt(x,z)]?.name||'',route,near:(x,z,r)=>{const c=grid.nearest(x,z,r||4);return c<0?null:grid.pos(c)},far:(a,b)=>hyp(a.x-b.x,a.z-b.z),clearShot,reach:(a,b,c,d)=>!!grid.path(a,b,c,d),
   tell:(p,t,hot)=>tell(p,t,hot),slide:(a,dx,dz)=>slide(a,dx,dz),fire:(a,foe,w)=>fire(a,foe,w),
   // a foe. o: nap, post (stays there), patrol [[x,z]...], face, sense (metres), hp, mind(a,dt) returns true when it has decided for this frame
   foe(role,x,z,o={}){let a;const t=AW.trip,hard=1+.15*((t?.danger||1)-1);if(role==='raider'){a=person('raider',x,z,PLAN.raid.speed*rnd(.92,1.08),RAIDER_LOOK);Object.assign(a,{hp:PLAN.raid.hp*hard,look:rnd(0,.2),foe:null,shoot:.6,side:0,sv:0,angry:0,hunt:0,alert:0});holdGun(a.fig,3).q.visible=false}
@@ -3108,6 +3108,8 @@ const K={T,C,PART,THREE:T,scene,cam,gl,rnd,pick,hyp,rad,P,wrap,ease,c01,Build,bx
   special(name,x,z,look={}){const t=AW.trip;t.things[name]={name:look.name||name,col:okCol(look.col)?look.col:'#ffd27a',shape:look.shape||'box',load:look.load?1:0};const b=makeBox(name,1,x,z);b.sp=true;return b},
   take(b){const i=boxes.indexOf(b);if(i>=0)boxes.splice(i,1);if(b.by){const a=b.by;b.by=null;a.carry=boxesOf(a).length>0}return b},
   held:p=>boxesOf(p),
+  // a speech bubble on this screen only: send which line it is in net() and call this in apply() and on the host
+  speak(a,text,secs=4){if(a)a.saying={t:String(text),left:secs}},
   // hold still and work. K.fix({x,z,r,secs,verb,can(p),done(p)}) is a place to stand; K.fix(p,{seconds,verb,done}) starts that player at once
   fix(at,o,verb,done){if(isPlayer(at)){const f={away:true,broken:true,name:o.verb,verb:o.verb,x:at.x+Math.sin(at.face),z:at.z+Math.cos(at.face),need:(o.seconds||o.secs)*2,fix:0,done:o.done,once:true};fixes.push(f);begin(at,f);return handle(f)}
     if(Array.isArray(at)||typeof o==='number')at={x:at[0]??at.x,z:at[1]??at.z,secs:o,verb,done};const f={away:true,broken:true,name:at.verb,verb:at.verb,x:at.x,z:at.z,r:at.r||1.6,need:(at.secs||at.seconds)*2,fix:0,can:at.can,done:at.done,icon:at.icon,again:at.again};fixes.push(f);return handle(f)},
@@ -3142,7 +3144,7 @@ AW.press=p=>{const o=p.offer;if(!o||o.hold||!o.fn)return false;o.fn(p,0);return 
 // ---------- one trip: what the mission file works with
 function openTrip(def,id,seed,o={}){if(AW.trip)closeTrip();const r=rngOf(seed^0x5bd1e995),mirror=def.mirror===false?false:r()<.5,S=build(def,seed,2,mirror),ox=S.ox,fx=mirror?-1:1,hold=S.mine.find(z=>z.hold);S.home=(hold||S.mine[0]).id;
   const t={id,def,seed,mirror,test:!!o.test,danger:o.danger||1,twist:o.twist||'',crew:Math.max(1,o.crew||players.length),S,g:2,root:new T.Group,t0:clock,data:{},asks:[],things:{},hold:{},got:[],pays:0,falls:0,fell:0,found:null,counts:{},joiners:[],alarm:false,done:'',uses:[],timerQ:null,
-    at:(x,z)=>[ox+x*fx,z],loc:(x,z)=>[(x-ox)*fx,z],turn:a=>mirror?-a:a,door:S.door,room:{},mark:{},rng:r,get clock(){return clock-t.t0},
+    at:(x,z)=>[ox+x*fx,z],local:(x,z)=>[(x-ox)*fx,z],roomAt:(x,z)=>{const[a,b]=t.at(x,z);return K.room(a,b)},loc:(x,z)=>[(x-ox)*fx,z],turn:a=>mirror?-a:a,door:S.door,room:{},mark:{},rng:r,get clock(){return clock-t.t0},
     // how much bigger loads and packs are with more people
     get crates(){return[1,1.5,1.9,2.2][Math.min(4,t.crew)-1]},get foes(){return[1,1.35,1.7,2][Math.min(4,t.crew)-1]},get worth(){return[1,1.35,1.7][t.danger-1]||1},
     dark(i,v){S.lv[i]=c01(v)},light:i=>1-S.lv[i],red(v){t.alarm=!!v},say(s,hot){if(net.guest)return;for(const p of players)tell(p,s,hot)},pay(n){t.hold.salvage=(t.hold.salvage||0)+n;t.dirty=true},find(f){if(!t.found&&!AW.has?.(f)){t.found=f;return true}return false},owned:f=>!!AW.has?.(f),
@@ -3180,7 +3182,7 @@ AW.arrive=p=>{const t=AW.trip;if(!t||!AW.on)return;move(p,...startAt(t.S,p.slot)
 AW.life=(p,dt)=>{const g=pageOf(p.x),t=g===2?AW.trip:null;if(p.swap>0){p.swap-=dt;if(!p.grab)p.face+=dt*15;if(p.swap<=.4&&!p.swapped){p.swapped=true;wear(p,!p.suited);tell(p,p.suited?'Spacesuit on':'Jumpsuit on: faster, no air of its own')}}p.outside=p.thin=false;
   const air=!t||zones[p.zone]?.air;if(!p.out)p.air=c01(p.air+(air?dt/4:p.suited||p.kit.mask==='breather'&&!p.drift?-dt/((t.def.tank||300)*(t.tank||1)):-dt/PLAN.breath));
   if(t&&!p.out&&!air){if(p.air<.25&&!p.gasp){p.gasp=true;tell(p,'Your air is running low. Back to the shuttle!',1)}}if(p.air>.5)p.gasp=false;if(p.air<=0&&!p.out&&!p.drift)AW.down(p,'Your air ran out. A drone brought you back');
-  if(p.out>0){const b=p.out;p.out-=dt;if(b>.9&&p.out<=.9){p.drift=null;p.pose=null;p.y=0;for(const q of Object.values(p.figs))q.body.rotation.x=0;const S=places[g];if(S)move(p,...startAt(S,p.slot));p.air=1;p.hp=maxHp(p);p.woke++;p.hurtT=0;tell(p,p.why);if(t){const n=AW.left(t);tell(p,p.kept?'No more rescues. Stay on the shuttle':n===1?'One rescue left':n+' rescues left',n<=1)}}if(p.out<=0)p.out=0}
+  if(p.out>0){const b=p.out;p.out-=dt;if(b>.9&&p.out<=.9){p.drift=null;p.pose=null;p.y=0;for(const q of Object.values(p.figs))q.body.rotation.x=0;const S=places[g];if(S)move(p,...startAt(S,p.slot));p.air=1;p.hp=maxHp(p);p.woke++;p.hurtT=0;tell(p,p.why);if(t){const n=AW.left(t);tell(p,p.kept?'No more rescues. Stay on the shuttle':!n?'That was the last rescue. After the next one you stay aboard':n===1?'One rescue left':n+' rescues left',n<=1)}}if(p.out<=0)p.out=0}
   if(p.kept&&t&&!p.out&&zoneAt(p.x,p.z)!==t.S.home){const c=grid.nearest(p.x,p.z,1);move(p,...startAt(t.S,p.slot));tell(p,'No more rescues. Stay on the shuttle')}};
 AW.fell=p=>{const t=AW.trip;if(!t||p.fellT)return;p.fellT=true;try{t.def.fell?.(K,t,p)}catch(e){console.error(e)}};
 AW.left=t=>Math.max(0,AW.rescues(t)-t.falls);AW.rescues=t=>3+t.crew-1;
@@ -3209,7 +3211,7 @@ AW.arrow=()=>{const el=$('stow'),t=AW.trip,S=places[2];if(!t||pageOf(me.x)!==2||
   const m=zones[S.home].mid;seekV.set(m[0],1.5,m[1]).project(cam);const x=(seekV.x+1)/2*W,y=(1-seekV.y)/2*Ht,mg=40,top=190,bot=150,in_=seekV.z<1&&x>mg&&x<W-mg&&y>top&&y<Ht-bot,Y=Math.max(top,Math.min(Ht-bot,y)),X=dodge(Math.max(mg,Math.min(W-mg,x)),in_?Y-34:Y,42,30,28);el.hidden=false;el.style.transform=`translate(${X}px,${in_?Y-34:Y}px)`;el.firstChild.style.transform=`rotate(${in_?90:Math.atan2(y-Y,x-X)*57.3}deg)`;el.lastChild.textContent='Shuttle '+Math.round(hyp(me.x-m[0],me.z-m[1]))+' m'};
 AW.map=({big,blink,g,at,poly,dot,U})=>{const G=pageOf(me.x),S=places[G],t=AW.trip;if(!S)return;const text=(s,x,z)=>{const u=at(x,z);g.fillStyle='#fff6ea';g.strokeStyle='#1d1528cc';g.lineWidth=3.5;g.lineJoin='round';g.font='600 13px Saira,sans-serif';g.textAlign='center';g.textBaseline='middle';const L=String(s).split(' ');L.forEach((w,i)=>{const y=u[1]+(i-(L.length-1)/2)*14;g.strokeText(w,u[0],y);g.fillText(w,u[0],y)})};
   const home=zones[S.home];if(G===2&&home?.shape)poly(home.shape,null,blink?'#ffd27a':'#fff6ea',2.4*U);for(const D of S.doors)if(D.st&&!D.own?.lost)dot(D.x,D.z,big?5:3.5,D.st===2?'#ff5a46':'#ffb13d','#1d1528');
-  if(big)for(const z of S.mine)if(z.name&&z.mid&&!(z.shape&&S.def.quietMap?.includes(z.name)))text(z.name,...z.mid);if(G===2)try{t.def.map?.(K,t,{big,blink,at,poly,dot,text,g,U})}catch(e){if(!t.bad2){t.bad2=1;console.error(e)}}};
+  if(big&&!S.def.ownNames)for(const z of S.mine)if(z.name&&z.mid)text(z.name,...z.mid);if(G===2)try{t.def.map?.(K,t,{big,blink,at,poly,dot,text,g,U})}catch(e){if(!t.bad2){t.bad2=1;console.error(e)}}};
 AW.listing=()=>{const L=[],G=pageOf(me.x),S=places[G],t=AW.trip,add=(s,c,tx,x,z,bad)=>L.push({s,c,t:tx,x,z,bad});if(!S)return[{s:'Here',c:'#5fd0c0',t:'All clear'}];
   if(G===2){for(const q of t.def.list?.(K,t)||[])L.push(q);const F=hostiles(2);if(F.length)add('Needs you','#ff5a46',F.length+(F.length>1?' foes':' foe')+' awake, closest in '+(K.room(F[0].x,F[0].z)||'a doorway'),F[0].x,F[0].z,1);const m=zones[S.home].mid;add('Shuttle','#ffd27a','Back to the shuttle',m[0],m[1]);if(t.done)add('Shuttle','#5fd0c0',t.done)}
   for(const b of boxes)if(!b.by&&pageOf(b.x)===G&&(b.seen||=clearShot(me.x,me.z,b.x,b.z)&&hyp(b.x-me.x,b.z-me.z)<14))add('Crates to haul',stuff(b.kind).col,(STORE[b.kind]?b.n+' '+STORE[b.kind].name.toLowerCase():stuff(b.kind).name)+' in '+(K.room(b.x,b.z)||'a doorway'),b.x,b.z);
@@ -3447,12 +3449,12 @@ function chatFrame(dt){if(chat.open&&(mapOpen||sheet))chatShow(false);
   // the joystick shows wherever the thumb lands, often right here: the lines dim under it rather than move
   if((chat.dimT-=dt)<=0){chat.dimT=.15;let dim=false;if(!$('stick').hidden&&!chat.open&&box.children.length){const r=box.getBoundingClientRect(),m=72;dim=stick.cx>r.left-m&&stick.cx<r.right+m&&stick.cy>r.top-m&&stick.cy<r.bottom+m}box.classList.toggle('dim',dim)}
   const bb=$('bubbles'),placed=[];
-  for(const p of players){const s=p.saying;let el=bubbleEls.get(p);if(s)s.left-=dt;
+  for(const p of AW.trip?people:players){const s=p.saying;let el=bubbleEls.get(p);if(s)s.left-=dt;
     if(!s||s.left<=0||p.hidden||mapOpen||sheet){if(s&&s.left<=0)p.saying=null;if(el){el.remove();bubbleEls.delete(p)}continue}
     if(!el){el=document.createElement('div');bb.append(el);bubbleEls.set(p,el)}if(el._t!==s.t){el._t=s.t;el.textContent=s.t.length>60?s.t.slice(0,58)+'…':s.t}
     const f=p.fly;seekV.set(f?f.x:p.x,f?(f.y||0)+2.4:(p.y||0)+2.35,f?f.z:p.z).project(cam);const x=(seekV.x+1)/2*W;let y=(1-seekV.y)/2*Ht;for(let k=0;k<4&&placed.some(q=>Math.abs(q[0]-x)<120&&Math.abs(q[1]-y)<30);k++)y-=32;const on=seekV.z<1&&x>-60&&x<W+60&&y>20&&y<Ht+20;
     el.hidden=!on;if(on){placed.push([x,y]);el.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-100%)`;const o=Math.round(Math.min(1,s.left/.4)*20)/20;if(el._o!==o){el._o=o;el.style.opacity=o}}}
-  for(const[p,el]of bubbleEls)if(!players.includes(p)){el.remove();bubbleEls.delete(p)}}
+  for(const[p,el]of bubbleEls)if(!people.includes(p)){el.remove();bubbleEls.delete(p)}}
 function coopFrame(dt){if(net.host)hostSend(dt);else if(net.guest){guestSend(dt);
   // the host's phone may be locked or on another page: still connected, but its game stands still
   if(net.state==='on'&&net.heard&&!net.quiet&&performance.now()-net.heard>5000){net.quiet=true;shout("The host's game is paused. Waiting for them",1)}}}
