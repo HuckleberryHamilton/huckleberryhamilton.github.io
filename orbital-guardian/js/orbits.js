@@ -16,8 +16,8 @@ const layerFull=(L,p)=>S.pl.filter(q=>q!==p&&q.layer===L).length>=CAP[L];
 function freeLayer(from){for(let k=0;k<5;k++){const l=(from+k)%5;if(S.pl.filter(q=>q.layer===l).length<CAP[l])return l}return -1}
 const fleetCap=()=>TIERCAP[S.tier-1]+S.extraCap;
 /* flight computer: cheapest burn that puts an armed platform over threat h with 2s to spare */
-function planIntercept(h){let best=null;
- for(const p of S.pl){if(!armed(p,h))continue;const fits=p.slots.includes(h.counter),f=comF(p.pos),incs=[p.incT];for(let k=0;k<=6;k++)incs.push(k*TILT_STEP);
+function planIntercept(h,clean){let best=null;
+ for(const p of S.pl){if(!armed(p,h))continue;const fits=p.slots.includes(h.counter);if(clean&&!fits)continue;const f=comF(p.pos),incs=[p.incT];for(let k=0;k<=6;k++)incs.push(k*TILT_STEP);
   for(let dl=-1;dl<=1;dl++){const L=p.layer+dl;if(L<0||L>4||(dl&&layerFull(L,p)))continue;
    for(let tr=-2;tr<=2;tr++)for(const inc of incs){const d={layer:L,inc,trim:tr},cost=draftCost(p,d);if(cost>p.fuel)continue;
     const o={rf:LR[L],inc,node:p.node,th:p.th,w:omegaO(LR[L],tr)*spdOf(p)*f},e=etaO(o,h.c.dir,h.t-2);if(e===null)continue;

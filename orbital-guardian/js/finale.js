@@ -1,6 +1,6 @@
 /* Orbital Guardian · finale.js  (new in v3)
    Load order 7, right after sim.js. Council charters, the Wanderer (the object that closes the thirtieth year),
-   and the endings: which one you get depends on how many people are left and which faction you backed most. */
+   and the endings: which one you get depends on how long you stayed, how many people are left and which faction you backed most. */
 /* ================= charters =================
    Side with the same faction twice and, at a later council, they put a charter on the table: one card, permanent effect. */
 const CHARTERS={
@@ -23,16 +23,16 @@ const WAND_SEEN=23,WAND_AT=28.9,WAND_MASS=6,WAND_PULL=.04; // its pieces are too
 DEEP.wand={n:'The Wanderer',ic:'⬣',col:'#ffd24a',strike:240,frag:0,arr:''};
 const wandPk=m=>Math.floor((m+1)/2),wandArr=m=>m<=0?'nothing':`${wandPk(m)} planet-killer${wandPk(m)>1?'s':''} and ${m} big rock${m>1?'s':''}`;
 const wandObj=()=>S.deep.find(o=>o.type==='wand');
-const strikeCost=o=>Math.round((o.type==='wand'?DEEP.wand.strike+60*(S.vis?S.vis.str:0):DEEP[o.type].strike)*S.mod.deepCost);
+const strikeCost=o=>o.type==='wake'?wakeCost():Math.round((o.type==='wand'?DEEP.wand.strike+60*(S.vis?S.vis.str:0):DEEP[o.type].strike)*S.mod.deepCost);
 const fragCost=o=>S.mod.fragFree?0:DEEP[o.type].frag;
-function wandTick(dt){wandVisual(dt);const yr=S.t/YEAR;if(S.vis||S.won||S.over||yr<WAND_SEEN)return;
+function wandTick(dt){wandVisual(dt);if(S.train)return;const yr=S.t/YEAR;if(S.vis||S.won||S.over||yr<WAND_SEEN)return;
  const eta=Math.max(1.5,WAND_AT-yr)*YEAR,o=spawnDeep('wand',eta);o.mass=WAND_MASS;o.dir=v3(rndDir());
  S.vis={st:'coming',m0:WAND_MASS,str:0,hit:0,down:0,clear:0,gone:''};
  flash('⬣ Deep Watch: something very large is inbound','#ffd24a');sfx('alarm');log(`The Wanderer detected (ETA ${yrs(eta).toFixed(1)} y).`);
  chron(`Deep Watch found the Wanderer, ${yrs(eta).toFixed(0)} years out.`,'bad');
  bulletin('Priority bulletin · Deep Watch','The Wanderer',`An interstellar body has turned up in the ${zone(eta)}, on a course for Earth. It's too dense to fragment and too big for one strike, but every deep strike will knock pieces off it. On its current course it arrives in <b>${yrs(eta).toFixed(1)} years</b> as ${wandArr(WAND_MASS)}. The thirtieth year isn't over until it has passed.`,'Track it')}
 function strikeWand(o){const v=S.vis,c=strikeCost(o);if(!v||S.cr<c)return;S.cr-=c;v.str++;
- const two=S.mod.strikeSure||Math.random()<strikeP(o),k=Math.min(o.mass,two?2:1);o.mass-=k;radarFx.push({o,t:1.2,ok:true});o.ping=1;sfx(o.mass?'hit':'big');
+ const two=S.mod.strikeSure||Math.random()<strikeP(o),k=Math.min(o.mass,two?2:1);o.mass-=k;v.mass=o.mass;radarFx.push({o,t:1.2,ok:true});o.ping=1;sfx(o.mass?'hit':'big');
  if(o.mass<=0){S.deep.splice(S.deep.indexOf(o),1);v.st='gone';v.gone=zone(o.eta);v.goneY=yrs(o.eta);S.cr+=150;
   flash('✓ The Wanderer broke apart in deep space','var(--ok)');chron(`The Wanderer broke apart in the ${v.gone}, ${yrs(o.eta).toFixed(1)} years from Earth.`,'ok');log('The Wanderer destroyed. +150 credits from the salvage survey.')}
  else{flash(`${two?'Clean hit: two pieces':'One piece'} knocked off the Wanderer. It now arrives as ${wandArr(o.mass)}`,'#ffd24a');log(`Struck the Wanderer (${k} piece${k>1?'s':''}). ${o.mass} left.`)}}
@@ -51,18 +51,20 @@ function wandArrive(o,at){const m=o.mass,v=S.vis;v.st='arrived';const pk=wandPk(
  for(let i=0;i<m;i++)at(1.2+i*1.6,'rock',2,i%3===2,.4,1);
  v.clear=S.t+Math.max(t,1.2+m*1.6)+4;S.slow=RM?0:1.6;
  flash(`⚠ THE WANDERER HAS ARRIVED: ${wandArr(m).toUpperCase()}`,'var(--bad)');chron(`The Wanderer reached Earth orbit as ${wandArr(m)}.`,'bad')}
-/* the thirtieth year only ends once the Wanderer is dealt with */
-function winReady(){if(S.t/YEAR<WIN_YEAR)return false;const v=S.vis;if(!v)return true;
+/* the thirtieth year only ends once the Wanderer is dealt with, and the fiftieth once the Wake is */
+function winReady(){if(S.act>=2){if(S.t/YEAR<WIN_YEAR)return false;const v=S.wake;if(!v)return true;if(v.st==='coming')return false;
+  if(v.st==='arrived'){if(S.t<v.clear||(S.t<v.clear+YEAR&&S.ast.some(a=>a.wv>=3&&a.pos.dot(a.vel)<0))||S.pend.some(e=>e.wv>=3))return false;v.st='passed';chron(v.hit?`The Wake is over. ${v.hit} piece${v.hit>1?'s':''} reached the ground.`:'The Wake is over. None of it reached the ground.',v.hit?'bad':'ok')}return true}
+ if(S.t/YEAR<STAND_YEAR)return false;const v=S.vis;if(!v)return true;
  if(v.st==='coming'){if(!S.ms.wait){S.ms.wait=1;flash('The thirtieth year is up, but the Wanderer is still coming. Hold on.','#ffd24a')}return false}
  if(v.st==='arrived'){if(S.t<v.clear||S.ast.some(a=>a.wv&&a.pos.dot(a.vel)<0)||S.pend.some(e=>e.wv))return false;v.st='passed';
   chron(v.hit?`The Wanderer passed. ${v.hit} piece${v.hit>1?'s':''} reached the ground.`:'The Wanderer passed. None of it reached the ground.',v.hit?'bad':'ok')}
  return true}
-function bulletin(k,t,html,btn){const b=$('bull');if(!b)return;S.paused=true;
- b.querySelector('.dk').textContent=k;b.querySelector('h2').textContent=t;b.querySelector('.bt').innerHTML=html;const bb=b.querySelector('button');bb.textContent=btn||'Understood';
- bb.onclick=()=>{b.classList.remove('open');S.paused=!!S.hand;if(t==='The Wanderer')openDr('deep')};b.classList.add('open')}
+function bulletin(k,t,html,btn){const b=$('bull');if(!b)return;S.paused=true;b.classList.remove('pick');$('bullo').innerHTML='';
+ b.querySelector('.dk').textContent=k;b.querySelector('h2').textContent=t;b.querySelector('.bt').innerHTML=html;const bb=$('bullb');bb.textContent=btn||'Understood';
+ bb.onclick=()=>{b.classList.remove('open');S.paused=!!S.hand;if(t==='The Wanderer'&&drOpen!=='deep')openDr('deep')};b.classList.add('open')}
 
 /* ================= endings =================
-   18 ways to hold the sky (6 outlooks × 3 survival bands) and 8 ways to lose it. Found endings are kept across runs. */
+   18 ways to stand down after thirty years (6 outlooks × 3 survival bands), 12 ways to hold for fifty (6 × 2) and 11 ways to lose. Found endings are kept across runs. */
 const BANDS=['high','mid','low'],bandOf=s=>s>=70?0:s>=35?1:2;
 const ENDS={
  EC:[['The Commonwealth',c=>`The council you kept answering became the first government the whole planet actually votes for. ${c.cw} send delegates now, and the orbital desk where you sat has a seat of its own.`],
@@ -71,13 +73,13 @@ const ENDS={
  OC:[['The Shield Years',c=>`The platforms never came down. Children grow up under a sky crossed with tracer fire and think it's pretty. Orbital Command keeps the calendar now, ${c.pkDown?`with a holiday for every planet-killer you shot down: ${c.pkDown} of them`:'with a holiday for every year the sky held'}.`],
      ['Garrison Earth',c=>`Earth is safe the way a fortress is safe. Half of every city works for the fleet and the other half complains about it. Nobody ever asks to switch the guns off.`],
      ['The Sentries',c=>`There isn't much left to guard, and the fleet guards it anyway. Platforms still sweep the sky over ${c.sw}, keeping watch for a war that already happened.`]],
- SD:[['The Bright Sky',c=>`The Directorate turned thirty years of emergency research into the best-mapped sky in the galaxy. Nothing gets within ten years of Earth without a name and a plan. People say astronomy is boring again. They mean it kindly.`],
+ SD:[['The Bright Sky',c=>`The Directorate turned its emergency research into the best-mapped sky in the galaxy. Nothing gets within ten years of Earth without a name and a plan. People say astronomy is boring again. They mean it kindly.`],
      ['The Measured World',c=>`Every crater has a catalogue number and every loss went into a report. It was a cold way to run a planet. It worked often enough that the reports are still being written.`],
      ['The Archive',c=>`Most of the people are gone, but almost nothing that was known has been lost. The Directorate's vaults hold every model, map and genome. Whoever comes next will start over, but not from nothing.`]],
  CA:[['Two Worlds',c=>`${c.off} live off-world now, and they don't call Earth home. They call it the old place. Ships run both ways every week. Humanity bet on being in more than one place, and the bet paid off.`],
      ['The Departure Board',c=>`Every city on Earth has a launch pad and a waiting list. Some families stay, some go, most split the difference. Earth is becoming a place people come from.`],
      ['The Ones Who Left',c=>`The colonies made it. Earth mostly didn't. ${c.off} out there send messages every year to the few who stayed behind and kept the platforms flying.`]],
- PI:[['The Green Return',c=>`Forests are growing back over the craters. Somewhere in those thirty years, saving the world started to mean the actual world, not only the people on it. The Initiative counts trees now as well as survivors.`],
+ PI:[['The Green Return',c=>`Forests are growing back over the craters. Somewhere in those years, saving the world started to mean the actual world, not only the people on it. The Initiative counts trees now as well as survivors.`],
      ['The Patient Seed',c=>`Nothing came back fast, but most of it came back. Scorched land turned to grass, and the grass is turning to scrub. The Initiative says the forests are about a century away, and plans to be there.`],
      ['Seed and Ash',c=>`Very few people are left, but the seed vaults are full. The survivors plant a little more each spring and lose a little less each winter. It's the slowest recovery anyone ever planned. It's still a recovery.`]],
  NO:[['Nobody\'s Sky',c=>`You never let one faction run the world, and none of them quite forgave you. The council argues, the fleet grumbles, the colonies bargain. All of them are still here to do it.`],
@@ -91,8 +93,25 @@ const FALLS={
  crude:['Our Own Rods','Most of the damage came from our own guns. Every rod that stopped a threat scorched the land under it, until there wasn\'t enough land left.'],
  crust:['Broken Crust','Too much of the crust was blasted away. The ground under the cities stopped being safe to stand on.'],
  policy:['The Cost of Deciding','Each emergency measure the council asked for made sense at the time. Taken together, they wore the world down.'],
- wand:['The Wanderer','Earth held almost to the end. The Wanderer finished what the years had started.']};
-const ENDN=6*3+Object.keys(FALLS).length;
+ wand:['The Wanderer','Earth held almost to the end. The Wanderer finished what the years had started.'],
+ rift:['The Open Ground','Every crater you left was a crack, and the cracks found each other. In the end the ground simply let go.'],
+ wake:['Our Own Wake','It wasn\'t an enemy. It was everything you broke out there and never cleaned up, and it all came home at once.'],
+ exodus:['The Last Ship Out','Earth is gone. The people you sent away aren\'t. They\'ll tell their children it was blue, and that somebody stayed behind to hold the sky while they left.']};
+/* fifty years: [the world kept most of its people, the world lost too many] */
+const ENDS50={
+ EC:[['The Long Table',c=>`Nobody under fifty remembers a world without the council, and most of them have sat on it. ${c.cw} send someone every spring. They still argue about the emergency rules. They argue about them out loud, which was always the point.`],
+     ['Roll Call',c=>`The council reads the names of the lost cities before every session. It takes most of the morning now. Then the people who are left vote on water, seed and power, and everybody abides by it.`]],
+ OC:[['The Quiet Guns',c=>`One morning the board stayed green all day, and then all week. The platforms are still up there. The crews paint them now. ${c.pkDown?`There are ${c.pkDown} small silhouettes on the wall, one for every planet-killer that never landed.`:'Nobody can remember who had the last shift with live ammunition.'}`],
+     ['Last Light On Station',c=>`There's almost nobody left to relieve you, so the watch got shorter and the gaps got longer. The guns still track. Somebody always stays up to see that they do.`]],
+ SD:[['Known Sky',c=>`Fifty years of tables, and at the end of them a sky with nothing in it that hasn't been named, weighed and moved. The Directorate gave the last telescope to a school.`],
+     ['The Careful Dark',c=>`They know exactly how it happened, to the hour and the kilogram. Every instrument still runs. It's a small, cold comfort, and the people who are left have built a whole way of living around it.`]],
+ CA:[['The Old Place',c=>`${c.off} live off-world. Their children come to Earth on school trips. They stand in the grass, and they look up, and somebody tells them that a person used to sit in a chair and watch that.`],
+     ['Forwarding Address',c=>`Most of what we were is somewhere else now. Earth keeps the port open and the beacon lit for ${c.off} who might come back. Every few years, somebody does.`]],
+ PI:[['Fifty Springs',c=>`The craters are lakes. The burned country is birch and fox. You can stand where the first one hit and hear nothing at all but birds. The Initiative put a bench there. It has your name on it.`],
+     ['What the Ground Remembers',c=>`The land healed faster than the people did. Deer walk through the towns now. The few who are left walk with them, plant what they can, and leave the lights off at night to see the sky.`]],
+ NO:[['Everybody\'s Sky',c=>`You backed nobody for fifty years, and in the end they each had to back each other. There's no statue. There was a vote on it, and nobody could agree what you'd be holding.`],
+     ['Still Here',c=>`No plan, no party, no promise. The world got smaller and harder and it's still here. When people ask how, the answer's usually a shrug, and then somebody points up.`]]};
+const ENDN=6*3+6*2+Object.keys(FALLS).length;
 const endsSeen=()=>store.get('ends',[]);
 function noteEnd(id){const e=endsSeen();const nw=!e.includes(id);if(nw){e.push(id);store.set('ends',e)}return nw}
 function leadFac(){const e=Object.entries(S.fac).sort((a,b)=>b[1]-a[1]);if(!e.length||e[0][1]<2)return'NO';if(e[1]&&e[1][1]===e[0][1]){const c=S.chart.filter(f=>f===e[0][0]||f===e[1][0]);return c.length===1?c[0]:'NO'}return e[0][0]}
@@ -102,15 +121,16 @@ function wandLine(){const v=S.vis;if(!v)return'';
  if(v.st==='coming')return'The Wanderer was still on its way.';
  const pre=v.str?'':'Nobody struck the Wanderer in deep space, so it came in whole. ';
  return pre+(v.hit?`${v.hit} piece${v.hit>1?'s':''} of the Wanderer reached the ground. The craters carry its name.`:'The Wanderer arrived in pieces, and not one piece reached the ground.')}
+const endLines=()=>(S.vis&&!S.wake?`<p>${esc(wandLine())}</p>`:'')+(S.wake?`<p>${esc(wakeLine())}</p>`:'');
 function ledger(c){const rows=[['Planet-killers shot down',c.pkDown],['Planet-killers that hit Earth',c.pkHit],['Cities',`${c.cities}${c.mega?` (${c.mega} megacit${c.mega>1?'ies':'y'})`:''}`],['People off-world',S.off>=1?fmtPop(S.off):'None'],['Charters signed',S.chart.length?S.chart.map(f=>CHARTERS[f].n).join(', '):'None']];
  return`<div class="ledger">${rows.map(([k,v])=>`<div><span>${k}</span><b>${esc(String(v))}</b></div>`).join('')}</div>`}
 function endTag(id,nw){const n=endsSeen().length;return`<p class="endn">${nw?'<b>New ending.</b> ':''}Endings found: ${n} of ${ENDN}</p>`}
-function winEnding(){const c=endCtx(),b=bandOf(S.surv),f=leadFac(),[name,txt]=ENDS[f][b],id=f+'-'+BANDS[b],nw=noteEnd(id);S.endName=name;
+function winEnding(y){const c=endCtx(),fifty=y>=WIN_YEAR,b=bandOf(S.surv),f=leadFac(),hb=S.surv>=45?0:1,[name,txt]=fifty?ENDS50[f][hb]:ENDS[f][b],id=fifty?`F-${f}-${hb?'lo':'hi'}`:f+'-'+BANDS[b],nw=noteEnd(id);S.endName=name;S.endY=y;
  const who=f==='NO'?'No single faction':FAC[f][0];
- const top=`You held the sky for ${WIN_YEAR} years. ${fmtPop(S.popT+S.off)} people survive, ${S.surv.toFixed(0)}% of the world you started with.`;
- showOver(name,top,true,`<p class="endk">${who} · ${['a world that kept most of its people','a world that lost a great many people','a world with very few people left'][b]}</p><p>${esc(txt(c))}</p>${S.vis?`<p>${esc(wandLine())}</p>`:''}${ledger(c)}${endTag(id,nw)}`)}
-function fallEnding(y){const c=endCtx();let k=Object.entries(S.loss).sort((a,b)=>b[1]-a[1])[0];k=k?k[0]:'impact';if(S.vis&&S.vis.st==='arrived')k='wand';if(!FALLS[k])k='impact';
+ const top=`You held the sky for ${y} years. ${fmtPop(S.popT+S.off)} people survive, ${S.surv.toFixed(0)}% of the world you started with.`;
+ showOver(name,top,fifty,`<p class="endk">${who} · ${['a world that kept most of its people','a world that lost a great many people','a world with very few people left'][b]}</p><p>${esc(txt(c))}</p>${endLines()}${ledger(c)}${endTag(id,nw)}`)}
+function fallEnding(y){const c=endCtx();let k=Object.entries(S.loss).sort((a,b)=>b[1]-a[1])[0];k=k?k[0]:'impact';if(S.vis&&S.vis.st==='arrived')k='wand';if(S.wake&&S.wake.st==='arrived')k='wake';if(S.off>=P0*.12)k='exodus';if(!FALLS[k])k='impact';
  const[name,txt]=FALLS[k],id='fall-'+k,nw=noteEnd(id),bst=store.get('best',0);S.endName=name;
- showOver(name,`You held out for ${y.toFixed(1)} years. Only ${fmtPop(S.popT+S.off)} people remain, too few to hold the world together.${bst?' Best: '+bst+' years.':''}`,false,
-  `<p class="endk">Civilisation has collapsed</p><p>${esc(txt)}</p>${S.vis&&k!=='wand'?`<p>${esc(wandLine())}</p>`:''}${ledger(c)}${endTag(id,nw)}`)}
+ showOver(name,`You held out for ${y.toFixed(1)} years. ${k==='exodus'?`${fmtPop(S.popT)} people are left on Earth, and ${fmtPop(S.off)} are safe off-world.`:`Only ${fmtPop(S.popT+S.off)} people remain, too few to hold the world together.`}${bst?' Best: '+bst+' years.':''}`,false,
+  `<p class="endk">Civilisation has collapsed</p><p>${esc(txt)}</p>${k!=='wand'&&k!=='wake'?endLines():''}${ledger(c)}${endTag(id,nw)}`)}
 function showEndsFound(){const el=$('endsN');if(!el)return;const n=endsSeen().length;el.textContent=n?`Endings found: ${n} of ${ENDN}`:'';el.style.display=n?'':'none'}

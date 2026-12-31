@@ -4,13 +4,14 @@
 /* ================= rocks, aliens, mothership ================= */
 const rockMats=[null,MM(0xb9a68c),MM(0xc9925a,0x1a0c00),MM(0xd0584a,0x661410)];rockMats.forEach(m=>m&&(m.flatShading=true));
 const cometMat=new THREE.MeshPhongMaterial({color:0xcfe8ff,emissive:0x2a5a8a,flatShading:true,shininess:80});
+const ironMat=new THREE.MeshPhongMaterial({color:0x7c8798,emissive:0x0c1018,flatShading:true,shininess:110,specular:0xcfd8e8});
 const rockGeo=[0,1,2,3].map(sz=>[0,1].map(()=>{const g=new THREE.IcosahedronGeometry(.3+sz*.35,1),p=g.attributes.position,sd=rnd(0,9);for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),r=Math.hypot(x,y,z),k=1+.24*Math.sin(x/r*5.1+sd)*Math.cos(y/r*4.3+sd*.7)+.1*Math.sin(z/r*7+sd);p.setXYZ(i,x*k,y*k,z*k)}g.computeVertexNormals();return g}));
-function addRock(pos,vel,size,comet){const o=new THREE.Mesh(pick(rockGeo[size]),comet?cometMat:rockMats[size]);if(size===3)o.add(glow(0xff4030,5.5,.75));if(comet)o.add(glow(0x9fd8ff,3.2,.65));scene.add(o);o.position.copy(pos);const a={k:'rock',pos,vel,size,hp:1,obj:o,hitT:null,comet:!!comet,spin:V(rnd(-1,1),rnd(-1,1),rnd(-1,1))};S.ast.push(a);return a}
-function rockFrom(dir,size,comet,spread){const d=(dir?dir.clone().add(rndDir().multiplyScalar(spread||.25)).normalize():rndDir()),pos=d.multiplyScalar(SPAWN_D),v=V(rnd(-3,3),rnd(-3,3),rnd(-3,3)).sub(pos).normalize().multiplyScalar(rnd(5,8)/(.6+size*.4)*(comet?1.6:1));
- const a=addRock(pos,v,size,comet);if(size===3){log('Planet-killer detected!');flash('⚠ PLANET-KILLER INBOUND','var(--bad)');sfx('alarm')}return a}
+function addRock(pos,vel,size,comet,iron){const o=new THREE.Mesh(pick(rockGeo[size]),comet?cometMat:iron?ironMat:rockMats[size]);if(size===3)o.add(glow(0xff4030,5.5,.75));if(comet)o.add(glow(0x9fd8ff,3.2,.65));scene.add(o);o.position.copy(pos);const a={k:'rock',pos,vel,size,hp:iron?4:1,obj:o,hitT:null,comet:!!comet,iron:!!iron,spin:V(rnd(-1,1),rnd(-1,1),rnd(-1,1))};S.ast.push(a);return a}
+function rockFrom(dir,size,comet,spread,iron){const d=(dir?dir.clone().add(rndDir().multiplyScalar(spread||.25)).normalize():rndDir()),pos=d.multiplyScalar(SPAWN_D),v=V(rnd(-3,3),rnd(-3,3),rnd(-3,3)).sub(pos).normalize().multiplyScalar(rnd(5,8)/(.6+size*.4)*(comet?1.6:1));
+ const a=addRock(pos,v,size,comet,iron);if(size===3){log('Planet-killer detected!');flash('⚠ PLANET-KILLER INBOUND','var(--bad)');sfx('alarm')}return a}
 const alienGeo=new THREE.OctahedronGeometry(.5,0),alienMat=new THREE.MeshPhongMaterial({color:0x2f7a24,emissive:0x2a8a1a,shininess:90,specular:0xaaffaa});
-function addAlien(pos,dive){const g=new THREE.Group(),m=new THREE.Mesh(alienGeo,alienMat);m.scale.set(.55,.3,1);g.add(m,glow(dive?0xffb040:0x7dff6b,2.4,.7));g.position.copy(pos);scene.add(g);const a={k:'alien',pos,vel:V(0,0,0),size:1,hp:2,obj:g,hitT:null,dive};S.ast.push(a);return a}
-function spawnAlien(dir){const n=3+Math.floor(S.t/64),d=dir?dir.clone():rndDir();log('Alien flock inbound ('+n+').');flash('Alien flock inbound: they hunt your platforms','#7dff6b');sfx('warn');if(!S.ms.alien){S.ms.alien=1;chron('First alien flock entered orbit.','bad')}
+function addAlien(pos,dive){const g=new THREE.Group(),m=new THREE.Mesh(alienGeo,alienMat);m.scale.set(.55,.3,1);g.add(m,glow(dive?0xffb040:0x7dff6b,2.4,.7));g.position.copy(pos);scene.add(g);const a={k:'alien',pos,vel:V(0,0,0),size:1,hp:S.t<34*YEAR?2:S.t<44*YEAR?3:4,obj:g,hitT:null,dive};S.ast.push(a);return a}
+function spawnAlien(dir){const n=3+Math.floor(S.t/64+Math.max(0,S.pl.length-5)*1.2),d=dir?dir.clone():rndDir();log('Alien flock inbound ('+n+').');flash('Alien flock inbound: they hunt your platforms','#7dff6b');sfx('warn');if(!S.ms.alien){S.ms.alien=1;chron('First alien flock entered orbit.','bad')}
  for(let i=0;i<n;i++)addAlien(d.clone().multiplyScalar(SPAWN_D).add(rndDir().multiplyScalar(3)),Math.random()<.3)}
 function spawnMother(dir){const g=new THREE.Group(),spin=new THREE.Group();g.add(spin);
  const hullM=new THREE.MeshPhongMaterial({color:0x4a5a4a,shininess:80,specular:0x99ff99,emissive:0x0a1a0a});const disc=new THREE.Mesh(new THREE.SphereGeometry(2.2,32,12),hullM);disc.scale.set(1,.28,1);spin.add(disc);
@@ -34,17 +35,17 @@ function rmAst(a){scene.remove(a.obj);const i=S.ast.indexOf(a);if(i>=0)S.ast.spl
 /* ================= surface threats ================= */
 /* threats pick targets that make sense: riots break out in cities, outbreaks where people are, rogue AIs go after infrastructure */
 const wpick=(a,w)=>{let t=0;for(const x of a)t+=w(x);let r=Math.random()*t;for(const x of a){r-=w(x);if(r<=0)return x}return a[a.length-1]};
-function spawnThr(o){const l=cells.filter(live);if(!l.length)return;const yr=S.t/YEAR,ki=o?o.ki:Math.floor(Math.random()*Math.min(KINDS.length,1+yr/3.5)),k=KINDS[ki];let c;
- if(o)c=cells[o.ci];else if(ki===0&&S.cities.some(x=>live(x.cell))&&Math.random()<.5)c=wpick(S.cities.filter(x=>live(x.cell)),x=>Math.sqrt(x.cell.pop)+1).cell;else if(ki===1)c=wpick(l,x=>Math.sqrt(x.pop)+.5);else if(ki===2&&S.blds.length&&Math.random()<.5)c=pick(S.blds).cell;else c=pick(l);if(!c)c=pick(l);
- const T=o?o.T:(yr<6?36:yr<14?30:26)*S.mod.thr*(ki===1&&medAt(c.dir)?1.6:1);
+function spawnThr(o){const l=cells.filter(live);if(!l.length)return;const yr=S.t/YEAR,rift=!o&&riftSpot();let ki=o?o.ki:rift?4:Math.floor(Math.random()*Math.min(4,1+yr/3.5));if(!o&&!rift){if(ki!==2&&yr>7&&Math.random()<(S.mod.aiK-1)*.25)ki=2;else if(ki!==0&&Math.random()<(S.mod.riotK-1)*.25)ki=0}const k=KINDS[ki];let c;
+ if(o)c=cells[o.ci];else if(rift)c=rift;else if(ki===0&&S.cities.some(x=>live(x.cell))&&Math.random()<.5)c=wpick(S.cities.filter(x=>live(x.cell)),x=>Math.sqrt(x.cell.pop)+1).cell;else if(ki===1)c=wpick(l,x=>Math.sqrt(x.pop)+.5);else if(ki===2&&S.blds.length&&Math.random()<.5)c=pick(S.blds).cell;else c=pick(l);if(!c)c=pick(l);
+ const T=o?o.T:(yr<6?36:yr<14?30:yr<30?26:24)*S.mod.thr*(ki===1&&medAt(c.dir)?1.6:1);
  const m=new THREE.Group(),rg=new THREE.Mesh(new THREE.RingGeometry(.6,.9,32),new THREE.MeshBasicMaterial({color:k[1],side:THREE.DoubleSide,transparent:true,depthWrite:false}));m.add(rg);
  const pil=new THREE.Mesh(new THREE.CylinderGeometry(.05,.11,3.4,6,1,true),new THREE.MeshBasicMaterial({color:k[1],transparent:true,opacity:.55,blending:THREE.AdditiveBlending,depthWrite:false}));pil.rotation.x=Math.PI/2;pil.position.z=1.7;m.add(pil);
  m.position.copy(c.dir).multiplyScalar(surfR(terrain(c.dir))+R*.012);m.quaternion.setFromUnitVectors(V(0,0,1),c.dir);m.visible=!!(o&&o.seen);planet.add(m);
- S.thr.push({id:S.tid++,c,t:o?o.t:T,T,ki,k:k[0],col:k[1],type:k[2],counter:k[3],m,rg,seen:!!(o&&o.seen),miss:'',st:null})}
+ S.thr.push({id:S.tid++,c,t:o?o.t:T,T,ki,k:k[0],col:k[1],type:k[2],counter:k[3],m,rg,seen:!!(o&&o.seen),miss:'',st:null,clean:false,sn:0})}
 function rmThr(h){planet.remove(h.m);const i=S.thr.indexOf(h);if(i>=0)S.thr.splice(i,1);for(const p of S.pl)if(p.draft&&p.draft.tgt===h.id)p.draft.tgt=null}
 function impact(a){const n=a.pos.clone().normalize(),ld=ldir(n),hf=a.shd?.55:1,r=[0,.1,.3,.7][a.size]*hf,k=damage(ld,r,1,'impact'),s=n.clone().multiplyScalar(R*1.04);
  if(!RM)S.shake=Math.max(S.shake,a.size*5);explode(s,0xffb450,a.size*.9+.4);burst(s,[.45,.35,.25],a.size*14,a.size*2.5,1.6,1.4,.8);if(a.size>1)addShock(a.pos,0xffb450,a.size*3);sfx(a.size>2?'big':'boom');
- if(a.size===3){chron('A planet-killer struck Earth.','bad');S.ms.pkHit=(S.ms.pkHit||0)+1}if(a.wv===1&&S.vis)S.vis.hit++;
+ if(a.size===3){chron('A planet-killer struck Earth.','bad');S.ms.pkHit=(S.ms.pkHit||0)+1}if(a.wv===1&&S.vis)S.vis.hit++;if(a.wv>=3&&S.wake)S.wake.hit++;
  if(a.size===1&&!k)hurt(.03,'','impact',ld);else hurt([0,.2,1.6,6][a.size]*hf,['','Small impact','Crater impact','PLANET-KILLER strike'][a.size],'impact',ld)}
 /* rock trajectory prediction (with centre-of-mass pull) */
 const PM=40,predGeo=new THREE.BufferGeometry();predGeo.setAttribute('position',new THREE.BufferAttribute(new Float32Array(PM*30*2*3),3));predGeo.setAttribute('color',new THREE.BufferAttribute(new Float32Array(PM*30*2*3),3));
@@ -58,15 +59,17 @@ function predictRocks(){const pa=predGeo.attributes.position.array,ca=predGeo.at
   if(a.size>1&&mk<20){const m=marker(mk++);m.visible=true;m.position.copy(hit.pos);m.quaternion.setFromUnitVectors(V(0,0,1),hit.pos.clone().normalize());m.scale.setScalar(a.size*.8)}}
  for(let i=mk;i<markPool.length;i++)markPool[i].visible=false;predGeo.setDrawRange(0,v);predGeo.attributes.position.needsUpdate=predGeo.attributes.color.needsUpdate=true}
 /* ================= targeting & damage ================= */
-function tScore(a){if(S.mod.ignoreSmall&&a.k==='rock'&&a.size===1)return null;let s=(a.hitT!=null||a.dive?500:0)+(a.k==='mother'?420:a.k==='alien'?260:a.size*80)-2*a.pos.length();if(S.mod.pkFirst&&(a.size>=3))s+=900;return s}
+function tScore(a){if(a.drill)return null;if(S.mod.ignoreSmall&&a.k==='rock'&&a.size===1)return null;let s=(a.hitT!=null||a.dive?500:0)+(a.k==='mother'?420:a.k==='alien'?260:a.size*80)-2*a.pos.length();if(S.mod.pkFirst&&(a.size>=3))s+=900;return s}
 function pickTarget(pos,rg){let b=null,bs=-1e9;for(const a of S.ast){if(a.pos.distanceTo(pos)>rg)continue;const s=tScore(a);if(s!==null&&s>bs){bs=s;b=a}}return b}
 function pickTargets(pos,rg,n){return S.ast.filter(a=>a.pos.distanceTo(pos)<=rg&&tScore(a)!==null).sort((x,y)=>tScore(y)-tScore(x)).slice(0,n)}
+/* salvage is worth less every year after the twentieth: there is so much of it. Late in a run the money has to come from cities */
+const glut=()=>1-.75*late(S.t/YEAR);
 function hitAst(a,dmg,src){if(!S.ast.includes(a))return false;a.hp-=dmg;
  if(a.hp>0){burst(a.pos,a.k==='rock'?[1,.75,.45]:[.5,1,.45],a.k==='mother'?8:3,a.k==='mother'?6:3,.35,.4);return false}
- rmAst(a);if(a.k==='rock'&&a.size>=3){if(!RM)S.slow=1.3;chron('Shot down a planet-killer.','ok');S.ms.pkDown=(S.ms.pkDown||0)+1}if(a.wv===1&&S.vis)S.vis.down++;
- if(a.k==='mother'){S.cr+=220;explode(a.pos,0x7dff6b,4.5);explode(a.pos,0xffffff,2);sfx('big');if(!RM)S.shake=12;flash('✓ Mothership destroyed','var(--ok)');chron('Destroyed an alien mothership.','ok');return true}
- S.cr+=a.k==='alien'?40:5*a.size;explode(a.pos,a.k==='alien'?0x7dff6b:a.comet?0x9fd8ff:0xffb070,a.k==='alien'?.9:a.size*.7+.4);sfx('boom',140);
- if(a.k==='rock'&&a.size>1&&src!=='lance'){const ax=a.vel.clone().cross(rndDir()).normalize();for(const sg of[-1,1]){const r=addRock(a.pos.clone(),a.vel.clone().applyAxisAngle(ax,sg*.35),a.size-1,a.comet);if(a.wv)r.wv=2}}
+ rmAst(a);if(a.k==='rock'&&a.size>=3){if(!RM)S.slow=1.3;chron('Shot down a planet-killer.','ok');S.ms.pkDown=(S.ms.pkDown||0)+1}if(a.wv===1&&S.vis)S.vis.down++;if(a.wv===3&&S.wake)S.wake.down++;
+ if(a.k==='mother'){S.cr+=220*glut();explode(a.pos,0x7dff6b,4.5);explode(a.pos,0xffffff,2);sfx('big');if(!RM)S.shake=12;flash('✓ Mothership destroyed','var(--ok)');chron('Destroyed an alien mothership.','ok');return true}
+ S.cr+=(a.k==='alien'?40:5*a.size+(a.iron?10:0))*glut();explode(a.pos,a.k==='alien'?0x7dff6b:a.comet?0x9fd8ff:0xffb070,a.k==='alien'?.9:a.size*.7+.4);sfx('boom',140);
+ if(a.k==='rock'&&a.size>1&&src!=='lance'){const ax=a.vel.clone().cross(rndDir()).normalize();for(const sg of[-1,1]){const r=addRock(a.pos.clone(),a.vel.clone().applyAxisAngle(ax,sg*.35),a.size-1,a.comet);if(a.wv)r.wv=a.wv>=3?4:2}}
  return true}
 /* ================= missiles & drones ================= */
 const misGeo=new THREE.CylinderGeometry(.05,.07,.5,6);misGeo.rotateX(Math.PI/2);const misMat=new THREE.MeshPhongMaterial({color:0xdddddd,emissive:0x552200});
@@ -91,5 +94,5 @@ function droneStep(p,dt){const cap=droneCap(p);while(p.drones.length>cap)killDro
   d.vel.lerp(want,Math.min(1,dt*4));d.pos.addScaledVector(d.vel,dt);if(d.pos.length()<R*1.12)d.pos.setLength(R*1.12);d.obj.position.copy(d.pos);if(d.vel.lengthSq()>.01)d.obj.lookAt(_t.copy(d.pos).add(d.vel));
   if(Math.random()<dt*12)puff(d.pos,[.35,.9,.8],.35,.3,null,.1);
   for(const a of S.ast)if(a.k==='alien'&&a.pos.distanceTo(d.pos)<.8){hitAst(a,1,'drone');killDrone(p,d,true);break}}}
-function killPlat(p){explode(p.pos,HGLOW[p.hull],3);explode(p.pos,0xffffff,1.4);addShock(p.pos,0xff8050,3);sfx('big');for(const d of p.drones.slice())killDrone(p,d,true);scene.remove(p.obj);S.pl.splice(S.pl.indexOf(p),1);
+function killPlat(p){explode(p.pos,HGLOW[p.hull],3);explode(p.pos,0xffffff,1.4);addShock(p.pos,0xff8050,3);sfx('big');for(const d of p.drones.slice())killDrone(p,d,true);scene.remove(p.obj);S.pl.splice(S.pl.indexOf(p),1);S.hist.lost++;
  if(S.sel===p){S.sel=S.pl[0]||null;pickSlot=-1}if(focus===p)setFocus(null);log(HULLS[p.hull].n+' #'+p.id+' lost.');flash(HULLS[p.hull].n+' #'+p.id+' destroyed','var(--bad)');chron(`Lost ${HULLS[p.hull].n} #${p.id}.`,'bad')}

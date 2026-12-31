@@ -1,10 +1,11 @@
 /* Orbital Guardian · view.js
-   Load order 8. Camera framing, bloom, the per-frame visual update (labels, rings, buildings, overlay),
+   Load order 9. Camera framing, bloom, the per-frame visual update (labels, rings, buildings, overlay),
    the ground-track map and the Deep Watch radar. */
 /* ================= camera (always frames the planet in the free space between sheets) ================= */
 let yaw=.6,pitch=.36,dist=190,zoomMul=1,focusMul=1,camGoal=null,focus=null,offY=0,insetTop=70,insetBot=90;const camT=V(0,0,0),ORIGIN=V(0,0,0),rc=new THREE.Raycaster();
 function setFocus(p){focus=p||null;focusMul=1}
 function measure(){const vh=view.clientHeight,hb=$('hud').getBoundingClientRect().bottom+6;let top=hb;if(mapOpen){const r=$('mapSheet').getBoundingClientRect(),cw=view.clientWidth/2;if(r.right>cw-240&&r.left<cw+240)top=Math.max(top,r.bottom+6)}const b=$('bottom').getBoundingClientRect(),bot=Math.max(0,vh-b.top+6);
+ {const t=$('tut');if(S.train&&t.offsetHeight&&innerWidth<700&&!drOpen)top=Math.max(top,t.getBoundingClientRect().bottom+6)}
  if(Math.abs(top-insetTop)>.5||Math.abs(bot-insetBot)>.5){insetTop=top;insetBot=bot;const st=document.documentElement.style;st.setProperty('--top',top+'px');st.setProperty('--bot',bot+'px')}
  const hv=hb+'px';if(measure.hb!==hv){measure.hb=hv;document.documentElement.style.setProperty('--hudb',hv)}}
 function placeCam(rdt){const w=view.clientWidth,h=view.clientHeight,freeH=Math.max(140,h-insetTop-insetBot),asp=w/h,k=1-Math.pow(.03,rdt);
