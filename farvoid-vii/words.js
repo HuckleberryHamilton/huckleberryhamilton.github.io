@@ -200,6 +200,8 @@ me:{
  deadweight:["Nobody home. That's the best kind of nobody.","Quiet as a grave. Let's not finish that thought.","Tiptoe. Think light thoughts."],
  lastcall:["It's coming apart. So am I, but I'm on the clock.","In, grab everyone, out. What could. No. Don't say it."],
  coldharbor:["All this ice, and not one drink to put it in.","Dig, grab, leave. The trick is in the leaving.","No neighbours. That's what the last lot wrote, too."],
+ twocores:["The good kind of dark has stars in it. This isn't that.","One light, four rooms, and something breathing. Fine."],
+ hive:["The walls are warm. I won't be asking why.","In through the mouth. Let's not plan the way out."],
  finderskeepers:["They took my things. I'm only borrowing them back.","Quiet feet. Why do my boots squeak now. Why now.","It's not stealing if you do it second."],
  fly:["Everything I own is behind me. Or on me.","Big sky. Small me. Fair's fair.","One thin window. I try not to lean on it.","Out for rocks. Back by supper, all being well."],
  duds:["I look like someone who makes it to the end.","It pinches. But it pinches protectively.","New gear. Same me. We'll see who wins.","If I go, I'm going well dressed."],
