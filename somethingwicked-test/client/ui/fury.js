@@ -5,9 +5,9 @@
 // full (tap it, or press X, to unleash), says when it wakes and when it is
 // first full, and lights the world: a burst where it is unleashed, and
 // sparks off every heir whose fury burns, so the other side sees it coming.
-import { sfx } from '../audio.js?v=6c6e636ff9';
-import { store } from '../store.js?v=6c6e636ff9';
-import { F } from '../../shared/protocol.js?v=6c6e636ff9';
+import { sfx } from '../audio.js?v=14beb9e432';
+import { store } from '../store.js?v=14beb9e432';
+import { F } from '../../shared/protocol.js?v=14beb9e432';
 
 const LOOK = {
   witch: { name: 'Wrath', icon: 'ws-wrath', spark: [1, 0.42, 0.2], spark2: [0.75, 0.25, 1] },
@@ -32,7 +32,7 @@ body.lefty #controls .fury-seal:active { transform: scale(-.92, .92); }
 
 export class FuryUI {
   /**
-   * @param {import('./vessel.js?v=6c6e636ff9').Vessel} vessel whose ribbon carries the fury face
+   * @param {import('./vessel.js?v=14beb9e432').Vessel} vessel whose ribbon carries the fury face
    * @param {{ unleash: () => void, toast: (msg: string, kind?: string, icon?: string) => void }} o
    */
   constructor(vessel, o) {

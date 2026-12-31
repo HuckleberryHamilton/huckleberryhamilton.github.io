@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/svg+xml" href="/brand/ham-icon.svg">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Not a Home">
+<meta name="theme-color" content="#1554a6">
 <title>This house is not a home</title>
 <meta name="claude:search" content="A browser game where you play the construction manager of a small home builder. Lay out the slab on a dirt lot, order concrete, then schedule every trade on a phone-friendly week calendar: framers, roofers, plumbers, electricians, HVAC, insulation, drywall and paint. Each trade has a tab of competing subcontractors, your regulars, rival crews and cheaper new guys in town, with weekly rates, reliability, quality, morale, fatigue and favors owed both ways. Book too early and you pay crews to stand around, too late and the job runs long; every clash rings your phone with money, time or favor choices. Weather, inspections, change orders at random points, natural 1 and 20 cards, and step-by-step safety tests that earn collectible certs. An isometric 3D job site you can zoom and turn. A construction management sim and job-site comedy.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -431,6 +438,10 @@ h2{font:400 22px/1.1 "Architects Daughter",cursive;margin:0 0 10px}
 @media(prefers-reduced-motion:reduce){.cc.bk,.opt{transition:none!important}.bark.in,.fall,.fall2,.blow,.die.tumble,.drift,.fly,.flash,.rip,.seg.now,.ov,.card{animation:none!important}.smoke{animation:none;opacity:.4}.opt,.mate{transition:none}}
 </style>
 <style>/* maker logo: back to this game's tab on the landing page */a#maker{float:right;margin:0 0 4px 12px;line-height:0;border-radius:14px;pointer-events:auto;touch-action:manipulation}a#maker img{display:block;width:76px;height:76px;max-width:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.55))}a#maker:focus-visible{outline:3px solid #fff;outline-offset:2px}</style>
+<style>/* full screen button, Home Screen steps and rev tag */
+:root{--fs-bg:var(--card,#fff);--fs-ink:var(--ink,#0f1c2e);--fs-dim:var(--mute,#56667c);--fs-btn:#ff6a00;--fs-btn-ink:#fff;--fs-soft:var(--panel,#e6ebf5);--fs-line:var(--line,#d4dce6);--fs-font:Barlow;--fs-head:"Saira Stencil One"}
+[data-fs][hidden]{display:none}#rev{margin:8px 0 0;text-align:center;font-size:12px;color:var(--mute)}
+</style>
 </head>
 <body>
 <div id="app"><div class="wrap"><h1>This house is not a home</h1><p class="sub">Loading the job site…</p></div></div>
@@ -2348,13 +2359,13 @@ function callH(c){const V=callView(c),out=['rush','early','blame'].includes(c.ki
  <div class="opts">${V.O.map((o,i)=>`<button class="opt ${{m:'m',t:'t',f:'s'}[o[0]]}" data-a="call" data-i="${i}"><span class="oh">${OI[{m:0,t:1,f:2}[o[0]]]}${{m:'Money',t:'Time',f:'Favors'}[o[0]]}</span><span class="ob"><strong>${o[1]}</strong><small>${o[2]}</small><span class="fx">${o[3].map(x=>`<span class="${x[1]}">${x[0]}</span>`).join('')||'<span>No cost</span>'}</span></span></button>`).join('')}</div></div></div>`}
 function needTxt(r){return r.k==='inj'?`Gets hurt on ${r.need-1} or less${r.mod?` (${sgn(r.mod)} from ${r.modTxt})`:''}.`:r.k==='morning'?'A natural 1 on the morning roll. Anything else and it was a false alarm.':`Works out on ${r.need} or more.`}
 function modal(){
- if(S.resume)return`<div class="ov"><div class="card" role="dialog" aria-modal="true" aria-labelledby="rs"><div class="chead"><div class="cico">${ico('co')}</div><div><div class="tag">Saved in this browser</div><h3 id="rs">Welcome back to Lot 14</h3></div></div><p>${PLANS[S.plan].n}, day ${S.day}. ${S.phase==='build'?`${STAGES[S.stage].n} is underway.`:'The forms are still going down.'}</p><div class="resume"><button class="btn go" data-a="resume">Back to work</button><button class="btn" data-a="newgame">Start a new job</button></div></div></div>`;
+ if(S.resume)return`<div class="ov"><div class="card" role="dialog" aria-modal="true" aria-labelledby="rs"><div class="chead"><div class="cico">${ico('co')}</div><div><div class="tag">Saved in this browser</div><h3 id="rs">Welcome back to Lot 14</h3></div></div><p>${PLANS[S.plan].n}, day ${S.day}. ${S.phase==='build'?`${STAGES[S.stage].n} is underway.`:'The forms are still going down.'}</p><div class="resume"><button class="btn go" data-a="resume">Back to work</button><button class="btn" data-a="newgame">Start a new job</button><button class="btn" data-fs hidden>Full screen</button></div><p id="rev">rev 4</p></div></div>`;
  if(S.intro)return`<div class="ov"><div class="card wide" role="dialog" aria-modal="true" aria-labelledby="it"><div class="introart">${scene('intro')}</div><a id="maker" href="/#odd" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a><h3 id="it" style="font-family:'Saira Stencil One',Impact;font-size:clamp(26px,4vw,38px)">This house is not a home</h3>
  <p>You're the construction manager on Lot 14. Pick a floorplan, pour the slab, then get the house built before the deadline without going broke.</p>
  <ul class="legend"><li>${ico2('co')}<span><b>Skill:</b> lay out the slab, order the concrete, then book every trade on a calendar. Book them too early and you pay people to stand around. Too late and the job runs long. Choose Money, Time or Scruples on every problem, and pass safety tests to earn certs.</span></li>
  <li>${ico2('dice')}<span><b>Luck:</b> a d20 every morning sets the crew's pace, gambles and icy roofs are rolls, and inspectors roll against your hidden shortcuts. Good safety and quality add to your rolls.</span></li>
  <li><span style="color:#d49a00;width:26px;flex:none">${shoe()}</span><span><b>Horseshoes:</b> earn them on natural 20s, clean inspections and lucky finds. Spend one to reroll a bad result.</span></li></ul>
- <button class="btn go" data-a="intro">Start the job</button></div></div>`;
+ <button class="btn go" data-a="intro">Start the job</button><button class="btn" data-fs hidden style="margin-top:8px;width:100%">Full screen</button><p id="rev">rev 4</p></div></div>`;
  if(S.roll){const r=S.roll;return`<div class="ov"><div class="card ${r.pass?'pass':'fail'}" role="dialog" aria-modal="true" aria-labelledby="rt"><div class="chead"><div class="cico">${ico('dice')}</div><div><div class="tag">${r.tag}</div><h3 id="rt">${r.title}</h3></div></div>
  <div class="dicebox">${die(r.raw,r.anim?'tumble':'')}<div><b class="big">${r.raw}${r.mod?` ${r.mod>0?'+':'−'} ${Math.abs(r.mod)} = ${r.tot}`:''}</b><p class="small">${needTxt(r)}</p><p class="${r.pass?'pos':'neg'}"><b>${r.pass?r.ok:r.no}</b></p></div></div>
  <div class="acts"><button class="btn go" data-a="accept">${r.pass?'Back to work':'Take the hit'}</button>${!r.pass&&S.horse>0&&!r.rer?`<button class="btn" data-a="reroll"><span style="color:#d49a00;display:flex">${shoe()}</span>Spend a horseshoe to reroll</button>`:''}</div></div></div>`}
@@ -2596,5 +2607,6 @@ window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
+<script src="/brand/fullscreen.js" data-live data-title="Knock out the walls"></script>
 </body>
 </html>

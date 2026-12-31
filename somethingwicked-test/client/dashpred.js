@@ -3,7 +3,7 @@
 // Over the tunnel the server hears the dash a little later; until it has
 // dashed too, the heir holds where the dash took it instead of being tugged
 // back toward the server's last word (that tug was the dash going backwards).
-import { DODGE } from '../shared/data/progression.js?v=6c6e636ff9';
+import { DODGE } from '../shared/data/progression.js?v=14beb9e432';
 
 /** How long after the dash ends we wait for the server to catch up (s). */
 export const DASH_HOLD = 0.6;

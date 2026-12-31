@@ -6,9 +6,9 @@
 // minimap). When the heir walks near the window's edge, a new window is
 // built where they are. What the heir has seen of the network is kept for
 // the whole network, so the dark doesn't come back as the window moves.
-import { CTILE, inCaveSpace, caveOf, caveWarded, dressOf, FLOODED } from '../../shared/caves.js?v=6c6e636ff9';
-import { F } from '../../shared/protocol.js?v=6c6e636ff9';
-import { DELVE_KINDS } from '../../shared/delves.js?v=6c6e636ff9';
+import { CTILE, inCaveSpace, caveOf, caveWarded, dressOf, FLOODED } from '../../shared/caves.js?v=14beb9e432';
+import { F } from '../../shared/protocol.js?v=14beb9e432';
+import { DELVE_KINDS } from '../../shared/delves.js?v=14beb9e432';
 
 /** Window size in tiles, and how far the heir may stray from its middle before it moves. */
 const WIN = 72;

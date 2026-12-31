@@ -2,6 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Unwitnessed">
+<meta name="theme-color" content="#0b1018">
 <title>Unwitnessed: a MageBound contract</title>
 <meta name="claude:search" content="A playable isometric stealth and deduction game set in a rainy medieval village at night. You are Lira, a bounty hunter hiding that she is an elf, whose eyes glow in the rain when her hood is down. Listen through walls, study suspects, search homes, work out who the hidden mage is, fight them, and leave with no witnesses. Has a painted, moving portrait. Plays with touch or keyboard and mouse.">
 <meta name="description" content="A stealth and deduction game set in the world of MageBound. You are Lira Dell, a mage-hunter hiding that she is an elf. Find the mage, choose whether they die, and leave no witnesses.">
@@ -65,6 +69,7 @@ button:focus-visible{outline:2px solid var(--elf);outline-offset:2px}
 .purse{display:flex;justify-content:space-between;align-items:baseline;border-block:2px solid var(--pink);padding:7px 0;font-size:16px}.purse b{font-size:22px}
 .it{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid #241c1633;font-size:17px;line-height:1.2}.it small{display:block;font-size:15px;opacity:.8;font-weight:500}.it.own{opacity:.55}
 .it button{flex:none;min-width:88px;min-height:46px;border-radius:6px;box-shadow:inset 0 0 0 1.5px var(--pink);font-weight:700;font-size:16px;color:var(--pink)}.it button.ask{background:#8c2f1b;color:#fff;box-shadow:none}.it button:disabled{opacity:.45;box-shadow:none}
+.purse.low span{color:#8c2f1b;font-weight:700}.sec{font-size:21px;margin:18px 0 0;padding-bottom:4px;border-bottom:1px solid #241c1633}.sec small{display:block;font:500 15px/1.25 'Alegreya Sans',system-ui,sans-serif;opacity:.8}details.sec summary{cursor:pointer;min-height:40px;display:flex;align-items:center}details.sec summary::after{content:'+';margin-left:auto;padding:0 8px;font:700 22px/1 'Alegreya Sans',system-ui,sans-serif}details[open].sec summary::after{content:'−'}details .it:last-child{border:0}
 .grid{width:100%;border-collapse:collapse;margin:6px 0 14px}.grid th{font-size:14px;line-height:1.15;text-align:center;vertical-align:bottom;padding:4px 3px;font-weight:700;width:23%}.grid th:first-child,.grid td:first-child{text-align:left;width:31%}
 .grid td{border-top:1px solid #241c1633;padding:9px 3px;text-align:center;font-size:16px}.grid td small{display:block;font-size:13px;opacity:.75;line-height:1.15}.grid .m{font-size:24px;line-height:1;font-weight:700}.grid .y{color:#8c2f1b}.grid .n{color:#2c5a4a}.grid tr.out td:first-child b{text-decoration:line-through;opacity:.6}
 .sum{width:100%;border-collapse:collapse;margin:4px 0 14px;font-size:17px}.sum td{padding:6px 0;border-top:1px solid #241c1633}.sum td:last-child{text-align:right;font-weight:700;white-space:nowrap;padding-left:10px}.sum .tot td{border-top:2px solid var(--pink);font-size:20px}
@@ -79,6 +84,10 @@ button:focus-visible{outline:2px solid var(--elf);outline-offset:2px}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 a#maker{position:absolute;z-index:3;top:calc(12px + var(--t));right:calc(12px + var(--r));line-height:0;border-radius:14px}a#maker img{display:block;width:76px;height:76px;filter:drop-shadow(0 3px 8px #0009)}a#maker:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media(max-width:420px){a#maker img{width:60px;height:60px}}
+</style>
+<style>/* full screen button, Home Screen steps and rev tag */
+:root{--fs-bg:#e6dcc4;--fs-ink:#2a1d12;--fs-dim:#6b5540;--fs-btn:#8a3324;--fs-btn-ink:#fff;--fs-soft:#d2c4a2;--fs-line:#6b554066;--fs-font:"Alegreya Sans";--fs-head:"IM Fell English"}
+#title #rev{margin:12px 0 0;font-size:12px;opacity:.6}
 </style>
 </head>
 <body>
@@ -101,9 +110,9 @@ a#maker{position:absolute;z-index:3;top:calc(12px + var(--t));right:calc(12px + 
   <div id="stick" hidden><i></i></div>
 </div>
 <div id="sheet" class="sheet" hidden><div class="paper" id="paper"></div></div>
-<div id="title"><div id="tface"></div><a id="maker" href="/#tyrillia" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo"></a><div class="w"><h1>Unwitnessed</h1><p>One of these villagers is a mage with a bounty on them. You’re Lira Dell, and you’re here to collect. Your guild takes only humans, and you are not one. In the rain, your eyes will tell anyone who looks.</p><div id="tb"></div><button class="go alt" data-fs hidden>Full screen</button></div></div>
+<div id="title"><div id="tface"></div><a id="maker" href="/#tyrillia" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo"></a><div class="w"><h1>Unwitnessed</h1><p>One of these villagers is a mage with a bounty on them. You’re Lira Dell, and you’re here to collect. Your guild takes only humans, and you are not one. In the rain, your eyes will tell anyone who looks.</p><div id="tb"></div><button class="go alt" data-fs hidden>Full screen</button><p id="rev">rev 5</p></div></div>
 <script src="art.js"></script>
 <script src="game.js"></script>
-<script src="/brand/fullscreen.js"></script>
+<script src="/brand/fullscreen.js" data-title="See more of the dark"></script>
 </body>
 </html>

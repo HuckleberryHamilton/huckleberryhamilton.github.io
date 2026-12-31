@@ -6,7 +6,7 @@
 // Everyone who walked the valley this season is ranked, the fallen included,
 // so a place never jumps because a rival died. During Raid Night the board
 // counts only renown gained since the raid began, among heirs still standing.
-import { renownFor } from './lineage.js?v=6c6e636ff9';
+import { renownFor } from './lineage.js?v=14beb9e432';
 
 /** How often the board is re-sorted, in game seconds. */
 export const STANDINGS_EVERY = 2;

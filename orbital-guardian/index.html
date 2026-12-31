@@ -1,11 +1,22 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/svg+xml" href="/brand/ham-icon.svg">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Orbital Guardian">
+<meta name="theme-color" content="#060a14">
 <title>Orbital Guardian</title>
 <meta name="description" content="Hold the sky for 30 years: steer orbital defence platforms, grow cities and build shields, labs and batteries on a living planet.">
 <!-- Layout: css/game.css · Game code: js/ (loaded in order at the bottom). See README.md for how the files fit together. -->
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="stylesheet" href="css/game.css">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;700&family=IBM+Plex+Sans:wght@400;600&display=swap" rel="stylesheet">
 <style>/* maker logo: back to this game's tab on the landing page */a#maker{float:right;margin:-6px -6px 4px 12px;line-height:0;border-radius:14px;pointer-events:auto;touch-action:manipulation}a#maker img{display:block;width:72px;height:72px;max-width:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.55))}a#maker:focus-visible{outline:3px solid #fff;outline-offset:2px}</style>
+<style>/* full screen button, Home Screen steps and rev tag */
+:root{--fs-bg:#0d1628;--fs-ink:#dbe7ff;--fs-dim:#8a9bc0;--fs-btn:#4fa3ff;--fs-btn-ink:#04101f;--fs-soft:#121d34;--fs-line:#2a4a7a;--fs-font:"IBM Plex Sans";--fs-head:"Chakra Petch"}
+button[data-fs][hidden]{display:none}.leg+[data-fs],#fshelpb{width:100%;min-height:46px}
+</style>
 </head><body>
 <div id="view"><div id="labels"></div><div id="vig"></div><div id="flash"></div><div id="coach" class="pane"><span id="ct"></span><button id="cx" title="Turn tips off" aria-label="Turn tips off">✕</button></div></div>
 <div id="hud" class="pane">
@@ -37,7 +48,7 @@
 <section data-sec="proj"><div class="shop" id="proj"></div></section>
   <section data-sec="deep"><p class="hint" style="margin-top:0">Objects show up in the Oort cloud years before they reach Earth. Striking far out is reliable; striking late is a gamble. A failed strike breaks the object apart, and the debris comes in faster.</p><canvas id="radar"></canvas><div id="deepl"></div></section>
   <section data-sec="log"><p class="sub" style="margin-top:0">Chronicle</p><ul class="chron" id="chronS"></ul><p class="sub">Log</p><div id="log"></div></section>
-  <section data-sec="help"><div class="leg">
+  <section data-sec="help"><button data-fs hidden id="fshelpb">Full screen</button><div class="leg">
    <svg viewBox="0 0 54 26"><path d="M2 20 Q14 2 27 13 T52 6" stroke="#5cd8ff33" stroke-width="10" fill="none" stroke-linecap="round"/><path d="M2 20 Q14 2 27 13 T52 6" stroke="#5cd8ff" stroke-width="2" fill="none"/></svg><span>Where the selected platform flies next. The band is what its ground weapons can reach.</span>
    <svg viewBox="0 0 54 26"><path d="M2 18 Q20 4 52 14" stroke="#ffa24a" stroke-width="2" stroke-dasharray="5 4" fill="none"/></svg><span>A planned burn. Nothing changes until you press Burn.</span>
    <svg viewBox="0 0 54 26"><circle cx="27" cy="13" r="5" fill="#ff7850"/><path d="M27 4 A9 9 0 1 1 18 13" stroke="#ff7850" stroke-width="2.5" fill="none"/></svg><span>Surface threat. The ring is its countdown.</span>
@@ -70,7 +81,7 @@
 <li>Eight billion people live down there. <b>Cities</b> grow on healthy land; every hit that lands costs lives.</li>
 <li>Build on the <b>Ground</b>: shield domes, flak batteries, research labs, spaceports and more. Tap the planet to inspect a patch.</li>
 <li>Every four years the council asks for a <b>directive</b>. There are no free choices. Back the same faction often enough and they'll offer you something permanent.</li>
-</ul><p id="endsN" class="endn" style="display:none"></p><p class="ver">v3 · The Thirtieth Year</p></div><div id="ob"><button class="pri" id="start">Start defending</button></div></div></div>
+</ul><p id="endsN" class="endn" style="display:none"></p><p class="ver">v3 · rev 6 · The Thirtieth Year</p></div><div id="ob"><button class="pri" id="start">Start defending</button><button data-fs hidden>Full screen</button></div></div></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/CopyShader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/shaders/LuminosityHighPassShader.js"></script>
@@ -89,4 +100,5 @@
 <script src="js/ui.js"></script>
 <script src="js/save.js"></script>
 <script src="js/main.js"></script>
+<script src="/brand/fullscreen.js" data-title="See the whole sky"></script>
 </body></html>

@@ -23,7 +23,11 @@ button{font:inherit;color:inherit;border:0;background:none;padding:0;cursor:poin
 button:focus-visible{outline:3px solid var(--bone);outline-offset:2px}
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style></head><body><div id="stage"><canvas id="cv"></canvas>
+</style><style>/* full screen button, Home Screen steps and rev tag */
+:root{--fs-bg:#4a2840;--fs-ink:#f6e9dc;--fs-dim:#cfb0c2;--fs-btn:#ff6a3a;--fs-btn-ink:#2b1526;--fs-soft:#64395a;--fs-line:#f6e9dc33;--fs-font:"Saira Semi Condensed";--fs-head:"Saira Stencil One"}
+#title #rev{position:absolute;left:12px;bottom:8px;font:500 11px system-ui,sans-serif;opacity:.6;pointer-events:none}
+</style>
+</head><body><div id="stage"><canvas id="cv"></canvas>
 
 <style>
 #hud{position:absolute;inset:0;pointer-events:none;text-shadow:0 1px 3px #2b1526cc}
@@ -82,7 +86,7 @@ button:focus-visible{outline:3px solid var(--bone);outline-offset:2px}
 #forge,#boon{justify-content:safe center}#cards.four{grid-template-columns:repeat(4,minmax(0,1fr))}#cards.four .card b{font-size:17px}</style>
 <div class="ov" id="title"><h1><small>Designation:</small>Expendable</h1>
 <p>Survey a crater. Sample the algae. The ship will not be waiting.</p>
-<div class="row"><button class="go" id="go" disabled>Loading…</button><button class="go gh" id="ha">Hangar</button><button class="go gh" id="dy">Dailies</button></div><p class="n" id="tn"></p><a id="ham" href="/#space" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a></div>
+<div class="row"><button class="go" id="go" disabled>Loading…</button><button class="go gh" id="ha">Hangar</button><button class="go gh" id="dy">Dailies</button><button class="go gh" data-fs hidden>Full screen</button></div><p class="n" id="tn"></p><span id="rev">rev 5</span><a id="ham" href="/#space" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a></div>
 <div class="ov" id="boon" hidden><h2>Reinterpret your directive</h2><div class="cards" id="cards"></div><button class="go gh" id="rrb" hidden></button></div>
 <div class="ov" id="forge" hidden><div class="top"><h2 style="white-space:nowrap">Nanite forge</h2><span id="fr" style="white-space:nowrap"></span><div class="row" id="tabs"><button data-t="0">Weapons</button><button data-t="1">Systems</button><button data-t="3">Fusions</button><button data-t="2">Retune</button></div><button class="go" id="fx">Back to work</button></div><div id="tree"></div></div>
 <div class="ov" id="offer" hidden><h2 id="oh">The ship is back</h2><div class="cards two"><button class="card" id="ob"></button><button class="card" id="os"></button></div></div>
@@ -707,5 +711,5 @@ function boot(d){if(!T){$('go').textContent='3D library did not load';return}
 window.__ex={get discs(){return discs},dress,drawForge,openBoon,setTab(v){tab=v},setSave(o){Object.assign(save,o)},get pools(){return pools},get gum(){return gum},harm,acid,spike,tangle,step,draw,start,land,takeBoon,openForge,get S(){return S},get mode(){return mode},get lobs(){return lobs},get bats(){return bats},get save(){return save},openHangar,get TD(){return TD},adapt,offer,snapN(v){night=v},get foes(){return foes},get nodes(){return nodes},get globs(){return globs},get boss(){return boss},foe,wells,inp,canBuy,WEAPONS,near,spawnBoss,set cb(v){cb=v}};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S:/play|pause|forge|boon|offer/.test(mode)?S:null}));hot?.ready?hot.ready(boot):boot(hot?.data);
 }
-</script><script src="/brand/fullscreen.js"></script>
+</script><script src="/brand/fullscreen.js" data-title="Expand unit viewport"></script>
 </body></html>

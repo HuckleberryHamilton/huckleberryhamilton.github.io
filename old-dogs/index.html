@@ -21,6 +21,10 @@ h1,h2{font-family:Chango,"Arial Black",sans-serif;font-weight:400;line-height:1.
 [hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style><style>/* maker logo: back to this game's tab on the landing page */a#maker{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));z-index:2;line-height:0;border-radius:14px;pointer-events:auto;touch-action:manipulation}a#maker img{display:block;width:84px;height:84px;max-width:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.55))}a#maker:focus-visible{outline:3px solid #fff;outline-offset:2px}</style>
+<style>/* full screen button, Home Screen steps and rev tag */
+:root{--fs-bg:#fff3d6;--fs-ink:#4a2714;--fs-dim:#7d5638;--fs-btn:#e0452f;--fs-btn-ink:#fff;--fs-soft:#e9d3a4;--fs-line:#4a2714;--fs-font:Sniglet;--fs-head:Chango}
+#title>#fsTop{position:absolute;left:calc(12px + env(safe-area-inset-left,0px));top:calc(12px + env(safe-area-inset-top,0px));z-index:2;font-size:13px;padding:6px 10px;min-height:40px;max-width:86px;line-height:1.15}#title>#fsTop[hidden]{display:none}#rev{flex-basis:100%;text-align:center;font:600 11px system-ui,sans-serif;color:var(--cream);opacity:.7}
+</style>
 </head><body>
 <canvas id="c" role="img" aria-label="Walter the basset hound in a fenced front yard, with a street and a field beyond it"></canvas>
 
@@ -87,13 +91,13 @@ h1,h2{font-family:Chango,"Arial Black",sans-serif;font-weight:400;line-height:1.
 #resets{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}#resets button{font-size:14px;padding:6px 12px;background:#e9d3a4}#resets .pri{background:var(--red);color:#fff}#title #note{position:fixed;left:14px;right:14px;bottom:14px;margin:0 auto;font-size:15px;text-align:center}#title #note:empty{display:none}
 @media(max-height:480px){#title h1 br{display:none}#dogs canvas{max-width:110px}}
 </style>
-<div id="title"><a id="maker" href="/#tactics" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a><h1>Old <br>Dogs</h1>
+<div id="title"><button id="fsTop" data-fs type="button" hidden>Full screen</button><a id="maker" href="/#tactics" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a><h1>Old <br>Dogs</h1>
 <div id="dogs"><button id="p_walter"><canvas id="c_walter" width="220" height="170" aria-hidden="true"></canvas><b>Walter</b><span>Digs. Carries anything. Bad knees, big plans.</span><em id="n_walter"></em></button>
 <button id="p_pickles"><canvas id="c_pickles" width="220" height="170" aria-hidden="true"></canvas><b>Pickles</b><span>Eleven pounds. Fast, fits anywhere, can't lift a thing.</span><em id="n_pickles"></em></button>
 <button id="p_mabel"><canvas id="c_mabel" width="220" height="170" aria-hidden="true"></canvas><b>Mabel</b><span>Shoves heavy things. Goes through fences. Needs a nap.</span><em id="n_mabel"></em></button>
 <button id="p_duke"><canvas id="c_duke" width="220" height="170" aria-hidden="true"></canvas><b>Duke</b><span>Fetches, leaps, swims. One squirrel from disaster.</span><em id="n_duke"></em></button>
 <button id="p_gus"><canvas id="c_gus" width="220" height="170" aria-hidden="true"></canvas><b>Gus</b><span>Herds anything with legs. Sees mostly his own hair.</span><em id="n_gus"></em></button></div>
-<div id="opts"></div><div id="resets"><button id="ry" type="button">Reset yards</button><button id="rn" type="button">Reset neighborhood</button></div><p id="note" role="status"></p></div>
+<div id="opts"></div><div id="resets"><button id="ry" type="button">Reset yards</button><button id="rn" type="button">Reset neighborhood</button><span id="rev">rev 7</span></div><p id="note" role="status"></p></div>
 <div id="win" class="sheet" hidden><div><h2 id="wh"></h2><figure class="pol"><img id="wi" alt="Photo of the escape"><b id="wn"></b><span id="wd"></span></figure><p id="parts"></p><p id="stats"></p><p id="unl"></p><div class="row"><button id="wb">Scrapbook</button><button id="sw">Pick a dog</button><button id="again" class="pri">Throw it back over</button></div></div></div>
 <div id="scrap" class="sheet" hidden><div><h2>Scrapbook</h2><button data-fs type="button" style="width:100%;margin-bottom:12px" hidden>Full screen</button><div id="tabs"><button id="t_walter">Walter</button><button id="t_pickles">Pickles</button><button id="t_mabel">Mabel</button><button id="t_duke">Duke</button><button id="t_gus">Gus</button></div><div id="grid"></div><div class="row"><button id="sw2">Pick a dog</button><button id="rs">Restart</button><button id="ry2">Reset yards</button><button id="cl" class="pri">Back to the yard</button></div></div></div>
 
@@ -1209,5 +1213,5 @@ window.claude?.hot?.snapshot?.(()=>({found}));if(window.claude?.hot?.data?.found
 count();picker();requestAnimationFrame(frame);
 window.oldDogs={DU,GU,FITS,drawTest(c){draw(c.getContext('2d'),390,760,cam,.47)},wipe(){resetYards();state='title'},saveW,get W(){return W0},season(v,k){opt.sea=v?1:0;opt.show=v||'';WX.force=k},wx(k){WX.k=k;WX.i=.8;WX.ph=1.2},T,T0,P,K,opt,noise,found,picker,setTap:v=>tapOn=v,setWet:v=>wet=v,key,joy,press,hop,bark,start,step:n=>{for(let i=0;i<Math.round(n*60);i++){step(1/60);camera(1/60)}},get s(){return{state,dog,hum,mail,cat,hole,line,gate,aim,time,mow,items,kids,kg,tom,sq,wag,pat,SEA,WX,birds,fp,brk,cr,tun,dee,camA,camS,hole2,gates,pk,wal,earl,wet,tapOn,used:[...used],label:ctx()}},aimAt(a,p){aim.a=a;aim.p=p},skip(){intro=9}};
 }
-</script><script src="/brand/fullscreen.js"></script>
+</script><script src="/brand/fullscreen.js" data-title="A bigger yard to run in"></script>
 </body></html>
