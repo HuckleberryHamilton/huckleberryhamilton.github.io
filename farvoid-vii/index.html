@@ -113,6 +113,7 @@ body.chatting #chat{bottom:calc(var(--kbh,300px) + 10px);width:min(520px,calc(10
 .featB{display:flex;align-items:center;gap:10px;margin-top:6px}.featB s{flex:1;height:7px;border-radius:4px;background:#1f1629;overflow:hidden;text-decoration:none}.featB u{display:block;height:100%;background:#ffd27a}.featB small{font-size:13px;white-space:nowrap;color:#d9ccd6}
 @media(min-width:820px){#sheet:has(.featG) #sheetIn{max-width:980px}.featG{grid-template-columns:1fr 1fr;align-items:start}}
 @media(prefers-reduced-motion:reduce){#feat{transition:none}}
+#volL{display:flex;align-items:center;gap:12px;font-size:14px;padding:2px 4px 0}#vol{flex:1;min-width:0;height:44px;margin:0;accent-color:var(--on);touch-action:none}
 #kb{position:fixed;left:0;right:0;bottom:0;margin:0 auto;width:min(720px,100vw);background:#241a30f2;border-radius:16px 16px 0 0;padding:8px 6px calc(8px + env(safe-area-inset-bottom));display:grid;gap:6px;box-shadow:0 -6px 24px #0008;z-index:4;animation:kbUp .18s ease-out}
 @keyframes kbUp{from{transform:translateY(100%)}}
 #kbChips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}#kbChips::-webkit-scrollbar{display:none}
@@ -164,7 +165,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
   <p id="coopSay" hidden></p><div class="set" id="coopOn" hidden><button id="coopShare">Share invite</button><button id="coopLeave">Leave</button></div></div>
  <div><h2>Screen</h2><div class="set"><button data-fs hidden>Full screen</button><a href="/#space">More games</a></div></div>
  <div><h2>Achievements</h2><div class="set"><button id="feats">See the list</button></div></div>
- <div id="sndRow" hidden><h2>Sound</h2><div class="set"><button id="snd" aria-pressed="true">Shuttle sounds</button></div></div>
+ <div id="sndRow"><h2>Sound</h2><div class="set"><button id="snd" aria-pressed="true">Sound</button></div><label id="volL"><span>Volume</span><input id="vol" type="range" min="0" max="100" step="5" value="80"></label></div>
  <div><h2>Look</h2><div class="set" id="looks"><button data-l="grit" aria-pressed="true">Gritty</button><button data-l="clean" aria-pressed="false">Clean</button></div></div>
  <div><h2>Quality</h2><div class="set" id="quals"><button data-q="auto" aria-pressed="true">Auto</button><button data-q="high" aria-pressed="false">High</button><button data-q="low" aria-pressed="false">Low</button></div></div>
  <div><h2>Roofs</h2><div class="set" id="roofs"><button data-m="near" aria-pressed="true">Fade near</button><button data-m="off" aria-pressed="false">Hide</button><button data-m="on" aria-pressed="false">Show</button></div></div>
@@ -1330,6 +1331,8 @@ const bit=(x,y,z,vx,vy,vz,life,c,size=1,suck=false)=>{if(bits.length<BITS)bits.p
 const burst=(x,y,z,n,v)=>{for(let i=0;i<n;i++)bit(x,y,z,rnd(-v,v),rnd(-v*.3,v),rnd(-v,v),rnd(.4,1.2),[C.bone,C.kick,C.must,C.coral][i%4],rnd(.6,2.2))};
 // ---------- weapon effects: glowing bolts with trails, muzzle and impact flashes that light the room, hot sparks, rail beams, shock rings. Gritty adds smoke and scorch marks
 // All of it is looks only. The host records each flash so co-op guests see the same ones
+// what you hear is in sound.js, fetched once the game is up. Until it is here, or if it cannot be, these do nothing
+const SFX={play(){},loop(){},gun(){},hit(){},frame(){},here:false};
 const FX=(()=>{const R2=v=>Math.round(v*100)/100;
   const tex=(w,h,draw)=>{const c=document.createElement('canvas');c.width=w;c.height=h;const x=c.getContext('2d',{willReadFrequently:true});x.fillStyle='#000';x.fillRect(0,0,w,h);draw(x,w,h);return new T.CanvasTexture(c)};   // kept linear, so the soft edges stay bright when added on top
   const rad=(x,cx,cy,r,stops)=>{const g=x.createRadialGradient(cx,cy,0,cx,cy,r);for(const[a,c]of stops)g.addColorStop(a,c);x.fillStyle=g;x.fillRect(0,0,x.canvas.width,x.canvas.height)};
@@ -1371,13 +1374,13 @@ const FX=(()=>{const R2=v=>Math.round(v*100)/100;
   const reach=(x,z,dx,dz,far)=>{const l=hyp(dx,dz)||1;dx/=l;dz/=l;for(let d=.3;d<far;d+=.2)if(solidAt(x+dx*d,z+dz*d))return d;return far};
   const rec=e=>{out.push(e);if(out.length>40)out.shift()};
   // k: 0 hand gun, 1 rail, 2 flyer gun, 3 cannon, 4 raider ship gun
-  function muzzle(k,x,y,z,dx,dz,col,far=0,play){if(!play)rec(['m',k,R2(x),R2(y),R2(z),R2(dx),R2(dz),col,R2(far)]);const l=hyp(dx,dz)||1,ux=dx/l,uz=dz/l;
+  function muzzle(k,x,y,z,dx,dz,col,far=0,play){if(!play)rec(['m',k,R2(x),R2(y),R2(z),R2(dx),R2(dz),col,R2(far)]);SFX.gun(k,x,z,col);const l=hyp(dx,dz)||1,ux=dx/l,uz=dz/l;
     if(k<=1){flash(x+ux*.12,y,z+uz*.12,col,k?1.5:1,.07);spray(x,y,z,col,3,2.5,ux*3,uz*3,.18);lamp(x,y+.25,z,col,k?3:1.6,k?6:4.5,.09);
       if(k===1){const d=reach(x,z,ux,uz,far||14);if(beams.length>=12)beams.shift();beams.push({x,y,z,ux,uz,d,c:col,t:.32,life:.32});puff(x+ux*.4,y,z+uz*.4,2,.5)}}
     else if(k===2){flash(x,y,z,col,1.3,.06)}
     else{flash(x,y,z,col,k===3?2.6:3,.09);spray(x,y,z,col,5,5,ux*7,uz*7,.25);lamp(x,y,z,col,k===3?5:6,16,.12)}}
   // k: 0 bolt on a wall, 1 bolt on someone, 2 cannon or ship bolt on a ship or flyer, 3 a ship disabled or flyer wrecked, 4 shot on a rock, 5 a rock breaking
-  function impact(k,x,y,z,col,bx=0,bz=0,size=1,play){if(!play)rec(['i',k,R2(x),R2(y),R2(z),col,R2(bx),R2(bz),R2(size)]);const l=hyp(bx,bz)||1,ux=bx/l,uz=bz/l;
+  function impact(k,x,y,z,col,bx=0,bz=0,size=1,play){if(!play)rec(['i',k,R2(x),R2(y),R2(z),col,R2(bx),R2(bz),R2(size)]);SFX.hit(k,x,z,col,size);const l=hyp(bx,bz)||1,ux=bx/l,uz=bz/l;
     if(k===0){flash(x,y,z,col,1.2,.12);spray(x,y,z,col,7,3.2,ux*3,uz*3,.4);lamp(x+ux*.3,y,z+uz*.3,col,2.4,5,.14);puff(x+ux*.2,y,z+uz*.2,2,.55);soot(x+ux*.3,z+uz*.3,rnd(.7,1))}
     else if(k===1){flash(x,y,z,col,.95,.1);spray(x,y,z,col,6,2.6,ux*2,uz*2,.3);lamp(x,y,z,col,1.8,4,.1)}
     else if(k===2){flash(x,y,z,col,2.4,.14);spray(x,y,z,col,10,6,0,0,.45);ring(x,y,z,col,3,.35);lamp(x,y,z,col,6,16,.16);puff(x,y,z,2,1.4)}
@@ -1385,7 +1388,10 @@ const FX=(()=>{const R2=v=>Math.round(v*100)/100;
     else if(k===4){flash(x,y,z,col,1.1,.08);spray(x,y,z,col,4,4,0,0,.3)}
     else{flash(x,y,z,col,2+size,.18);ring(x,y,z,col,2.5+size*2,.45);spray(x,y,z,col,8+size*4,4+size,0,0,.5)}}
   const ok=v=>Number.isFinite(v)&&Math.abs(v)<1e4,okC=v=>typeof v==='string'&&/^#[0-9a-f]{3,8}$/i.test(v);
-  function play(e){if(!Array.isArray(e)||!okC(e[e[0]==='m'?7:5]))return;const n=e.slice(2,5).concat(e[0]==='m'?e.slice(5,7).concat(e[8]):e.slice(6,9));if(!n.every(ok)||![0,1,2,3,4,5].includes(e[1]))return;
+  // a sound a mission asked for: heard here, and sent along like a flash. An older guest skips it
+  function sound(n,x,z,o={}){rec(['s',String(n),x===undefined?null:R2(x),z===undefined?null:R2(z),R2(o.gain??1),R2(o.rate??1)]);SFX.play(n,x,z,o)}
+  function play(e){if(Array.isArray(e)&&e[0]==='s'){const at=e[2]!==null;if((!at||ok(e[2])&&ok(e[3]))&&ok(e[4])&&ok(e[5]))SFX.play(String(e[1]),at?e[2]:undefined,at?e[3]:undefined,{gain:c01(e[4]/2)*2,rate:Math.max(.3,Math.min(3,e[5]))});return}
+    if(!Array.isArray(e)||!okC(e[e[0]==='m'?7:5]))return;const n=e.slice(2,5).concat(e[0]==='m'?e.slice(5,7).concat(e[8]):e.slice(6,9));if(!n.every(ok)||![0,1,2,3,4,5].includes(e[1]))return;
     if(e[0]==='m')muzzle(e[1],e[2],e[3],e[4],e[5],e[6],e[7],Math.min(30,e[8]),true);else if(e[0]==='i')impact(e[1],e[2],e[3],e[4],e[5],e[6],e[7],Math.min(3,e[8]),true)}
   const take=()=>out.splice(0,out.length);
   const fade=(list,dt)=>{for(let i=list.length;i--;)if((list[i].t-=dt)<=0)list.splice(i,1)};
@@ -1407,7 +1413,7 @@ const FX=(()=>{const R2=v=>Math.round(v*100)/100;
     for(const m of[flares,sparkM,rings,smokeM,scorchM])flush(m,m.count);
     for(const L of lamps){L.t=Math.max(0,L.t-dt);const u=L.t/L.life;L.l.intensity=L.t>0?L.k*u*u*(GFX.on?1.25:1):0}}
   function clear(){for(const l of[flashes,sparks,beams,ringL,smoke,scorch,out])l.length=0;for(const L of lamps){L.t=0;L.l.intensity=0}}
-  return{muzzle,impact,frame,play,take,clear,lights:lamps.map(L=>L.l)}})();
+  return{muzzle,impact,sound,frame,play,take,clear,lights:lamps.map(L=>L.l)}})();
 // Low quality: a soft round shadow under each person in place of the real one
 const blobM=(()=>{const c=document.createElement('canvas');c.width=c.height=64;const x=c.getContext('2d'),g=x.createRadialGradient(32,32,0,32,32,32);g.addColorStop(0,'#fff');g.addColorStop(.45,'#aaa');g.addColorStop(1,'#000');x.fillStyle=g;x.fillRect(0,0,64,64);
   const m=new T.InstancedMesh(new T.PlaneGeometry(1,1).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#7a7a7a',map:new T.CanvasTexture(c),blending:T.CustomBlending,blendEquation:T.AddEquation,blendSrc:T.ZeroFactor,blendDst:T.OneMinusSrcColorFactor,blendSrcAlpha:T.ZeroFactor,blendDstAlpha:T.OneFactor,transparent:true,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2}),64);
@@ -2483,7 +2489,7 @@ function present(dt){gritFrame(dt);FX.frame(dt);drawFilters(dt);drawSites(dt);
     for(const k of KINDS){const e=$('s-'+k),v=pctOf(k);fill('s-'+k,v/100);e.className=stock[k]<PLAN.stores.low?'low':'';e.setAttribute('aria-label',STORE[k].name+' '+v+' percent')}}
   {const L=Object.keys(me.buff).filter(k=>me.buff[k]>0).map(k=>PLAN.buffs[k].name+' '+Math.floor(me.buff[k]/60)+':'+String(Math.floor(me.buff[k]%60)).padStart(2,'0'));once('buffs',L.join(', '),v=>{$('buffs').hidden=!v;$('buffs').textContent=v})}
   once('zone',me.zone,v=>{const n=zones[v].name;if(TIPS[n]&&!tipped[n]&&feed.length<2&&!feed.some(q=>q.hi)){tipped[n]=1;for(const k in TIPS)if(TIPS[k]===TIPS[n])tipped[k]=1;shout(TIPS[n])}});for(const t of spots)if(t.mark&&t.use==='harvest')t.mark.visible=t.crop<=0;
-  AW.present(dt);TALE.frame(dt);sheets(dt);drawBars();drawAliens(dt);drawFlight(dt);maps(dt)}
+  AW.present(dt);TALE.frame(dt);sheets(dt);drawBars();drawAliens(dt);drawFlight(dt);maps(dt);try{SFX.frame(dt)}catch(e){if(!SFX.bad){SFX.bad=1;console.error(e)}}}
 const tipped={},TIPS={...Object.fromEntries(filters.map(f=>[f.spoke,'This filterbox feeds the quarter. Its filters and core wear out'])),Canteen:'Canteen: eat to move faster','Crew quarters':'Crew quarters: sleep for extra health',Medbay:'Medbay: heal up or buy med patches','Cargo bay':'Cargo bay: buy filters, cores and pest bait at the rack','Workshop':'Workshop: the benches sell upgrades for the whole station',Supply:'Supply: walk crates in here. Upgrades and recycling at the desk',Greenhouse:'Greenhouse: harvest for life support','Flyer bay':'Flyer bay: fly out. Flyer upgrades are at the Supply desk',Brig:'Brig: lock up stranded bandits here','Observation deck':'Observation deck: use the telescope to see what\'s coming'};
 // the cannon's shots and the raider ship's bolts, the ship flashing when hit, a crippled ship's smoke and dying engines, the Fire button and Arrest
 const burntMat=grit(std({roughness:.95,color:'#7d6b74'}),'hull','object'),flashMat=new T.MeshBasicMaterial({vertexColors:true,color:'#fff1e0'});
@@ -3121,6 +3127,8 @@ const K={T,C,PART,THREE:T,scene,cam,gl,rnd,pick,hyp,rad,P,wrap,ease,c01,Build,bx
   sentry:(x,z,o={})=>K.foe('raider',x,z,o),
   wake(a){if(!a.nap)return;a.nap=false;a.stir=0;a.pose=null;if(a.mind===napMind)a.mind=null;a.look=0;a.hunt=0},
   noise:(x,z,r,who)=>AW.noise(x,z,r,who),
+  // sound: K.sound(name,x,z) from the rules, everyone hears it. K.sound.here(...) and K.sound.loop(name,x,z,gain) from view(), this screen only. The names are in KIT.md
+  sound:Object.assign((n,x,z,o)=>FX.sound(n,x,z,o),{here:(n,x,z,o)=>SFX.play(n,x,z,o),loop:(n,x,z,gain=1,o)=>SFX.loop('k'+n+(o?.key||''),n,gain,x,z,o)}),
   person(look,x,z,o={}){const a=person('crew',x,z,o.speed||3.4,look||cloth());Object.assign(a,{trip:true,name:o.name||'',sur:true,hurts:0,lead:null});if(o.face!==undefined)a.face=a.yaw=o.face;return a},
   follow(a,p){a.lead=p||null;a.path=[];a.wait=0;a.stuck=0;if(p&&a.pose!=='lie')a.pose=null},
   hurtPerson(a){a.lead=null;a.path=[];a.pose='lie';a.y=.27;a.down=1e7},up(a){if(a.dragged)undrag(a.dragged);a.down=0;a.pose=null;a.y=0},
@@ -3213,7 +3221,7 @@ K.blowOut=(p,dir,why)=>{const t=AW.trip,d=[dir[0]*(t?.mirror?-1:1),dir[1]],l=hyp
 AW.heard=(s,hi)=>{const t=AW.trip;if(!t)return;(t.news||=[]).push([s,hi?1:0]);if(t.news.length>40)t.news.shift()};
 AW.red=()=>!!AW.trip?.alarm||!!AW.wind;
 // ---------- what is drawn: only the place you are in, and the sun with its still shadows moves along
-const SUN=sun.position.clone(),NONE=[new T.Vector4,new T.Vector4],HOLES2=[new T.Vector4,new T.Vector4],NIL=new T.Vector4;scene.add(sun.target);AW.leafs=0;AW.root=null;AW.look=0;let lit=0;Object.defineProperties(AW,{over:{get:()=>places[pageOf(me.x)]?.over||null},span:{get:()=>places[pageOf(me.x)]?.span||49}});
+const SUN=sun.position.clone(),NONE=[new T.Vector4,new T.Vector4],HOLES2=[new T.Vector4,new T.Vector4],NIL=new T.Vector4;scene.add(sun.target);AW.leafs=0;AW.root=null;AW.look=0;let lit=0;Object.defineProperties(AW,{here:{get:()=>places[pageOf(me.x)]},over:{get:()=>places[pageOf(me.x)]?.over||null},span:{get:()=>places[pageOf(me.x)]?.span||49}});
 AW.see=dt=>{const Q=window.SHUTTLE;Q?.frame?.(dt,me,roofMode,overview);const g=Q?.on?0:pageOf(me.x),S=places[g],k=S?S.n:0;AW.root=S?S.root:null;
   for(let i=1;i<3;i++){const Q=places[i];if(!Q)continue;Q.root.visible=Q===S;if(Q.falling.length)fallStep(Q,dt);Q.lv.forEach((v,j)=>{const a='xyzw'[j];Q.dk[a]+=(v-Q.dk[a])*Math.min(1,dt*3.5);if(Math.abs(v-Q.dk[a])<.004)Q.dk[a]=v});if(Q!==S)continue;let m=0;for(const D of Q.doors){if(!D.mesh)continue;const w=D.st?1:0;D.u+=(w-D.u)*Math.min(1,dt*11);if(Math.abs(w-D.u)<.01)D.u=w;D.mesh.visible=D.u>.02;D.mesh.scale.y=Math.max(.01,D.u);m+=D.u*(D.i+3)}AW.leafs=m}
   if(!S)AW.leafs=0;const W=g===2?AW.wind:null;if(g===2){const h=HOLES2[0],on=W&&W.state==='open';if(on){h.x=W.hole.x;h.y=W.hole.y;h.z=W.hole.z}h.w+=((on?1.15:0)-h.w)*Math.min(1,dt*(on?22:3))}
@@ -3291,13 +3299,13 @@ const deckDef=(lv,finds)=>({id:'deck',title:'Lower deck',pal:'warm',col:'must',a
 const fresh=()=>({deck:0,pour:0,clear:false,finds:[],crew:[],trips:{},board:[],pick:'',R:null,n:0});let D=fresh(),away=null,note='',boardT=0,seenR=null,seenN=0,wasIn='',lastSay=0,built='';
 const Q={k:'',to:'',t:0,end:0,opened:false,busy:false};
 AW.base=()=>D;AW.Q=Q;AW.has=id=>D.finds.includes(id);AW.contacts=CONTACTS;AW.finds=FINDS;
-const ship=()=>AW.load('shuttle').then(SH1=>{if(places.up)return;SH1.init?.({...K,std,grit,holed,size:()=>[W,Ht]});places.ship=SH1.dress||null;places.up=1;$('sndRow').hidden=!SH1.sound;if(SH1.sound)$('snd').setAttribute('aria-pressed',SH1.sound())}).catch(e=>console.error(e));AW.ship=ship;
+const ship=()=>AW.load('shuttle').then(SH1=>{if(places.up)return;SH1.init?.({...K,std,grit,holed,size:()=>[W,Ht]});places.ship=SH1.dress||null;places.up=1;SH1.onsound=v=>setSound(v,1);SH1.volume?.(sndVol)}).catch(e=>console.error(e));AW.ship=ship;
 {const one=AW.load;AW.place=id=>Promise.all([one(id),ship()]).then(r=>r[0])}
 // (re)build the deck when its stage, the finds on show or the shuttle's own look changed. Never while a trip is open: places close in the order they opened
 function deckSync(){const key=D.deck?[D.deck,D.finds.join(),D.deck>2&&!!places.ship].join('|'):'';if(AW.trip)return;if(key===built)return park();if(places[1])clear(1);built=key;hatch();if(!D.deck)return;
   const S=build(deckDef(D.deck,D.finds),1,1,false);S.home=S.mine[0].id;for(const p of players)if(pageOf(p.x)===1){if(!grid.open(p.x,p.z)){const c=grid.nearest(p.x,p.z,5);if(c>=0)[p.x,p.z]=grid.pos(c)}p.zone=Math.max(0,zoneAt(p.x,p.z))}
   if(!net.guest&&D.deck===1&&!D.clear)for(const[x,z]of[[-9,3],[8,6],[-10,-9.5]].slice(0,DK.pests))K.foe('skitter',PAGE+x,z,{sense:9,post:false});if(D.deck&&!places.up)ship().then(()=>deckSync())}
-AW.deckSync=deckSync;$('snd').onclick=()=>{const S=window.SHUTTLE;if(S?.sound)$('snd').setAttribute('aria-pressed',S.sound(!S.sound()))};
+AW.deckSync=deckSync;
 // the hatch, later the lift, in the hub floor
 let hatchM=null;function hatch(){if(hatchM){layer.things.remove(hatchM);hatchM.traverse(o=>o.geometry?.dispose())}const b=new Build,g=new Build;if(D.deck){cy(b,C.kick,1.42,1.5,.05,0,.025,0,32);cy(b,C.cap,1.3,1.3,.03,0,.06,0,32);for(let i=0;i<4;i++){const u=i*1.571+.785;bx(b,C.must,.5,.012,.16,Math.cos(u)*1,.082,Math.sin(u)*1,-u)}g.geo(new T.TorusGeometry(1.38,.03,6,40).rotateX(Math.PI/2).translate(0,.07,0),"#ffd27a")}else{cy(b,C.kick,1.42,1.5,.05,0,.025,0,32);cy(b,C.cap,1.3,1.3,.03,0,.06,0,32);for(let i=0;i<5;i++)bx(b,i%2?C.kick:C.must,.34,.012,2.1-Math.abs(i-2)*.36,(i-2)*.42,.08,0);bx(b,PART.metal,.7,.06,.12,0,.12,0)}
   hatchM=new T.Group;hatchM.position.set(LIFT[0],0,LIFT[1]);for(const[q,m]of[[b,lowMat],[g,glowMat]])if(q.p.length){const o=q.mesh(m);o.receiveShadow=true;hatchM.add(o)}layer.things.add(hatchM);SH.dirty=true}
@@ -3603,7 +3611,21 @@ TALE.frame=dt=>{toasts(dt);if((tick-=dt)>0)return;const s=.4-tick;tick=.4;TALE.s
   if(AW.on||me.fly){if((tripT-=s)<=0){tripT=rnd(...GAP.trip);call(AW.on?'trip':'fly')}return}tripT=Math.max(tripT,35);
   if(since>idle&&!want)chatter()}
 })();
-window.station={AW,TALE,PAGE,QL,SH,rigs,setQuality,net,netState,guestState,mirror,PLAN,zones,grid,obstacles,me,goods,boxes,makeBox,knock,heldBy,tech,maxHp,speedOf,spots,swapSuit:()=>command(me,{do:'suit'}),stock,flyers,field,pickups,comet,breakRing,filters,sites,spares,newSite,tripBox,mendBox,quarterAt,STORE,raid,startRaid,raiders,setGun:(on=me.armed,k=me.gun)=>setGun(me,on,k),bolts,clearShot,storm,startStorm,strike,setGrab,bays,breach:()=>B,people,ships,berths,log,goTo,setRoofs,layer,sim:s=>{for(let t=0;t<s;t+=.05)simulate(.05)},players,addPlayer,removePlayer,command,snapshot,simulate};     // handle for the next parts
+
+/* ---------- 16. SOUND ON THIS SCREEN: the switch, the volume and the file that does the rest. sound.js only reads what is handed to it here ---------- */
+let sndOn=true,sndVol=.8;try{sndOn=localStorage.getItem('farvoid-sound')!=='off';const v=localStorage.getItem('farvoid-volume');if(v!==null)sndVol=c01(+v||0)}catch(e){}
+function paintSound(){$('snd').setAttribute('aria-pressed',sndOn);$('snd').textContent=sndOn?'Sound on':'Sound off';$('vol').value=Math.round(sndVol*100);$('volL').style.opacity=sndOn?1:.5}
+function setSound(v,fromShuttle){sndOn=!!v;try{localStorage.setItem('farvoid-sound',sndOn?'on':'off')}catch(e){}SFX.setOn?.(sndOn);if(!fromShuttle)window.SHUTTLE?.sound?.(sndOn);paintSound()}
+function setVolume(v){sndVol=c01(v);try{localStorage.setItem('farvoid-volume',sndVol.toFixed(2))}catch(e){}SFX.setVol?.(sndVol);window.SHUTTLE?.volume?.(sndVol)}
+$('snd').onclick=()=>setSound(!sndOn);$('vol').oninput=()=>{setVolume($('vol').value/100);if(!sndOn&&sndVol>0)setSound(true)};$('vol').onchange=()=>SFX.play('button');paintSound();
+{const BUG={skitter:{rate:1,gain:.8},lurcher:{rate:.6,gain:1},grey:{rate:.78,gain:.35}},eggAt=()=>{if(!egg)return null;egg.at=egg.hit||P(RO,egg.a);return egg};let tries=0;
+ const parts={get me(){return me},people,players,filters,berths,ships,flyers,boxes,base:'',test:/[?&]test\b/.test(location.search),saver:!!navigator.connection?.saveData,
+  player:isPlayer,alien:r=>BUG[r]||null,page:pageOf,same:(a,b)=>pageOf(a)===pageOf(b),sight:clearShot,dark:(x,z)=>!!lacks('power',x,z),low:()=>QL.lv===2,guest:()=>net.guest,az:()=>az,shake:()=>shake,storm:()=>storm.phase,
+  breach:()=>B,wind:()=>AW.wind,egg:eggAt,eggHole:p=>egg?.st==='hole'&&canEggFix(p),part:p=>p.fixing?Math.max(.001,Math.min(1,p.fixing.fix/needs(p.fixing))):0,salvage:()=>stock.salvage,trip:()=>!!AW.on,spot:()=>AW.here||null,deck:()=>AW.base().deck,scene:()=>!!AW.scene,
+  tripSound:()=>AW.trip?.sound||AW.trip?.def.sound||'grit',red:()=>AW.on?AW.red():storm.phase!=='calm'||!!B&&B.state!=='sealed'};
+ const go=()=>{const e=document.createElement('script');e.src='sound.js?v='+(parseInt($('rev').textContent.slice(4))||1);e.onload=()=>{try{const S=window.FV_SOUND?.(parts);if(S){Object.defineProperties(SFX,Object.getOwnPropertyDescriptors(S));SFX.here=true;SFX.setOn(sndOn)}}catch(e){console.error(e)}};e.onerror=()=>{e.remove();if(++tries<5)setTimeout(go,8000*tries)};document.head.append(e)};
+ SFX.fetch=go}
+window.station={AW,TALE,SFX,setSound,setVolume,PAGE,QL,SH,rigs,setQuality,net,netState,guestState,mirror,PLAN,zones,grid,obstacles,me,goods,boxes,makeBox,knock,heldBy,tech,maxHp,speedOf,spots,swapSuit:()=>command(me,{do:'suit'}),stock,flyers,field,pickups,comet,breakRing,filters,sites,spares,newSite,tripBox,mendBox,quarterAt,STORE,raid,startRaid,raiders,setGun:(on=me.armed,k=me.gun)=>setGun(me,on,k),bolts,clearShot,storm,startStorm,strike,setGrab,bays,breach:()=>B,people,ships,berths,log,goTo,setRoofs,layer,sim:s=>{for(let t=0;t<s;t+=.05)simulate(.05)},players,addPlayer,removePlayer,command,snapshot,simulate};     // handle for the next parts
 {const q=new URLSearchParams(location.search),id=(q.get('trip')||'').replace(/[^a-z0-9]/g,'');if(id)AW.go(id,+q.get('seed')||1,{danger:Math.max(1,Math.min(3,+q.get('danger')||1)),twist:q.get('twist')||'',test:true}).catch(e=>{console.error(e);say('Could not open '+id+': '+e.message,1,1)})}
 if(/[?&]test\b/.test(location.search))window.station.ev=s=>eval(s);   // test pages only: read or poke anything in the game
 const hot=window.claude?.hot;
@@ -3614,7 +3636,7 @@ const start=d=>{let own=null;try{own=JSON.parse(localStorage.getItem(SAVE));unpa
 const open1=async()=>{size();if(GFX.on){loadAt(.62,'Welding the plating');await gritReady()}else setTimeout(gritReady,4000);
   try{await warmUp(.66,.95)}catch(e){console.error(e)}
   loadAt(.97,'Ready');await breathe();try{doll??=makeDoll();if(doll.g){doll.d.kit=me.kit;dress(doll.d);doll.g.setSize(8,8,false);drawDoll(true)}}catch(e){console.error(e)}
-  soon1();loading=false;loadAt(1);last=0;if(PERF)PERF.enter=performance.now();requestAnimationFrame(tick);loadEl.classList.add('gone');setTimeout(()=>{if(!QL.busy)loadEl.remove()},450);try{coopBoot()}catch(e){console.error(e)}try{chatBoot()}catch(e){console.error(e)}};
+  soon1();loading=false;loadAt(1);last=0;if(PERF)PERF.enter=performance.now();requestAnimationFrame(tick);loadEl.classList.add('gone');setTimeout(()=>{if(!QL.busy)loadEl.remove()},450);SFX.fetch();try{coopBoot()}catch(e){console.error(e)}try{chatBoot()}catch(e){console.error(e)}};
 const soon1=()=>{showQuality();softQuality()};
 hot?.ready?hot.ready(start):start(hot?.data);
 }
