@@ -5,8 +5,10 @@
 {
 const N={                          // every number worth tuning, in seconds and metres
   pace:1,                          // stretch the whole clock: 1.2 gives a fifth more time
-  first:57, gap:[37,35,35,35,26],  // when the first piece goes, then the time between pieces: far, far, near, near, Control, the dock ring
+  first:60, gap:[39,37,37,37,27],  // when the first piece goes, then the time between pieces: far, far, near, near, Control, the dock ring
   crew:[1,.88,.8,.75],             // the clock runs faster for two, three and four players
+  danger:[1,.94,.88],              // and faster for danger 2 and 3, which also start with one and two more doors stuck
+  ease:{stow:1.07,liar:1,dark:.95,full:.96},     // a little more or less time, so every twist comes out about as hard
   warn:20, tear:2.6,               // flashing before a piece goes, and how long it pulls at whoever is inside before it drops
   drag:2.1,                        // how hard it pulls while it tears. Walking in a suit is 4.3, so you can still make the door from close by
   wind:12, reach:9, pull:9.5,      // then the hall it hung on: how long, how far and how hard
@@ -15,7 +17,7 @@ const N={                          // every number worth tuning, in seconds and 
   jams:[2,1,1,1,0],                // doors jammed at the start, then after each piece that goes
   follow:3.8, lost:17,             // slowest follower, and how far behind is lost
   orla:{speed:5.7,ahead:6.5,wait:3.2}, vesh:{near:27,run:6.2,close:2.6,cry:7,talk:3.5}, doc:{free:4}, pim:{speed:3.6}, jun:{work:8,hold:40}, told:{speed:5.4},
-  stow:14,                         // how far off a stowaway smells you
+  stow:10,                         // how far off a stowaway smells you
   liar:{time:13,steal:25,bounty:20}, head:15,
   loot:[['salvage',12,-15.9,9.6],['power',10,24.4,2.9],['air',10,20.2,-21.4],['salvage',10,3.4,3.9],['fuel',10,13.4,12.2],['salvage',12,-24.2,-3]]};
 
@@ -38,16 +40,18 @@ const WHO=[
   {id:'jun',name:'Jun',at:[2.2,-2.9],look:{suit:'#34405e',trim:'#d98aa0',hair:'#2b2230',skin:'#e0ab84'}},
   {id:'tam',name:'Tam',at:[-14.2,12.6],extra:1,look:{suit:'#a8506a',trim:'#fff6ea',hair:'#e9dccb',skin:'#efc3a0'}},
   {id:'rue',name:'Rue',at:[18.4,3.8],extra:1,look:{suit:'#a8506a',trim:'#5fd0c0',hair:'#e9dccb',skin:'#efc3a0'}}];
+// someone with one of these names may already live on your station. Then somebody else is out here
+const ALSO={doc:['Doc Reyes','#e6b8a0','#3a2c30'],orla:['Wren','#8a5a42','#2b2230'],vesh:['Ilo','#efc3a0','#8a6a4a'],pim:['Bo','#8a5a42','#2b2230'],jun:['Sana','#c98f6b','#1f1a26'],tam:['Kit','#8a5a42','#2b2230'],rue:['Ash','#c98f6b','#1f1a26']};
 const TOOLS=[['Control',-3.3,2.8],['Ring west',-15.6,7.6],['Ring dock',-6.6,17.4]],CASE=[18.6,-21.2];
 // what two of them will not leave without
-const GOODS={seeds:{name:'Orla\u2019s seed case',col:'#7fb069',load:1,draw(b,{bx,C}){bx(b,'#4f8a3c',.62,.36,.4,0,.2,0);bx(b,'#fff6ea',.64,.06,.42,0,.22,0);bx(b,C.kick,.22,.05,.06,0,.42,0);bx(b,'#c9e8a8',.2,.16,.02,0,.2,.21)}},tools:{name:'Pim\u2019s toolbox',col:'#f0b84a',load:1,draw(b,{bx,C}){bx(b,'#d8573c',.66,.28,.32,0,.15,0);bx(b,'#8a96ad',.68,.05,.34,0,.29,0);bx(b,C.kick,.4,.05,.06,0,.46,0);for(const s of[-1,1])bx(b,C.kick,.05,.16,.05,s*.18,.38,0);bx(b,'#f0b84a',.1,.1,.02,0,.2,.17)}}};
+const GOODS={seeds:{name:'Seed case',col:'#7fb069',load:1,draw(b,{bx,C}){bx(b,'#4f8a3c',.62,.36,.4,0,.2,0);bx(b,'#fff6ea',.64,.06,.42,0,.22,0);bx(b,C.kick,.22,.05,.06,0,.42,0);bx(b,'#c9e8a8',.2,.16,.02,0,.2,.21)}},tools:{name:'Toolbox',col:'#f0b84a',load:1,draw(b,{bx,C}){bx(b,'#d8573c',.66,.28,.32,0,.15,0);bx(b,'#8a96ad',.68,.05,.34,0,.29,0);bx(b,C.kick,.4,.05,.06,0,.46,0);for(const s of[-1,1])bx(b,C.kick,.05,.16,.05,s*.18,.38,0);bx(b,'#f0b84a',.1,.1,.02,0,.2,.17)}}};
 // short lines over their heads. They are sent as numbers
 const SAY={doc0:'Get this thing off my leg!',doc3:'It\u2019s broken. You\u2019ll have to drag me.',doc1:'Ow. Don\u2019t stop.',doc2:'I\u2019ll be right here. Obviously.',
   orla0:'Take my seed case! I\u2019ll run ahead.',orla1:'Come on, come on!',orla2:'My case! Pick it up!',orla3:'Leave it, then. Let\u2019s go.',orla4:'Forget the case. Go!',
   vesh0:'When it blows, stand still with me. Please.',vesh1:'It\u2019s going to blow. Stay close!',vesh2:'No no no no!',vesh3:'Okay. Okay. I\u2019m okay.',vesh4:'Sorry. I\u2019m ready now.',
   pim0:'Not without my toolbox. It\u2019s in Control.',pim1:'Not without my toolbox. It\u2019s in the west ring.',pim2:'Not without my toolbox. It\u2019s in the dock ring.',pim3:'That\u2019s the one. After you.',pim4:'It fell? Then let\u2019s not.',
   jun0:'Get the others first. I can hold a piece for you.',jun4:'Not until the others are out.',jun5:'My turn? Let\u2019s go.',jun1:'Eight seconds. Go, I\u2019ve got this.',jun2:'Done. That buys you 40 seconds.',jun3:'Too late for that one. I\u2019ll hold the next.',
-  told:'On my way!',here:'I\u2019ll wait here!',wait:'Wait for me!',safe:'Thank you.',safe2:'I owe you one.',shut:'Hey! Open the door!',liar:'Nice ship. Mine now.'},KEYSAY=Object.keys(SAY);
+  told:'On my way!',here:'I\u2019ll wait here!',wait:'Wait for me!',safe:'Thank you.',safe2:'I owe you one.',stay:'Got room for one more at yours?',shut:'Hey! Open the door!',liar:'Nice ship. Mine now.'},KEYSAY=Object.keys(SAY);
 const TOOLSAY={Control:'pim0','Ring west':'pim1','Ring dock':'pim2'};
 
 const hyp=(a,b)=>Math.sqrt(a*a+b*b),PH=['calm','warn','tear','wind','over'],OUT=['safe','pod','bolt','got'];
@@ -67,7 +71,7 @@ const windOn=(t,f)=>t.breach({name:f.n,hole:f.in,dir:dirOf(f),has:(x,z)=>{const 
 const slam=(t,f)=>{for(const d of[f.door,...f.also||[]])t.door[d].shut()};
 
 // ---------- the rules
-const say=(K,t,f,k,s)=>{const M=t.M;if(f.said===k&&t.clock-f.saidAt<6)return;f.said=k;f.saidAt=M.lastSay=t.clock;speak(t,f.a,SAY[k],s);M.talk=[...M.talk.slice(-3),[++M.talkN,f.a.id,KEYSAY.indexOf(k)]]};
+const say=(K,t,f,k,s)=>{const M=t.M;if(f.said===k&&t.clock-f.saidAt<6)return;f.said=k;f.saidAt=M.lastSay=t.clock;K.speak(f.a,SAY[k],s||3.4);M.talk=[...M.talk.slice(-3),[++M.talkN,f.a.id,KEYSAY.indexOf(k)]]};
 const gone=(M,k)=>M.order.indexOf(k)<M.down;
 const boxOf=(K,t,kind)=>K.boxes.find(b=>b.kind===kind)||null;
 const aboard=(t,x,z)=>room(x,z)==='Shuttle';
@@ -80,26 +84,26 @@ const saved=M=>M.folk.filter(f=>f.st==='safe').length;
 
 function begin(K,t){K0=K;const M=t.M=fresh(),R=t.rng,flip=()=>R()<.5;
   const far=flip()?['clinic','seeds']:['seeds','clinic'],mid=flip()?['bunks','shop']:['shop','bunks'];M.order=[...far,...mid,'control','ring'];
-  const k=N.pace*N.crew[Math.min(4,Math.max(1,t.crew))-1];let s=N.first*k;M.at=M.order.map((_,i)=>i?s+=N.gap[i-1]*k:s);
+  const hard=Math.min(3,Math.max(1,t.danger||1))-1,k=N.pace*(N.ease[t.twist]||1)*N.danger[hard]*N.crew[Math.min(4,Math.max(1,t.crew))-1];let s=N.first*k;M.at=M.order.map((_,i)=>i?s+=N.gap[i-1]*k:s);
   M.twist=t.twist||'';const full=M.twist==='full',walkers=['orla','vesh','pim','jun'];M.liar=M.twist==='liar'?walkers[R()*4|0]:'';
-  for(const w of WHO){if(w.extra&&!full)continue;const look={...w.look};if(M.liar===w.id)look.trim='#e2483d';   // the one in red is not who they say
-    const at=K.near(...t.at(...w.at))||t.at(...w.at),a=K.person(look,...at,{name:w.name,speed:4.4,face:R()*6});
-    M.folk.push({w:w.id,name:w.name,a,st:'wait',lead:null,home:at,re:0,dt:0,touch:0,stuck:false,seen:false,calm:false,look});if(w.id==='doc'){a.pose='lie';a.y=.27;M.folk.at(-1).st='pinned'}}
+  for(const w of WHO){if(w.extra&&!full)continue;const look={...w.look},twin=K.people.some(a=>a.moved&&a.name===w.name)&&ALSO[w.id],name=twin?twin[0]:w.name;if(twin){look.skin=twin[1];if(look.hair)look.hair=twin[2]}if(M.liar===w.id)look.trim='#e2483d';   // the one in red is not who they say
+    const at=K.near(...t.at(...w.at))||t.at(...w.at),a=K.person(look,...at,{name,speed:4.4,face:R()*6});
+    M.folk.push({w:w.id,name,a,st:'wait',lead:null,home:at,re:0,dt:0,touch:0,stuck:false,seen:false,calm:false,look});if(w.id==='doc'){a.pose='lie';a.y=.27;M.folk.at(-1).st='pinned'}}
   M.of=M.folk.length;const T=TOOLS[R()*TOOLS.length|0];M.tools=T[0];
   const put=(kind,n,x,z)=>{const p=t.at(x,z),q=K.near(...p)||p;return GOODS[kind]?K.special(kind,...q,GOODS[kind]):K.crate(kind,n,...q)};
   put('tools',1,T[1],T[2]);put('seeds',1,...CASE);for(const[kind,n,x,z]of N.loot)put(kind,n,x,z);
   if(M.twist==='stow')for(let i=0;i<1+t.crew;i++){const p=K.near(...t.at(-15.5+i*.9,10.6-i*1.7));if(p)K.foe('skitter',...p,{sense:14,mind:(a,dt)=>prowl(K,t,a,dt)})}
-  jam(K,t,M,N.jams[0]);
+  jam(K,t,M,N.jams[0]+hard);
   for(let i=0;i<4;i++)t.dark(i,M.twist==='dark'?1:0);
   t.say('Last Call: five people aboard, and it won\u2019t hold'.replace('five',full?'seven':'five'),1)}
-const fresh=()=>({order:[],at:[],i:0,down:0,ph:'calm',phT:0,folk:[],talk:[],talkN:0,held:0,sealed:false,jam:[],kept:'',tools:'',pods:[],liar:'',twist:'',of:5,tick:0,lastSay:-9});
+const fresh=()=>({order:[],at:[],i:0,down:0,ph:'calm',phT:0,folk:[],talk:[],talkN:0,held:0,sealed:false,jam:[],kept:[],tools:'',pods:[],liar:'',twist:'',of:5,tick:0,lastSay:-9});
 
-function step(K,t,dt){const M=t.M;if(!M)return;M.phT+=dt;if(M.job&&!M.job.ok()){M.job.h.off();M.job=null}pieces(K,t,M,dt);for(const f of M.folk){f.dt=dt;if(!OUT.includes(f.st))person(K,t,M,f,dt)}
+function step(K,t,dt){const M=t.M;if(!M)return;M.phT+=dt;if(M.job&&!M.job.ok()){M.job.h.off();M.job=null}pieces(K,t,M,dt);for(const f of M.folk){f.dt=dt;if(!OUT.includes(f.st))person(K,t,M,f,dt);else if(f.st==='safe'&&f.sit>=0&&((f.sit+=dt)>.5&&!f.a.path.length||f.sit>3)){f.sit=-1;t.save(f.a)}}      // a few steps in, then into a seat
   shutIn(K,t,M,dt);liar(K,t,M,dt);
   t.red((M.ph==='warn'||M.ph==='tear')&&K.players.some(p=>upright(p)&&inRooms(t,next(M),p.x,p.z)));      // the light turns red for as long as someone stands in what is about to go
   t.count('saved',saved(M),'Saved '+saved(M)+' of '+M.of);
   if(!M.told&&(M.ph==='over'||M.folk.every(f=>OUT.includes(f.st)))){M.told=1;
-    if(M.kept)t.find(M.kept);const T=M.folk.find(f=>f.st==='safe'&&f.w===M.liar);if(T){T.st='got';M.of--;t.pay(N.liar.bounty);t.say(T.name+' was a raider. Tied up in the back, bounty '+N.liar.bounty,1)}
+    for(const id of M.kept)if(!t.owned(id)&&t.find(id))break;const T=M.folk.find(f=>f.st==='safe'&&f.w===M.liar);if(T){T.st='got';M.of--;t.pay(N.liar.bounty);t.say(T.name+' was a raider. Tied up in the back, bounty '+N.liar.bounty,1)}
     const n=saved(M);t.count('saved',n,'Saved '+n+' of '+M.of);t.over(n===M.of?'Everyone is out. Take them home':n+' of '+M.of+' aboard, the rest took pods. Take them home')}}
 
 function pieces(K,t,M,dt){if(M.ph==='over')return;const f=next(M),T=left(t,M),d=t.door[f.door];
@@ -123,10 +127,10 @@ function jam(K,t,M,n){for(;n>0;n--){const L=DOORS.filter(d=>d!=='Dock door'&&!t.
 function scare(K,t,M,f){for(const v of M.folk)if(v.w==='vesh'&&v.st==='lead'&&!v.calm&&near(t,v,f)){v.calm=true;const p=v.lead,with_=p&&upright(p)&&hyp(p.x-v.a.x,p.z-v.a.z)<N.vesh.close&&(p.grab||!p.going);
     if(with_){say(K,t,v,'vesh3');continue}const safe=!gone(M,'bunks')&&f!==F.bunks&&!t.door['Bunks door'].isShut&&canReach(v.a.x,v.a.z,...v.home);v.lead=null;say(K,t,v,'vesh2');t.say('Vesh panicked'+(safe?' and ran back to the Bunks':' and froze'),1);v.st=safe?'panic':'lost';v.a.path=[];v.re=0}}
 function pod(K,t,M,v,f){const c=[v.a.x,v.a.z];M.podN=(M.podN||0)+1;M.pods=[...M.pods.slice(-3),[M.podN,Math.round(c[0]*10)/10,Math.round(c[1]*10)/10,M.order.indexOf(KEYS.find(k=>F[k]===f))]];v.st='pod';v.lead=null;K.gone(v.a);const b=v.w==='pim'&&boxOf(K,t,'tools');if(b&&!b.by&&!floor(b.x,b.z))K.take(b);t.say(v.name+' got to an escape pod')}
-function save(K,t,M,v){const p=v.lead||null;v.st='safe';v.lead=v.a.lead=null;v.stuck=false;const a=v.a,n=M.folk.filter(q=>q.st==='safe').length,s=[[-1.5,25.4],[1.5,25.4],[-1.5,24.1],[1.5,24.1],[-1.5,22.9],[1.5,22.9],[1.5,28]][(n-1)%7];
-  if(a.down>0)K.up(a);for(const b of K.boxes)if(b.by===a){b.by=null;b.age=0;a.carry=false}a.saved=true;
-  a.speed=3;const q=K.near(...t.at(...s));if(q)K.route(a,...q);t.pay(N.head);t.say(v.name+' is aboard. '+n+' of '+M.of,n===M.of);say(K,t,v,n%2?'safe':'safe2');
-  if(!M.kept&&v.w==='doc')M.kept='clinickit'}
+function save(K,t,M,v){const p=v.lead||null;v.st='safe';v.lead=v.a.lead=null;v.stuck=false;const a=v.a,n=M.folk.filter(q=>q.st==='safe').length;
+  if(a.down>0)K.up(a);for(const b of K.boxes)if(b.by===a){b.by=null;b.age=0;a.carry=false}
+  v.sit=0;a.pose=null;a.speed=3;K.route(a,...t.at(0,25.6));t.pay(N.head);t.say(v.name+' is aboard. '+n+' of '+M.of,n===M.of);const stay=v.w!==M.liar&&(M.stay||0)<2;if(stay){M.stay=(M.stay||0)+1;t.join({name:v.name,look:v.look})}say(K,t,v,stay?'stay':n%2?'safe':'safe2');
+  if(v.w==='doc')M.kept.push('clinickit')}
 const lose=(K,t,v,k)=>{v.st='lost';v.lead=v.a.lead=null;v.a.path=[];if(k)say(K,t,v,k)};
 
 function person(K,t,M,v,dt){const a=v.a;a.lead=v.st==='lead'&&v.w!=='doc'?v.lead:null;a.wait=9;a.quick=v.w==='pim'?N.pim.speed:6;      // the kit shows who they are with, where they walk is decided here
@@ -146,9 +150,12 @@ function person(K,t,M,v,dt){const a=v.a;a.lead=v.st==='lead'&&v.w!=='doc'?v.lead
   const C=v.w==='orla'&&boxOf(K,t,'seeds'),B=v.w==='pim'&&boxOf(K,t,'tools');
   if(v.w==='orla'){
     if(v.st==='ahead'){if(!C)return lose(K,t,v);if(!C.by||!K.players.includes(C.by)){a.path=[];v.st='wait';say(K,t,v,'orla2');return}v.lead=C.by;const l=C.by,d=hyp(l.x-a.x,l.z-a.z);
-      const lz=t.loc(l.x,l.z),az=t.loc(a.x,a.z);a.speed=N.orla.speed;
-      if(d>N.orla.ahead){if(!v.hold){v.hold=1;say(K,t,v,'orla1',2)}a.path=[];a.face=Math.atan2(l.x-a.x,l.z-a.z);if(d>N.lost)return lose(K,t,v,'wait');return}if(v.hold&&d>N.orla.ahead-2.5)return;v.hold=0;goal(K,t,v,...t.at(0,24),.8);return}
-    if((v.st==='wait'||v.st==='lost'||v.st==='lead')&&C?.by&&K.players.includes(C.by)&&hyp(C.by.x-a.x,C.by.z-a.z)<7){v.st='ahead';v.re=0;v.hold=0;return}
+      a.speed=N.orla.speed;if(d>N.lost)return lose(K,t,v,'wait');
+      // runs ahead, waits for you to catch up, and comes back when you went another way or the way home is shut
+      if(v.back){if(d<3)v.back=0;else{goal(K,t,v,l.x,l.z,.5);return}}
+      if(d>N.orla.ahead){if(!v.hold)say(K,t,v,'orla1',2);v.hold=(v.hold||0)+dt;a.path=[];a.face=Math.atan2(l.x-a.x,l.z-a.z);if(v.hold>1.6&&d>(v.wasD||0)-.2){v.back=1;v.re=0}if(v.hold%1.6<dt)v.wasD=d;return}
+      if(v.hold&&d>N.orla.ahead-2.5)return;v.hold=0;if(!goal(K,t,v,...t.at(0,24),.8)&&v.stuck){if(d>2){v.back=1;v.re=0}}return}
+    if((v.st==='wait'||v.st==='lost'||v.st==='lead')&&C?.by&&K.players.includes(C.by)&&hyp(C.by.x-a.x,C.by.z-a.z)<7){v.st='ahead';v.re=0;v.hold=v.back=0;return}
     if(v.st==='wait'&&C&&!v.free){if(next(M)===F.seeds&&M.ph==='warn'||!C)v.free=true,say(K,t,v,'orla4');else if(who){v.touch+=dt;if(v.touch>N.orla.wait){v.free=true;say(K,t,v,'orla3')}else return}else{v.touch=Math.max(0,v.touch-dt*.5);return}}}
   if(v.w==='pim'&&!v.ok){if(B&&B.by&&K.players.includes(B.by)&&hyp(B.by.x-a.x,B.by.z-a.z)<2.3){v.lead=B.by;{const f=B.by;B.by=a;a.carry=true;f.carry=K.boxes.some(b=>b.by===f)}v.ok=true;v.st='lead';say(K,t,v,'pim3')}
     else if(!B){if(who){v.ok=true;say(K,t,v,M.loaded?.tools?'pim3':'pim4')}else return}else return}
@@ -173,7 +180,7 @@ function shutIn(K,t,M,dt){if(t.clock<5||(M.tick-=dt)>0)return;M.tick=.25;const L
 
 // someone lied: once nobody is watching the shuttle, they go for the helm
 function liar(K,t,M,dt){const v=M.folk.find(f=>f.w===M.liar);if(!v)return;const a=v.a,home=K.players.some(p=>upright(p)&&aboard(t,p.x,p.z));
-  if(v.st==='safe'&&!home&&M.ph!=='over'&&(M.alone=(M.alone||0)+dt)>2.5){v.st='bolt';v.work=0;M.of--;      // a raider was never one of the people to save
+  if(v.st==='safe'&&!home&&M.ph!=='over'&&(M.alone=(M.alone||0)+dt)>2.5){v.st='bolt';v.work=0;v.a.pose=null;v.a.saved=false;v.a.hold=false;M.of--;      // a raider was never one of the people to save
     const q=K.near(...t.at(0,27.4));if(q)K.route(a,...q);say(K,t,v,'liar');t.say(v.name+' is a raider and is at your helm! Get back',1);return}
   if(home)M.alone=0;if(v.st!=='bolt')return;
   const p=K.players.find(p=>upright(p)&&hyp(p.x-a.x,p.z-a.z)<1.5);if(p){v.st='got';a.path=[];a.pose='surrender';t.pay(N.liar.bounty);t.say('Got them. The bounty is '+N.liar.bounty+' salvage',1);return}
@@ -193,18 +200,18 @@ function act(K,t,p,id){const M=t.M,[w,k]=id.split(':'),work=(seconds,verb,ok,don
   if(w==='free'){const D=M.folk.find(f=>f.w==='doc');work(N.doc.free,'Lifting',()=>D.st==='pinned',()=>{D.st='wait';K.hurtPerson(D.a);say(K,t,D,'doc3')});return}
   const d=t.door[k],e=doorKey[k];work(w==='shut'?N.shut:M.jam.includes(k)?N.force:N.open,'Door',()=>!gone(M,e)&&(M.ph==='calm'||M.ph==='warn'||next(M)!==F[e]),()=>{d.set(w==='shut');M.jam=M.jam.filter(n=>n!==k)})}
 // a crate reached the hold. The seed case and the toolbox are finds, not stores
-function loaded(K,t,b){const M=t.M,kind=b.kind;if(!M)return;(M.loaded??={})[kind]=1;if(kind==='seeds'){M.kept='seedcase';t.say('Orla\u2019s seed case is aboard')}if(kind==='tools'){if(M.kept!=='seedcase')M.kept='trimwheel';t.say('Pim\u2019s toolbox is aboard')}}
+function loaded(K,t,b){const M=t.M,kind=b.kind;if(!M)return;(M.loaded??={})[kind]=1;if(kind==='seeds'){M.kept.unshift('seedcase');t.say('The seed case is aboard')}if(kind==='tools'){M.kept.push('trimwheel');t.say('The toolbox is aboard')}}
 
 // ---------- what a guest needs to draw the same thing
-const net=(K,t)=>{const M=t.M;if(!M)return 0;return[M.i,M.down,PH.indexOf(M.ph),M.order.map(k=>KEYS.indexOf(k)).join(''),M.at.map(v=>Math.round(v*10)/10),M.held,M.folk.map(f=>[OUT.includes(f.st)&&f.st==='pod'?0:f.a.id,f.w,f.st,f.lead?.id||0,f.shut?1:0,Math.round((f.st==='busy'?f.work:f.w==='vesh'&&f.st==='wait'?f.touch:0)*2)/2]),M.talk,M.pods,M.of,M.tools,M.sealed?1:0,DOORS.reduce((n,d,i)=>n|(M.jam.includes(d)?1<<i:0),0)]};
+const net=(K,t)=>{const M=t.M;if(!M)return 0;return[M.i,M.down,PH.indexOf(M.ph),M.order.map(k=>KEYS.indexOf(k)).join(''),M.at.map(v=>Math.round(v*10)/10),M.held,M.folk.map(f=>[OUT.includes(f.st)&&f.st==='pod'?0:f.a.id,f.w,f.st,f.lead?f.lead.slot+1:0,f.shut?1:0,Math.round((f.st==='busy'?f.work:f.w==='vesh'&&f.st==='wait'?f.touch:0)*2)/2]),M.talk,M.pods,M.of,M.tools,M.sealed?1:0,DOORS.reduce((n,d,i)=>n|(M.jam.includes(d)?1<<i:0),0)]};
 function apply(K,t,s){if(!Array.isArray(s))return;K0=K;const late=!t.M,M=t.M??=fresh();
   const[i,down,ph,order,at,held,folk,talk,pods,of,tools,sealed,jam]=s;if(late){M.talkN=talk.at(-1)?.[0]||0;M.podN=pods.at(-1)?.[0]||0}
   if(PH[ph]!==M.ph||late){M.ph=PH[ph];M.phT=0}Object.assign(M,{i,down,at,held,of,tools,pods,sealed:!!sealed,order:[...order].map(i=>KEYS[i]),jam:DOORS.filter((d,i)=>jam>>i&1)});
   M.folk=folk.map(o=>({w:o[1],name:WHO.find(w=>w.id===o[1])?.name||'',st:o[2],id:o[0],leadId:o[3],shut:!!o[4],work:o[5],touch:o[5]}));
-  for(const[n,id,k]of talk)if(n>M.talkN){M.talkN=n;speak(t,{id},SAY[KEYSAY[k]]||'')}}
+  for(const[n,id,k]of talk)if(n>M.talkN){M.talkN=n;const a=K.people.find(a=>a.id===id);if(a)K.speak(a,SAY[KEYSAY[k]]||'',3.4)}}
 
 // ---------- the picture: lamps over the door that go out one by one, a floor that glows, signs over heads, pods
-function view(K,t,dt){const M=t.M;if(!M||!M.order.length){t.timer(null);return}K0=K;const V=t.V2??=look(K,t),T=K.T;if(K.guest){M.phT+=dt;for(const v of M.folk){v.a=K.people.find(a=>a.id===v.id)||null;if(v.a)v.a.lead=K.players.find(p=>p.id===v.leadId)||null}}
+function view(K,t,dt){const M=t.M;if(!M||!M.order.length){t.timer(null);return}K0=K;const V=t.lcv??=look(K,t),T=K.T;if(K.guest){M.phT+=dt;for(const v of M.folk){v.a=K.people.find(a=>a.id===v.id)||null;if(v.a?.name)v.name=v.a.name;if(v.a)v.a.lead=K.players.find(p=>p.slot===v.leadId-1)||null}}
   const clock=K.clock,over=M.ph==='over',f=next(M),L=left(t,M),hot=M.ph!=='calm'&&!over,inIt=!over&&M.ph!=='wind'&&inRooms(t,f,K.me.x,K.me.z)&&upright(K.me),blink=K.calm||clock%.8<.45;
   // the line at the top: what goes next, and when
   t.timer(over?null:M.ph==='wind'?{text:M.sealed?'Door held':'Hold on!',left:Math.max(0,N.wind-M.phT),of:N.wind,hot:true}:{text:f.n,left:L,of:M.ph==='calm'?Math.max(40,(M.at[M.i]-(M.at[M.i-1]||0))):N.warn,hot});
@@ -227,15 +234,7 @@ function view(K,t,dt){const M=t.M;if(!M||!M.order.length){t.timer(null);return}K
   // escape pods
   for(const[id,x,z]of M.pods)if(id>(V.podN??(K.guest?M.podN||0:0))){V.podN=id;const g=new T.Mesh(V.pod,K.mat.low),q=t.at(0,0),h=hyp(x-q[0],z-q[1])||1;g.position.set(x,1,z);t.root.add(g);V.flying.push({g,t:0,v:[(x-q[0])/h,(z-q[1])/h]})}
   for(let i=V.flying.length;i--;){const q=V.flying[i],o=q.g.position;q.t+=dt;const s=2+q.t*7;o.x+=q.v[0]*s*dt;o.z+=q.v[1]*s*dt;o.y+=(1.6+q.t*1.2)*dt;q.g.rotation.set(.5,Math.atan2(q.v[0],q.v[1]),q.t*.8);if(Math.random()<dt*30)K.bit(o.x,o.y,o.z,-q.v[0]*2,0,-q.v[1]*2,.5,'#8ff0dd',.8);if(q.t>6){q.g.visible=false;V.flying.splice(i,1)}}
-  bubbles(K,t,dt)}
-// what they say, in the same bubble a player's chat line gets
-function speak(t,a,text,left=3.4){if(text)(t.talk??=[]).push({id:a.id,text,left});if(t.talk?.length>4)t.talk.shift()}
-function bubbles(K,t,dt){const box=document.getElementById('bubbles');if(!box)return;const L=t.talk||[],shut=['map','sheet'].some(i=>document.getElementById(i)?.hidden===false),W=innerWidth,H=innerHeight,v=t.V2.v3??=new K.T.Vector3;t.said??=new Map;
-  for(let i=L.length;i--;){const q=L[i];q.left-=dt;if(q.left<=0||L.some((o,j)=>j>i&&o.id===q.id))L.splice(i,1)}
-  for(const[q,e]of t.said)if(!L.includes(q)){e.remove();t.said.delete(q)}
-  let low=1e9;for(const q of L){const a=K.people.find(a=>a.id===q.id);let e=t.said.get(q);if(!a){if(e)e.hidden=true;continue}if(!e){e=document.createElement('div');e.textContent=q.text;box.append(e);t.said.set(q,e)}
-    v.set(a.x,a.down>0||a.pose==='lie'?1.7:2.95,a.z).project(K.cam);const w=e.offsetWidth/2+6,x=Math.max(w,Math.min(W-w-(W<600?58:0),(v.x+1)/2*W));let y=(1-v.y)/2*H;if(Math.abs(y-low)<44)y=low-44;low=y;e.hidden=shut||v.x<-1.15||v.x>1.15||y<20||y>H;e.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-100%)`;e.style.opacity=Math.min(1,q.left/.4)}}
-function done(K,t){for(const e of t.said?.values()||[])e.remove()}
+}
 let PLANE=null,ICON=null;
 function look(K,t){const T=K.T,V={p:{},signs:[],doors:{},flying:[]},mb=(c,o={})=>new T.MeshBasicMaterial({color:c,...o});
   V.m={off:mb('#4a3d42'),amber:mb('#ffb13d'),red:mb('#ff3b2a'),dim:mb('#5a1c22')};const ball=new T.BoxGeometry(.34,.2,.34);
@@ -270,7 +269,7 @@ function list(K,t){const M=t.M,L=[];if(!M||!M.order.length)return L;
   L.push({s:'So far',c:'#5fd0c0',t:M.folk.filter(v=>v.st==='safe').length+' of '+M.of+' aboard'});return L}
 
 (window.FV_SITES??={}).lastcall={id:'lastcall',title:'Last Call',line:'A station is coming apart. Five people are still inside.',pal:'warm',col:'teal',air:false,tank:300,start:[0,27],N,
- twists:[{id:'stow',name:'Stowaway',line:'Something is loose in the west ring.'},{id:'liar',name:'Someone lied',line:'One of the five is not who they say.'},{id:'dark',name:'Lights out',line:'The power went first.'},{id:'full',name:'Full house',line:'Seven people, not five.'}],
+ twists:{stow:{n:'Stowaway',line:'Something is loose in the west ring.'},liar:{n:'Someone lied',line:'One of the five is not who they say.'},dark:{n:'Lights out',line:'The power went first.'},full:{n:'Full house',line:'Seven people, not five.'}},
  finds:[{id:'seedcase',name:'Seed case',line:'The garden feeds more air.'},{id:'clinickit',name:'Clinic kit',line:'The crew get back up faster.'},{id:'trimwheel',name:'Trim wheel',line:'Breach doors shut in half the time.'}],
  things:GOODS,
  lit:true,
@@ -280,5 +279,5 @@ function list(K,t){const M=t.M,L=[];if(!M||!M.order.length)return L;
   {n:'Bunks',b:[-30,-21.6,-4.4,4.4],c:'rose'},{n:'Workshop',b:[21.6,30,-4.4,4.4],c:'must'},{n:'Clinic',k:'disc',x:-17.55,z:-22.46,r:5.2,c:'teal'},{n:'Seed store',k:'disc',x:17.55,z:-22.46,r:5.2,c:'teal'},{n:'Clinic hall',k:'tun',p:[-11.39,-14.58,-17.55,-22.46],w:3.4},{n:'Store hall',k:'tun',p:[11.39,-14.58,17.55,-22.46],w:3.4},{n:'Shuttle',b:[-2.2,2.2,21.6,30],hold:1,air:1,noroof:1,c:'bone',floor:['#d8cbb9','#e2d6c5','#cfc2b0']}],
  doors:[[0,21.3,'z',3,2.6,{n:'Dock door',of:'-'}],[-21.3,0,'x',3.2,2.6,{n:'Bunks door',of:'-'}],[21.3,0,'x',3.2,2.6,{n:'Workshop door',of:'-'}],[0,6.7,'z',4,2.4],[0,16.3,'z',4,2.4,{n:'South door',of:'-'}],[-6.7,0,'x',4,2.4],[-16.3,0,'x',4,2.4,{n:'West door',of:'-'}],[6.7,0,'x',4,2.4],[16.3,0,'x',4,2.4,{n:'East door',of:'-'}],[-18.1,-3.85,282,5,2.4,{n:'Clinic door',of:'-'}],[18.1,-3.85,78,5,2.4,{n:'Store door',of:'-'}],[-8.69,16.34,208,5,2.4,{n:'West ring door',of:'Ring dock'}],[8.69,16.34,152,5,2.4,{n:'East ring door',of:'Ring dock'}]],
  props:[['holo',0,0],['desk',-3.6,-4.6,30],['desk',3.6,-4.6,-30],['sofa',4.8,3.6,-125,{c:'#3fb3a6'}],['bed',-28.8,-2.6,0,{c:'#a8506a'}],['bed',-26,-2.6,0,{c:'#f0b84a'}],['bed',-28.8,3,180,{c:'#5f7f94'}],['workbench',26,-3.7,0],['engine',27.5,1.6,-90],['medbed',-19.2,-25.1,0],['medbed',-16.0,-25.1,0,{scan:1}],['planter',15.6,-24.1,0],['planter',19.6,-24.1,0,{k:2}],['crates',-15.6,12.4,40,{k:2}],['bench',15.4,9.2,-120],['plant',-19.4,6],['helm',0,28.6,180],['seat',-1.4,26.6,180],['seat',1.4,26.6,180]],
- falls:KEYS.flatMap(k=>F[k].rooms),quietMap:['Control','Ring east','Ring dock','Ring west','Ring north-west','Ring north-east','South spoke','West spoke','East spoke','Bunks','Workshop','Clinic','Seed store','Clinic hall','Store hall'],
- begin,step,can,act,loaded,net,apply,view,map,list,done,F,WHO,DOORS,doorKey}}
+ falls:KEYS.flatMap(k=>F[k].rooms),ownNames:true,mapReach:35,
+ begin,step,can,act,loaded,net,apply,view,map,list,F,WHO,DOORS,doorKey}}
