@@ -89,7 +89,8 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
 @media(prefers-reduced-motion:reduce){#grain::after{animation:none}}
 #news{display:grid;gap:1px}#news p{margin:0}#news p.hot{color:#ffa48f;font-weight:600}#news p+p{font-size:14px}
 #talk{position:fixed;right:12px;top:220px;width:48px;height:48px;padding:0;background:var(--panel);border-radius:12px}#talk[aria-expanded=true]{background:var(--on);color:#2a1220}
-@media(max-height:460px){#talk{right:68px;top:12px}header{max-width:calc(100vw - 170px)}}
+#scan{position:fixed;right:12px;top:276px;width:48px;height:48px;padding:0;background:var(--panel);border-radius:12px}#scan[aria-pressed=true]{background:#4fd8ff;color:#0f2530}#scan.need{outline:3px solid #ffb13d;outline-offset:2px}
+@media(max-height:460px){#scan{top:220px}#talk{right:68px;top:12px}header{max-width:calc(100vw - 170px)}}
 #chat{position:fixed;left:12px;bottom:16px;width:min(380px,calc(100vw - 236px));display:flex;flex-direction:column;align-items:flex-start;gap:3px;pointer-events:none;transition:opacity .25s}
 @media(max-width:455px){#chat{width:max(150px,calc(100vw - 214px))}body:not(.chatting):has(#tip,#dashTip) #chat{bottom:178px}}
 #chat p{margin:0;max-width:100%;background:#1d1528c0;border-radius:9px;padding:3px 9px 4px;font-size:15px;line-height:1.3;overflow-wrap:anywhere}
@@ -137,6 +138,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 <button id="mini" aria-label="Open the station map"><canvas></canvas></button>
 <button id="kit" aria-label="Equipment"><svg viewBox="0 0 24 24"><circle cx="12" cy="6.500" r="3.500"/><path d="M5 21v-4a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v4M9 21v-4M15 21v-4"/></svg></button>
 <button id="talk" aria-label="Chat" aria-expanded="false" aria-controls="kb"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></button>
+<button id="scan" aria-label="Scanner: see inside the walls and floor" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="M12 13v8M8.500 21h7"/><circle cx="12" cy="10" r="1.800"/><path d="M8.200 13.800a5.400 5.400 0 0 1 0-7.600M15.800 6.200a5.400 5.400 0 0 1 0 7.600M5.300 16.500a9.200 9.200 0 0 1 0-13M18.700 3.500a9.200 9.200 0 0 1 0 13"/></svg></button>
 <button id="gear" aria-label="Settings" aria-expanded="false" aria-controls="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/><circle cx="12" cy="12" r="6.6"/></svg></button>
 <section id="set" aria-label="Settings" hidden>
  <div id="coop"><h2>Play together</h2><div class="set" id="coopBtns"><button id="coopHost">Host a game</button><button id="coopJoin">Join a game</button></div>
@@ -218,6 +220,12 @@ const PLAN={
   // fix = seconds of work (a player does 2 a second, 4 with a welder; crew do `crew` a second, starting after `wait` seconds). air = seconds until someone without a suit passes out. hold = longest a ship waits for fuel
   // storm = chance a hull hit lands on a box, raid / alien = chance one of them goes for a box, break = seconds they need. calm = seconds of play before the first fault, gap = seconds between storm faults, rest = seconds a fixed box is left alone
   filter:{most:2, fix:12, crew:.3, wait:20, air:30, hold:60, storm:.12, raid:.45, alien:.6, break:4, calm:90, gap:30, rest:60},
+  // each filterbox runs on three parts. life = seconds a new one lasts, worn = below this it can give out by itself (about once in `trip` seconds when fully spent, never sooner than `gap` after the last one)
+  // swapAt = below this a player can change it, crewAt = the crew change it by themselves if there is a spare. clean = seconds to clean a worn part when there is no spare, back up to cleanTo. gift = spares a new station starts with
+  parts:{life:{power:1800,fuel:1320,air:1320},worn:.25,trip:260,gap:240,start:[.65,1],swapAt:.4,crewAt:.1,crewSwap:6,cleanTo:.5,gift:{filter:3,core:2},most:12,blown:.3,hold:.5},
+  // trouble inside the walls: seconds between new ones, seconds until one takes the filterbox down, most at once and in one quarter, chance it is pests. fix = work (a player does 2 a second), cost = salvage, or free and slower when broke. notice = chance the crew spot it by themselves once it starts to show
+  sites:{first:130,every:[190,310],grow:[320,420],most:4,each:2,pest:.35,fix:5,cost:2,tape:.4,hint:.12,gnaw:1.7,crew:45,crewFix:10,notice:.35},
+  scan:{reach:[6.5,10,14]},
   // micro flyers: speeds in metres a second. field = the ring of space where rocks drift, rocks = big ones kept in it
   flyer:{speed:19, push:30, drag:1.7, hull:10, hold:60, fuel:2, height:7.5, gun:{range:23,wait:.17,speed:52,cone:.42}, field:[54,108], edge:122, rocks:15, comet:[45,80]},
   // everything a person can own. Prices are in salvage. shop = which counter sells it
@@ -226,7 +234,14 @@ const PLAN={
     breather:{slot:'mask',name:'Breather tube',cost:25,shop:'gear',note:'Breathe through breaches and thin air, as long as you are inside.'},
     tool:{slot:'belt',name:'Power welder',cost:30,shop:'guns',note:'Fix rings, flyers and hull twice as fast.'},arms:{slot:'back',name:'Robo arms',cost:90,shop:'guns',note:'A second pair of hands: two guns, two crates, or fight while you carry or drag.'},shield:{slot:'belt',name:'Deflector belt',cost:60,shop:'guns',note:'Soaks up one hit, then recharges in 6 seconds.'}},
   gunCost:[30,45,70,0], tuneCost:[25,45], tune:.35, patchCost:12, maxPatches:3,
-  tech:{doors:{name:'Faster breach doors',cost:50,max:2,shop:'guns',note:'Doors shut 30% sooner.'},hold:{name:'Bigger cargo hold',cost:40,max:2,shop:'flyers',note:'Both flyers carry 30 more.'},hull:{name:'Tougher flyer hull',cost:35,max:2,shop:'flyers',note:'Both flyers take 5 more damage.'},guns:{name:'Stronger flyer guns',cost:45,max:2,shop:'flyers',note:'Crack rocks 60% faster.'}},
+  tech:{doors:{name:'Faster breach doors',cost:50,max:2,shop:'guns',note:'Doors shut 30% sooner.'},hold:{name:'Bigger cargo hold',cost:40,max:2,shop:'flyers',note:'Both flyers carry 30 more.'},hull:{name:'Tougher flyer hull',cost:35,max:2,shop:'flyers',note:'Both flyers take 5 more damage.'},guns:{name:'Stronger flyer guns',cost:45,max:2,shop:'flyers',note:'Crack rocks 60% faster.'},
+    // sold at the Workshop benches. note = what each level does, cost is for the first level and grows by step for each one after
+    tank:{name:'Bigger storage tanks',cost:70,max:3,step:.85,shop:'works',note:['Fuel, power and life support each hold 30 more.','Another 30 more of each.','Another 30 more of each.']},haul:{name:'Cargo crane',cost:60,max:2,step:1,shop:'works',note:['Every crate you carry into Supply pays 2 salvage.','Every crate you carry in pays 4 salvage.']},
+    press:{name:'Parts press',cost:75,max:2,step:1,shop:'works',note:['Filters and cores last 25% longer.','The crew mend filterboxes twice as fast, and two can do small jobs at once.']},scan:{name:'Stronger scanner',cost:40,max:2,step:1,shop:'works',note:['See half again as far through walls and floor.','See more than twice as far as at first.']},
+    doc:{name:'Autodoc for the Medbay',cost:50,max:2,step:1,shop:'works',note:['Healing takes half as long.','Each heal also hands you a free med patch if you have none.']},cook:{name:'Proper kitchen for the Canteen',cost:40,max:2,step:1,shop:'works',note:['A meal keeps you fast for 5 minutes, twice as long.','A meal lasts 7 and a half minutes.']},
+    bunk:{name:'Better bunks for the crew quarters',cost:45,max:2,step:1,shop:'works',note:['Sleep gives 6 extra health for 6 minutes.','Sleep gives 8 extra health for 8 minutes.']},grow:{name:'Grow lamps for the Greenhouse',cost:55,max:2,step:1,shop:'works',note:['Each harvest gives 6 life support, and crops come back in 90 seconds.','Each harvest gives 9, and crops come back in a minute.']}},
+  // the parts rack in the Cargo bay: [what, how many, salvage]
+  rack:[['filter',1,6],['filter',4,20],['core',1,10],['core',3,26]], bait:{cost:14,time:600},
   buffs:{fed:{name:'Well fed',time:150,speed:1.12},rested:{name:'Rested',time:240,health:4}}, harvest:{give:3,regrow:120}, recycle:[10,9], hail:{cost:4,wait:60},
   // hands: one thing at a time, two with robo arms. A drawn gun counts as one. Speeds while carrying, without and with arms
   carry:{box:[.86,.95], drag:[.66,.86], rope:1.75, downTime:45, reward:4, piped:.55},
@@ -386,19 +401,23 @@ const holed=m=>{m.customProgramCacheKey=()=>'holed';m.onBeforeCompile=s=>{Object
   s.vertexShader='varying vec3 vW;\n'+s.vertexShader.replace('#include <begin_vertex>','#include <begin_vertex>\nvW=(modelMatrix*vec4(transformed,1.)).xyz;');
   s.fragmentShader='varying vec3 vW;\n'+HOLE_FN+s.fragmentShader.replace('#include <color_fragment>',HOLE_RIM).replace('#include <clipping_planes_fragment>','#include <clipping_planes_fragment>\n'+HOLE_CUT);goDark(s,'vW',.82)};return m};
 // a quarter without power is dark, except in a pool of light around you. uOut = how dark each quarter is (A to D); uThin and uDry only tint its strip lights: blue without life support, orange without fuel
-const outage={uOut:{value:new T.Vector4()},uThin:{value:new T.Vector4()},uDry:{value:new T.Vector4()},uMe:cut.uP};
+const outage={uOut:{value:new T.Vector4()},uThin:{value:new T.Vector4()},uDry:{value:new T.Vector4()},uMe:cut.uP,uScan:{value:new T.Vector4(0,0,1,0)},uSweep:{value:9}};      // uScan = where the scanner is (x, z), its reach and how far it has faded in; uSweep = where its sweep has got to, 0 to 1
 // which quarter a point is in (0 to 3). Past the ring the lines move over a little, so no room is split: Medbay belongs to B and Workshop to C
 const QEDGE=[2,94,190.7,278],quarterAt=(x,z)=>{const r=hyp(x,z);if(r<PLAN.hubR)return -1;const d=(Math.atan2(z,x)*57.29578+360)%360;if(r<PLAN.ringOut+.15)return Math.min(3,d/90|0);return d<QEDGE[0]||d>=QEDGE[3]?3:d<QEDGE[1]?0:d<QEDGE[2]?1:2};
 const OUT_FN=`
 #ifndef OUTAGE
 #define OUTAGE
-uniform vec4 uOut,uThin,uDry;uniform vec3 uMe;
+uniform vec4 uOut,uThin,uDry,uScan;uniform vec3 uMe;uniform float uSweep;
 float ofQ(vec4 q,float k){return dot(q,vec4(1.)-step(.5,abs(vec4(0.,1.,2.,3.)-k)));}      // q[k], written without an index, which older phone chips handle slowly
 float inQuarter(vec4 q,vec3 p){float r=length(p.xz);if(r<9.9)return 0.;float t=atan(p.z,p.x)*.6366198;if(t<0.)t+=4.;
   if(r>26.15){float d=t*90.;float k=d<2.||d>=278.?3.:d<94.?0.:d<190.7?1.:2.;return ofQ(q,k)*(d>166.&&d<190.?.22:1.);}   // the Medbay keeps its backup lights
   float i=min(3.,floor(t)),f=t-i,e=.9/(r*1.5708),v=ofQ(q,i);if(f<e)v=mix(v,ofQ(q,mod(i+3.,4.)),.5-.5*f/e);if(f>1.-e)v=mix(v,ofQ(q,mod(i+1.,4.)),.5-.5*(1.-f)/e);
   return v*smoothstep(9.9,11.2,r);}
 float darkAt(vec3 p){if(uOut.x+uOut.y+uOut.z+uOut.w<.001)return 0.;return inQuarter(uOut,p)*(.42+.58*smoothstep(1.2,5.5,distance(p.xz,uMe.xz)));}
+// the scanner: inside its circle floor, walls and furniture turn to a dark blue x-ray with a metre grid, a rim, and a sweep running outward
+vec3 xray(vec3 c,vec3 p){float d=distance(p.xz,uScan.xy),k=uScan.w*(1.-smoothstep(uScan.z-.35,uScan.z,d))*(1.-smoothstep(2.4,2.7,p.y));if(k<.002)return c;
+  vec2 g=abs(fract(p.xz)-.5);float w=d-uSweep*uScan.z*1.15;vec3 x=vec3(.012,.05,.075)+vec3(.10,.27,.33)*dot(c,vec3(.3,.59,.11))+vec3(.02,.10,.13)*smoothstep(.465,.5,max(g.x,g.y));
+  x+=vec3(.03,.22,.26)*exp(-w*w*3.)+vec3(.08,.5,.55)*smoothstep(uScan.z-.55,uScan.z-.3,d);return mix(c,x,k*.93);}
 #endif
 `;
 // at: the world position in this shader. most: how much of the light goes. glow: strip lights, which turn to a dim red instead
@@ -406,7 +425,8 @@ const goDark=(s,at,most=.93,glow=false)=>{Object.assign(s.uniforms,outage);s.fra
 #ifndef OUTAGE_ON
 #define OUTAGE_ON
 {float dk=darkAt(${at});${glow?`if(uThin.x+uThin.y+uThin.z+uThin.w+uDry.x+uDry.y+uDry.z+uDry.w>.001){outgoingLight=mix(outgoingLight,vec3(.16,.5,1.),inQuarter(uThin,${at})*.85);outgoingLight=mix(outgoingLight,vec3(1.,.36,.06),inQuarter(uDry,${at})*.85);}
-if(dk>0.)outgoingLight=mix(outgoingLight,vec3(.5,.05,.03),min(1.,inQuarter(uOut,${at})));`:`outgoingLight*=mix(vec3(1.),vec3(${(1-most).toFixed(3)},${(1-most*.985).toFixed(3)},${(1-most*.94).toFixed(3)}),dk);`}}
+if(dk>0.)outgoingLight=mix(outgoingLight,vec3(.5,.05,.03),min(1.,inQuarter(uOut,${at})));`:`outgoingLight*=mix(vec3(1.),vec3(${(1-most).toFixed(3)},${(1-most*.985).toFixed(3)},${(1-most*.94).toFixed(3)}),dk);`}
+if(uScan.w>.001)outgoingLight=xray(outgoingLight,${at});}
 #endif
 #include <opaque_fragment>`)};
 // for plain materials with no shader changes of their own
@@ -525,7 +545,7 @@ const floorMat=grit(std(),'deck'), wallMat=grit(cutaway(std({side:T.DoubleSide})
 
 const cook=()=>gl.compile(scene,cam);
 /* ---------- 4. ZONES: each has a shape test, floor, walls and its own roof ---------- */
-const zones=[], obstacles=[], SEC=rad(360/PLAN.sections.length), tech={doors:0,hold:0,hull:0,guns:0};
+const zones=[], obstacles=[], SEC=rad(360/PLAN.sections.length), tech={doors:0,hold:0,hull:0,guns:0,tank:0,haul:0,press:0,scan:0,doc:0,cook:0,bunk:0,grow:0},UPS=['tank','haul','press','scan','doc','cook','bunk','grow'];
 const along=(x,z,a)=>[x*Math.cos(a)+z*Math.sin(a), -x*Math.sin(a)+z*Math.cos(a)];
 const barSdf=(a,h,r0,r1)=>(x,z)=>{const[u,o]=along(x,z,a);return Math.max(Math.abs(o)-h,r0-u,u-r1)};
 const wrap=a=>Math.atan2(Math.sin(a),Math.cos(a));
@@ -993,6 +1013,7 @@ function pose(a,dt){if(ALIEN[a.role])return alienPose(a,dt);wrapTo(a,dt);const f
   f.la.rotation.x=-sw*.8+idle-a.hands*(1.1+busy*.18)-a.sit*(1-a.hands)*.5;f.ra.rotation.x=sw*.8-idle-a.hands*(p==='eat'?1.3+Math.max(0,busy)*.9:1.1-busy*.18)-a.sit*(1-a.hands)*.5;f.body.position.y=Math.abs(Math.cos(a.step))*.05*a.amt+a.sit*.05+a.lift*.55;
   if(a.lift>.01){const w=Math.sin(a.step*3)*.35;f.ll.rotation.x+=a.lift*w;f.rl.rotation.x-=a.lift*w;f.la.rotation.x-=a.lift*(p==='cling'?2.9:1.6+w);f.ra.rotation.x-=a.lift*(p==='cling'?2.9:1.6-w)}
   a.aim=(a.aim||0)+((a.aiming||a.carry?1:0)-(a.aim||0))*Math.min(1,dt*14);if(a.aim>.01){f.ra.rotation.x+=(-1.52-f.ra.rotation.x)*a.aim;f.la.rotation.x+=((a.carry?-1.5:-1.25)-f.la.rotation.x)*a.aim}
+  a.scn=(a.scn||0)+((a.scan&&!a.armed&&!a.carry&&p!=='work'&&p!=='lie'?1:0)-(a.scn||0))*Math.min(1,dt*10);if(a.scn>.01)f.la.rotation.x+=(-1.25-f.la.rotation.x)*a.scn;
   a.hup=(a.hup||0)+((p==='surrender'?1:0)-(a.hup||0))*k;if(a.hup>.01){f.la.rotation.x+=(-2.75-f.la.rotation.x)*a.hup;f.ra.rotation.x+=(-2.75-f.ra.rotation.x)*a.hup}f.la.rotation.z=-.16-.32*a.hup;f.ra.rotation.z=.16+.32*a.hup;if(a.role==='raider'&&f.ra.children[0])f.ra.children[0].visible=!a.yielded;   // hands up: surrendered, gun dropped
   f.root.position.set(a.x,a.y,a.z);f.root.rotation.y=a.yaw;f.root.visible=!a.hidden;if(a.robo)roboStep(a,dt)}
 /* ---------- 6a. PLAYERS ----------
@@ -1015,8 +1036,9 @@ function command(p,c){if(net.guest&&p===me)return guestCmd(c);
   if(c.do==='suit'){if(p.swap>0)return false;p.swap=.8;p.swapped=false;return true}
   if(c.do==='gun'){if(c.on)while(heldBy(p)+1>slotsOf(p))putDown(p);setGun(p,!!c.on,p.kit.gun);return true}
   if(c.do==='buy')return buy(p,c.id);
+  if(c.do==='scan'){p.scan=!!c.on;return true}
   if(c.do==='equip')return equip(p,c.slot,c.id);
-  if(c.do==='act'){if(p.can==='off'){tell(p,offWhy(p),1);return true}if(p.can==='eggfix'){p.path=[];standUp(p);p.eggfix=true;return true}if(p.can==='arrest')return arrest(p);if(p.can==='pick'||p.can==='drag')return takeUp(p);if(p.can==='down'){putDown(p);return true}if(p.can==='patch'){p.path=[];p.patching=true}else if(p.can==='ring'){p.path=[];standUp(p);p.fixing=brokenBy(p);p.fixAt=[p.x,p.z]}else if(p.can==='fly')board(p,flyerBy(p));else if(p.can==='use')return useRoom(p);else if(p.can==='dock'){p.fly.state='dock';p.fly.t=0;p.fly.from=[p.fly.x,p.fly.y,p.fly.z,p.fly.yaw]}else return false;return true}
+  if(c.do==='act'){if(p.can==='off'){tell(p,offWhy(p),1);return true}if(p.can==='eggfix'){p.path=[];standUp(p);p.eggfix=true;return true}if(p.can==='arrest')return arrest(p);if(p.can==='pick'||p.can==='drag')return takeUp(p);if(p.can==='down'){putDown(p);return true}if(p.can==='patch'){p.path=[];p.patching=true}else if(p.can==='ring'){p.path=[];standUp(p);p.fixing=brokenBy(p);p.fixAt=[p.x,p.z]}else if((p.can==='swap'||p.can==='clean')&&p.work){p.path=[];standUp(p);p.pose='work';p.face=Math.atan2(p.work.f.x-p.x,p.work.f.z-p.z);p.task={k:p.can,t:0,at:p.work.f,w:p.work,x:p.x,z:p.z}}else if(p.can==='fly')board(p,flyerBy(p));else if(p.can==='use')return useRoom(p);else if(p.can==='dock'){p.fly.state='dock';p.fly.t=0;p.fly.from=[p.fly.x,p.fly.y,p.fly.z,p.fly.yaw]}else return false;return true}
   return false}
 // the three outfits as figures. Armour is the spacesuit shape with plates on
 function outfits(L,space){const a=figure({suit:'#66718a',trim:C.must,visor:'#ffb36b',armour:true});a.root.visible=false;
@@ -1074,7 +1096,7 @@ function dress(p){                                   // boots, mask, belt and ba
       else{cy(b,'#9fd0ff',.31,.31,.07,0,.68,0,20);cy(b,PART.steel,.315,.315,.03,0,.68,0,20);b.geo(new T.CylinderGeometry(.07,.07,.05,16).rotateX(Math.PI/2).translate(0,.68,.3),PART.steel);
         b.geo(new T.CylinderGeometry(.045,.045,.02,16).rotateX(Math.PI/2).translate(0,.68,.33),'#ffffff');for(let i=0;i<6;i++){const u=i/6*6.283+.5;bx(b,'#d8f0ff',.045,.045,.03,Math.sin(u)*.31,.68,Math.cos(u)*.31,u)}}}))}
   if(p.robo)roboPose(p,0,0)}
-const maxHp=p=>PLAN.health+(p.buff.rested>0?PLAN.buffs.rested.health:0),armourOf=p=>PLAN.outfits[p.suited?p.kit.suit:'jump'].armour,
+const buffTime=k=>PLAN.buffs[k].time*(k==='fed'?1+tech.cook:1+.5*tech.bunk),maxHp=p=>PLAN.health+(p.buff.rested>0?PLAN.buffs.rested.health+2*tech.bunk:0),armourOf=p=>PLAN.outfits[p.suited?p.kit.suit:'jump'].armour,
   speedOf=p=>PLAN.outfits[p.suited?p.kit.suit:'jump'].speed*(PLAN.gear[p.kit.boots]?.speed||1)*(p.buff.fed>0?PLAN.buffs.fed.speed:1)*loadSpeed(p);
 function wear(p,on){p.suited=on;const k=on?p.kit.suit:'jump';p.fig=p.figs[k];for(const n in p.figs)if(n!==k)p.figs[n].root.visible=false}
 function standUp(p){if(!p.seated)return;const t=p.seated;p.seated=null;p.pose=null;t.taken=null;p.x=t.x;p.z=t.z;p.y=0}
@@ -1126,7 +1148,7 @@ function atSpot(a,dt){const t=a.goal;if(!t)return false;if(a.path.length||a.gang
   if(!a.using){if(hyp(a.x-t.x,a.z-t.z)>1){drop();return false}a.using=true;if(t.seat){a.seated=t;a.gang=[[...t.seat]];return true}}
   a.pose=t.pose;a.face=t.face;if((a.stay-=dt)>0)return true;
   drop();if(t.seat)a.gang=[[t.x,0,t.z]];return true}
-function workerThink(a,dt){if(a.job)return repair(a,dt);if(a.eggJob)return eggRepair(a,dt);if(flee(a,dt)){if(a.carry)letGo(a);a.haul=null;return}if(a.haul)return haul(a,dt);if(atSpot(a,dt)||a.path.length||a.gang)return;if((a.wait-=dt)>0){if(Math.random()<dt*.35)a.face=rnd(-3,3);return}
+function workerThink(a,dt){if(a.job)return repair(a,dt);if(a.eggJob)return eggRepair(a,dt);if(flee(a,dt)){if(a.carry)letGo(a);a.haul=null;a.chore=null;return}if(a.haul)return haul(a,dt);if(a.chore)return chore(a,dt);if(atSpot(a,dt)||a.path.length||a.gang)return;if((a.wait-=dt)>0){if(Math.random()<dt*.35)a.face=rnd(-3,3);return}
   a.wait=rnd(.5,2);const k=Math.random();                       // mostly their own trade, then food, then anything
   const t=pick(freeSpots(q=>!spotOff(q)&&(k<.55?q.room===a.trade:k<.75?q.room==='Canteen':q.pose!=='lie'||Math.random()<.4)));
   if(t&&useSpot(a,t,t.pose==='lie'?rnd(14,24):rnd(6,14)))return;
@@ -1344,7 +1366,8 @@ const blobM=(()=>{const c=document.createElement('canvas');c.width=c.height=64;c
 function drawBlobs(){let k=0;if(QL.hard)for(const a of people){if(a.hidden||a.drift||k>=64)continue;const s=ALIEN[a.role]&&a.role!=='grey'?1.3:1.05;bitO.position.set(a.x+.1,.03+(a.gang?Math.max(0,a.y):0),a.z-.05);bitO.rotation.set(0,0,0);bitO.scale.set(s,1,s);bitO.updateMatrix();blobM.setMatrixAt(k++,bitO.matrix)}flush(blobM,k)}
 
 function flyStuff(dt){
-  for(let i=rocks.length;i--;){const k=rocks[i],p=k.m.position;p.x+=k.vx*dt;p.y+=k.vy*dt;p.z+=k.vz*dt;k.m.rotation.x+=k.sx*dt;k.m.rotation.z+=k.sz*dt;if((k.life-=dt)<=0){if(k.land){burst(p.x,p.y,p.z,16,6);shake=Math.max(shake,.16);if(k.land.filter)tripBox(k.land);else if(k.land.ring)breakRing(k.land)}scene.remove(k.m);rocks.splice(i,1)}}
+  for(let i=rocks.length;i--;){const k=rocks[i],p=k.m.position;p.x+=k.vx*dt;p.y+=k.vy*dt;p.z+=k.vz*dt;k.m.rotation.x+=k.sx*dt;k.m.rotation.z+=k.sz*dt;if((k.life-=dt)<=0){if(k.land){burst(p.x,p.y,p.z,16,6);shake=Math.max(shake,.16);if(k.land.filter){if(wornKeys(k.land,.5).length||Math.random()>PLAN.parts.hold)tripBox(k.land)}      // good parts often ride out a hit
+      else if(k.land.ring)breakRing(k.land)}scene.remove(k.m);rocks.splice(i,1)}}
   for(let i=bits.length;i--;){const q=bits[i];if(q.suck&&B){const h=B.bay.hole,dx=h.x-q.x,dy=h.y-q.y,dz=h.z-q.z,d=hyp(dx,dy,dz);if(d<.7)q.suck=false;else{const v=6+22/(d+.6);q.vx=dx/d*v;q.vy=dy/d*v;q.vz=dz/d*v}}
     q.x+=q.vx*dt;q.y+=q.vy*dt;q.z+=q.vz*dt;if((q.life-=dt)<=0)bits.splice(i,1)}
   bits.forEach((q,i)=>{bitO.position.set(q.x,q.y,q.z);const v=hyp(q.vx,q.vy,q.vz);bitO.lookAt(q.x+q.vx,q.y+q.vy,q.z+q.vz);bitO.scale.set(q.size,q.size,q.size*(1+Math.min(6,v*.22)));bitO.updateMatrix();bitMesh.setMatrixAt(i,bitO.matrix);bitMesh.setColorAt(i,dc.set(q.c))});
@@ -1410,7 +1433,7 @@ function storms(dt){
   for(let i=0;i<2;i++){const u=holes.uHole.value[i];u.w+=(holeTo[i]-u.w)*Math.min(1,dt*(holeTo[i]?22:3))}
   flyStuff(dt);
   // what the big button would do for each player right now
-  for(const p of players)p.can=p.fly?(p.fly.state==='fly'&&atGate(p.fly)?'dock':''):p.near&&p.kit.boots!=='mag'&&B&&(B.state==='in'||B.state==='open')?'grab':!p.eggfix&&canEggFix(p)?'eggfix':canPatch(p)&&!p.patching?'patch':!p.out&&!p.drift&&!p.fixing&&!p.patching&&!p.task&&!p.seated&&(p.nab=nabFor(p))?'arrest':!p.out&&!p.drift&&!p.fixing&&!p.patching&&!p.task&&(p.reach=reachFor(p))?(p.reach.role?'drag':'pick'):!p.fixing&&!p.patching&&!p.out&&!p.drift&&brokenBy(p)?'ring':!p.out&&!p.drift&&!p.fixing&&flyerBy(p)?(flyerOff()?'off':'fly'):!p.out&&!p.drift&&!p.fixing&&!p.task&&(p.use=useBy(p))?(spotOff(p.use)?'off':'use'):!p.out&&!p.drift&&!p.fixing&&!p.patching&&!p.task&&heldBy(p)?'down':''}
+  for(const p of players)p.can=p.fly?(p.fly.state==='fly'&&atGate(p.fly)?'dock':''):p.near&&p.kit.boots!=='mag'&&B&&(B.state==='in'||B.state==='open')?'grab':!p.eggfix&&canEggFix(p)?'eggfix':canPatch(p)&&!p.patching?'patch':!p.out&&!p.drift&&!p.fixing&&!p.patching&&!p.task&&!p.seated&&(p.nab=nabFor(p))?'arrest':!p.out&&!p.drift&&!p.fixing&&!p.patching&&!p.task&&(p.reach=reachFor(p))?(p.reach.role?'drag':'pick'):!p.fixing&&!p.patching&&!p.out&&!p.drift&&brokenBy(p)?'ring':!p.out&&!p.drift&&!p.fixing&&!p.patching&&!p.task&&(p.work=boxWork(boxNear(p)))?p.work.do:!p.out&&!p.drift&&!p.fixing&&flyerBy(p)?(flyerOff()?'off':'fly'):!p.out&&!p.drift&&!p.fixing&&!p.task&&(p.use=useBy(p))?(spotOff(p.use)?'off':'use'):!p.out&&!p.drift&&!p.fixing&&!p.patching&&!p.task&&heldBy(p)?'down':''}
 
 /* ---------- 6d. RAIDERS AND WEAPONS ---------- */
 const RAIDER_LOOK={suit:'#443650',trim:'#e2483d',visor:'#ff5a46',raider:true};
@@ -1433,8 +1456,9 @@ const gunGeo=(()=>{const D='#2b2230',S=PART.steel,M=PART.metal,Z=(b,c,r0,r1,h,x,
       bx(b,D,.06,.14,.06,0,-.2,-.1);b.geo(new T.ConeGeometry(.03,.07,4).rotateX(Math.PI).translate(0,-.38,.08),'#e2483d');grip(b,'#443650')}),
     mk(b=>{const c='#a7b3c6',g='#ffe08a';bx(b,c,.07,.16,.1,0,-.08,0);Z(b,c,.03,.035,.1,0,-.2,.01);b.geo(new T.SphereGeometry(.038,10,7).translate(0,-.255,.01),g);   // phaser pistol
       bx(b,g,.072,.03,.04,0,-.09,.035);bx(b,S,.02,.05,.02,0,-.04,.055);grip(b,shade(c,.7),-.09)})]})();
+let scanG=null;const scanGeo=()=>scanG??=(()=>{const b=new Build;bx(b,'#2b2230',.16,.24,.07,0,-.06,.02);bx(b,'#4fd8ff',.12,.12,.02,0,-.04,.06);bx(b,C.must,.17,.04,.08,0,.05,.02);cy(b,PART.metal,.015,.015,.14,.05,-.24,.02,6);ball(b,'#4fd8ff',.03,.05,-.32,.02);return b.mesh(personMat).geometry})();
 const holdGun=(fig,k)=>{const h=new T.Mesh(gunGeo[k],personMat);h.position.set(0,-.4,.03);h.castShadow=true;fig.ra.add(h);const q=new T.Mesh(gunGeo[k],personMat);q.position.set(.31,.8,-.02);q.scale.setScalar(.8);fig.body.add(q);return{h,q}};
-function giveGuns(p){p.guns=Object.values(p.figs).map(g=>holdGun(g,0));setGun(p,false,p.kit.gun);dress(p)}
+function giveGuns(p){p.guns=Object.values(p.figs).map(g=>holdGun(g,0));p.scanGear=Object.values(p.figs).map(g=>{const m=new T.Mesh(scanGeo(),personMat);m.position.set(0,-.44,.04);m.visible=false;m.castShadow=true;g.la.add(m);return m});setGun(p,false,p.kit.gun);dress(p)}
 function setGun(p,on,k){p.armed=on;p.gun=k;for(const g of p.guns){g.h.geometry=g.q.geometry=gunGeo[PLAN.weapons[k].geo??k];g.h.visible=on;g.q.visible=!on}if(!on){p.foe=null;p.aiming=false}}
 combatReady=true;players.forEach(giveGuns);
 
@@ -1512,7 +1536,7 @@ function guardThink(a,dt){const g=PLAN.guard.gun;a.cd-=dt;
   if(a.foe&&(a.foe.down>0||a.foe.hidden||a.foe.yielded))a.foe=null;
   if(a.foe){a.run=false;a.path=[];a.aiming=true;a.face=Math.atan2(a.foe.x-a.x,a.foe.z-a.z);if(a.cd<=0){a.cd=g.wait;fire(a,a.foe,g)}return}
   a.aiming=false;
-  if((raid.ship||alienOn())&&(a.near||raid.ship&&['in','open','docked'].includes(raid.ship.state))){a.run=true;if((a.chase-=dt)<=0&&!(a.near&&a.near.down>0)){a.chase=.8;const q=a.near&&!solidAt(a.near.x,a.near.z)?[a.near.x,a.near.z]:P((PLAN.ringIn+PLAN.ringOut)/2,raid.ship.b.angle+.12);if(hyp(q[0]-a.x,q[1]-a.z)>1.5)route(a,...q)}return}
+  if((raid.ship||alienOn())&&(a.near&&(raid.ship||!solidAt(a.near.x,a.near.z))||raid.ship&&['in','open','docked'].includes(raid.ship.state))){a.run=true;if((a.chase-=dt)<=0&&!(a.near&&a.near.down>0)){a.chase=.8;const q=a.near&&!solidAt(a.near.x,a.near.z)?[a.near.x,a.near.z]:P((PLAN.ringIn+PLAN.ringOut)/2,raid.ship.b.angle+.12);if(hyp(q[0]-a.x,q[1]-a.z)>1.5)route(a,...q)}return}
   if(guardEscort(a,dt))return;
   a.run=false;if(a.path.length)return;if((a.wait-=dt)>0){if(Math.random()<dt*.4)a.face=rnd(-3,3);return}a.wait=rnd(1,4);const p=randomSpot(HALLS);if(p)route(a,...p)}
 
@@ -1811,13 +1835,14 @@ function drawAliens(dt){if(net.guest&&egg)eggPose(egg,dt);kioskFrame(dt);let k=0
   flush(aimMesh,k)}
 await stage(.55);
 /* ---------- 6e. STORES, TRADE AND DOCKING RINGS ---------- */
+const capOf=k=>k==='salvage'?1e9:100+30*tech.tank,pctOf=k=>Math.round(stock[k]/capOf(k)*100);
 const STORE={salvage:{name:'Salvage',col:'#d9b48a'},fuel:{name:'Fuel',col:'#ff9a6b'},power:{name:'Power',col:C.must},air:{name:'Life support',col:'#5fd0c0'}},KINDS=['fuel','power','air'],stock={salvage:0},lowSaid={};
 for(const k of KINDS)stock[k]=rnd(...PLAN.stores.start);
 const weigh=(l,f)=>{const w=l.map(f);let t=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<l.length;i++)if((t-=w[i])<=0)return l[i];return l.at(-1)};
 // every ship has too much of one thing and needs another. What we are short of is likelier to turn up, since traders follow demand
-function makeDeal(s){const S=PLAN.stores,give=wish||weigh(KINDS,k=>(112-stock[k])**1.6),can=KINDS.filter(k=>k!==give&&stock[k]>S.keep),take=can.length&&Math.random()>.4?pick(can):null;      // never salvage: that is yours to spend, not a passing ship's to take. The deals that used to ask for it are on credit now
+function makeDeal(s){const S=PLAN.stores,give=wish||weigh(KINDS,k=>Math.max(5,112-pctOf(k))**1.6),can=KINDS.filter(k=>k!==give&&stock[k]>S.keep),take=can.length&&Math.random()>.4?pick(can):null;      // never salvage: that is yours to spend, not a passing ship's to take. The deals that used to ask for it are on credit now
   wish=null;s.deal={give,take,n:Math.round(rnd(...S.give)),m:take?Math.round(rnd(...S.take)):0,p:0};{const c=1+(Math.random()<.4?1:0),each=Math.max(3,Math.round(s.deal.n*(1-PLAN.carry.piped)/c));s.freight=boxes.length>14?[]:Array(c).fill({k:give,n:each});s.deal.pipe=Math.max(2,s.deal.n-each*s.freight.length)}const n=k=>STORE[k].name.toLowerCase(),d=s.deal;say(s.name+': '+d.n+' '+n(give)+(take?' for '+d.m+' '+n(take):' on credit'))}
-function trade(s,dt){const d=s.deal;if(shut(s.b)||d.p>=1||s.t<1.5||d.take&&stock[d.take]<6)return;const f=Math.min(1-d.p,dt/Math.max(6,s.leave-6));d.p+=f;stock[d.give]=Math.min(100,stock[d.give]+d.pipe*f);if(d.take)stock[d.take]=Math.max(0,stock[d.take]-d.m*f)}
+function trade(s,dt){const d=s.deal;if(shut(s.b)||d.p>=1||s.t<1.5||d.take&&stock[d.take]<6)return;const f=Math.min(1-d.p,dt/Math.max(6,s.leave-6));d.p+=f;stock[d.give]=Math.min(capOf(d.give),stock[d.give]+d.pipe*f);if(d.take)stock[d.take]=Math.max(0,stock[d.take]-d.m*f)}
 const gaugeMat={};for(const k of KINDS)gaugeMat[k]=new T.MeshBasicMaterial({color:STORE[k].col});
 for(const q of gauges){q.m=new T.Mesh(new T.CylinderGeometry(q.r,q.r,1,10).translate(0,.5,0),gaugeMat[q.k]);q.m.position.set(q.x,q.y,q.z);layer.things.add(q.m)}
 let dim=1,hud=0,alarmOn=null;
@@ -1844,8 +1869,9 @@ const canTrip=()=>filters.filter(f=>f.bad).length<PLAN.filter.most;
 // a healthy box to go for: in quarter q if given, else any
 const pickBox=q=>{if(!canTrip()||clock<PLAN.filter.calm)return null;const L=filters.filter(f=>!f.bad&&f.rest<=0);return L.find(f=>f.q===q)||pick(L)||null};
 function setBox(f,kind){f.bad=kind;f.broken=!!kind;f.fix=0;f.since=0;f.flick=.9}
-function tripBox(f,kind){if(f.bad||!canTrip())return false;kind??=pick(FKEYS.filter(k=>k!==lastBad));lastBad=kind;filterT=PLAN.filter.gap;setBox(f,kind);burst(f.x,1.3,f.z,18,5);say(FSYS[kind].bad+f.spoke+'. Fix its filterbox',1);return true}
-function mendBox(f){const k=f.bad;setBox(f,null);f.rest=PLAN.filter.rest;say(FSYS[k].back+f.spoke,1);
+function tripBox(f,kind,why=''){if(f.bad||!canTrip())return false;kind??=wornKeys(f,PLAN.parts.swapAt).sort((a,b)=>f.life[a]-f.life[b])[0]||pick(FKEYS.filter(k=>k!==lastBad));lastBad=kind;filterT=PLAN.filter.gap;setBox(f,kind);burst(f.x,1.3,f.z,18,5);say(FSYS[kind].bad+f.spoke+'. '+why+'Fix its filterbox',1);return true}
+function mendBox(f){const k=f.bad;setBox(f,null);if(f.life[k]<PLAN.parts.worn){if(spares[PART_OF[k]]>0)putParts(f,[k]);else f.life[k]=PLAN.parts.blown}      // mending puts a new part in for a dead one, if there is a spare
+  f.rest=PLAN.filter.rest;say(FSYS[k].back+f.spoke,1);
   if(k==='fuel')for(const b of berths)if(b.ship&&b.ship.state==='docked'&&quarterAt(b.x,b.z)===f.q){b.ship.leave=Math.max(b.ship.leave,b.ship.t+6);b.ship.dryT=0}}
 // a raider or a skitter wrecking a box: walks there, says so, and needs a few seconds, so it can be stopped. False when there is nothing left to wreck
 function smash(a,dt,what){const f=a.smash,h=lockOf(f);if(f.bad||!canTrip()){a.smash=null;a.smashT=0;a.pose=null;return false}
@@ -1854,15 +1880,15 @@ function smash(a,dt,what){const f=a.smash,h=lockOf(f);if(f.bad||!canTrip()){a.sm
 function breakRing(b){if(b.broken||!b.ring)return;b.broken=true;b.fix=0;b.since=0;b.ring.geometry=b.cracked;b.ring.rotation.x=.2;b.ring.material.color.set(C.hull2);burst(b.x,1.3,b.z,26,7);
   say(b.name+' ring is broken'+(b.ship&&b.ship.state==='docked'?'. '+b.ship.name+' is stuck':''),1)}
 function mendRing(b){if(b.filter)return mendBox(b);if(b.home){b.broken=false;b.hp=hullMax();say(b.name+' is fixed and ready to fly');return}b.broken=false;b.ring.geometry=b.whole;b.ring.rotation.x=0;b.ring.material.color.set(C.bone);say(b.name+' ring is fixed',1);if(b.ship&&b.ship.state==='docked')b.ship.leave=Math.max(b.ship.leave,b.ship.t+3)}
-const lockOf=b=>b.gang.at(-1),brokenBy=a=>[...berths,...flyers,...filters].find(b=>b.broken&&hyp(lockOf(b)[0]-a.x,lockOf(b)[2]-a.z)<1.8);
+const lockOf=b=>b.gang.at(-1),brokenBy=a=>[...berths,...flyers,...filters,...sites.filter(s=>s.found)].find(b=>b.broken&&hyp(lockOf(b)[0]-a.x,lockOf(b)[2]-a.z)<1.8);
 const needs=b=>b.need||PLAN.ringBreak.fix,weld=a=>{if(Math.random()<.22)bit(a.x+Math.sin(a.face)*.6,rnd(.8,1.3),a.z+Math.cos(a.face)*.6,rnd(-2,2),rnd(1,3),rnd(-2,2),.35,'#ffe9b8',.6)};
 function repairRing(a,dt){const b=a.job;if(!b.broken){a.job=null;a.pose=null;a.speed=a.base;return}if(a.gang||a.path.length)return;const h=lockOf(b);
-  if(hyp(a.x-h[0],a.z-h[2])>1.4){a.pose=null;if((a.wait-=dt)<=0){a.wait=1;route(a,h[0],h[2])}return}a.pose='work';a.face=Math.atan2(b.x-a.x,b.z-a.z);b.fix+=dt*(b.filter?PLAN.filter.crew:1);weld(a)}
-function docks(dt){filterT-=dt;for(const f of filters)f.rest-=dt;
+  if(hyp(a.x-h[0],a.z-h[2])>1.4){a.pose=null;if((a.wait-=dt)<=0){a.wait=1;route(a,h[0],h[2])}return}a.pose='work';a.face=Math.atan2(b.x-a.x,b.z-a.z);b.fix+=dt*(b.filter?PLAN.filter.crew*(tech.press>1?2:1):1);weld(a)}
+function docks(dt){filterT-=dt;wearStep(dt);for(const f of filters)f.rest-=dt;
   for(const b of[...berths,...flyers,...filters])if(b.broken){b.since+=dt;if(b.filter){if(Math.random()<dt*4)bit(b.x+rnd(-.4,.4),rnd(.9,1.7),b.z+rnd(-.4,.4),rnd(-1,1),rnd(0,2),rnd(-1,1),.4,'#ffd27a',.7)}else if(Math.random()<dt*3)bit(b.x+rnd(-1.2,1.2),rnd(.2,2.4),b.z+rnd(-1.2,1.2),rnd(-1,1),rnd(0,2),rnd(-1,1),.4,'#ffd27a',.7);
     if(b.since>(b.filter?PLAN.filter.wait:6)&&!people.some(a=>a.job===b&&!(b.filter&&a.down>0))){const w=people.filter(a=>a.role==='worker'&&!a.job&&!(a.down>0)&&(b.filter||a.trade!=='Greenhouse')).sort((p,q)=>(q.trade==='Workshop')-(p.trade==='Workshop'))[0];if(w){release(w);w.base=w.speed;w.speed=3.2;w.job=b;w.wait=0}}
     if(b.fix>=needs(b))mendRing(b)}
-  for(const p of players){const b=p.fixing;if(!b)continue;if(!b.broken||p.out||p.drift||p.grab||p.swap>0||p.hurtT>4.9||p.path.length||hyp(p.x-p.fixAt[0],p.z-p.fixAt[1])>.3){p.fixing=null;p.pose=null}else{p.pose='work';p.face=Math.atan2(b.x-p.x,b.z-p.z);b.fix+=dt*2*(p.kit.belt==='tool'?2:1);weld(p)}}}
+  for(const p of players){const b=p.fixing;if(!b)continue;if(!b.broken||p.out||p.drift||p.grab||p.swap>0||p.hurtT>4.9||p.path.length||hyp(p.x-p.fixAt[0],p.z-p.fixAt[1])>.3||b.site&&!sites.includes(b)){p.fixing=null;p.pose=null}else{p.pose='work';p.face=Math.atan2(b.x-p.x,b.z-p.z);b.fix+=dt*2*(p.kit.belt==='tool'?2:1)*(b.site&&b.cost>stock.salvage?PLAN.sites.tape:1);weld(p)}}}
 
 /* ---------- 6f. MICRO FLYERS, ROCKS AND COMETS ---------- */
 const FL=PLAN.flyer,hullMax=()=>FL.hull+5*tech.hull,holdMax=()=>FL.hold+30*tech.hold,field=[],pickups=[],shots=[],flyers=PLAN.rooms.find(q=>q.gates).gates.map((t,i)=>{const at=PLAN.rooms.find(q=>q.gates).at,a=rad(at+t),q=P(PLAN.roomOut-2.35,a),b=P(PLAN.roomOut-2.7,rad(at),i?1:-1),out=P(PLAN.roomOut+9,a),yaw=Math.atan2(Math.cos(a),Math.sin(a));
@@ -1871,7 +1897,7 @@ const flyerBy=p=>flyers.filter(f=>f.state==='parked'&&!f.broken&&!f.pilot).map(f
 const atGate=f=>hyp(f.x-f.gate[0],f.z-f.gate[1])<13;
 function board(p,f){if(!f)return;standUp(p);dropAll(p);p.fly=f;p.hidden=true;p.path=[];p.pose=null;p.aiming=false;f.pilot=p;f.state='launch';f.t=0;stock.fuel=Math.max(0,stock.fuel-FL.fuel);tell(p,'Drag to steer. Guns hit rocks by themselves. Hold Fire for the cannon')}
 function parkFlyer(f){const p=f.pilot;Object.assign(f,{x:f.home.x,y:.62,z:f.home.z,yaw:f.home.yaw,vx:0,vz:0,state:'parked',pilot:null,push:0,tilt:0});if(p){p.fly=null;p.hidden=false}return p}
-function unload(f){const got=[];for(const k in f.hold){const n=Math.round(f.hold[k]);if(!n)continue;stock[k]=k==='salvage'?stock[k]+n:Math.min(100,stock[k]+n);got.push(n+' '+STORE[k].name.toLowerCase())}f.hold={};f.load=0;return got}
+function unload(f){const got=[];for(const k in f.hold){const n=Math.round(f.hold[k]);if(!n)continue;stock[k]=Math.min(capOf(k),stock[k]+n);got.push(n+' '+STORE[k].name.toLowerCase())}f.hold={};f.load=0;return got}
 function flyStep(p,f,dt){f.t+=dt;f.cool-=dt;f.safe-=dt;
   if(f.state==='launch'){const u=c01(f.t/1.7),d=u*u;f.x=f.home.x+(f.gate[0]-f.home.x)*d;f.z=f.home.z+(f.gate[1]-f.home.z)*d;f.y=.62+(FL.height-.62)*ease(c01((d-.42)/.58));f.push=1;if(u>=1){f.state='fly';f.vx=Math.sin(f.yaw)*14;f.vz=Math.cos(f.yaw)*14}}
   else if(f.state==='dock'){const u=c01(f.t/2.6),[x,y,z,w]=f.from,a=ease(c01(u/.5)),b=ease(c01((u-.5)/.5)),gx=x+(f.gate[0]-x)*a,gz=z+(f.gate[1]-z)*a;f.yaw=w+wrap(f.home.yaw-w)*a;f.x=gx+(f.home.x-gx)*b;f.z=gz+(f.home.z-gz)*b;f.y=y+(1.1-y)*a+(.62-1.1)*b;f.push=.2;
@@ -1916,7 +1942,7 @@ function flight(dt){
    The old Stores is now Supply: crates go in, and its desk does upgrades and recycling.
    Gear is sold from stalls that visiting traders set up in the hub for a few minutes, one kind each.
    Swapping and putting gear on is done at the crew quarters lockers. */
-for(const k of['mag','run','breather'])PLAN.gear[k].shop='suit';for(const k of['tool','arms','shield'])PLAN.gear[k].shop='extra';PLAN.outfits.armour.shop='suit';for(const k in PLAN.tech)PLAN.tech[k].shop='supply';
+for(const k of['mag','run','breather'])PLAN.gear[k].shop='suit';for(const k of['tool','arms','shield'])PLAN.gear[k].shop='extra';PLAN.outfits.armour.shop='suit';for(const k in PLAN.tech)if(PLAN.tech[k].shop!=='works')PLAN.tech[k].shop='supply';
 PLAN.kiosk={stay:[180,240],most:2,chance:.7,unfold:1.2,at:[[6.6,0],[6.6,180],[6.8,270]]};
 const KIOSK={weapons:{name:'Weapons trader',stall:'weapons stall',col:C.coral,look:{suit:'#5a3c44',trim:C.coral,hat:'#2b2230',skin:'#c98f6b'}},
   suit:{name:'Suit trader',stall:'suits and armour stall',col:C.teal,look:{suit:'#3d5a66',trim:C.teal,hat:'#e9dccb',skin:'#8a5a42'}},
@@ -1982,33 +2008,36 @@ function kioskApply(L){if(!Array.isArray(L))return;kiosks.forEach((k,i)=>{const 
 /* ---------- 6g. WHAT THE ROOMS ARE FOR: shops, food, beds, medbay, crops, comms ---------- */
 let wish=null,hailT=0;
 const USES={'Hub:desk':'comms','Canteen:counter':'eat','Canteen:vend':'eat','Crew quarters:bed':'sleep','Crew quarters:lockers':'kit','Medbay:medbed':'treat','Medbay:lockers':'med','Workshop:workbench':'guns','Workshop:printer':'guns','Cargo bay:rack':'gear','Cargo bay:crates':'gear','Ring 1:suits':'gear','Supply:desk':'recycle','Greenhouse:planter':'harvest','Flyer bay:lockers':'flyers','Observation deck:scope':'scope','Brig:cell':null},
-  VERB={comms:'Call ship',eat:'Eat',sleep:'Sleep',kit:'Lockers',treat:'Heal',med:'Medical',guns:'Workbench',gear:'Outfitter',recycle:'Recycler',harvest:'Harvest',flyers:'Upgrades',scope:'Look out'},SHOPS=['comms','kit','med','weapons','suit','extra','supply'];
-Object.assign(USES,{'Workshop:workbench':null,'Workshop:printer':null,'Cargo bay:rack':null,'Cargo bay:crates':null,'Ring 1:suits':null,'Flyer bay:lockers':null,'Supply:desk':'supply'});Object.assign(VERB,{weapons:'Browse weapons',suit:'Browse suits',extra:'Browse extras',supply:'Supply desk'});
+  VERB={comms:'Call ship',eat:'Eat',sleep:'Sleep',kit:'Lockers',treat:'Heal',med:'Medical',guns:'Workbench',gear:'Outfitter',recycle:'Recycler',harvest:'Harvest',flyers:'Upgrades',scope:'Look out'},SHOPS=['comms','kit','med','weapons','suit','extra','supply','parts','works'];
+Object.assign(USES,{'Workshop:printer':null,'Cargo bay:crates':null,'Ring 1:suits':null,'Flyer bay:lockers':null,'Supply:desk':'supply','Cargo bay:rack':'parts','Workshop:workbench':'works'});Object.assign(VERB,{parts:'Parts rack',works:'Upgrades',swap:'Swap parts',clean:'Clean parts',weapons:'Browse weapons',suit:'Browse suits',extra:'Browse extras',supply:'Supply desk'});
 for(const t of spots){t.use=USES[t.room+':'+t.type];if(t.use==='treat'&&t.pose!=='lie')t.use=null;t.crop=0}
 {const flat1=new Build;for(const t of spots)if(t.use&&!t.bad){if(t.use!=='harvest'){flat1.geo(new T.RingGeometry(.3,.37,26).rotateX(-Math.PI/2).translate(t.x,.02,t.z),SHOPS.includes(t.use)?C.must:'#5fd0c0');continue}const m=new T.Mesh(new T.RingGeometry(.3,.37,26).rotateX(-Math.PI/2),darkens(new T.MeshBasicMaterial({color:SHOPS.includes(t.use)?C.must:'#5fd0c0'}),.93));m.position.set(t.x,.02,t.z);t.mark=m;layer.overlay.add(m)}layer.overlay.add(flat1.mesh(darkens(new T.MeshBasicMaterial({vertexColors:true}),.93)))}
 const useBy=p=>{let b=null,d=1.15;for(const t of spots){if(!t.use||t.bad)continue;const l=hyp(t.x-p.x,t.z-p.z);if(l>=d||(t.use==='sleep'||t.use==='treat')&&t.taken||t.use==='treat'&&p.hp>=maxHp(p)-.05||t.use==='harvest'&&t.crop>0)continue;d=l;b=t}return b};
-const TASK={eat:2.5,sleep:5,treat:3,harvest:3,scope:3};
+const TASK={eat:2.5,sleep:5,treat:3,harvest:3,scope:3,swap:2.5,clean:7},taskTime=(p,k)=>TASK[k]/(k==='treat'&&tech.doc>0||(k==='swap'||k==='clean')&&p.kit.belt==='tool'?2:1);
 function useRoom(p){const t=p.use;if(!t)return false;if(SHOPS.includes(t.use)){p.shop=t.use;p.shopN=(p.shopN||0)+1;return true}
   if(t.use==='sleep'||t.use==='treat')dropAll(p);p.path=[];p.task={k:t.use,t:0,at:t,x:t.x,z:t.z};if(t.use==='sleep'||t.use==='treat'){t.taken=p;p.seated=t;[p.x,p.y,p.z]=t.seat;p.pose='lie';p.face=t.face}else{p.pose=t.use==='eat'?'eat':'work';p.face=t.face;p.task.x=p.x;p.task.z=p.z}return true}
 function tasks(p,dt){p.shieldT-=dt;for(const k in p.buff)if(p.buff[k]>0){p.buff[k]-=dt;if(p.buff[k]<=0){p.hp=Math.min(p.hp,maxHp(p));tell(p,PLAN.buffs[k].name+' has worn off')}}
   const k=p.task;if(!k)return;const lying=k.k==='sleep'||k.k==='treat';if(spotOff(k.at)){p.task=null;if(!lying)p.pose=null;tell(p,'The power went out in here',1);return}
   if(p.out||p.drift||p.near||p.hurtT>4.9||p.swap>0||(lying?!p.seated:p.path.length||hyp(p.x-k.x,p.z-k.z)>.3)){p.task=null;if(!lying||!p.seated)p.pose=p.seated?p.pose:null;return}
-  k.t+=dt;if(k.t<TASK[k.k])return;p.task=null;if(!lying)p.pose=null;
-  if(k.k==='eat'){p.buff.fed=PLAN.buffs.fed.time;tell(p,'Well fed: 12% faster for a while')}
-  if(k.k==='sleep'){p.buff.rested=PLAN.buffs.rested.time;p.hp=maxHp(p);tell(p,'Rested: extra health for a while')}
-  if(k.k==='treat'){p.hp=maxHp(p);tell(p,'All patched up')}
+  if(k.w){weld(p);if(k.at.bad){p.task=null;p.pose=null;return}}k.t+=dt;if(k.t<taskTime(p,k.k))return;p.task=null;if(!lying)p.pose=null;
+  if(k.k==='eat'){p.buff.fed=buffTime('fed');tell(p,'Well fed: 12% faster for a while')}
+  if(k.k==='sleep'){p.buff.rested=buffTime('rested');p.hp=maxHp(p);tell(p,'Rested: extra health for a while')}
+  if(k.k==='treat'){p.hp=maxHp(p);const free=tech.doc>1&&p.kit.patches<1;if(free)p.kit.patches=1;tell(p,'All patched up'+(free?', with a med patch for later':''))}
   if(k.k==='scope')lookOut(p);
-  if(k.k==='harvest'){k.at.crop=PLAN.harvest.regrow;stock.air=Math.min(100,stock.air+PLAN.harvest.give);tell(p,'Harvested: life support up '+PLAN.harvest.give)}}
+  if(k.k==='harvest'){k.at.crop=PLAN.harvest.regrow;const n=PLAN.harvest.give*(1+tech.grow);k.at.crop=PLAN.harvest.regrow*(1-.25*tech.grow);stock.air=Math.min(capOf('air'),stock.air+n);tell(p,'Harvested: life support up '+n)}
+  if(k.k==='swap'||k.k==='clean')boxDone(p,k.w)}
 // one list of everything for sale, so the shop screen and the rules can never disagree
 function goods(p,shop){const K=p.kit,L=[],W=PLAN.weapons,gi=(w,i)=>'Damage '+(w.shots?w.shots+' x ':'')+(w.dmg*(1+PLAN.tune*(K.tune[i]||0))).toFixed(1).replace('.0','')+', a shot every '+w.wait+' s, reach '+w.range+' m';
   if(shop==='weapons')W.forEach((w,i)=>{if(!K.guns.includes(i))L.push({id:'gun:'+i,name:w.name,info:gi(w,i),note:['Steady all-rounder.','Six pellets. Deadly up close.','Slow, long reach, huge hit.','Light and quick.'][i],cost:PLAN.gunCost[i]})});
   if(shop==='supply')W.forEach((w,i)=>{const lv=K.tune[i]||0;if(K.guns.includes(i)&&lv<2)L.push({id:'tune:'+i,name:'Tune '+w.name+' to level '+(lv+2),info:gi(w,i),note:'35% more damage.',cost:PLAN.tuneCost[lv]})});
   for(const k in PLAN.outfits){const o=PLAN.outfits[k];if(o.shop===shop&&!K.suits.includes(k))L.push({id:'suit:'+k,name:o.name,note:o.note,info:'Takes '+Math.round(o.armour*100)+'% damage, speed '+o.speed,cost:o.cost})}
   for(const k in PLAN.gear){const g=PLAN.gear[k];if(g.shop===shop&&!K.gear.includes(k))L.push({id:'gear:'+k,name:g.name,note:g.note,info:{boots:'Worn on your feet',mask:'Worn on your face',belt:'Worn on your belt',back:'Worn on your back'}[g.slot],cost:g.cost})}
-  for(const k in PLAN.tech){const g=PLAN.tech[k];if(g.shop===shop&&tech[k]<g.max)L.push({id:'tech:'+k,name:g.name,note:g.note,info:'For the whole station, level '+(tech[k]+1)+' of '+g.max,cost:Math.round(g.cost*(1+tech[k]*.6))})}
+  for(const k in PLAN.tech){const g=PLAN.tech[k];if(g.shop===shop&&tech[k]<g.max)L.push({id:'tech:'+k,name:g.name,note:Array.isArray(g.note)?g.note[tech[k]]:g.note,info:'For the whole station, level '+(tech[k]+1)+' of '+g.max,cost:Math.round(g.cost*(1+tech[k]*(g.step??.6))/5)*5})}
+  if(shop==='parts'){for(const[k,n,c]of PLAN.rack)L.push({id:'part:'+k+n,name:(k==='core'?'Power core':'Filter')+(n>1?'s, box of '+n:''),note:k==='core'?'Runs the power in one filterbox for about half an hour.':'Fits fuel and air. Lasts about 20 minutes in a filterbox.',info:'Spares: '+sparesText(),cost:c,no:spares[k]+n>PLAN.parts.most?'Rack is full':''});
+    L.push({id:'bait:1',name:'Pest bait',note:'Keeps new pests out of the whole station for 10 minutes. It does not clear the ones already here.',info:spares.bait>0?'Working for another '+Math.ceil(spares.bait/60)+' min':'None out now',cost:PLAN.bait.cost,no:spares.bait>60?'Still working':''})}
   if(shop==='med')L.push({id:'patch',name:'Med patch',note:'Saves you from one knockout, by itself.',info:'Carrying '+K.patches+' of '+PLAN.maxPatches,cost:PLAN.patchCost,no:K.patches>=PLAN.maxPatches?'Full':''});
-  if(shop==='supply')for(const k of KINDS)L.push({id:'cycle:'+k,name:'Turn salvage into '+STORE[k].name.toLowerCase(),note:'Get '+PLAN.recycle[1]+' for the station.',info:STORE[k].name+' is at '+Math.round(stock[k])+'%',cost:PLAN.recycle[0],no:stock[k]>99?'Full':''});
-  if(shop==='comms'){for(const k of KINDS)L.push({id:'hail:'+k,name:'Ask for '+STORE[k].name.toLowerCase(),note:'The next trader brings some.',info:STORE[k].name+' is at '+Math.round(stock[k])+'%',cost:PLAN.hail.cost,pay:'power',no:wish?'On its way':hailT>0?'Wait '+Math.ceil(hailT)+' s':''});
+  if(shop==='supply')for(const k of KINDS)L.push({id:'cycle:'+k,name:'Turn salvage into '+STORE[k].name.toLowerCase(),note:'Get '+PLAN.recycle[1]+' for the station.',info:STORE[k].name+' is at '+pctOf(k)+'%',cost:PLAN.recycle[0],no:stock[k]>capOf(k)-1?'Full':''});
+  if(shop==='comms'){for(const k of KINDS)L.push({id:'hail:'+k,name:'Ask for '+STORE[k].name.toLowerCase(),note:'The next trader brings some.',info:STORE[k].name+' is at '+pctOf(k)+'%',cost:PLAN.hail.cost,pay:'power',no:wish?'On its way':hailT>0?'Wait '+Math.ceil(hailT)+' s':''});
     for(const k in KIOSK)L.push({id:'call:'+k,name:'Ask for '+an(KIOSK[k].stall),note:'The next trade ship brings a trader who sets up in the hub.',info:'Traders stay a few minutes',cost:PLAN.hail.cost,pay:'power',no:kioskOpen(k)?'In the hub now':wishK?'On its way':hailT>0?'Wait '+Math.ceil(hailT)+' s':''})}
   return L}
 function buy(p,id){const shop=p.use?.use;if(p.can!=='use'||!shop)return false;const g=goods(p,shop).find(q=>q.id===id),pay=g?.pay||'salvage';if(!g||g.no||stock[pay]<g.cost)return false;stock[pay]-=g.cost;const[t,v]=id.split(':'),K=p.kit;
@@ -2016,8 +2045,8 @@ function buy(p,id){const shop=p.use?.use;if(p.can!=='use'||!shop)return false;co
   if(t==='tune')K.tune[v]=(K.tune[v]||0)+1;
   p.buying=true;if(t==='suit'){K.suits.push(v);equip(p,'suit',v)}
   if(t==='gear'){K.gear.push(v);equip(p,PLAN.gear[v].slot,v)}p.buying=false;
-  if(t==='tech')tech[v]++;if(t==='patch')K.patches++;
-  if(t==='cycle')stock[v]=Math.min(100,stock[v]+PLAN.recycle[1]);
+  if(t==='tech')tech[v]++;if(t==='part')for(const[k,n]of PLAN.rack)if(v===k+n)spares[k]+=n;if(t==='bait')spares.bait=PLAN.bait.time;if(t==='patch')K.patches++;
+  if(t==='cycle')stock[v]=Math.min(capOf(v),stock[v]+PLAN.recycle[1]);
   if(t==='call'){wishK=v;hailT=PLAN.hail.wait;nextShip=Math.min(nextShip,1.5);tell(p,'Message sent. A trader is on the way')}
   if(t==='hail'){wish=v;hailT=PLAN.hail.wait;nextShip=Math.min(nextShip,1.5);tell(p,'Message sent. A trader is on the way')}
   return true}
@@ -2034,6 +2063,73 @@ function lookOut(p){const S=storm.phase!=='calm'?'storm overhead':storm.on?'stor
   let C='';if(clock>(p.scopeAt||-99)&&!field.some(q=>q.comet)&&!cometSeen){p.scopeAt=clock+90;if(Math.random()<.4){cometSeen=8;C='. You spot a comet heading in'}}tell(p,'Telescope: '+S+', '+R+C+eggScope())}
 function rooms(dt){hailT-=dt;if(cometSeen>0&&(cometSeen-=dt)<=0){cometSeen=0;if(!field.some(q=>q.comet))comet()}for(const t of spots)if(t.crop>0)t.crop-=dt}
 
+// ---------- parts that wear out, trouble inside the walls, and the scanner that finds it
+// Each filterbox runs on a power core, a fuel filter and an air filter. life runs from 1 to 0. A worn part gives out now and then, and spares are bought at the Cargo bay rack.
+// Anything here can also be done with no salvage at all: a worn part can be cleaned, and a hidden fault can be taped up, only slower.
+const PART_OF={power:'core',fuel:'filter',air:'filter'},PNAME={power:'power core',fuel:'fuel filter',air:'air filter'},spares={filter:0,core:0,bait:0};
+const wornKeys=(f,at)=>FKEYS.filter(k=>f.life[k]<at),countOf=(n,w)=>n+' '+w+(n===1?'':'s'),sparesText=()=>countOf(spares.filter,'filter')+' and '+countOf(spares.core,'core');
+function freshParts(){for(const f of filters)f.life={power:rnd(...PLAN.parts.start),fuel:rnd(...PLAN.parts.start),air:rnd(...PLAN.parts.start)};Object.assign(spares,PLAN.parts.gift,{bait:0});sites.length=0;siteT=PLAN.sites.first;wearT=PLAN.parts.gap}
+// what a player at a healthy box could do: put new parts in for the worn ones, or clean them when there is no spare
+const boxNear=p=>filters.find(f=>!f.bad&&hyp(lockOf(f)[0]-p.x,lockOf(f)[2]-p.z)<1.5);
+function boxWork(f){if(!f)return null;const S=PLAN.parts;let nf=spares.filter,nc=spares.core;const swap=wornKeys(f,S.swapAt).sort((a,b)=>f.life[a]-f.life[b]).filter(k=>PART_OF[k]==='core'?nc-->0:nf-->0);
+  if(swap.length)return{do:'swap',keys:swap,f};const dirty=wornKeys(f,S.worn);return dirty.length?{do:'clean',keys:dirty,f}:null}
+const workLabel=w=>!w?'':w.keys.length>1?(w.do==='swap'?'Swap parts':'Clean parts'):(w.do==='swap'?'Swap ':'Clean ')+PART_OF[w.keys[0]];
+function putParts(f,keys){for(const k of keys)if(spares[PART_OF[k]]>0){spares[PART_OF[k]]--;f.life[k]=1}}
+function boxDone(p,w){if(w.do==='swap'){putParts(w.f,w.keys);tell(p,'New '+w.keys.map(k=>PNAME[k]).join(' and ')+' in. Spares left: '+sparesText())}
+  else{for(const k of w.keys)w.f.life[k]=PLAN.parts.cleanTo;tell(p,'Cleaned. That buys a few minutes. New parts are at the Cargo bay rack')}}
+
+// trouble in the walls and under the floor. It starts small, shows on the scanner, and takes the quarter's filterbox down when nobody deals with it
+const SITE={power:{name:'bad wiring',fix:'Fix wiring',done:'Wiring fixed',why:'Bad wiring burned through. '},fuel:{name:'a fuel leak',fix:'Seal leak',done:'Leak sealed',why:'A leaking fuel line burst. '},air:{name:'an air leak',fix:'Seal leak',done:'Leak sealed',why:'A cracked air line burst. '},pest:{name:'pests',fix:'Clear pests',done:'Pests cleared',why:'Pests chewed through. '}},SKINDS=['power','fuel','air','pest'];
+const sites=[];let siteT=PLAN.sites.first,wearT=PLAN.parts.gap;
+// where the lines run: power along the inner walls, fuel under the floor, air along the outer walls. Every run is a list of [x, height, z]
+const PIPES=(()=>{const L=[],run=(kind,pts)=>L.push({kind,pts}),isDoor=(r,a,d)=>zoneAt(...P(r+d,a))>=0,low=.03,mid=.95;
+  for(let j=0;j<3;j++){const kind=FKEYS[j],r=[PLAN.ringIn-.14,23.5,PLAN.ringOut+.14][j],pts=[];
+    for(let d=0;d<=360;d+=2){const a=rad(d),y=j===1?low:isDoor(r,a,j?.7:-.7)?low:mid,[x,z]=P(r,a),q=pts.at(-1);if(q&&q[1]!==y)pts.push([(q[0]+x)/2,q[1],(q[2]+z)/2],[(q[0]+x)/2,y,(q[2]+z)/2]);pts.push([x,y,z])}run(kind,pts)}
+  PLAN.spokes.forEach((d,i)=>{const a=rad(d),s=i===1?1:-1;for(let j=0;j<3;j++){const o=[s*(PLAN.spokeHalf+.14),0,-s*(PLAN.spokeHalf+.14)][j],y=j===1?low:mid,at=(r,o,y)=>{const q=P(r,a,o);return[q[0],y,q[1]]},r1=[PLAN.ringIn-.14,23.5,PLAN.ringOut+.14][j];
+    run(FKEYS[j],[at(5.2,j-1,low),at(10.3,j-1,low),at(10.3,o,low),at(10.3,o,y),at(PLAN.ringIn-.5,o,y),at(PLAN.ringIn-.5,o,low),at(r1,o,low)])}});
+  const branch=(deg,r1,half)=>{const a=rad(deg);for(let j=0;j<3;j++){const o=(j-1)*.55,r0=[PLAN.ringIn-.14,23.5,PLAN.ringOut+.14][j],R=r1-j*.7,h=rad(half),q0=P(r0,a,o),q1=P(R,a,o),pts=[[q0[0],low,q0[1]],[q1[0],low,q1[1]]];run(FKEYS[j],pts);
+    if(half){const arc=[];for(let i=-6;i<=6;i++){const q=P(R,a+h*i/6);arc.push([q[0],low,q[1]])}const e=arc.at(-1),b=arc[0];arc.push([e[0],1.3,e[2]]);arc.unshift([b[0],1.3,b[2]]);run(FKEYS[j],arc)}}};
+  for(const q of PLAN.rooms)branch(q.at,29.9,q.half-2.4);branch(PLAN.brig.at,PLAN.brig.to-2.6,0);branch(PLAN.deck.at,PLAN.deck.mid+1,0);for(const d of PLAN.docks)branch(d,PLAN.dockEnd-.6,0);
+  return L})();
+// places along those lines where trouble can sit: somewhere to stand beside it, and clear of anything else the big button does there
+const SITE_AT=(()=>{const L=[];for(const{kind,pts}of PIPES)for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],l=hyp(b[0]-a[0],b[2]-a[2]);for(let t=.35;t<l;t+=.7){const x=a[0]+(b[0]-a[0])*t/l,z=a[2]+(b[2]-a[2])*t/l,q=quarterAt(x,z);if(q<0||a[1]!==b[1])continue;
+    const c=grid.nearest(x,z,1.3);if(c<0)continue;const[sx,sz]=grid.pos(c),Z=zones[grid.zone[c]];if(!['spoke','ring','room'].includes(Z.kind)||quarterAt(sx,sz)!==q)continue;
+    if(spots.some(s=>USES[s.room+':'+s.type]&&hyp(s.x-sx,s.z-sz)<2.3)||[...filters,...berths].some(f=>hyp(lockOf(f)[0]-sx,lockOf(f)[2]-sz)<3.2)||flyers.some(f=>hyp(f.gang[0][0]-sx,f.gang[0][2]-sz)<2.6))continue;
+    L.push({kind,x:Math.round(x*100)/100,y:b[1],z:Math.round(z*100)/100,sx,sz,q,room:Z.id})}}return L})();
+function addSite(kind,at,o={}){const s={id:++uid,site:true,ring:true,broken:true,kind,q:at.q,x:at.x,y:at.y,z:at.z,room:at.room,gang:[[at.sx,0,at.sz]],need:PLAN.sites.fix,cost:kind==='pest'?0:PLAN.sites.cost,fix:0,grow:0,span:rnd(...PLAN.sites.grow),found:false,seen:0,since:0,luck:Math.random()<PLAN.sites.notice,...o};sites.push(s);return s}
+function newSite(kind){const S=PLAN.sites,free=[0,1,2,3].filter(q=>sites.filter(s=>s.q===q).length<S.each);if(sites.length>=S.most||!free.length)return null;const q=pick(free);
+  if(!kind){const pest=!(spares.bait>0)&&!sites.some(s=>s.kind==='pest')&&Math.random()<S.pest;if(!pest&&spares.bait>0&&Math.random()<S.pest)return null;kind=pest?'pest':pick(FKEYS)}
+  // rooms, halls and spokes get an equal chance, however long their lines are
+  const L=SITE_AT.filter(a=>a.q===q&&(kind==='pest'||a.kind===kind)&&!(B&&B.bay.has(a.sx,a.sz))&&!sites.some(s=>hyp(s.x-a.x,s.z-a.z)<5)),R=[...new Set(L.map(a=>a.room))];if(!L.length)return null;const r=pick(R);return addSite(kind,pick(L.filter(a=>a.room===r)))}
+const dropSite=s=>{const i=sites.indexOf(s);if(i>=0)sites.splice(i,1);for(const a of people)if(a.chore?.at===s){a.chore=null;a.pose=null}for(const p of players)if(p.fixing===s){p.fixing=null;p.pose=null}};
+function siteDone(s,p){const paid=p&&s.cost&&stock.salvage>=s.cost;      // the crew make do with tape, so nothing is spent unless a player does it
+  if(paid)stock.salvage-=s.cost;burst(s.x,s.y+.3,s.z,6,2.5);dropSite(s);if(p)tell(p,SITE[s.kind].done+(paid?' for '+s.cost+' salvage':s.cost?' with tape, for free':''))}
+// trouble nobody has found yet in a quarter: the beacon on its filterbox and the map say so
+const hintAt=q=>sites.some(s=>s.q===q&&!s.found&&s.grow>PLAN.sites.hint);
+const scanReach=()=>PLAN.scan.reach[tech.scan]||PLAN.scan.reach[0];
+function wearStep(dt){const S=PLAN.parts,N=PLAN.sites;if(spares.bait>0)spares.bait=Math.max(0,spares.bait-dt);wearT-=dt;
+  for(const f of filters){const gnaw=sites.some(s=>s.q===f.q&&s.kind==='pest')?N.gnaw:1;for(const k of FKEYS)f.life[k]=Math.max(0,f.life[k]-dt/S.life[k]*gnaw/(tech.press>0?1.25:1));
+    if(f.bad||wearT>0||f.rest>0||clock<PLAN.filter.calm||!canTrip())continue;
+    for(const k of FKEYS){const v=f.life[k];if(v<S.worn&&Math.random()<dt/S.trip*(1-v/S.worn)){wearT=S.gap;f.life[k]=0;tripBox(f,k,'A worn '+PART_OF[k]+' gave out. ');break}}}
+  // trouble turns up, a little sooner while a storm is shaking the hull, and gets worse until someone sees to it
+  if((siteT-=dt*(storm.phase==='on'?1.6:1))<=0)siteT=newSite()?rnd(...N.every):15;
+  for(const s of[...sites]){s.since+=dt;s.grow=Math.min(1,s.grow+dt/s.span);if(s.fix>=s.need){siteDone(s,players.find(p=>p.fixing===s));continue}
+    if(!s.found)for(const p of players)if(p.scan&&!p.fly&&!p.out&&!p.drift&&hyp(s.x-p.x,s.z-p.z)<scanReach()){if((s.seen+=dt)>.7){s.found=true;s.since=0;tell(p,'Scanner: '+SITE[s.kind].name+' in '+zones[s.room].name)}break}
+    if(!s.found&&s.luck&&s.grow>.75){s.found=true;s.since=0}
+    const f=filters[s.q];if(s.grow>=1&&!f.bad&&f.rest<=0&&canTrip()&&clock>PLAN.filter.calm&&!players.some(p=>p.fixing===s)){const k=s.kind==='pest'?pick(FKEYS):s.kind;f.life[k]=0;dropSite(s);tripBox(f,k,SITE[s.kind].why)}}
+  crewChores(dt)}
+// the crew put new parts in once the old ones are spent, as long as there are spares, and see to what the scanner has marked
+let choreT=0;
+function crewChores(dt){if((choreT-=dt)>0)return;choreT=1;if(hostiles().length||storm.phase!=='calm'||B)return;const busy=people.filter(a=>a.chore);if(busy.length>=1+(tech.press>1?1:0))return;
+  const free=people.filter(a=>a.role==='worker'&&!a.job&&!a.eggJob&&!a.haul&&!a.chore&&!a.run&&!a.gang&&!(a.down>0)).sort((p,q)=>(q.trade==='Workshop')-(p.trade==='Workshop'))[0];if(!free)return;
+  const taken=o=>busy.some(a=>a.chore.at===o)||players.some(p=>p.fixing===o||p.task?.at===o);
+  const f=filters.filter(f=>!f.bad&&!taken(f)&&wornKeys(f,PLAN.parts.crewAt).some(k=>spares[PART_OF[k]]>0))[0],s=!f&&sites.filter(s=>s.found&&s.since>PLAN.sites.crew&&!taken(s)).sort((a,b)=>b.grow-a.grow)[0],at=f||s;if(!at)return;
+  release(free);free.chore={at,t:0};free.wait=0}
+function chore(a,dt){const c=a.chore,o=c.at,h=lockOf(o),end=()=>{a.chore=null;a.pose=null;a.wait=1};if(o.site?!sites.includes(o):o.bad||!wornKeys(o,PLAN.parts.crewAt).some(k=>spares[PART_OF[k]]>0))return end();
+  if(a.gang||a.path.length)return;if(hyp(a.x-h[0],a.z-h[2])>1.3){a.pose=null;if((a.wait-=dt)<=0){a.wait=1;if(!route(a,h[0],h[2])||(c.tries=(c.tries||0)+1)>25)end()}return}
+  a.pose='work';a.face=Math.atan2(o.x-a.x,o.z-a.z);weld(a);if((c.t+=dt)<(o.site?PLAN.sites.crewFix:PLAN.parts.crewSwap))return;
+  if(o.site){a.chore=null;a.pose=null;siteDone(o,null)}else{putParts(o,wornKeys(o,.2));end()}}
+
 /* ---------- 6h. HANDS: crates to haul and people to drag ---------- */
 // a box belongs to whoever holds it (by) or lies on the floor (by null). Anything carried into the stores is added to the stock
 const boxes=[],STORES=zones.find(z=>z.name==='Supply').id,MEDBAY=zones.find(z=>z.name==='Medbay').id,who=a=>a.name||(a.role==='guard'?'The guard':'A crew member');
@@ -2048,12 +2144,12 @@ function dropAll(p){letGo(p);undrag(p)}
 const reachFor=p=>{if(heldBy(p)>=slotsOf(p)||p.seated)return null;let r=null,d=1.35;if(!p.drag)for(const a of people)if(a.down>1&&!a.dragged&&!a.beaten&&!isPlayer(a)){const l=Math.min(hyp(a.x-p.x,a.z-p.z),hyp(a.x-Math.sin(a.yaw)*1.3-p.x,a.z-Math.cos(a.yaw)*1.3-p.z));if(l<d){d=l;r=a}}if(r)return r;d=1.1;for(const b of boxes)if(!b.by){const l=hyp(b.x-p.x,b.z-p.z);if(l<d){d=l;r=b}}return r};
 function takeUp(p){const t=reachFor(p);if(!t)return false;if(p.armed&&heldBy(p)+2>slotsOf(p))setGun(p,false,p.kit.gun);
   if(t.role){p.drag=t;t.dragged=p;tell(p,'Drag '+(t.name||'them')+' to the medbay')}else{t.by=p;p.carry=true;tell(p,t.n+' '+STORE[t.kind].name.toLowerCase()+'. Follow the arrow to Supply')}return true}
-function knock(a,t){if(a.goal)release(a);a.path=[];letGo(a);a.haul=null;a.run=false;a.pose='lie';a.y=.27;a.down=t;say(who(a)+' is hurt in '+(zones[zoneAt(a.x,a.z)]?.name||'the airlock'),1)}
+function knock(a,t){if(a.goal)release(a);a.path=[];letGo(a);a.haul=null;a.chore=null;a.run=false;a.pose='lie';a.y=.27;a.down=t;say(who(a)+' is hurt in '+(zones[zoneAt(a.x,a.z)]?.name||'the airlock'),1)}
 function heal(a,p){undrag(p);a.down=0;a.pose=null;a.y=0;a.hurts=0;if(a.role==='guard')a.hp=PLAN.guard.hp;stock.salvage+=PLAN.carry.reward;say(who(a)+' is back on their feet. Thanks: '+PLAN.carry.reward+' salvage')}
 let haulT=0;
 function hands(dt){
   for(const b of[...boxes]){const a=b.by;b.age+=dt;if(a){b.x=a.x;b.z=a.z}
-    if(a?.role!=='raider'&&zoneAt(b.x,b.z)===STORES&&(a||b.age>1)){boxes.splice(boxes.indexOf(b),1);stock[b.kind]=b.kind==='salvage'?stock.salvage+b.n:Math.min(100,stock[b.kind]+b.n);if(a){a.carry=boxesOf(a).length>0;if(isPlayer(a))tell(a,'Stored '+b.n+' '+STORE[b.kind].name.toLowerCase())}}}
+    if(a?.role!=='raider'&&zoneAt(b.x,b.z)===STORES&&(a||b.age>1)){boxes.splice(boxes.indexOf(b),1);stock[b.kind]=Math.min(capOf(b.kind),stock[b.kind]+b.n);if(a){a.carry=boxesOf(a).length>0;if(isPlayer(a)){const pay=2*tech.haul;stock.salvage+=pay;tell(a,'Stored '+b.n+' '+STORE[b.kind].name.toLowerCase()+(pay?'. The crane pays '+pay+' salvage':''))}}}}
   for(const p of players){const a=p.drag;if(!a)continue;if(!people.includes(a)||!(a.down>0)){p.drag=null;a.dragged=null;continue}
     const dx=a.x-p.x,dz=a.z-p.z,d=hyp(dx,dz)||.01,R=PLAN.carry.rope;if(d>R){a.x=p.x+dx/d*R;a.z=p.z+dz/d*R}a.yaw=a.face=Math.atan2(dx,dz);a.y=.2;if(zoneAt(p.x,p.z)===MEDBAY&&zoneAt(a.x,a.z)===MEDBAY)heal(a,p)}
   // the cargo hand picks up anything left lying around, and others help if it sits too long
@@ -2076,7 +2172,7 @@ function drawBars(){const R=[...raiders(),...aliensLive()];let k=0;for(const a o
 // a pointer to the closest raider whenever they are off screen or under a roof
 const seekV=new T.Vector3;
 // the pointers at the edge of the screen (enemies, the way home, Supply) step left of any button that would cover them
-const BTNS=['gear','mini','kit','talk','fire','act','gun','suit'];let btnR=[],btnT=0;addEventListener('resize',()=>btnT=0);
+const BTNS=['gear','mini','kit','talk','scan','fire','act','gun','suit'];let btnR=[],btnT=0;addEventListener('resize',()=>btnT=0);
 function dodge(X,Y,w,up,down){if(performance.now()>btnT){btnT=performance.now()+250;btnR=BTNS.map(i=>$(i)).filter(b=>!b.hidden).map(b=>b.getBoundingClientRect())}
   for(let k=0;k<4;k++)for(const r of btnR)if(X+w>r.left&&X-w<r.right&&Y+down>r.top&&Y-up<r.bottom)X=r.left-w-6;return X}
 function seek(){const a=hostiles().sort((p,q)=>hyp(p.x-me.x,p.z-me.z)-hyp(q.x-me.x,q.z-me.z))[0],el=$('seek');if(!a||mapOpen||sheet||me.fly){el.hidden=true;return}
@@ -2166,12 +2262,12 @@ const keys=new Set,KM={w:[0,1],arrowup:[0,1],s:[0,-1],arrowdown:[0,-1],a:[-1,0],
 addEventListener('keydown',e=>{if(typing())return;const k=e.key.toLowerCase();if(e.ctrlKey||e.metaKey||!KM[k])return;keys.add(k);e.preventDefault();if(overview)setOver(false)});
 addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',()=>keys.clear());
 const setGrab=v=>{me.input.grab=v;if(v)$('tip')?.remove()};
-$('suit').onclick=()=>command(me,{do:'suit'});$('gun').onclick=()=>command(me,{do:'gun',on:!me.armed});;
+$('suit').onclick=()=>command(me,{do:'suit'});$('scan').onclick=()=>{const on=!me.scan;if(command(me,{do:'scan',on}))me.scan=on};$('gun').onclick=()=>command(me,{do:'gun',on:!me.armed});;
 {const b=$('act');b.addEventListener('contextmenu',e=>e.preventDefault());
  b.addEventListener('pointerdown',e=>{e.preventDefault();if(me.can==='grab'){b.setPointerCapture(e.pointerId);setGrab(true)}else command(me,{do:'act'})});
  for(const n of['pointerup','pointercancel','lostpointercapture'])b.addEventListener(n,()=>setGrab(false))}
 addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||typing())return;const k=e.key.toLowerCase();
-  if(k==='e')$('suit').click();else if(k==='q')$('gun').click();else if(k==='m')setMap(!mapOpen);else if(k==='i')setSheet(sheet?'':'kit');
+  if(k==='e')$('suit').click();else if(k==='q')$('gun').click();else if(k==='m')setMap(!mapOpen);else if(k==='i')setSheet(sheet?'':'kit');else if(k==='x')$('scan').click();
   else if(k===' '&&me.can){e.preventDefault();if(me.can==='grab')setGrab(true);else command(me,{do:'act'})}});
 addEventListener('keyup',e=>{if(e.key===' ')setGrab(false)});
 $('storms').onclick=()=>{storm.on=!storm.on;$('storms').setAttribute('aria-pressed',storm.on)};
@@ -2230,7 +2326,7 @@ function simulate(dt){clock+=dt;                     // the whole game. No page 
 const r2=v=>Math.round(v*100)/100;
 function snapshot(){const body=a=>({id:a.id,role:a.role,x:r2(a.x),y:r2(a.y),z:r2(a.z),yaw:r2(a.yaw),pose:a.pose||'',going:+!!a.going,aim:+!!a.aiming,carry:+!!a.carry,down:+(a.down>0),hidden:+!!a.hidden});
   return{v:1,clock:r2(clock),players:players.map(p=>({...body(p),name:p.name,slot:p.slot,suited:+p.suited,armed:+p.armed,gun:p.gun,hp:r2(p.hp),air:r2(p.air),out:r2(p.out)})),people:people.filter(a=>!isPlayer(a)).map(body),
-    ships:ships.map(q=>({id:q.id,name:q.name,kind:q.kind,col:q.col,berth:berths.indexOf(q.b),state:q.state,t:r2(q.t),swing:q.swing,deal:q.deal||null})),docks:berths.map(b=>({broken:+!!b.broken,fix:r2(b.fix||0)})),filters:filters.map(f=>({bad:f.bad||'',fix:r2(f.fix)})),
+    ships:ships.map(q=>({id:q.id,name:q.name,kind:q.kind,col:q.col,berth:berths.indexOf(q.b),state:q.state,t:r2(q.t),swing:q.swing,deal:q.deal||null})),docks:berths.map(b=>({broken:+!!b.broken,fix:r2(b.fix||0)})),filters:filters.map(f=>({bad:f.bad||'',fix:r2(f.fix),life:{...f.life}})),spares:{...spares},sites:sites.map(s=>({id:s.id,kind:s.kind,x:s.x,z:s.z,grow:r2(s.grow),found:s.found})),
     stock:Object.fromEntries(KINDS.map(k=>[k,r2(stock[k])])),breach:B?{bay:bays.indexOf(B.bay),state:B.state,t:r2(B.t),fix:r2(B.fix)}:null,storm:storm.phase,raid:!!raid.ship,boxes:boxes.map(b=>[b.id,b.kind[0],b.n,r2(b.x),r2(b.z),b.by?.id||0]),drags:players.filter(p=>p.drag).map(p=>[p.id,p.drag.id]),flyers:flyers.map(f=>({id:f.id,x:r2(f.x),y:r2(f.y),z:r2(f.z),yaw:r2(f.yaw),state:f.state,hp:r2(f.hp),load:f.load,broken:+f.broken,pilot:f.pilot?.id||0})),field:field.map(q=>[q.id,r2(q.x),r2(q.z),q.size,q.kind[0],+q.comet,q.hp]),pickups:pickups.map(c=>[c.id,r2(c.x),r2(c.z),c.kind[0],c.n]),shots:shots.map(b=>[r2(b.x),r2(b.z),r2(b.vx),r2(b.vz)]),
     bolts:bolts.map(b=>[r2(b.x),r2(b.z),r2(b.vx),r2(b.vz),+b.mine])}}
 
@@ -2244,40 +2340,100 @@ function drawFeed(dt){for(let i=feed.length;i--;)if((feed[i].left-=dt)<=0)feed.s
   const key=L.map(q=>(q.hi?'!':'')+q.t).join('\n');if(key!==feedKey){feedKey=key;box.replaceChildren(...L.map(q=>{const p=document.createElement('p');p.textContent=q.t;if(q.hi)p.className='hot';return p}));box.hidden=!L.length}
   L.forEach((q,i)=>{const p=box.children[i],o=Math.round((i?.7:1)*Math.min(1,q.left/.5)*20)/20;if(p&&p._o!==o){p._o=o;p.style.opacity=o}})}
 // each filterbox on this screen: how dark its quarter is, its three lamps and beacon, and the sign that floats over a failed one
-const boxLamps=(()=>{const m=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial({color:'#ffffff'}),16);m.frustumCulled=false;for(const f of filters){const c=Math.cos(f.yaw),n=Math.sin(f.yaw),set=(k,u,y,v,w,h,d)=>{bitO.position.set(f.x+u*c+v*n,y,f.z-u*n+v*c);bitO.rotation.set(0,f.yaw,0);bitO.scale.set(w,h,d);bitO.updateMatrix();m.setMatrixAt(f.q*4+k,bitO.matrix);m.setColorAt(f.q*4+k,dc.set('#7dffb0'))};
-    for(let i=0;i<3;i++)set(i,-.28+i*.28,1.4,.19,.15,.09,.04);set(3,0,1.87,.04,.14,.14,.14)}layer.things.add(m);return m})();
+const boxLamps=(()=>{const m=new T.InstancedMesh(new T.BoxGeometry(1,1,1),new T.MeshBasicMaterial({color:'#ffffff'}),28);m.frustumCulled=false;for(const f of filters){const c=Math.cos(f.yaw),n=Math.sin(f.yaw),set=(k,u,y,v,w,h,d)=>{bitO.position.set(f.x+u*c+v*n,y,f.z-u*n+v*c);bitO.rotation.set(0,f.yaw,0);bitO.scale.set(w,h,d);bitO.updateMatrix();m.setMatrixAt(f.q*4+k,bitO.matrix);m.setColorAt(f.q*4+k,dc.set('#7dffb0'))};
+    for(let i=0;i<3;i++)set(i,-.28+i*.28,1.4,.19,.15,.09,.04);set(3,0,1.87,.04,.14,.14,.14);m.level=(f,i,v)=>{const c=Math.cos(f.yaw),n=Math.sin(f.yaw),u=-.28+i*.28,w=.3,h=Math.max(.02,.44*v);bitO.position.set(f.x+u*c+w*n,.64+h/2,f.z-u*n+w*c);bitO.rotation.set(0,f.yaw,0);bitO.scale.set(.085,h,.02);bitO.updateMatrix();m.setMatrixAt(16+f.q*3+i,bitO.matrix);m.setColorAt(16+f.q*3+i,dc.set(v<PLAN.parts.crewAt?'#ff3b30':v<PLAN.parts.worn?'#ffb13d':'#7dffb0'));m.instanceMatrix.needsUpdate=true}}layer.things.add(m);return m})();
 const signMat=Object.fromEntries(FKEYS.map(k=>{const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');x.fillStyle='#2a1220';x.beginPath();x.arc(48,48,46,0,7);x.fill();x.fillStyle='#d8323c';x.beginPath();x.arc(48,48,40,0,7);x.fill();
   x.translate(16,16);x.scale(2.667,2.667);x.lineWidth=2.2;x.lineCap=x.lineJoin='round';x.strokeStyle='#fff6ea';const p=new Path2D(FSYS[k].icon);if(k!=='air'){x.fillStyle='#fff6ea';x.fill(p)}x.stroke(p);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return[k,new T.MeshBasicMaterial({map:t,transparent:true,depthTest:false})]}));
 for(const f of filters){f.sign=new T.Mesh(new T.PlaneGeometry(1.15,1.15),signMat[FKEYS[f.q%3]]);f.sign.renderOrder=8;f.sign.visible=false;layer.overlay.add(f.sign)}
 function drawFilters(dt){let ch=false;for(const f of filters){f.flick=(f.flick||0)-dt;const on=(u,k)=>{const v=outage[u].value,n='xyzw'[f.q],to=f.bad===k?1:0;let q=v[n]+(to-v[n])*(calm?1:Math.min(1,dt*7));if(Math.abs(to-q)<.004)q=to;v[n]=q};on('uOut','power');on('uThin','air');on('uDry','fuel');
     if(f.flick>0&&!calm&&f.bad==='power'){const n='xyzw'[f.q];outage.uOut.value[n]*=Math.sin(f.flick*14)>.3?.35:1}      // the lights stutter twice as they go
-    const s=(f.bad||'')+(f.bad&&clock%.9<.45?1:0);if(s!==f.lampKey){f.lampKey=s;ch=true;const lit=s.endsWith('1');FKEYS.forEach((k,i)=>boxLamps.setColorAt(f.q*4+i,dc.set(f.bad!==k?'#7dffb0':lit?'#ff3b30':'#5a1c22')));boxLamps.setColorAt(f.q*4+3,dc.set(!f.bad?'#3f9a6c':lit?'#ff3b30':'#5a1c22'))}
+    const slow=clock%1.6<.8,amb=FKEYS.map(k=>f.life[k]<PLAN.parts.worn?1:0),hid=!f.bad&&hintAt(f.q),s=amb.join('')+(hid?'h':'')+(!f.bad&&(hid||amb.includes(1))&&slow?'s':'')+(f.bad||'')+(f.bad&&clock%.9<.45?1:0);FKEYS.forEach((k,i)=>{const v=Math.round(f.life[k]*40)/40;if((f.lv||=[])[i]!==v){f.lv[i]=v;boxLamps.level(f,i,v);ch=true}});if(s!==f.lampKey){f.lampKey=s;ch=true;const lit=s.endsWith('1');FKEYS.forEach((k,i)=>boxLamps.setColorAt(f.q*4+i,dc.set(f.bad!==k?(amb[i]?(slow||f.bad?'#ffb13d':'#7a4a16'):'#7dffb0'):lit?'#ff3b30':'#5a1c22')));boxLamps.setColorAt(f.q*4+3,dc.set(!f.bad?(hid?(slow?'#ffc14d':'#6b3f10'):'#3f9a6c'):lit?'#ff3b30':'#5a1c22'))}
     f.sign.visible=!!f.bad;if(f.bad){f.sign.material=signMat[f.bad];f.sign.position.set(f.x,2.75+Math.sin(clock*2.6)*.1,f.z);f.sign.quaternion.copy(cam.quaternion);f.sign.scale.setScalar(Math.max(1,shown/11)*(1+.06*Math.sin(clock*5.2)))}}
   if(ch)boxLamps.instanceColor.needsUpdate=true}
-function present(dt){gritFrame(dt);FX.frame(dt);drawFilters(dt);
+// ---------- the scanner on this screen: the floor and walls around you turn to x-ray (a few lines in the shared shader, see goDark), and the lines inside them show
+const LINE={power:'#ffd23f',fuel:'#ff7a3c',air:'#4fd8ff'},scanU={uT:{value:0}};
+const pipeMesh=(()=>{const p=[],c=[],t=[],col=new T.Color;
+  for(const{kind,pts}of PIPES){col.set(LINE[kind]);let run=0;for(let i=1;i<pts.length;i++){const a=pts[i-1],b=pts[i],dx=b[0]-a[0],dy=b[1]-a[1],dz=b[2]-a[2],l=hyp(dx,dy,dz);if(l<.01)continue;const w=.06,h=hyp(dx,dz);
+      // two crossed strips, so a line shows its width from any side
+      const S=h>.01?[[-dz/h*w,0,dx/h*w],[0,w,0]]:[[w,0,0],[0,0,w]];
+      for(const[sx,sy,sz]of S){const q=[[a[0]-sx,a[1]-sy,a[2]-sz,run],[a[0]+sx,a[1]+sy,a[2]+sz,run],[b[0]+sx,b[1]+sy,b[2]+sz,run+l],[b[0]-sx,b[1]-sy,b[2]-sz,run+l]];for(const k of[0,1,2,0,2,3]){p.push(q[k][0],q[k][1],q[k][2]);t.push(q[k][3]);c.push(col.r,col.g,col.b)}}run+=l}}
+  const g=new T.BufferGeometry;g.setAttribute('position',new T.Float32BufferAttribute(p,3));g.setAttribute('color',new T.Float32BufferAttribute(c,3));g.setAttribute('aT',new T.Float32BufferAttribute(t,1));
+  const mk=(hid)=>new T.ShaderMaterial({uniforms:{uScan:outage.uScan,uT:scanU.uT,uDim:{value:hid?.42:1}},transparent:true,depthWrite:false,depthFunc:hid?T.GreaterDepth:T.LessEqualDepth,side:T.DoubleSide,
+    vertexShader:'attribute float aT;attribute vec3 color;varying vec3 vC,vP;varying float vT;void main(){vC=color;vT=aT;vP=position;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
+    fragmentShader:`uniform vec4 uScan;uniform float uT,uDim;varying vec3 vC,vP;varying float vT;void main(){float d=distance(vP.xz,uScan.xy),a=uScan.w*(1.-smoothstep(uScan.z-1.2,uScan.z,d));if(a<.01)discard;
+      float f=fract(vT*.55-uT*.9),s=smoothstep(0.,.08,f)*(1.-smoothstep(.3,.55,f)),w=fract(uT*.42)*uScan.z*1.15,g=exp(-(d-w)*(d-w)*3.);gl_FragColor=vec4(vC*(.5+.6*s+.7*g)+vec3(.25)*g,a*uDim);
+      #include <colorspace_fragment>
+    }`});
+  const G=new T.Group;for(const hid of[true,false]){const m=new T.Mesh(g,mk(hid));m.frustumCulled=false;m.renderOrder=hid?4:5;G.add(m)}G.visible=false;scene.add(G);return G})();
+// signs over trouble, and the little bugs themselves
+const siteSign=(()=>{const mk=(k,path,fill)=>{const c=document.createElement('canvas');c.width=c.height=96;const x=c.getContext('2d');x.fillStyle='#2a1220';x.beginPath();x.arc(48,48,46,0,7);x.fill();x.fillStyle=k==='pest'?'#5f9a2c':'#c9781f';x.beginPath();x.arc(48,48,40,0,7);x.fill();
+    x.translate(16,16);x.scale(2.667,2.667);x.lineWidth=2.2;x.lineCap=x.lineJoin='round';x.strokeStyle=x.fillStyle='#fff6ea';const p=new Path2D(path);if(fill)x.fill(p);x.stroke(p);const t=new T.CanvasTexture(c);t.colorSpace=T.SRGBColorSpace;return new T.MeshBasicMaterial({map:t,transparent:true,depthTest:false})};
+  const M=Object.fromEntries(FKEYS.map(k=>[k,mk(k,FSYS[k].icon,k!=='air')]));M.pest=mk('pest','M12 8a4 4 0 0 1 4 4v3a4 4 0 0 1-8 0v-3a4 4 0 0 1 4-4zM9.500 5 11 8M14.500 5 13 8M8 12H4M8 15l-4 2.500M16 12h4M16 15l4 2.500M12 9v9',false);
+  const g=new T.PlaneGeometry(1,1),ring=new T.RingGeometry(.42,.52,24).rotateX(-Math.PI/2),rm=new T.MeshBasicMaterial({color:'#ffb13d',transparent:true,opacity:.9,depthTest:false});
+  return[0,1,2,3,4].map(()=>{const m=new T.Mesh(g,M.power),r=new T.Mesh(ring,rm);m.renderOrder=8;r.renderOrder=7;m.visible=r.visible=false;layer.overlay.add(m,r);return{m,r,M}})})();
+const bugMesh=(()=>{const b=new Build;ball(b,'#c8ff6a',.07,0,.05,0,.7);ball(b,'#8fdc3a',.05,0,.05,.075,.8);for(const s of[-1,1])for(let i=0;i<3;i++)bx(b,'#8fdc3a',.09,.012,.014,s*.08,.03,-.04+i*.045,s*(i-1)*.4);const m=new T.InstancedMesh(b.mesh(alienGlow).geometry,new T.MeshBasicMaterial({vertexColors:true,depthTest:false,transparent:true}),24);m.frustumCulled=false;m.count=0;m.renderOrder=6;scene.add(m);return m})();
+// what each upgrade looks like in its room. They stay hidden until bought
+const upLook=(()=>{const L=[],add=(k,lv,name,deg,r,face,o,f)=>{const a=rad(deg),[x,y]=P(r,a,o.off||0),yaw=Math.atan2(Math.cos(a),Math.sin(a))+rad(face),b=new Build,g=new Build;f(b,g);const G=new T.Group;G.position.set(x,0,y);G.rotation.y=yaw;const m=new T.Mesh(b.mesh(kioskMat).geometry,kioskMat);m.castShadow=m.receiveShadow=true;G.add(m);if(g.p.length)G.add(new T.Mesh(g.mesh(kioskGlow).geometry,kioskGlow));G.visible=false;layer.things.add(G);L.push({k,lv,G})};
+  // tanks stand on the outside of the hull, behind Supply, one more for each level
+  [315,309.2,320.8].forEach((d,i)=>add('tank',i+1,'Supply',d,33.55,0,{},(b,g)=>{const c=['#f0b84a','#ff9a6b','#5fd0c0'][i];cy(b,C.bone,.95,.95,2,0,1.15,0,22);b.geo(new T.SphereGeometry(.95,20,10).scale(1,.45,1).translate(0,2.15,0),C.bone);b.geo(new T.SphereGeometry(.95,20,10).scale(1,.4,1).translate(0,.15,0),C.hull2);cy(b,c,.98,.98,.3,0,1.6,0,22);cy(b,C.kick,.98,.98,.12,0,.5,0,22);
+    b.geo(new T.CylinderGeometry(.13,.13,1.1,10).rotateX(Math.PI/2).translate(0,.7,-1.1),PIPE);bx(g,c,.12,.12,.05,0,2.05,.93)}));
+  for(const d of[172.3,184.3])add('doc',1,'Medbay',d,31.55,180,{},(b,g)=>{bx(b,'#f1ecef',.5,.34,.3,0,2.15,.05);cy(b,PART.steel,.05,.05,.5,-.3,2.0,.4,10);b.geo(new T.CylinderGeometry(.055,.055,.8,10).rotateX(Math.PI/2-.35).translate(-.3,2.05,.6),'#f7f3f5');b.geo(new T.SphereGeometry(.09,12,8).translate(-.3,1.9,.98),C.teal);b.geo(new T.CylinderGeometry(.03,.02,.4,8).translate(-.3,1.68,1.0),PART.metal);bx(g,'#8ff0dd',.34,.07,.02,0,2.16,.21)});
+  add('doc',2,'Medbay',177.6,31.55,180,{},(b,g)=>{bx(b,'#f1ecef',1.3,.3,.32,0,2.12,.1);for(let i=0;i<4;i++){bx(b,'#ffffff',.2,.2,.08,-.45+i*.3,2.36,.12);bx(b,'#e2483d',.12,.04,.02,-.45+i*.3,2.36,.17);bx(b,'#e2483d',.04,.12,.02,-.45+i*.3,2.36,.17)}bx(g,'#8ff0dd',1.1,.04,.02,0,2.02,.27)});
+  add('cook',1,'Canteen',75,31.5,180,{},(b,g)=>{cy(b,PART.steel,.3,.27,.34,.05,1.16,.12,20);cy(b,'#c9743a',.27,.27,.03,.05,1.32,.12,20);for(const s of[-1,1])bx(b,PART.dark,.1,.05,.06,.05+s*.35,1.24,.12);b.geo(new T.CylinderGeometry(.16,.55,.4,4).rotateY(Math.PI/4).translate(.05,2.1,.05),PART.metal);cy(b,PART.steel,.1,.1,.35,.05,2.4,-.02,12);bx(g,'#ffb36b',.5,.03,.3,.05,1.89,.08)});
+  add('cook',2,'Canteen',75,31.5,180,{},(b,g)=>{bx(b,'#3a2a44',.95,.62,.4,-1.25,2.06,0);bx(g,'#ffb36b',.62,.3,.02,-1.3,2.04,.21);for(let i=0;i<4;i++)cy(b,[C.coral,C.teal,C.must,C.rose][i],.09,.09,.22,1+i*.24,2.0,.05,12);bx(b,C.kick,1.2,.05,.32,1.35,1.87,.02);for(let i=0;i<3;i++)ball(b,'#d9a05a',.11,1.1+i*.24,1.02,.16,.7)});
+  for(const d of[103.3,108.5,117.5,122.7])add('bunk',1,'Crew quarters',d,30.85,180,{},(b,g)=>{for(const s of[-1,1])for(const z of[-1,.98])bx(b,C.cap,.07,1.75,.07,s*.5,.88,z);bx(b,C.bone2,1.06,.09,2.1,0,1.5,0);bx(b,'#f7efe2',.94,.13,2,0,1.61,0);bx(b,'#7a6b9a',.98,.08,1.3,0,1.69,.32);bx(b,'#ffffff',.6,.11,.36,0,1.71,-.77);bx(g,'#ffe0a8',.3,.05,.05,0,1.42,-.95)});
+  add('bunk',2,'Crew quarters',113,29.2,0,{},(b,g)=>{cy(b,'#6a4a78',1.5,1.5,.012,0,.02,0,36);cy(b,C.bone2,1.1,1.1,.014,0,.022,0,36);cy(b,'#8b5a86',.7,.7,.016,0,.024,0,30)});
+  for(const d of[334.7,340,350,355.3])add('grow',1,'Greenhouse',d,30.1,0,{},(b,g)=>{for(const s of[-1,1]){bx(b,C.cap,.09,.06,3,s*.38,1.86,0);bx(g,'#ff8fe0',.1,.04,2.7,s*.38,1.81,0)}for(let i=0;i<6;i++)for(const x of[-.3,.3])leaf(b,x,1.0+(i%2)*.1,-1.1+i*.44,1.05,i)});
+  add('grow',2,'Greenhouse',345,27.6,0,{},(b,g)=>{for(const s of[-1,1]){b.geo(new T.CylinderGeometry(.05,.05,7,8).rotateZ(Math.PI/2).translate(0,2.42,s*.5),PIPE);for(let i=0;i<8;i++){cy(b,PART.steel,.04,.07,.1,-3.1+i*.89,2.33,s*.5,8);if(i%2)leaf(b,-3.1+i*.89,2.12,s*.5,.8,i)}}});
+  add('haul',1,'Cargo bay',205,29,0,{},(b,g)=>{for(const s of[-1,1])bx(b,C.must,6.6,.14,.14,0,2.42,s*1.1);bx(b,C.kick,.3,.18,2.5,-.6,2.36,0);cy(b,PART.dark,.02,.02,.6,-.6,2.0,0,6);b.geo(new T.TorusGeometry(.12,.035,6,14,4.4).translate(-.6,1.6,0),PART.metal);for(let i=0;i<3;i++)bx(b,C.must,.5,.012,.12,-.6+i*.0,.012,-.6+i*.5)});
+  add('haul',2,'Cargo bay',205,31.35,180,{},(b,g)=>{bx(b,C.kick,1.6,.8,.1,0,2.1,-.05);bx(g,'#8ff0dd',.6,.5,.02,-.35,2.12,.01);bx(g,'#ffcf9e',.5,.12,.02,.4,2.28,.01);bx(g,'#ffcf9e',.5,.12,.02,.4,2.08,.01);bx(g,'#7dffb0',.3,.12,.02,.3,1.88,.01)});
+  add('press',1,'Workshop',269.2,31.4,180,{},(b,g)=>{bx(b,PART.steel,.55,.5,.5,-.95,1.18,0);cy(b,C.must,.12,.12,.5,-.95,1.62,0,12);bx(b,PART.dark,.62,.1,.56,-.95,1.9,0);bx(g,'#ffb38f',.3,.06,.02,-.95,1.2,.26);for(let i=0;i<3;i++)cy(b,[C.must,'#ff9a6b','#5fd0c0'][i],.07,.07,.28,-.4+i*.18,1.07,.12,12)});
+  add('press',2,'Workshop',259,31.4,180,{},(b,g)=>{cy(b,C.must,.17,.2,.2,.1,1.03,-.05,16);b.geo(new T.CylinderGeometry(.06,.07,.62,10).rotateZ(.5).translate(-.05,1.4,-.05),C.bone);ball(b,C.must,.09,-.2,1.68,-.05);b.geo(new T.CylinderGeometry(.045,.055,.6,10).rotateZ(-1.1).translate(.07,1.8,-.05),C.bone);bx(b,PART.dark,.1,.16,.1,.36,1.86,-.05);bx(g,'#8ff0dd',.05,.05,.04,.36,1.8,.02)});
+  return L})();
+let bugT=0,scanEase=0,upKey='';
+function drawSites(dt){const U=outage.uScan.value,on=me.scan&&!me.fly&&!me.out&&!me.drift;scanEase+=((on?1:0)-scanEase)*(calm?1:Math.min(1,dt*7));if(!on&&scanEase<.02)scanEase=0;const R=scanReach();U.set(me.x,me.z,R*(.6+.4*scanEase),scanEase);scanU.uT.value=calm?.35:clock%1000;outage.uSweep.value=calm?9:clock*.42%1;pipeMesh.visible=scanEase>0;
+  once('scan',on,v=>$('scan').setAttribute('aria-pressed',v));once('scanFly',!!me.fly,v=>$('scan').hidden=v);
+  const K=UPS.map(k=>tech[k]).join();if(K!==upKey){upKey=K;for(const u of upLook)u.G.visible=tech[u.k]>=u.lv;SH.dirty=true}
+  for(const p of players)for(const m of p.scanGear||[])m.visible=!!p.scan&&!p.armed;
+  let n=0,k=0;bugT+=dt;for(const s of sites){const d=hyp(s.x-me.x,s.z-me.z),lit=on&&d<R*.96,see=s.found||lit,S=siteSign[n];
+    // left alone, trouble starts to show by itself: sparks, drips, puffs of air, bugs on the wall
+    const ripe=s.grow>.55;if((lit||ripe)&&!me.fly&&d<18&&Math.random()<dt*(lit?9:3+6*s.grow)&&s.kind!=='pest'){const x=s.x+rnd(-.12,.12),z=s.z+rnd(-.12,.12),y=s.y+.08;if(s.kind==='power')bit(x,y,z,rnd(-1.6,1.6),rnd(.8,2.4),rnd(-1.6,1.6),.3,'#ffe27a',.55);else if(s.kind==='fuel')bit(x,y,z,rnd(-.3,.3),rnd(0,.5),rnd(-.3,.3),.9,'#ff8a3c',.7);else bit(x,y,z,rnd(-.5,.5),rnd(.6,1.5),rnd(-.5,.5),.7,'#c9f3ff',.8)}
+    if(s.kind==='pest'&&!me.fly&&(lit||ripe||s.found)&&d<24){const c=3+Math.round(5*s.grow),wall=s.y>.5;for(let i=0;i<c&&k<24;i++){const a=bugT*(.7+i%3*.35)*(i%2?1:-1)+i*2.4,r=.22+.13*(i%4)+.08*Math.sin(bugT*1.7+i),u=Math.cos(a)*r,v=Math.sin(a)*r,tx=-Math.sin(a)*(i%2?1:-1),ty=Math.cos(a)*(i%2?1:-1);
+        if(wall){const w=Math.atan2(s.gang[0][0]-s.x,s.gang[0][2]-s.z),cx=Math.cos(w),sx=Math.sin(w);bitO.position.set(s.x+u*cx+sx*.18,s.y+v,s.z-u*sx+cx*.18);bitO.rotation.set(0,0,0);bitO.up.set(sx,0,cx);bitO.lookAt(bitO.position.x+tx*cx,bitO.position.y+ty,bitO.position.z-tx*sx);bitO.up.set(0,1,0)}
+        else{bitO.position.set(s.x+u,.03,s.z+v);bitO.rotation.set(0,Math.atan2(tx,ty),0)}bitO.scale.setScalar(1.15);bitO.updateMatrix();bugMesh.setMatrixAt(k++,bitO.matrix)}}
+    if(!see||!S||me.fly)continue;n++;const{m,r,M}=S,z=Math.max(1,shown/11);m.visible=r.visible=true;m.material=M[s.kind];m.position.set(s.x,s.y+1.05+Math.sin(clock*2.6+s.id)*.06,s.z);m.quaternion.copy(cam.quaternion);m.scale.setScalar(.78*z*(s.found?1:.8+.2*Math.sin(clock*9)));r.position.set(s.gang[0][0],.04,s.gang[0][2]);r.scale.setScalar(1+.12*Math.sin(clock*4+s.id))}
+  for(let i=n;i<siteSign.length;i++)siteSign[i].m.visible=siteSign[i].r.visible=false;flush(bugMesh,k);hints(dt)}
+// a few things said once per device, and only while nothing louder is going on
+let hintT=5;const hinted=k=>{try{return!!localStorage.getItem('farvoid-hint-'+k)}catch(e){return true}},hintOnce=(k,t)=>{if(seen['hint'+k]||hinted(k)){seen['hint'+k]=1;return false}seen['hint'+k]=1;try{localStorage.setItem('farvoid-hint-'+k,'1')}catch(e){}shout(t);return true};
+function hints(dt){if((hintT-=dt)>0)return;hintT=1;$('scan').classList.toggle('need',!me.scan&&!me.fly&&!hinted('scanned')&&sites.some(s=>!s.found&&s.grow>.2));if(me.scan)try{localStorage.setItem('farvoid-hint-scanned','1')}catch(e){}
+  if(feed.length||me.fly||hostiles().length||storm.phase!=='calm')return;
+  const f=filters.find(f=>!f.bad&&wornKeys(f,PLAN.parts.worn).length);if(f){const k=wornKeys(f,PLAN.parts.worn)[0];if(hintOnce('worn','The '+PNAME[k]+' in '+f.spoke+' is wearing out. Swap it at the filterbox'))return}
+  if(spares.filter+spares.core===0&&hintOnce('out','No spare parts left. The Cargo bay rack sells more'))return;
+  const s=sites.find(s=>!s.found&&s.grow>.2);if(s)hintOnce('site','Something is wrong inside the walls near '+filters[s.q].spoke+'. The scanner can find it')}
+function present(dt){gritFrame(dt);FX.frame(dt);drawFilters(dt);drawSites(dt);
   drawFeed(dt);
   once('suit',me.suited,v=>{$('suitT').textContent=v?'Suit down':'Suit up';$('suit').setAttribute('aria-pressed',v)});
   once('gun',me.armed+'|'+me.gun+'|'+me.kit.guns.length+!!me.fly,()=>{$('gun').setAttribute('aria-pressed',me.armed);$('gunT').textContent=me.armed?'Holster':'Draw';});
   once('need',hostiles().length>0&&!me.armed,v=>$('gun').classList.toggle('need',v));
   once('fly',!!me.fly,v=>{$('suit').hidden=$('gun').hidden=v;$('home').hidden=true});show('hull',me.fly);show('hold',me.fly);if(me.fly){fill('hull',Math.max(0,me.fly.hp)/hullMax());fill('hold',me.fly.load/holdMax())}
   once('salv',Math.round(stock.salvage),v=>{$('s-salvage').querySelector('b').textContent=v;$('s-salvage').setAttribute('aria-label','Salvage '+v)});
-  const fixB=me.can==='ring'?brokenBy(me):null,offB=me.can==='off'?flyerBy(me)&&flyerOff()||spotOff(me.use):null;once('act',me.can+'|'+(me.can==='use'?me.use.use:'')+(fixB?.bad||'')+(offB?.bad||''),()=>{const v=me.can;$('act').hidden=!v;if(v)$('act').querySelector('path').setAttribute('d',ICON[v]);$('act').className=v==='off'?'off':['fly','dock','use','pick','down'].includes(v)?'calm':'';$('actT').textContent={eggfix:'Patch hole',patch:'Patch hull',ring:fixB?.filter?FSYS[fixB.bad].fix:fixB?.home?'Fix flyer':'Fix ring',off:offB?.bad==='fuel'?'No fuel':'No power',fly:'Fly',dock:'Dock',use:VERB[me.use?.use],pick:'Pick up',drag:'Drag',down:'Put down'}[v]||'Grab hold';if(v){$('tip')?.remove();if(v==='grab'){setMap(false);setSheet('')}}});once('held',me.grab,v=>$('act').classList.toggle('held',v));
+  const wk=me.can==='swap'||me.can==='clean'?boxWork(boxNear(me)):null,fixB=me.can==='ring'?brokenBy(me):null,offB=me.can==='off'?flyerBy(me)&&flyerOff()||spotOff(me.use):null;once('act',me.can+'|'+(me.can==='use'?me.use.use:'')+(fixB?.bad||'')+(fixB?.site?fixB.kind:'')+(offB?.bad||'')+(wk?workLabel(wk):''),()=>{const v=me.can;$('act').hidden=!v;if(v)$('act').querySelector('path').setAttribute('d',ICON[v]);$('act').className=v==='off'?'off':['fly','dock','use','pick','down','swap','clean'].includes(v)?'calm':'';$('actT').textContent={eggfix:'Patch hole',patch:'Patch hull',swap:workLabel(wk),clean:workLabel(wk),ring:fixB?.site?SITE[fixB.kind].fix:fixB?.filter?FSYS[fixB.bad].fix:fixB?.home?'Fix flyer':'Fix ring',off:offB?.bad==='fuel'?'No fuel':'No power',fly:'Fly',dock:'Dock',use:VERB[me.use?.use],pick:'Pick up',drag:'Drag',down:'Put down'}[v]||'Grab hold';if(v){$('tip')?.remove();if(v==='grab'){setMap(false);setSheet('')}}});once('held',me.grab,v=>$('act').classList.toggle('held',v));
   once('dark',me.out>0,v=>$('dark').style.opacity=v?1:0);once('woke',me.woke,v=>{if(v)look.set(me.x,0,me.z)});
   once('hits',me.hits,v=>{if(!v)return;setMap(false);setSheet('');shake=Math.max(shake,.12);$('hurt').style.opacity=.8;setTimeout(()=>$('hurt').style.opacity=0,110)});
   show('air',me.air<1);fill('air',me.air);show('hp',me.hp<maxHp(me)-.01||hostiles().length);fill('hp',Math.min(1,me.hp/maxHp(me)));
-  const job=me.task?me.task.t/TASK[me.task.k]:me.fixing?me.fixing.fix/needs(me.fixing):me.patching&&B?B.fix/7:me.pose==='work'&&egg?.st==='hole'&&canEggFix(me)?egg.fix/PLAN.alien.fix:0;show('job',job>0);once('jobT',me.task?VERB[me.task.k]:'Repair',v=>$('jobT').textContent=v);fill('job',Math.min(1,job));
+  const job=me.task?me.task.t/taskTime(me,me.task.k):me.fixing?me.fixing.fix/needs(me.fixing):me.patching&&B?B.fix/7:me.pose==='work'&&egg?.st==='hole'&&canEggFix(me)?egg.fix/PLAN.alien.fix:0;show('job',job>0);once('jobT',me.task?VERB[me.task.k]:'Repair',v=>$('jobT').textContent=v);fill('job',Math.min(1,job));
   lock.visible=!!me.foe;if(me.foe){lock.position.set(me.foe.x,.06,me.foe.z);lock.rotation.y+=dt*3}
   const red=storm.phase!=='calm'||!!B&&B.state!=='sealed';once('alarm',red,v=>$('alarm').className=v?'on':'');
   dim+=((stock.power<=0?.3:stock.power<PLAN.stores.low?.75:1)-dim)*Math.min(1,dt*2);sky2.intensity=GFX.hemi*(.4+.6*dim);glowMat.color.set(red||raid.ship&&raid.ship.state==='docked'?'#ff9a86':'#ffffff').multiplyScalar(dim);
-  if((hud-=dt)<=0){hud=.25;for(const q of gauges)q.m.scale.y=Math.max(.01,q.h*stock[q.k]/100);
-    for(const k of KINDS){const e=$('s-'+k),v=Math.round(stock[k]);fill('s-'+k,v/100);e.className=v<PLAN.stores.low?'low':'';e.setAttribute('aria-label',STORE[k].name+' '+v+' percent')}}
+  if((hud-=dt)<=0){hud=.25;for(const q of gauges)q.m.scale.y=Math.max(.01,q.h*stock[q.k]/capOf(q.k));
+    for(const k of KINDS){const e=$('s-'+k),v=pctOf(k);fill('s-'+k,v/100);e.className=stock[k]<PLAN.stores.low?'low':'';e.setAttribute('aria-label',STORE[k].name+' '+v+' percent')}}
   {const L=Object.keys(me.buff).filter(k=>me.buff[k]>0).map(k=>PLAN.buffs[k].name+' '+Math.floor(me.buff[k]/60)+':'+String(Math.floor(me.buff[k]%60)).padStart(2,'0'));once('buffs',L.join(', '),v=>{$('buffs').hidden=!v;$('buffs').textContent=v})}
   once('zone',me.zone,v=>{const n=zones[v].name;if(TIPS[n]&&!tipped[n]&&feed.length<2&&!feed.some(q=>q.hi)){tipped[n]=1;for(const k in TIPS)if(TIPS[k]===TIPS[n])tipped[k]=1;shout(TIPS[n])}});for(const t of spots)if(t.mark&&t.use==='harvest')t.mark.visible=t.crop<=0;
   sheets(dt);drawBars();drawAliens(dt);drawFlight(dt);maps(dt)}
-const tipped={},TIPS={...Object.fromEntries(filters.map(f=>[f.spoke,'The filterbox here feeds this quarter with power, fuel and air'])),Canteen:'Canteen: eat to move faster','Crew quarters':'Crew quarters: sleep for extra health',Medbay:'Medbay: heal up or buy med patches','Cargo bay':'Cargo bay: crates come and go here','Workshop':'Workshop: where Mirren keeps things running',Supply:'Supply: walk crates in here. Upgrades and recycling at the desk',Greenhouse:'Greenhouse: harvest for life support','Flyer bay':'Flyer bay: fly out. Flyer upgrades are at the Supply desk',Brig:'Brig: lock up stranded bandits here','Observation deck':'Observation deck: use the telescope to see what\'s coming'};
+const tipped={},TIPS={...Object.fromEntries(filters.map(f=>[f.spoke,'This filterbox feeds the quarter. Its filters and core wear out'])),Canteen:'Canteen: eat to move faster','Crew quarters':'Crew quarters: sleep for extra health',Medbay:'Medbay: heal up or buy med patches','Cargo bay':'Cargo bay: buy filters, cores and pest bait at the rack','Workshop':'Workshop: the benches sell upgrades for the whole station',Supply:'Supply: walk crates in here. Upgrades and recycling at the desk',Greenhouse:'Greenhouse: harvest for life support','Flyer bay':'Flyer bay: fly out. Flyer upgrades are at the Supply desk',Brig:'Brig: lock up stranded bandits here','Observation deck':'Observation deck: use the telescope to see what\'s coming'};
 // the cannon's shots and the raider ship's bolts, the ship flashing when hit, a crippled ship's smoke and dying engines, the Fire button and Arrest
 const burntMat=grit(std({roughness:.95,color:'#7d6b74'}),'hull','object'),flashMat=new T.MeshBasicMaterial({vertexColors:true,color:'#fff1e0'});
-ICON.eggfix=WRENCH;ICON.arrest='M3.500 15a3.500 3.500 0 1 0 7 0a3.500 3.500 0 1 0-7 0M13.500 15a3.500 3.500 0 1 0 7 0a3.500 3.500 0 1 0-7 0M8 11.800 10.500 9h3l2.500 2.800';
+ICON.eggfix=ICON.clean=WRENCH;ICON.swap='M7 4h10v16H7zM7 8h10M7 16h10M10 2h4M10 22h4';ICON.arrest='M3.500 15a3.500 3.500 0 1 0 7 0a3.500 3.500 0 1 0-7 0M13.500 15a3.500 3.500 0 1 0 7 0a3.500 3.500 0 1 0-7 0M8 11.800 10.500 9h3l2.500 2.800';
 function drawFoes(dt){
   if(net.guest)for(const b of cannon){b.x+=b.vx*dt;b.y+=b.vy*dt;b.z+=b.vz*dt}
   for(const s of ships){if(!s.foe)continue;const h=s.root.children[0];s.hot=(s.hot||0)-dt;h.material=s.hot>0?flashMat:s.dead?burntMat:shipMat;if(!s.dead||!s.root.visible)continue;
@@ -2300,7 +2456,7 @@ function makeDoll(){const cv=el('canvas',{id:'doll'});cv.setAttribute('aria-labe
     sc.add(new T.HemisphereLight('#fff3e2','#8d5f78',2.1));const k=new T.DirectionalLight('#ffe9cf',2.4);k.position.set(-2,4,4);sc.add(k);const d={figs:outfits(L,figure({trim:L.trim})),kit:me.kit};for(const n in d.figs)sc.add(d.figs[n].root);d.guns=Object.values(d.figs).map(f=>holdGun(f,0));cm.position.set(0,1.35,5);cm.lookAt(0,.86,0);return{cv,g,sc,cm,d}}catch(e){return{cv}}}
 function drawDoll(hid){if(!doll?.g||!hid&&!doll.cv.isConnected)return;const{cv,g,sc,cm,d}=doll,w=hid?8:cv.clientWidth,h=hid?8:cv.clientHeight;if(!w)return;if(doll.w!==w||doll.h!==h){doll.w=w;doll.h=h;g.setSize(w,h,false);cm.aspect=w/h;cm.updateProjectionMatrix()}
   const on=doll.on||'jump';for(const n in d.figs){const f=d.figs[n];f.root.visible=n===on;f.root.rotation.y=calm?.4:Math.sin(clock*.7)*.75+.15;f.ra.rotation.x=-1.25;f.la.rotation.z=-.2;f.la.rotation.x=.05;f.ll.rotation.x=f.rl.rotation.x=0}if(d.robo)roboPose(d,0,clock);for(const q of d.guns){q.h.visible=true;q.q.visible=false;q.h.geometry=gunGeo[PLAN.weapons[d.kit.gun].geo??d.kit.gun]}g.render(sc,cm)}
-const SHOPT={weapons:'Weapons trader',suit:'Suits and armour',extra:'Extras trader',supply:'Supply desk',med:'Medical locker',comms:'Trade radio'};
+const SHOPT={weapons:'Weapons trader',suit:'Suits and armour',extra:'Extras trader',supply:'Supply desk',parts:'Parts rack',works:'Station upgrades',med:'Medical locker',comms:'Trade radio'};
 const SLOTS=[['gun','Weapon','M3 7h17v4h-8l-1.500 3H8.500L7 19H3.500L5 11H3z'],['gun2','Second','M3 7h17v4h-8l-1.500 3H8.500L7 19H3.500L5 11H3zM18 15v5M15.500 17.500h5'],['suit','Suit','M4 13a8 8 0 0 1 16 0v3a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM8 10h8a2 2 0 0 1 2 2v2H6v-2a2 2 0 0 1 2-2z'],['boots','Boots','M7 3v11l-2 3v4h14v-3l-6-3V3zM7 17h10'],['mask','Mask','M5 8h14v5a7 7 0 0 1-14 0zM9 12h.1M12 12h.1M15 12h.1M12 20v2'],['belt','Belt','M2 9h20v6H2zM9 8h6v8H9z'],['back','Back','M8 8h8v11H8zM8 11 4 8l2-5M16 11l4-3-2-5'],['patches','Patches','M9 3h6v6h6v6h-6v6H9v-6H3V9h6z']];
 const itemName=(K,id)=>{const[t,v]=id.split(':');return t==='gun'?PLAN.weapons[v].name+(K.tune[v]?' '+(K.tune[v]+1):''):t==='suit'?PLAN.outfits[v].name:t==='gear'?PLAN.gear[v].name:'Nothing'};
 // what the kit would be with this item on, without changing anything
@@ -2328,14 +2484,18 @@ function sheets(){if(me.shopN&&me.shopN!==shopSeen){shopSeen=me.shopN;pickId='';
   once('shS',sheet==='comms'?'Power '+Math.floor(stock.power):'Salvage '+Math.floor(stock.salvage),v=>$('shS').textContent=v);drawDoll()}
 // ---------- progress is kept in this browser only
 const SAVE='station-save-1';let saveT=5,opened=false;
-const packed=()=>net.guest?{...(net.mine||{}),v:1,kit:me.kit,tech:net.mine?.tech||{},stock:net.mine?.stock||{},raids:net.mine?.raids||0}:({v:1,kit:me.kit,buff:{fed:Math.ceil(me.buff.fed),rested:Math.ceil(me.buff.rested)},tech:{...tech},stock:{...stock},raids:raid.wins,eggs:eggN,jail:people.filter(a=>a.cell).length,filters:filters.map(f=>f.bad?[f.bad,r2(f.fix)]:0)});
-function unpack(d){if(!d||d.v!==1)return;Object.assign(me.kit,d.kit);Object.assign(tech,d.tech);for(const k in stock)if(Number.isFinite(d.stock?.[k]))stock[k]=k==='salvage'?d.stock[k]:Math.max(35,d.stock[k]);raid.wins=d.raids||0;eggN=Math.max(0,d.eggs|0);for(const k in PLAN.buffs)me.buff[k]=Math.max(0,Math.min(PLAN.buffs[k].time,+d.buff?.[k]||0));me.hp=maxHp(me);wear(me,me.suited);setGun(me,false,me.kit.gun);dress(me);for(const f of flyers)f.hp=hullMax();jailFrom(d.jail);boxesFrom(d.filters,true)}
+const packed=()=>net.guest?{...(net.mine||{}),v:1,kit:me.kit,tech:net.mine?.tech||{},stock:net.mine?.stock||{},raids:net.mine?.raids||0}:({v:1,kit:me.kit,buff:{fed:Math.ceil(me.buff.fed),rested:Math.ceil(me.buff.rested)},tech:{...tech},parts:{...spares,bait:Math.round(spares.bait)},life:filters.map(f=>FKEYS.map(k=>r2(f.life[k]))),sites:sites.map(s=>[s.kind,s.q,s.x,s.z,r2(s.grow),s.found?1:0]),stock:{...stock},raids:raid.wins,eggs:eggN,jail:people.filter(a=>a.cell).length,filters:filters.map(f=>f.bad?[f.bad,r2(f.fix)]:0)});
+function unpack(d){if(!d||d.v!==1)return;Object.assign(me.kit,d.kit);for(const k in tech)tech[k]=Math.max(0,Math.min(PLAN.tech[k].max,d.tech?.[k]|0));for(const k in stock)if(Number.isFinite(d.stock?.[k]))stock[k]=k==='salvage'?Math.max(0,d.stock[k]):Math.min(capOf(k),Math.max(35,d.stock[k]));partsFrom(d);raid.wins=d.raids||0;eggN=Math.max(0,d.eggs|0);for(const k in PLAN.buffs)me.buff[k]=Math.max(0,Math.min(buffTime(k),+d.buff?.[k]||0));me.hp=maxHp(me);wear(me,me.suited);setGun(me,false,me.kit.gun);dress(me);for(const f of flyers)f.hp=hullMax();jailFrom(d.jail);boxesFrom(d.filters,true)}
+// parts, spares and hidden trouble from a save. A save from before they existed keeps the fair start it was given
+function partsFrom(d){const n=(v,a,b)=>Math.max(a,Math.min(b,+v||0));if(d.parts&&typeof d.parts==='object')for(const k in spares)spares[k]=k==='bait'?n(d.parts[k],0,PLAN.bait.time):Math.round(n(d.parts[k],0,PLAN.parts.most));
+  if(Array.isArray(d.life))filters.forEach((f,i)=>FKEYS.forEach((k,j)=>{const v=d.life[i]?.[j];if(Number.isFinite(v))f.life[k]=n(v,0,1)}));
+  if(Array.isArray(d.sites)){sites.length=0;for(const o of d.sites.slice(0,PLAN.sites.most))if(Array.isArray(o)&&SKINDS.includes(o[0])){const a=SITE_AT.filter(a=>a.q===o[1]).sort((p,q)=>hyp(p.x-o[2],p.z-o[3])-hyp(q.x-o[2],q.z-o[3]))[0];if(a)addSite(o[0],a,{grow:n(o[4],0,.9),found:!!o[5]})}}}
 // failed boxes as saved or as the host has them. Anything odd counts as working
 function boxesFrom(L,saved){if(!Array.isArray(L))L=[];let n=0;filters.forEach((f,i)=>{const o=L[i],k=Array.isArray(o)&&FKEYS.includes(o[0])&&n<PLAN.filter.most?o[0]:null;if(k)n++;if(k!==f.bad){const was=f.bad;setBox(f,k);if(k&&!saved&&opened)burst(f.x,1.3,f.z,18,5);if(saved||was===undefined)f.flick=0}if(k)f.fix=Math.max(0,Math.min(f.need-.1,+o[1]||0))})}
 const save=()=>{try{localStorage.setItem(SAVE,JSON.stringify(packed()))}catch(e){}};
 addEventListener('pagehide',()=>{if(opened&&saveT!==null)save()});
 {let sure=0;$('reset').onclick=()=>{if(!sure){sure=1;$('reset').textContent='Tap again to erase everything';setTimeout(()=>{sure=0;$('reset').textContent='Start over'},4000);return}saveT=null;try{localStorage.removeItem(SAVE)}catch(e){}
-  Object.assign(me.kit,{guns:[3],tune:{},suits:['space'],gear:[],gun:3,suit:'space',boots:null,mask:null,belt:null,back:null,gun2:null,patches:0});for(const k in tech)tech[k]=0;stock.salvage=0;raid.wins=raid.lostRow=0;eggN=0;me.buff.fed=me.buff.rested=0;me.hp=Math.min(me.hp,maxHp(me));boxesFrom(null,true);wear(me,me.suited);setGun(me,false,3);dress(me);saveT=5;sure=0;$('reset').textContent='Done. Starting fresh'}}
+  Object.assign(me.kit,{guns:[3],tune:{},suits:['space'],gear:[],gun:3,suit:'space',boots:null,mask:null,belt:null,back:null,gun2:null,patches:0});for(const k in tech)tech[k]=0;stock.salvage=0;raid.wins=raid.lostRow=0;eggN=0;me.buff.fed=me.buff.rested=0;me.hp=Math.min(me.hp,maxHp(me));for(const k of KINDS)stock[k]=Math.min(stock[k],capOf(k));freshParts();boxesFrom(null,true);wear(me,me.suited);setGun(me,false,3);dress(me);saveT=5;sure=0;$('reset').textContent='Done. Starting fresh'}}
 $('reset').addEventListener('click',()=>{if($('reset').textContent==='Done. Starting fresh')for(const a of people.filter(a=>a.cell))unjail(a)});     // Start over empties the brig too
 // drawing the flyers, rocks, cargo and shots. One mesh per thing, made when it first shows up in the state
 const flyLook=flyers.map((f,i)=>{const b=new Build,c=[C.coral,C.teal][i];b.geo(new T.CapsuleGeometry(.52,1.1,5,14).rotateX(Math.PI/2),C.bone);b.geo(new T.SphereGeometry(.44,16,10).scale(1,.85,1.35).translate(0,.34,.25),C.glass);b.geo(new T.BoxGeometry(2,.12,.75).translate(0,-.05,-.3),C.bone2);b.geo(new T.BoxGeometry(1.1,.14,.3).translate(0,.02,.62),c);
@@ -2436,7 +2596,8 @@ function drawMap(cv,big){const box=cv.clientWidth;if(!box)return;REACH=me.fly?FL
   if(big)rooms(g);else{const M=drawMap.base||=document.createElement('canvas'),key=az.toFixed(3)+'|'+me.zone+'|'+!!me.drift+'|'+REACH+'|'+px;if(M.key!==key){M.key=key;M.width=M.height=px;const q=M.getContext('2d');q.setTransform(d,0,0,d,0,0);rooms(q)}g.setTransform(1,0,0,1,0,0);g.drawImage(M,0,0);g.setTransform(d,0,0,d,0,0)}
   for(const f of filters)if(f.bad){const a=f.q*Math.PI/2,c4={power:'#0b0710d8',fuel:'#ff8a3ab0',air:'#58b4ffb0'}[f.bad],e=f.bad==='power'?'#ffd27a':'#fff6ea';poly(arcPts(PLAN.ringIn,PLAN.ringOut,a,a+Math.PI/2),c4,big?e:null,1.2);poly(barPts(rad(PLAN.spokes[f.q]),PLAN.hubR,PLAN.ringIn,PLAN.spokeHalf),c4,big?e:null,1.2);
     for(const z of zones)if(z.shape&&z.name!=='Medbay'&&(z.kind==='spoke'&&z.angle!==undefined&&quarterAt(...P(30,z.angle))===f.q||z.kind==='room'&&z.mid&&quarterAt(...z.mid)===f.q||(z.kind==='dock'||z.kind==='pad')&&(z.berthQ??=(b=>b?quarterAt(b.x,b.z):0)(berths.find(b=>b.zone===z.id)))===f.q))poly(z.shape,c4)}
-  for(const f of filters){const u=at(f.x,f.z);if(!f.bad){if(big)dot(f.x,f.z,3,'#7dffb0','#1d1528');continue}const w=(big?11:7)*(blink?1:.86);g.beginPath();g.arc(...u,w,0,7);g.fillStyle='#d8323c';g.fill();g.strokeStyle='#fff6ea';g.lineWidth=big?1.6:1;g.stroke();g.save();g.translate(u[0]-w*.68,u[1]-w*.68);g.scale(w*1.36/24,w*1.36/24);g.lineWidth=2.6;g.lineCap=g.lineJoin='round';const p=f.path?.[f.bad]||((f.path||={})[f.bad]=new Path2D(FSYS[f.bad].icon));if(f.bad!=='air'){g.fillStyle='#fff6ea';g.fill(p)}g.stroke(p);g.restore()}
+  for(const f of filters){const u=at(f.x,f.z);if(!f.bad){if(big||hintAt(f.q)||wornKeys(f,PLAN.parts.worn).length){const amber=hintAt(f.q)||wornKeys(f,PLAN.parts.worn).length;dot(f.x,f.z,amber?big?5:4:3,amber?(blink?'#ffb13d':'#a86a1c'):'#7dffb0','#1d1528')}continue}const w=(big?11:7)*(blink?1:.86);g.beginPath();g.arc(...u,w,0,7);g.fillStyle='#d8323c';g.fill();g.strokeStyle='#fff6ea';g.lineWidth=big?1.6:1;g.stroke();g.save();g.translate(u[0]-w*.68,u[1]-w*.68);g.scale(w*1.36/24,w*1.36/24);g.lineWidth=2.6;g.lineCap=g.lineJoin='round';const p=f.path?.[f.bad]||((f.path||={})[f.bad]=new Path2D(FSYS[f.bad].icon));if(f.bad!=='air'){g.fillStyle='#fff6ea';g.fill(p)}g.stroke(p);g.restore()}
+  if(!me.fly)for(const s of sites)if(s.found)dot(s.x,s.z,big?5:4,s.kind==='pest'?'#a8e84a':LINE[s.kind],'#1d1528');
   if(!me.fly&&boxesOf(me).length&&STOREZ.shape)poly(STOREZ.shape,null,blink?'#ffd27a':'#fff6ea',3*U);
   if(B){poly(bayShape(B.bay),blink?'#ff4a3a':'#8a2f33');const u=at(B.bay.hole.x,B.bay.hole.z);g.strokeStyle='#ffe3d2';g.lineWidth=2*U;for(let i=0;i<4;i++){const t=i*.785;g.beginPath();g.moveTo(u[0]-7*U*Math.cos(t),u[1]-7*U*Math.sin(t));g.lineTo(u[0]+7*U*Math.cos(t),u[1]+7*U*Math.sin(t));g.stroke()}}
   for(const b of berths)if(b.ring){const u=at(b.x,b.z);if(b.broken){if(blink){g.strokeStyle='#ff5a46';g.lineWidth=3*U;const w=6*U;g.beginPath();g.moveTo(u[0]-w,u[1]-w);g.lineTo(u[0]+w,u[1]+w);g.moveTo(u[0]+w,u[1]-w);g.lineTo(u[0]-w,u[1]+w);g.stroke()}}else if(!b.ship)dot(b.x,b.z,3.5,'#5fd0c0')}
@@ -2456,7 +2617,7 @@ function drawMap(cv,big){const box=cv.clientWidth;if(!box)return;REACH=me.fly?FL
 $('big').onclick=e=>{const b=$('big').getBoundingClientRect(),p=$('big').toWorld?.(e.clientX-b.left,e.clientY-b.top);if(p&&grid.nearest(...p,3)>=0){goTo(...p);setMap(false)}};
 // the list under the map: problems first, then ships, then who is doing what
 const doing=a=>{if(net.guest)return a.dg||'';if(a.role==='vendor')return a.state==='sell'?'Selling in the hub':a.state==='pack'||a.state==='leave'?'Packing up':'Heading to the hub';const z=zoneOf(a)?.name||'the airlock',g=a.goal;if(a.down>0)return'Knocked down in '+z;if(a.hold)return'Holding on in '+z;if(a.role==='guard')return a.foe?'Fighting in '+z:raid.ship?'Heading for the raiders':'Patrolling '+z;
-  if(a.job)return(a.job.ring?'Fixing '+a.job.name:'Patching '+a.job.bay.name)+(a.pose==='work'?'':', on the way');if(a.run)return alienOn()?'Hiding from aliens':'Hiding from raiders';if(a.haul)return a.carry?'Hauling a crate to Supply':'Fetching a crate';if(!g)return'Walking through '+z;return a.using?{eat:'Eating',lie:'Asleep',sit:'Taking a break',desk:'At a desk',work:'Working'}[a.pose||'work']+' in '+g.room:'Heading to '+g.room};
+  if(a.job)return(a.job.ring?'Fixing '+a.job.name:'Patching '+a.job.bay.name)+(a.pose==='work'?'':', on the way');if(a.run)return alienOn()?'Hiding from aliens':'Hiding from raiders';if(a.haul)return a.carry?'Hauling a crate to Supply':'Fetching a crate';if(a.chore)return a.chore.at.site?'Seeing to '+SITE[a.chore.at.kind].name+' in '+zones[a.chore.at.room].name:'Changing parts in '+a.chore.at.spoke;if(!g)return'Walking through '+z;return a.using?{eat:'Eating',lie:'Asleep',sit:'Taking a break',desk:'At a desk',work:'Working'}[a.pose||'work']+' in '+g.room:'Heading to '+g.room};
 function listing(){const L=[],at=(p,x,z)=>({...p,x,z}),R=raiders().sort((p,q)=>hyp(p.x-me.x,p.z-me.z)-hyp(q.x-me.x,q.z-me.z)),K=PLAN.stores;
   if(B)L.push(at({s:'Needs you',c:'#ff5a46',bad:1,t:'Hull breach in '+B.bay.name+(B.state==='sealed'?', sealed off':'')},...B.bay.doors[0].out));
   for(const b of berths)if(b.broken)L.push(at({s:'Needs you',c:'#ff5a46',bad:1,t:b.name+' ring is broken'+(b.ship&&b.ship.state==='docked'?', '+b.ship.name+' stuck':'')},lockOf(b)[0],lockOf(b)[2]));
@@ -2465,9 +2626,13 @@ function listing(){const L=[],at=(p,x,z)=>({...p,x,z}),R=raiders().sort((p,q)=>h
   {const S=people.filter(a=>a.yielded&&!a.cell&&!a.hidden&&!a.escort);if(S.length)L.push(at({s:'Needs you',c:'#ffb36b',bad:1,t:S.length+(S.length>1?' bandits gave up':' bandit gave up')+' in '+(zoneOf(S[0])?.name||'the airlock')+(cellsOf().length?'. Arrest and take to the Brig':'')},S[0].x,S[0].z))}
   for(const a of people)if(a.down>0&&!a.beaten&&!a.hidden&&!isPlayer(a))L.push(at({s:'Needs you',c:'#ffb36b',bad:1,t:who(a)+' is hurt in '+(zoneOf(a)?.name||'the airlock')},a.x,a.z));
   if(storm.phase!=='calm')L.push({s:'Needs you',c:'#a3897f',bad:1,t:storm.phase==='warn'?'Asteroid storm incoming':'Asteroid storm overhead'});
-  for(const k of KINDS)if(stock[k]<K.low)L.push({s:'Needs you',c:STORE[k].col,bad:1,t:STORE[k].name+' at '+Math.round(stock[k])+'%'});
+  for(const k of KINDS)if(stock[k]<K.low)L.push({s:'Needs you',c:STORE[k].col,bad:1,t:STORE[k].name+' at '+pctOf(k)+'%'});
   if(!L.length)L.push({s:'Needs you',c:'#5fd0c0',t:'All clear'});
   for(const q of ships)if(!q.foe&&q.root.visible){const d=q.deal,h=lockOf(q.b),nm=k=>STORE[k].name.toLowerCase();L.push(at({s:'Ships',c:q.col,t:q.name+(q.state==='docked'?' at '+q.b.name+(d?': '+d.n+' '+nm(d.give)+(d.take?' for '+d.m+' '+nm(d.take):' on credit'):''):['close','out'].includes(q.state)?' leaving '+q.b.name:' arriving at '+q.b.name)},h[0],h[2]))}
+  for(const s of sites)if(s.found)L.push(at({s:'Small jobs',c:s.kind==='pest'?'#a8e84a':LINE[s.kind],t:SITE[s.kind].fix+' in '+zones[s.room].name},s.gang[0][0],s.gang[0][2]));
+  for(const f of filters){const h=lockOf(f);if(hintAt(f.q))L.push(at({s:'Small jobs',c:'#ffb13d',t:'Something hidden is wrong near '+f.spoke+'. Look with the scanner'},...P(23.5,rad(PLAN.spokes[f.q]))));
+    const w=wornKeys(f,PLAN.parts.worn);if(w.length&&!f.bad)L.push(at({s:'Small jobs',c:'#ffb13d',t:f.spoke+': '+w.map(k=>PNAME[k]).join(' and ')+' worn'},h[0],h[2]))}
+  L.push({s:'Small jobs',c:'#5fd0c0',t:'Spares: '+sparesText()});
   for(const b of boxes)if(!b.by)L.push(at({s:'Crates to haul',c:STORE[b.kind].col,t:b.n+' '+STORE[b.kind].name.toLowerCase()+' in '+(zones[zoneAt(b.x,b.z)]?.name||'the airlock')},b.x,b.z));
   for(const f of flyers)L.push(at({s:f.broken?'Needs you':'Flyers',c:f.broken?'#ff5a46':'#9fd0ff',bad:+f.broken,t:f.name+(f.broken?' is wrecked':f.pilot?' out with '+(f.pilot===me?'you':f.pilot.name):' ready to fly')},f.gang[0][0],f.gang[0][2]));L.sort((p,q)=>(q.s==='Needs you')-(p.s==='Needs you'));
   for(const p of players)if(p!==me)L.push(at({s:'Players',c:PLAN.players.look[p.slot].trim,t:p.name+(p.fly?' flying '+p.fly.name:' in '+zones[p.zone].name)},p.x,p.z));
@@ -2655,7 +2820,7 @@ function hostCmd(p,c){if(!c||typeof c!=='object')return;const d=c.do;
   if(d==='go'){if(!p.grab&&!p.out&&!p.drift&&!p.fly){p.patching=false;standUp(p)}return}
   if(d==='dash'&&Number.isFinite(c.x)&&Number.isFinite(c.z))return command(p,{do:'dash',x:c.x,z:c.z});
   if(d==='suit'||d==='act')return command(p,{do:d});
-  if(d==='gun')return command(p,{do:'gun',on:!!c.on});
+  if(d==='gun')return command(p,{do:'gun',on:!!c.on});if(d==='scan')return command(p,{do:'scan',on:!!c.on});
   if(d==='buy'&&typeof c.id==='string')return command(p,{do:'buy',id:c.id.slice(0,40)});
   if(d==='equip'&&['gun','gun2','suit','boots','mask','belt','back'].includes(c.slot)&&(c.id===null||typeof c.id==='string'||Number.isInteger(c.id)))return command(p,{do:'equip',slot:c.slot,id:c.id})}
 const padBerth=berths.find(b=>b.kind==='pad');
@@ -2665,7 +2830,7 @@ function netState(full){const r=r2,id=a=>a?.id||0;
   const body=a=>[a.id,r(a.x),r(a.y),r(a.z),r(a.face),a.pose||'',a.going?1:0,a.aiming?1:0,a.carry?1:0,a.down>0?r(a.down):0,a.hidden?1:0,a.run?1:0];
   return{c:r(clock),
     pl:players.map(p=>({s:p.slot,n:p.name,b:body(p),su:+p.suited,ar:+p.armed,g:p.gun,hp:r(p.hp),air:r(p.air),out:r(p.out),dr:p.drift?1:0,gr:p.grab?1:0,se:p.seated?1:0,ne:p.near?1:0,sw:r(p.swap),
-      fl:p.fly?flyers.indexOf(p.fly):-1,k:p.kit,bf:Object.fromEntries(Object.entries(p.buff).map(([k,v])=>[k,Math.ceil(v)])),can:p.can||'',us:p.use?spots.indexOf(p.use):-1,tk:p.task?[p.task.k,r(p.task.t)]:0,fx:p.fixing?r(p.fixing.fix*PLAN.ringBreak.fix/needs(p.fixing)):-1,pa:p.patching?1:0,fo:id(p.foe),hi:p.hits,wo:p.woke,sh:p.shop||'',sn:p.shopN||0,dg:id(p.drag),z:p.zone})),
+      fl:p.fly?flyers.indexOf(p.fly):-1,k:p.kit,sc:p.scan?1:0,bf:Object.fromEntries(Object.entries(p.buff).map(([k,v])=>[k,Math.ceil(v)])),can:p.can||'',us:p.use?spots.indexOf(p.use):-1,tk:p.task?[p.task.k,r(p.task.t)]:0,fx:p.fixing?r(p.fixing.fix*PLAN.ringBreak.fix/needs(p.fixing)):-1,pa:p.patching?1:0,fo:id(p.foe),hi:p.hits,wo:p.woke,sh:p.shop||'',sn:p.shopN||0,dg:id(p.drag),z:p.zone})),
     pe:people.filter(a=>!isPlayer(a)).map(a=>{const o=body(a);o.push(a.role,a.role==='raider'||ALIEN[a.role]?r(a.hp):0);if(full)o.push(a.lk||{},a.name||'',a.color||'',a.name?doing(a):'');return o}),
     sp:ships.map(q=>{const R=q.root,j=q.jets.find(j=>j.visible);return[q.id,q.kind,q.col,berths.indexOf(q.b),q.state,q.foe?1:0,q.name,R.visible?1:0,r(R.position.x),r(R.position.y),r(R.position.z),r(R.rotation.y),j?r(j.scale.y):0,full?q.deal||0:null]}),
     be:berths.map(b=>[b.broken?1:0,r(b.fix||0),b.want||0]),
@@ -2678,7 +2843,7 @@ function netState(full){const r=r2,id=a=>a?.id||0;
     fd:field.map(q=>[q.id,r(q.x),r(q.z),r(q.vx),r(q.vz),q.size,q.kind,q.comet?1:0,q.shape,r(q.spin),r(q.r),(q.hot||0)>0?1:0]),
     pk:pickups.map(c=>[c.id,r(c.x),r(c.z),r(c.vx),r(c.vz),c.kind,c.n,r(c.left)]),
     so:shots.map(b=>[r(b.x),r(b.z),r(b.vx),r(b.vz)]),bo:bolts.map(b=>[r(b.x),r(b.z),r(b.vx),r(b.vz),b.col,b.len]),
-    cr:spots.map((t,i)=>t.crop>0?i:-1).filter(i=>i>=0),sh:r(shake),eg:eggNet(),ki:kioskNet(),fb:filters.map(f=>f.bad?[f.bad,Math.round(f.fix*10)/10]:0),fx:FX.take()}}
+    cr:spots.map((t,i)=>t.crop>0?i:-1).filter(i=>i>=0),sh:r(shake),eg:eggNet(),ki:kioskNet(),pz:[spares.filter,spares.core,Math.ceil(spares.bait/10)*10],wl:filters.map(f=>FKEYS.map(k=>Math.round(f.life[k]*40)/40)),si:sites.map(s=>[s.id,SKINDS.indexOf(s.kind),s.q,s.x,s.y,s.z,s.gang[0][0],s.gang[0][2],s.room,Math.round(s.grow*10)/10,s.found?1:0]),fb:filters.map(f=>f.bad?[f.bad,Math.round(f.fix*10)/10]:0),fx:FX.take()}}
 function hostSend(dt){if(!net.host||net.state!=='on'||!net.ws||net.ws.readyState!==1||(net.t-=dt)>0)return;net.t=1/NET.hz;if(!players.some(p=>p.remote))return;
   const thin=players.every(p=>!p.remote||p.ver>=DV);if(!thin)lean.key=true;send({t:'state',s:thin?leanState():netState(net.n++%5===0)});for(const p of players)if(p.remote&&(p.inbox.length||p.chat?.length))send({t:'to',slot:p.slot,m:{say:p.inbox.splice(0,8),chat:(p.chat||[]).splice(0,8)}})}
 
@@ -2709,7 +2874,7 @@ function guestState(s){if(!s||!Array.isArray(s.pl))return;const ids=net.ids;
     const own=p===me&&!q.out&&!q.dr&&q.fl<0&&!q.se&&!q.gr&&q.sw<=0&&!q.ne;if(p===me){net.own=own;me.hx=q.b[1];me.hz=q.b[3]}
     applyBody(p,q.b,own);if(p.suited!==!!q.su)wear(p,!!q.su);const ks=JSON.stringify(q.k);if(ks!==p.ks){p.ks=ks;Object.assign(p.kit,q.k);dress(p);setGun(p,!!q.ar,q.g)}
     else if(p.armed!==!!q.ar||p.gun!==q.g)setGun(p,!!q.ar,q.g);
-    Object.assign(p,{hp:q.hp,air:q.air,out:q.out,grab:!!q.gr,near:!!q.ne,swap:q.sw,buff:q.bf||{},can:q.can,hits:q.hi,woke:q.wo,shop:q.sh,shopN:q.sn,zone:own?p.zone:q.z,patching:!!q.pa});
+    Object.assign(p,{hp:q.hp,air:q.air,out:q.out,grab:!!q.gr,near:!!q.ne,scan:!!q.sc,swap:q.sw,buff:q.bf||{},can:q.can,hits:q.hi,woke:q.wo,shop:q.sh,shopN:q.sn,zone:own?p.zone:q.z,patching:!!q.pa});
     p.drift=q.dr?p.drift||{t:0,vx:0,vy:0,vz:0}:null;p.seated=q.se?p.seated||{x:p.x,z:p.z}:null;p.fly=flyers[q.fl]||null;p.use=spots[q.us]||null;
     p.task=q.tk?{k:q.tk[0],t:q.tk[1]}:null;p.fixing=q.fx>=0?{fix:q.fx}:null;p.foe=ids.get(q.fo)||null;p.drag=ids.get(q.dg)||null}
   for(const p of[...players])if(!live.has(p)){ids.delete(p.id);removePlayer(p)}
@@ -2744,7 +2909,11 @@ function guestState(s){if(!s||!Array.isArray(s.pl))return;const ids=net.ids;
   cannon.length=0;for(const o of s.ca||[])if(cannon.length<60)cannon.push({x:o[0],y:o[1],z:o[2],vx:o[3],vy:o[4],vz:o[5],foe:!!o[6]});
   for(const o of s.sx||[]){const q=ids.get(o[0]);if(!q||!ships.includes(q))continue;if(q.hits!==undefined&&q.hits<o[4])hitFx(q);Object.assign(q,{hp:o[1],hpMax:o[2],dead:!!o[3],hits:o[4]})}
   {const y=new Map((s.sr||[]).map(o=>[o[0],o[1]]));for(const a of people)if(a.role==='raider'){a.yielded=y.has(a.id);a.cell=y.get(a.id)?1:null}}if(s.rd===0)raid.ship=null;
-  eggApply(s.eg);kioskApply(s.ki);boxesFrom(s.fb);shake=Math.max(shake,+s.sh||0);if(Array.isArray(s.fx))for(const e of s.fx.slice(0,60))FX.play(e)}
+  eggApply(s.eg);kioskApply(s.ki);partsApply(s);boxesFrom(s.fb);shake=Math.max(shake,+s.sh||0);if(Array.isArray(s.fx))for(const e of s.fx.slice(0,60))FX.play(e)}
+// a guest: spares, wear and hidden trouble as the host has them. A host on an older copy of the page sends none, and then there is nothing to show
+function partsApply(s){const z=Array.isArray(s.pz)?s.pz:[0,0,0];spares.filter=z[0]|0;spares.core=z[1]|0;spares.bait=+z[2]||0;filters.forEach((f,i)=>FKEYS.forEach((k,j)=>f.life[k]=Array.isArray(s.wl)?c01(+s.wl[i]?.[j]||0):1));
+  const L=Array.isArray(s.si)?s.si:[],keep=new Set(L.map(o=>o[0]));for(let i=sites.length;i--;)if(!keep.has(sites[i].id))sites.splice(i,1);
+  for(const o of L.slice(0,8)){const kind=SKINDS[o[1]];if(!kind||!zones[o[8]]||!filters[o[2]]||![3,4,5,6,7].every(i=>Number.isFinite(o[i])))continue;let q=sites.find(q=>q.id===o[0]);if(!q)q=addSite(kind,{q:o[2],x:o[3],y:o[4],z:o[5],sx:o[6],sz:o[7],room:o[8]},{id:o[0]});q.grow=c01(+o[9]||0);q.found=!!o[10]}}
 // a guest's screen: no rules run here. People glide to where the host says, this screen's player walks by itself
 function mirror(dt){clock+=dt;const k=1-Math.exp(-dt*12);
   for(const a of people){if(a===me&&net.own||a.tx===undefined)continue;const d=hyp(a.tx-a.x,a.tz-a.z);if(d>4){a.x=a.tx;a.z=a.tz;a.y=a.ty}else{a.x+=(a.tx-a.x)*k;a.z+=(a.tz-a.z)*k;a.y+=(a.ty-a.y)*k}}
@@ -2869,10 +3038,11 @@ function coopBoot(){
   $('coopShare').onclick=async()=>{const url=location.origin+location.pathname+'?join='+net.code.toUpperCase(),text='Join me on Farvoid VII. Room '+net.code.toUpperCase();
     try{if(navigator.share){await navigator.share({title:'Farvoid VII',text,url});return}await navigator.clipboard.writeText(url);sayCoop('Invite link copied. '+$('coopSay').textContent,true)}catch(e){if(e?.name!=='AbortError')sayCoop(url,true)}};
   const code=new URLSearchParams(location.search).get('join');if(code){setPanel(true);$('coopForm').hidden=false;$('coopCode').value=code.toUpperCase();if(net.name)join(code);else{sayCoop('Type your name, then press Join.');nm.focus()}}}
-window.station={QL,SH,rigs,setQuality,net,netState,guestState,mirror,PLAN,zones,grid,obstacles,me,goods,boxes,makeBox,knock,heldBy,tech,maxHp,speedOf,spots,swapSuit:()=>command(me,{do:'suit'}),stock,flyers,field,pickups,comet,breakRing,filters,tripBox,mendBox,quarterAt,STORE,raid,startRaid,raiders,setGun:(on=me.armed,k=me.gun)=>setGun(me,on,k),bolts,clearShot,storm,startStorm,strike,setGrab,bays,breach:()=>B,people,ships,berths,log,goTo,setRoofs,layer,sim:s=>{for(let t=0;t<s;t+=.05)simulate(.05)},players,addPlayer,removePlayer,command,snapshot,simulate};     // handle for the next parts
+window.station={QL,SH,rigs,setQuality,net,netState,guestState,mirror,PLAN,zones,grid,obstacles,me,goods,boxes,makeBox,knock,heldBy,tech,maxHp,speedOf,spots,swapSuit:()=>command(me,{do:'suit'}),stock,flyers,field,pickups,comet,breakRing,filters,sites,spares,newSite,tripBox,mendBox,quarterAt,STORE,raid,startRaid,raiders,setGun:(on=me.armed,k=me.gun)=>setGun(me,on,k),bolts,clearShot,storm,startStorm,strike,setGrab,bays,breach:()=>B,people,ships,berths,log,goTo,setRoofs,layer,sim:s=>{for(let t=0;t<s;t+=.05)simulate(.05)},players,addPlayer,removePlayer,command,snapshot,simulate};     // handle for the next parts
 if(/[?&]test\b/.test(location.search))window.station.ev=s=>eval(s);   // test pages only: read or poke anything in the game
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({x:me.x,z:me.z,roof:roofMode,grid:gridOn,turn,zoom,suited:me.suited}));
+freshParts();
 const start=d=>{try{unpack(JSON.parse(localStorage.getItem(SAVE)))}catch(e){}
   opened=true;if(d&&grid.open(d.x,d.z)){me.x=d.x;me.z=d.z;turn=d.turn|0;wear(me,!!d.suited);zoom=d.zoom||8;setRoofs(d.roof||'near');setGrid(!!d.grid)}open1().catch(e=>{console.error(e);oops('3D could not start on this device: '+e.message)})},loadEl=$('load');
 const open1=async()=>{size();if(GFX.on){loadAt(.62,'Welding the plating');await gritReady()}else setTimeout(gritReady,4000);
