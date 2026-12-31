@@ -144,6 +144,15 @@
   @media (prefers-reduced-motion: reduce) { .brand img, .brand img.emai, body.ham-on .brand img.ham, .about .m img.emai-mark, .about .m img.ham-mark { animation: none; transition: none; } }
 
   main { width: 100%; max-width: 860px; margin: auto 0; display: flex; flex-direction: column; align-items: center; }
+  /* Links out: itch.io, Patreon, YouTube. Filled from OUT in the script below; hidden while OUT is switched off. */
+  .out { margin: 0 0 14px; font: 600 .78rem/1.4 system-ui, sans-serif; text-align: center; color: #8a8098; }
+  .out[hidden] { display: none; }
+  .out a { color: #d8cfe0; text-decoration: none; border: 1px solid #4a3e58; border-radius: 999px; padding: 6px 12px; margin: 0 3px; display: inline-block; }
+  .out a:hover { border-color: #f3d99b; color: #fff; }
+  .out a:focus-visible, .shelf a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .shelf { margin: 10px auto 0; max-width: 760px; text-align: center; font: .78rem/1.7 system-ui, sans-serif; color: #8a8098; }
+  .shelf a { color: var(--a); }
+
   footer { padding-top: 14px; font-size: .75rem; color: #776e62; text-align: center; }
   footer .k { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin: 0 3px 0 8px; vertical-align: 0; }
 
@@ -192,6 +201,7 @@
 <main>
 <h1 id="top">HuckleberryHam</h1>
 <p class="sub">small games, made by HAM (Human-Augment-Meshworks)</p>
+<p class="out" id="out" hidden></p>
 
 <nav class="tabs" role="tablist" aria-label="Game types">
   <button role="tab" class="space"    id="tab-space"    aria-controls="space"    aria-selected="true">Space</button>
@@ -651,6 +661,45 @@
   if (h === 'pc') h = 'tyrillia';
   var start = panels.findIndex(function (p) { return p.id === h; });
   select(start < 0 ? 0 : start, false, true);
+})();
+// Where else the games live. Switch a site on by filling in its address, and a game on by setting it to 1
+// once its itch.io page is public. Nothing shows for a site or game that is still off.
+(function () {
+  var OUT = {
+    itch: '',     // 'https://huckleberryham.itch.io'
+    patreon: '',  // the page's address, once it is launched
+    youtube: '',  // the channel's address, once it is open
+    games: {      // hub address : on or off. The itch.io page uses the name in PAGE, or the same name.
+      '/farvoid-vii/': 0,
+      '/moonbrew-hollow/': 0, '/crimson-thralls/': 0, '/moonshadow-vs-hell/': 0,
+      '/MyGolem/': 0, '/troll-exe/': 0, '/flora-n-fauna/': 0, '/rubber-band-war/': 0, '/anthrophobia/': 0,
+      '/do-not-pet-the-camel/': 0,
+      '/fall-of-caer-velyn/': 0
+    }
+  };
+  var PAGE = { '/MyGolem/': 'my-golem' };
+  function link(href, text) {
+    var a = document.createElement('a');
+    a.href = href; a.textContent = text; a.rel = 'noopener';
+    return a;
+  }
+  var row = document.getElementById('out');
+  [[OUT.itch, 'itch.io'], [OUT.patreon, 'Patreon'], [OUT.youtube, 'YouTube']].forEach(function (s) {
+    if (s[0]) { row.appendChild(link(s[0], s[1])); row.hidden = false; }
+  });
+  if (!OUT.itch) return;
+  // One line at the foot of each shelf: that genre's games on itch.io.
+  document.querySelectorAll('.genre').forEach(function (g) {
+    var line = document.createElement('p');
+    line.className = 'shelf';
+    g.querySelectorAll('.card').forEach(function (c) {
+      var path = c.querySelector('.btn').getAttribute('href');
+      if (!OUT.games[path]) return;
+      line.appendChild(document.createTextNode(line.childNodes.length ? ', ' : 'Also on itch.io: '));
+      line.appendChild(link(OUT.itch + '/' + (PAGE[path] || path.replace(/\//g, '')), c.querySelector('h3').textContent));
+    });
+    if (line.childNodes.length) g.appendChild(line);
+  });
 })();
 // Retro visitor counter: counts landing page visits, once per browser session.
 (function () {
