@@ -153,6 +153,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
   <form id="coopForm" class="row" hidden><input id="coopCode" maxlength="6" placeholder="Room code" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Room code"><button>Join</button></form>
   <label class="row"><span>Your name</span><input id="coopName" maxlength="14" autocomplete="nickname" placeholder="Friend"></label>
   <p id="coopSay" hidden></p><div class="set" id="coopOn" hidden><button id="coopShare">Share invite</button><button id="coopLeave">Leave</button></div></div>
+ <div id="sndRow" hidden><h2>Sound</h2><div class="set"><button id="snd" aria-pressed="true">Shuttle sounds</button></div></div>
  <div><h2>Look</h2><div class="set" id="looks"><button data-l="grit" aria-pressed="true">Gritty</button><button data-l="clean" aria-pressed="false">Clean</button></div></div>
  <div><h2>Quality</h2><div class="set" id="quals"><button data-q="auto" aria-pressed="true">Auto</button><button data-q="high" aria-pressed="false">High</button><button data-q="low" aria-pressed="false">Low</button></div></div>
  <div><h2>Roofs</h2><div class="set" id="roofs"><button data-m="near" aria-pressed="true">Fade near</button><button data-m="off" aria-pressed="false">Hide</button><button data-m="on" aria-pressed="false">Show</button></div></div>
@@ -396,7 +397,7 @@ const mark1=v=>{v=Math.round(v*40)|0;if(SH.sig[SH.n]!==v){SH.sig[SH.n]=v;SH.dirt
 function watchShadows(){SH.n=0;SH.wait--;for(const b of berths){for(const l of b.leaves)mark1(l.m.position.x+l.m.position.z*3.7);mark1(b.broken?1:0)}
   for(const b of bays)mark1(b.shut>.02?b.shut+1:0);for(const z of zones)if(z.roof)mark1(z.roof.castShadow&&z.roof.visible?1:0);for(const k of kiosks)mark1(k.root.visible?k.root.scale.y+1:0);
   mark1(plates.length);mark1(plates.length?bays.indexOf(plates[plates.length-1][0]):0);
-  const S=SH.still.children,M=SH.move.children;S.length=M.length=0;mark1(AW.look+AW.leafs);if(AW.root)S.push(AW.root);else S.push(layer.floors,layer.walls,layer.roofs,layer.things);M.push(layer.actors,layer.loose,eggVis.outer);let sum=0;
+  const S=SH.still.children,M=SH.move.children;S.length=M.length=0;mark1(AW.look+AW.leafs);mark1((window.SHUTTLE?.mark||0)%999);if(AW.root)S.push(AW.root);else S.push(layer.floors,layer.walls,layer.roofs,layer.things);M.push(layer.actors,layer.loose,eggVis.outer);let sum=0;
   for(const s of ships){const R=s.root,p=R.position,k=p.x*7.3+p.y*3.1+p.z*11.7+R.rotation.y*5.9+(s.ramp?s.ramp.scale.z*2.3:0);if(Math.abs(k-(s.shK??1e9))<.004)s.shN=(s.shN|0)+1;else{s.shN=0;s.shK=k}if(!R.visible)continue;if(s.shN>3){S.push(R);sum+=s.id*1.37}else M.push(R)}mark1(sum%1e4)}
 
 // walls between the camera and the character are cut away in a circle around them
@@ -2222,7 +2223,7 @@ function pickRoofs(){
   const G=pageOf(me.x),d=zones.filter(z=>z.roof&&(z.pg|0)===G).map(z=>{let m=z.id===me.zone?-1:1e9;if(m>0)for(let i=0;i<z.cells.length;i+=2)m=Math.min(m,(z.cells[i]-me.x)**2+(z.cells[i+1]-me.z)**2);if(faded.has(z.id)&&m>0)m-=.6;return[m,z.id]}).sort((a,b)=>a[0]-b[0]);
   faded=new Set(d.slice(0,PLAN.roofNear+1).map(q=>q[1]))}
 function fadeRoofs(dt){for(const z of zones)if(z.roof){
-  const t=roofMode==='on'||me.fly&&roofMode==='near'?1:roofMode==='off'?0:faded.has(z.id)?.1:1;
+  const t=window.SHUTTLE?.on||roofMode==='on'||me.fly&&roofMode==='near'?1:roofMode==='off'?0:faded.has(z.id)?.1:1;
   z.fade+=(t-z.fade)*(calm?1:Math.min(1,dt*9));if(Math.abs(t-z.fade)<.01)z.fade=t;
   const m=z.roof.material,see=z.fade<.995;if(m.transparent!==see){m.transparent=see;m.depthWrite=!see;m.blending=see?T.NormalBlending:T.NoBlending}
   m.opacity=z.fade;z.roof.visible=z.fade>.01;z.roof.castShadow=z.fade>.6}}
@@ -2998,7 +2999,7 @@ function build(...q){const z=zones.length,n=spots.length;try{return raise(...q)}
 function raise(def,seed,g,mirror){const L=flip(def.build||def,mirror),R=rngOf(seed),ox=g*PAGE,root=new T.Group,mine=[],obs=[],geos=[],bins=new Map,order=orderAt[g];order.length=0;root.position.x=ox;root.userData.half=1;scene.add(root);
   const bin=k=>{let q=bins.get(k);if(!q)bins.set(k,q={lo:new Build,hi:new Build,gl:new Build,at:root});return q},falls=new Set(L.falls);
   const J=(a,b)=>a+R()*(b-a),pal=PAL[def.pal||'metal'],col=C[def.col||'coral']||def.col;
-  const shapes=L.rooms.map(q=>{const o={...q};
+  const shapes=L.rooms.map(q=>{const o={...q};if(q.hold&&places.ship)o.open=o.bare=1;
     if(q.k==='tun'){const[ax,az,bx2,bz]=q.p,l=hyp(bx2-ax,bz-az),a=Math.atan2(bz-az,bx2-ax),h=q.w/2;o.a=a;o.L=l;o.sdf=(x,z)=>{const[u,v]=along(x-ax,z-az,a);return Math.max(Math.abs(v)-h,-u,u-l)};o.mid=[(ax+bx2)/2,(az+bz)/2]}
     else if(q.k==='disc'){o.sdf=(x,z)=>hyp(x-q.x,z-q.z)-q.r;o.mid=[q.x,q.z]}
     else if(q.k==='arc'){const m=rad((q.a0+q.a1)/2),h=rad((q.a1-q.a0)/2);o.sdf=(x,z)=>{const r=hyp(x,z),d=Math.abs(wrap(Math.atan2(z,x)-m))-h;return Math.max(q.r0-r,r-q.r1,r*Math.sin(Math.max(-1.5,Math.min(1.5,d))))};o.mid=P((q.r0+q.r1)/2,m)}
@@ -3012,7 +3013,7 @@ function raise(def,seed,g,mirror){const L=flip(def.build||def,mirror),R=rngOf(se
   const rocky=(B1,put,len,meat)=>{const n=Math.max(1,Math.round(len/1.1));for(let i=0;i<n;i++){const h=J(1.3,2.7),d=J(.5,1.3),c=['#5a4a4c','#64524f','#4f4146','#6e5b56'][R()*4|0];put(B1,i/n,(i+1)/n,d,h,meat?tint(c,'#7a2f4c',.55):c)}};
   for(const q of shapes){const z={id:zones.length,name:q.n,kind:q.kind||'site',color:C[q.c]||q.c||col,sdf:(x,y)=>q.sdf(x-ox,y),f:new Build,w:new Build,g:new Build,r:new Build,cells:[],roof:null,fade:1,q,air:!!(q.air||def.air===true),hold:!!q.hold,mid:[q.mid[0]+ox,q.mid[1]],pg:g};zones.push(z);mine.push(z);q.hold?order.unshift(z):order.push(z);
     const st=q.st||def.st||'metal',meat=st==='flesh',pa=PAL[q.pal]||pal,fl=q.floor||pa.floor,G=gapsOn(q),wall=(a,r0,r1,h,s)=>{if(r1-r0<.05)return;if(st==='glass')glassSide(z,a,r0,r1,h,s);else if(st==='rock'||meat)rocky(z.w,(B1,u,v,d,hh,c)=>{B1.out=[-Math.sin(a),Math.cos(a)];B1.bar(a,r0+(r1-r0)*u-.05,r0+(r1-r0)*v+.05,s*h,s*(h+d),0,hh,c);B1.out=[0,0]},r1-r0,meat);else wallSide(z,a,r0,r1,h,s)};
-    if(q.b){const[x0,x1,z0,z1]=q.b,cz=(z0+z1)/2;z.f.bar(0,x0-WT,x1+WT,z0-WT,z1+WT,-1.2,-.06,pa.hull,C.base);z.f.bar(0,x0+.8,x1-.8,z0+.8,z1-.8,-1.9,-1.2,C.hull2);
+    if(q.b&&q.bare){const[x0,x1,z0,z1]=q.b;z.shape=[[x0,z0],[x1,z0],[x1,z1],[x0,z1]]}else if(q.b){const[x0,x1,z0,z1]=q.b,cz=(z0+z1)/2;z.f.bar(0,x0-WT,x1+WT,z0-WT,z1+WT,-1.2,-.06,pa.hull,C.base);z.f.bar(0,x0+.8,x1-.8,z0+.8,z1-.8,-1.9,-1.2,C.hull2);
       const nu=Math.max(1,Math.round((x1-x0)/1.7)),nv=Math.max(1,Math.round((z1-z0)/1.7)),du=(x1-x0)/nu,dv=(z1-z0)/nv,up=q.open?.02:0;for(let i=0;i<nu;i++)for(let j=0;j<nv;j++)z.f.bar(0,x0+i*du+.02,x0+i*du+du-.02,z0+j*dv+.02,z0+j*dv+dv-.02,-.06,up,fl[(i+j*2)%3]);
       if(!q.open){for(const[a,b]of runs(x0-WT,x1+WT,G.filter(d=>Math.abs(d[1]-z1)<.6).map(d=>[d[0]-d[2],d[0]+d[2]])))wall(0,a,b,z1,1);for(const[a,b]of runs(x0-WT,x1+WT,G.filter(d=>Math.abs(d[1]-z0)<.6).map(d=>[d[0]-d[2],d[0]+d[2]])))wall(0,a,b,-z0,-1);
         for(const[a,b]of runs(z0,z1,G.filter(d=>Math.abs(d[0]-x1)<.6).map(d=>[d[1]-d[2],d[1]+d[2]])))wall(Math.PI/2,a,b,x1,-1);for(const[a,b]of runs(z0,z1,G.filter(d=>Math.abs(d[0]-x0)<.6).map(d=>[d[1]-d[2],d[1]+d[2]])))wall(Math.PI/2,a,b,-x0,1)}
@@ -3047,7 +3048,7 @@ function raise(def,seed,g,mirror){const L=flip(def.build||def,mirror),R=rngOf(se
     const into=(s,d)=>{for(let i=0;i<s.p.length;i+=3){const c=w(s.p[i],s.p[i+2]);d.p.push(c[0],s.p[i+1],c[1]);d.n.push(s.n[i]*cs+s.n[i+2]*sn,s.n[i+1],-s.n[i]*sn+s.n[i+2]*cs);d.o.push(0,0)}for(const c of s.c)d.c.push(c)};into(b,q.tall?D.hi:D.lo);if(gg.p.length)into(gg,D.gl);
     const box=(hw,hd,u,v)=>{const c=w(u,v);obs.push({x:c[0]+ox,z:c[1],hw,hd,cs,sn})};if(q.foot)box(q.foot[0]/2,q.foot[1]/2,0,q.foot[2]||0);for(const k of q.feet||[])box(k[0]/2,k[1]/2,k[2],k[3]);if(q.round)obs.push({x:x+ox,z,r:q.round});
     for(const t of q.spots||[]){const c=w(...t.at),e=t.seat&&w(t.seat[0],t.seat[2]);spots.push({room:def.id,type:ty,zone:-1,x:c[0]+ox,z:c[1],seat:e?[e[0]+ox,t.seat[1],e[1]]:null,face:wrap(yaw+t.look),pose:t.pose,taken:null,use:o.use||null,crop:0,pg:g})}}
-  if(places.ship)for(const q of shapes)if(q.hold)fit('ship',q.mid[0],q.mid[1],0,{def:def.id},places.ship);
+  if(places.ship)for(const q of shapes)if(q.hold){fit('ship',q.mid[0],q.mid[1],0,{len:q.b[3]-q.b[2],docked:!shapes.some(r=>r!==q&&r.sdf(...q.mid)<0)},places.ship);SHUTTLE.stand(root,q.mid[0],q.mid[1],0,q.b[3]-q.b[2])};
   const add=(b,mat,name,to)=>{if(!b.p.length)return null;const m=b.mesh(mat);m.name=name;m.castShadow=m.receiveShadow=mat!==glowMat;to.add(m);geos.push(m);return m};
   for(const z of mine){if(!z.f)continue;const to=z.at||root;add(z.f,floorMat,'floor',to);add(z.w,wallMat,'wall',to);add(z.g,glowMat,'glow',to);z.roof=add(z.r,grit(holed(std({blending:T.NoBlending})),'hull'),'roof',to);z.f=z.w=z.g=z.r=null}
   for(const q of bins.values()){add(q.lo,lowMat,'low',q.at);add(q.hi,tallMat,'tall',q.at);add(q.gl,glowMat,'glow',q.at)}
@@ -3146,7 +3147,7 @@ function openTrip(def,id,seed,o={}){if(AW.trip)closeTrip();const r=rngOf(seed^0x
     get crates(){return[1,1.5,1.9,2.2][Math.min(4,t.crew)-1]},get foes(){return[1,1.35,1.7,2][Math.min(4,t.crew)-1]},get worth(){return[1,1.35,1.7][t.danger-1]||1},
     dark(i,v){S.lv[i]=c01(v)},light:i=>1-S.lv[i],red(v){t.alarm=!!v},say(s,hot){if(net.guest)return;for(const p of players)tell(p,s,hot)},pay(n){t.hold.salvage=(t.hold.salvage||0)+n;t.dirty=true},find(f){if(!t.found&&!AW.has?.(f)){t.found=f;return true}return false},owned:f=>!!AW.has?.(f),
     ask(p,text,fn,q={}){t.asks.push({p,text,fn:fn||(()=>def.act?.(K,t,p,text)),icon:q.icon,hold:q.hold,id:q.id})},count(k,n,label){t.counts[k]=[n,label||k]},join(q){t.joiners.push(q)},over(s){t.done=s||'Nothing left out there'},timer(q){t.timerQ=q||null},use(type,on=true){const i=t.uses.indexOf(type);if(on&&i<0)t.uses.push(type);if(!on&&i>=0)t.uses.splice(i,1);useSpots(t)},
-    aboard:a=>zoneAt(a.x,a.z)===S.home,save(a){K.follow(a,null);if(a.down>0)K.up(a);a.saved=true;const n=people.filter(q=>q.saved&&q!==a).length,p=[S.L.rooms.find(q=>q.hold)].map(q=>[q.b[n%2?0:1]+(n%2?.75:-.75),q.b[2]+1.6+(n>>1)*1.1])[0];a.path=[];a.x=ox+p[0];a.z=p[1];a.face=n%2?Math.PI/2:-Math.PI/2;a.pose='sit'},
+    aboard:a=>zoneAt(a.x,a.z)===S.home,save(a){K.follow(a,null);if(a.down>0)K.up(a);a.saved=true;const n=people.filter(q=>q.saved&&q!==a).length,q=S.L.rooms.find(q=>q.hold).b,c=window.SHUTTLE?.seats?.[n%8]||[n%2?-1.45:1.45,(n>>1)*1.1-2.4,n%2?Math.PI/2:-Math.PI/2];a.path=[];a.x=ox+(q[0]+q[1])/2+c[0];a.z=(q[2]+q[3])/2+c[1]*(q[3]-q[2])/8;a.face=c[2];a.pose='sit'},
     drop(names,q){for(const n of[].concat(names))dropRoom(S,n,q?.quick)},
     breach(q){const h=t.at(...q.hole),d=[q.dir[0]*fx,q.dir[1]],l=hyp(...d)||1,W={name:q.name||'',state:q.lead?'in':'open',t:0,lead:q.lead||0,open:q.open||12,hole:{x:h[0],y:1.25,z:h[1]},dir:[d[0]/l,d[1]/l],reach:q.reach||PLAN.storm.reach,force:q.pull||PLAN.storm.pull,after:q.onSealed,has:q.has?(x,z)=>q.has(...t.loc(x,z)):null,pull(x,z){if(W.has&&!W.has(x,z))return null;const dx=W.hole.x-x,dz=W.hole.z-z,d=hyp(dx,dz)||.01;return d>W.reach?null:{d,x:dx/d,z:dz/d}}};AW.wind=W;return W},windOff(){AW.wind=null},feud(v){AW.feud=!!v},get wind(){return AW.wind}};
   S.root.add(t.root);t.root.position.x=-ox;S.mesh=t.root;for(const z of S.mine)if(z.name)t.room[z.name]=z;for(const k in S.L.marks)t.mark[k]=[S.L.marks[k][0]+ox,S.L.marks[k][1]];Object.assign(t.things,Object.fromEntries(Object.entries(def.things||{}).map(([k,v])=>[k,{name:v.name||k,col:v.col||'#ffd27a',shape:v.shape||'box',load:v.load?1:0}])));
@@ -3189,7 +3190,7 @@ AW.heard=(s,hi)=>{const t=AW.trip;if(!t)return;(t.news||=[]).push([s,hi?1:0]);if
 AW.red=()=>!!AW.trip?.alarm||!!AW.wind;
 // ---------- what is drawn: only the place you are in, and the sun with its still shadows moves along
 const SUN=sun.position.clone(),NONE=[new T.Vector4,new T.Vector4],HOLES2=[new T.Vector4,new T.Vector4],NIL=new T.Vector4;scene.add(sun.target);AW.leafs=0;AW.root=null;AW.look=0;let lit=0;Object.defineProperties(AW,{over:{get:()=>places[pageOf(me.x)]?.over||null},span:{get:()=>places[pageOf(me.x)]?.span||49}});
-AW.see=dt=>{const g=pageOf(me.x),S=places[g],k=S?S.n:0;AW.root=S?S.root:null;
+AW.see=dt=>{const Q=window.SHUTTLE;Q?.frame?.(dt,me,roofMode,overview);const g=Q?.on?0:pageOf(me.x),S=places[g],k=S?S.n:0;AW.root=S?S.root:null;
   for(let i=1;i<3;i++){const Q=places[i];if(!Q)continue;Q.root.visible=Q===S;if(Q.falling.length)fallStep(Q,dt);Q.lv.forEach((v,j)=>{const a='xyzw'[j];Q.dk[a]+=(v-Q.dk[a])*Math.min(1,dt*3.5);if(Math.abs(v-Q.dk[a])<.004)Q.dk[a]=v});if(Q!==S)continue;let m=0;for(const D of Q.doors){if(!D.mesh)continue;const w=D.st?1:0;D.u+=(w-D.u)*Math.min(1,dt*11);if(Math.abs(w-D.u)<.01)D.u=w;D.mesh.visible=D.u>.02;D.mesh.scale.y=Math.max(.01,D.u);m+=D.u*(D.i+3)}AW.leafs=m}
   if(!S)AW.leafs=0;const W=g===2?AW.wind:null;if(g===2){const h=HOLES2[0],on=W&&W.state==='open';if(on){h.x=W.hole.x;h.y=W.hole.y;h.z=W.hole.z}h.w+=((on?1.15:0)-h.w)*Math.min(1,dt*(on?22:3))}
   if(lit===k&&AW.look===k)return;lit=AW.look=k;for(const q of['floors','walls','roofs','things'])layer[q].visible=!S;HOLES2[0].set(0,0,0,0);
@@ -3237,7 +3238,7 @@ AW.places=places;AW.openTrip=openTrip;AW.closeTrip=closeTrip;AW.build=build;AW.c
    Everything that is a taste call sits in PLAN.deck, CONTACTS and FINDS. */
 PLAN.deck={price:[60,90,150],pour:5,       // what the three stages cost, and how fast salvage pours in while the button is held
   pack:{fuel:10,core:1,filter:1},thin:.6,  // what a trip takes along. Without the spares, suits hold only this much air
-  count:10,scene:4,back:2.2,               // seconds: countdown, flight out, flight home
+  count:10,scene:6,back:4,                 // seconds: countdown, and the longest the flight out and the flight home may hold everyone up
   worth:[1,1.35,1.7],over:.5,              // pay by danger. What the tanks cannot hold turns into salvage at this part of its value
   keepHold:true,keepFloor:false,           // what comes home when a trip ends badly: what was loaded, and what was still lying on the floor
   board:[360,480],rest:60,crew:4,pests:3}; // a contact changes every so many seconds; quiet seconds at home after landing; most people who can move in; pests under the hatch
@@ -3264,13 +3265,13 @@ const deckDef=(lv,finds)=>({id:'deck',title:'Lower deck',pal:'warm',col:'must',a
 const fresh=()=>({deck:0,pour:0,clear:false,finds:[],crew:[],trips:{},board:[],pick:'',R:null,n:0});let D=fresh(),away=null,note='',boardT=0,seenR=null,seenN=0,wasIn='',lastSay=0,built='';
 const Q={k:'',to:'',t:0,end:0,opened:false,busy:false};
 AW.base=()=>D;AW.Q=Q;AW.has=id=>D.finds.includes(id);AW.contacts=CONTACTS;AW.finds=FINDS;
-const ship=()=>AW.load('shuttle').then(()=>{places.ship||=window.SHUTTLE?.dress||null;if(!places.up){places.up=1;try{window.SHUTTLE?.init?.(K)}catch(e){console.error(e)}}}).catch(()=>{});AW.ship=ship;
+const ship=()=>AW.load('shuttle').then(SH1=>{if(places.up)return;SH1.init?.({...K,std,grit,holed,size:()=>[W,Ht]});places.ship=SH1.dress||null;places.up=1;$('sndRow').hidden=!SH1.sound;if(SH1.sound)$('snd').setAttribute('aria-pressed',SH1.sound())}).catch(e=>console.error(e));AW.ship=ship;
 {const one=AW.load;AW.place=id=>Promise.all([one(id),ship()]).then(r=>r[0])}
 // (re)build the deck when its stage, the finds on show or the shuttle's own look changed. Never while a trip is open: places close in the order they opened
-function deckSync(){const key=D.deck?[D.deck,D.finds.join(),D.deck>2&&!!places.ship].join('|'):'';if(key===built)return;if(AW.trip)return;if(places[1])clear(1);built=key;hatch();if(!D.deck)return;
+function deckSync(){const key=D.deck?[D.deck,D.finds.join(),D.deck>2&&!!places.ship].join('|'):'';if(AW.trip)return;if(key===built)return park();if(places[1])clear(1);built=key;hatch();if(!D.deck)return;
   const S=build(deckDef(D.deck,D.finds),1,1,false);S.home=S.mine[0].id;for(const p of players)if(pageOf(p.x)===1){if(!grid.open(p.x,p.z)){const c=grid.nearest(p.x,p.z,5);if(c>=0)[p.x,p.z]=grid.pos(c)}p.zone=Math.max(0,zoneAt(p.x,p.z))}
   if(!net.guest&&D.deck===1&&!D.clear)for(const[x,z]of[[-9,3],[8,6],[-10,-9.5]].slice(0,DK.pests))K.foe('skitter',PAGE+x,z,{sense:9,post:false});if(D.deck>1&&!places.up)ship().then(()=>deckSync())}
-AW.deckSync=deckSync;
+AW.deckSync=deckSync;$('snd').onclick=()=>{const S=window.SHUTTLE;if(S?.sound)$('snd').setAttribute('aria-pressed',S.sound(!S.sound()))};
 // the hatch, later the lift, in the hub floor
 let hatchM=null;function hatch(){if(hatchM){layer.things.remove(hatchM);hatchM.traverse(o=>o.geometry?.dispose())}const b=new Build,g=new Build;if(D.deck){cy(b,C.kick,1.42,1.5,.05,0,.025,0,32);cy(b,C.cap,1.3,1.3,.03,0,.06,0,32);for(let i=0;i<4;i++){const u=i*1.571+.785;bx(b,C.must,.5,.012,.16,Math.cos(u)*1,.082,Math.sin(u)*1,-u)}g.geo(new T.TorusGeometry(1.38,.03,6,40).rotateX(Math.PI/2).translate(0,.07,0),"#ffd27a")}else{cy(b,C.kick,1.42,1.5,.05,0,.025,0,32);cy(b,C.cap,1.3,1.3,.03,0,.06,0,32);for(let i=0;i<5;i++)bx(b,i%2?C.kick:C.must,.34,.012,2.1-Math.abs(i-2)*.36,(i-2)*.42,.08,0);bx(b,PART.metal,.7,.06,.12,0,.12,0)}
   hatchM=new T.Group;hatchM.position.set(LIFT[0],0,LIFT[1]);for(const[q,m]of[[b,lowMat],[g,glowMat]])if(q.p.length){const o=q.mesh(m);o.receiveShadow=true;hatchM.add(o)}layer.things.add(hatchM);SH.dirty=true}
@@ -3278,7 +3279,9 @@ let hatchM=null;function hatch(){if(hatchM){layer.things.remove(hatchM);hatchM.t
 const dist=(p,x,z)=>hyp(p.x-x,p.z-z),oldFriend=()=>players.find(p=>p.remote&&!p.far),DOWN='M12 4v14M6 12l6 6 6-6',UP='M12 20V6M6 12l6-6 6 6',FLY='M12 3c3 3 4 7 4 11l3 4h-5l-2 3-2-3H5l3-4c0-4 1-8 4-11z',COIN='M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v10M9 9.500h4.500a1.800 1.800 0 0 1 0 3.500h-3a1.800 1.800 0 0 0 0 3.500H15';
 const pouring=(verb,i)=>stock.salvage<1&&D.pour<DK.price[i]?{text:'Needs '+Math.ceil(DK.price[i]-D.pour)+' salvage',icon:COIN,fn:p=>tell(p,'No salvage left. Haul crates, trade, or shoot rocks from a flyer',1)}:{text:verb+' '+Math.floor(D.pour)+'/'+DK.price[i],icon:COIN,hold:true,fn:(p,dt)=>{const n=Math.min(DK.pour*dt,stock.salvage,DK.price[i]-D.pour);stock.salvage-=n;D.pour+=n;if(D.pour>=DK.price[i]-1e-6)stageUp()}};
 function stageUp(){D.pour=0;D.deck++;const s=D.deck;if(s===1)D.clear=false;if(s===3){roll(true);ship()}deckSync();say(['','The hatch is open. Something is moving down there','The lower deck has power. The bay is ready for a shuttle','The shuttle is yours. The contact board is on'][s],1);const g=s===1?0:PAGE;burst(g+(s===1?LIFT[0]:0),1,s===1?LIFT[1]:s===2?-9:6,24,5);shake=Math.max(shake,.4);save()}
-const helmAt=S=>{const q=S.L.rooms.find(q=>q.hold);return q&&[S.ox+(q.b[0]+q.b[1])/2,q.b[3]-2.3]};
+const helmAt=S=>{const q=S.L.rooms.find(q=>q.hold),l=q&&q.b[3]-q.b[2];return q&&[S.ox+(q.b[0]+q.b[1])/2,q.b[2]+l*.756]};
+// the parts of the shuttle that move stand in one place at a time: back to the hangar when the crew is home
+const park=()=>{const S=places[1],q=S?.L.rooms.find(q=>q.hold);if(q&&places.ship&&!AW.trip)window.SHUTTLE.stand?.(S.root,(q.b[0]+q.b[1])/2,(q.b[2]+q.b[3])/2,0,q.b[3]-q.b[2])};
 const pests=()=>people.filter(a=>ALIEN[a.role]&&!a.dead&&pageOf(a.x)===1).length;
 AW.home=(p,g)=>{if(Q.k==='launch'||Q.k==='land')return null;
   if(g===0){if(dist(p,...LIFT)>1.25)return null;if(!D.deck)return pouring('Open hatch',0);return{text:'Go down',icon:DOWN,fn:p=>{const o=oldFriend();if(p.remote&&!p.far)return tell(p,'Reload the page first. Yours is too old for the lower deck',1);warp(p,PAGE+rnd(-.5,.5),-10.4,0)}}}
@@ -3305,8 +3308,11 @@ AW.choices=()=>{for(const c of D.board)if(!SITES[c.id]&&!c.asked){c.asked=1;AW.p
 // ---------- the trip from countdown to landing, on the host
 function lift(){const c=D.board.find(c=>c.id===D.pick),lack=short();if(!c||!SITES[c.id]){Q.k='';return}stock.fuel=Math.max(0,stock.fuel-DK.pack.fuel);if(!lack.includes('core'))spares.core-=DK.pack.core;if(!lack.includes('filter'))spares.filter-=DK.pack.filter;
   for(const p of players){dropAll(p);standUp(p);p.task=null;p.path=[];p.fixing=null;p.patching=false;p.warpT=99}
-  const t=openTrip(SITES[c.id],c.id,c.seed,{danger:c.danger,twist:twistOf(c),crew:players.length});t.tank=lack.length?DK.thin:1;t.before={...stock};AW.on=true;lean.key=true;Q.k='launch';Q.t=0;D.n++}
-function there(){const t=AW.trip;Q.k='';for(const p of players){AW.arrive(p);p.kept=false;p.out=0;p.warpT=.35;p.hp=Math.max(p.hp,maxHp(p)*.6)}try{t.def.begin?.(K,t)}catch(e){console.error(e)}D.board=D.board.map(c=>c.id===t.id?contact(c.id):c);D.pick='';lean.key=true}
+  Q.c=c;Q.thin=lack.length>0;Q.k='launch';Q.t=0;Q.opened=Q.over=false;D.n++}
+// the place opens while the screen is black, and its clock starts when the crew can move
+function arrive(){const c=Q.c;if(Q.opened||Q.k!=='launch')return;Q.opened=true;const t=openTrip(SITES[c.id],c.id,c.seed,{danger:c.danger,twist:twistOf(c),crew:players.length});t.tank=Q.thin?DK.thin:1;AW.on=true;lean.key=true;for(const p of players){AW.arrive(p);p.kept=false;p.out=0;p.hp=Math.max(p.hp,maxHp(p)*.6)}}
+const letGoAll=()=>{for(const p of players)p.warpT=window.SHUTTLE?.launch?0:.3};
+function there(){const t=AW.trip;Q.k='';t.t0=clock;letGoAll();try{t.def.begin?.(K,t)}catch(e){console.error(e)}D.board=D.board.map(c=>c.id===t.id?contact(c.id):c);D.pick='';lean.key=true}
 // what a trip came to. Loaded goods are worth more with danger
 function haul(t){const m=DK.worth[t.danger-1]||1,h={};if(DK.keepHold||!t.lostAll)for(const k in t.hold)h[k]=Math.round(t.hold[k]*m);if(DK.keepFloor)for(const b of boxes)if(pageOf(b.x)===2&&STORE[b.kind])h[b.kind]=(h[b.kind]||0)+Math.round(b.n*m);
   return{key:t.id+'|'+t.seed,id:t.id,title:t.def.title||nameOf(t.id),danger:t.danger,hold:h,found:t.found&&FINDS[t.found]?t.found:'',join:t.joiners.slice(0,2).map(q=>({name:String(q.name||'New hand').slice(0,20),look:q.look||{}})),test:t.test?1:0}}
@@ -3317,13 +3323,13 @@ function land(){const t=AW.trip,r=haul(t);r.counts=Object.values(t.counts);r.loa
   if(!t.test){const n=D.crew.length;stow(r,stock,capOf('fuel'),D);for(const c of D.crew.slice(n))hire(c)}
   r.home=KINDS.map(k=>[STORE[k].name,pctOf(k)]);r.news=[...new Set((t.news||[]).filter(q=>q[1]).map(q=>q[0]))].slice(-4);
   const back=!!D.deck;closeTrip();AW.on=false;AW.wind=null;away=null;for(const p of players){p.kept=false;p.out=0;p.drift=null;p.pose=null;p.hp=Math.max(p.hp,maxHp(p)*.5)}deckSync();for(const p of players)move(p,...back?[PAGE+(p.slot%2?1:-1)*.8,3.2-(p.slot>>1)*1.1]:PLAN.players.spawn[p.slot],Math.PI);
-  raid.t=Math.max(raid.t,DK.rest);eggClock.t=Math.max(eggClock.t,DK.rest);r.n=D.n+=1;D.R=r;Q.k='land';Q.opened=true;lean.key=true;save()}
+  raid.t=Math.max(raid.t,DK.rest);eggClock.t=Math.max(eggClock.t,DK.rest);r.n=D.rn=(D.rn|0)+1;D.R=r;Q.k='land';Q.opened=true;lean.key=true;save()}
 AW.homeStep=dt=>{if(note&&clock>1.5){say(note,1,1);note=''}const t=AW.trip;
   if(D.deck===1&&!D.clear&&places[1]&&!pests()&&!people.some(a=>ALIEN[a.role]&&pageOf(a.x)===1)){D.clear=true;say('The deck is clear. The fuse box by the lift needs '+DK.price[1]+' salvage',1);save()}
   if(D.deck>2){if((boardT-=dt)<=0){boardT=rnd(...DK.board);const L=D.board.filter(c=>c.id!==D.pick);if(L.length&&!t){const c=pick(L);D.board[D.board.indexOf(c)]=contact(c.id)}}if(D.finds.includes('cat')&&(D.catT=(D.catT??200)-dt)<=0){D.catT=rnd(160,260);const s=sites.find(s=>s.kind==='pest');if(s){dropSite(s);say('The cat caught a pest in '+zones[s.room].name)}}}
-  if(Q.k==='count'){if(Q.to==='out'){const w=whyNot();if(w){Q.k='';say('The shuttle waits. '+w[1],1);return}}else if(!t){Q.k='';return}if(clock>=Q.end){if(Q.to==='out')lift();else{Q.k='land';Q.t=0;Q.opened=false;D.n++;for(const p of players){standUp(p);p.path=[];p.fixing=null;p.warpT=99}}}}
-  else if(Q.k==='launch'){Q.t+=dt;if(Q.t>=(window.SHUTTLE?.launch?DK.scene:1.3)||Q.skip&&players.length<2){Q.skip=false;there()}}
-  else if(Q.k==='land'){Q.t+=dt;if(!Q.opened){if(Q.t>=.6)land()}else if(Q.t>=(window.SHUTTLE?.land?DK.back:1.3)){Q.k='';for(const p of players)p.warpT=.3}}
+  if(Q.k==='count'){if(Q.to==='out'){const w=whyNot();if(w){Q.k='';say('The shuttle waits. '+w[1],1);return}}else if(!t){Q.k='';return}if(clock>=Q.end){if(Q.to==='out')lift();else{Q.k='land';Q.t=0;Q.opened=Q.over=false;D.n++;for(const p of players){standUp(p);p.path=[];p.fixing=null;p.warpT=99}}}}
+  else if(Q.k==='launch'){Q.t+=dt;const F=window.SHUTTLE?.launch;if(!Q.opened&&Q.t>=(F?1.5:.6))arrive();if(Q.opened&&(F?Q.over||Q.t>=DK.scene:Q.t>=1.3))there()}
+  else if(Q.k==='land'){Q.t+=dt;const F=window.SHUTTLE?.land;if(!Q.opened){if(Q.t>=(F?1.5:.6))land()}else if(F?Q.over||Q.t>=DK.back:Q.t>=1.3){Q.k='';letGoAll()}}
   else if(t&&AW.on&&players.length&&players.every(p=>p.kept&&!(p.out>0)))count('back','Out of rescues. The shuttle is flying home');
   if(t&&AW.on&&t.dirty){t.dirty=false;if(!t.test){away=haul(t);save()}}};
 // people who moved in: they work like the rest of the crew
@@ -3345,9 +3351,9 @@ AW.homeApply=a=>{if(!Array.isArray(a))return;const first=seenR===null;D.deck=Mat
 AW.isGuest=()=>{D=fresh();away=null;Q.k='';seenR=null;wasIn='';deckSync()};
 // ---------- on this screen
 let cat=null;AW.homePresent=dt=>{const t=AW.trip;AW.countQ=Q.k==='count'?{text:Q.to==='out'?'Leaving in':'Flying home in',left:Math.max(0,Q.end-clock),of:DK.count,hot:Q.to!=='out'}:null;
-  if((Q.k==='launch'||Q.k==='land')&&seenN<D.n&&!AW.scene){seenN=D.n;const f=window.SHUTTLE?.[Q.k];if(f){AW.scene=Q.k;const end=()=>{if(AW.scene&&Q.k==='launch')Q.skip=true;AW.scene=''};try{f(end)}catch(e){console.error(e);AW.scene=''}AW.sceneT=0}}
+  if((Q.k==='launch'||Q.k==='land')&&seenN<D.n&&!AW.scene){seenN=D.n;const f=window.SHUTTLE?.[Q.k],k=Q.k,n=D.n;if(f){AW.scene=k;AW.sceneT=0;try{f(()=>{if(AW.scene===k)AW.scene='';if(!net.guest&&D.n===n){Q.over=true;if(!Q.opened&&Q.k===k)k==='launch'?arrive():land()}},{title:k==='launch'?nameOf(D.pick||Q.c?.id):'',build:()=>{if(!net.guest&&Q.k===k&&D.n===n&&!Q.opened)k==='launch'?arrive():land()}})}catch(e){console.error(e);AW.scene=''}}}
   if(AW.scene&&((AW.sceneT+=dt)>6))AW.scene='';if(D.R&&seenR!==null&&D.R.n>seenR&&!Q.k){seenR=D.R.n;if(net.guest&&wasIn===D.R.key)payMine(D.R);wasIn='';setSheet('report')}if(!net.guest&&seenR===null)seenR=0;
-  if(t&&window.SHUTTLE?.fill)once('fill',(t.loads|0)+'|'+t.S.n,()=>{try{window.SHUTTLE.fill(t.loads|0)}catch(e){}});
+  if(t&&window.SHUTTLE?.fill)once('fill',t.S.n+JSON.stringify(t.hold),()=>{try{window.SHUTTLE.fill(t.hold)}catch(e){}});else if(!t&&places.ship)once('fill','',()=>window.SHUTTLE.fill?.(0));
   if(!D.deck&&!net.guest&&stock.salvage>=DK.price[0]&&clock>40&&!AW.on)hintOnce('hatch','You can afford to open the hatch in the hub floor. Something is under it');
   const on=AW.has('cat')&&!pageOf(me.x);if(on||cat)prowlCat(dt,on)};
 function prowlCat(dt,on){if(!cat){const b=new Build;findDraw.cat(b);cat={m:b.mesh(personMat),x:1,z:-3,path:[],wait:2,yaw:0,speed:2.2};cat.m.receiveShadow=true;layer.actors.add(cat.m)}cat.m.visible=on;if(!on)return;const c=cat;if(c.path.length){const q=c.path[0],dx=q[0]-c.x,dz=q[1]-c.z,d=hyp(dx,dz);if(d<.12)c.path.shift();else{const v=Math.min(d,c.speed*dt);c.x+=dx/d*v;c.z+=dz/d*v;c.yaw+=wrap(Math.atan2(dx,dz)-c.yaw)*Math.min(1,dt*8)}}else if((c.wait-=dt)<=0){c.wait=rnd(3,12);const s=pick(zones.slice(0,NZ).filter(z=>z.cells?.length>20)),i=(Math.random()*s.cells.length/2|0)*2,p=grid.open(s.cells[i],s.cells[i+1])&&grid.path(c.x,c.z,s.cells[i],s.cells[i+1]);if(p&&p.length)c.path=p}c.m.position.set(c.x,Math.abs(Math.sin(clock*11))*(c.path.length?.05:0),c.z);c.m.rotation.y=c.yaw}
