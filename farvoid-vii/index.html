@@ -1947,7 +1947,8 @@ function docks(dt){filterT-=dt;wearStep(dt);for(const f of filters)f.rest-=dt;
   for(const b of[...berths,...flyers,...filters])if(b.broken){b.since+=dt;if(b.filter){if(Math.random()<dt*4)bit(b.x+rnd(-.4,.4),rnd(.9,1.7),b.z+rnd(-.4,.4),rnd(-1,1),rnd(0,2),rnd(-1,1),.4,'#ffd27a',.7)}else if(Math.random()<dt*3)bit(b.x+rnd(-1.2,1.2),rnd(.2,2.4),b.z+rnd(-1.2,1.2),rnd(-1,1),rnd(0,2),rnd(-1,1),.4,'#ffd27a',.7);
     if(b.since>(b.filter?PLAN.filter.wait:6)&&!people.some(a=>a.job===b&&!(b.filter&&a.down>0))){const w=people.filter(a=>a.role==='worker'&&!a.job&&!(a.down>0)&&(b.filter||a.trade!=='Greenhouse')).sort((p,q)=>(q.trade==='Workshop')-(p.trade==='Workshop'))[0];if(w){release(w);w.base=w.speed;w.speed=3.2;w.job=b;w.wait=0}}
     if(b.fix>=needs(b)){for(const p of players)if(p.fixing===b)did(p,b.filter?'box':'ring');mendRing(b)}}
-  for(const p of players){const b=p.fixing;if(!b)continue;if(!b.broken||p.out||p.drift||p.grab||p.swap>0||p.hurtT>4.9||p.path.length||hyp(p.x-p.fixAt[0],p.z-p.fixAt[1])>.3||b.site&&!sites.includes(b)){p.fixing=null;p.pose=null}else{p.pose='work';p.face=Math.atan2(b.x-p.x,b.z-p.z);b.fix+=dt*2*(p.kit.belt==='tool'?2:1)*(b.site&&b.cost>stock.salvage?PLAN.sites.tape:1);weld(p)}}}
+  for(const p of players){const b=p.fixing;if(b!==p.fixWas){p.fixWas=b;p.fixNew=.6}if(!b)continue;if(p.remote&&(p.fixNew-=dt)>0)p.fixAt=[p.x,p.z];      // a friend's last step can arrive just after their press, and that is not walking off
+    if(!b.broken||p.out||p.drift||p.grab||p.swap>0||p.hurtT>4.9||p.path.length||hyp(p.x-p.fixAt[0],p.z-p.fixAt[1])>.3||b.site&&!sites.includes(b)){p.fixing=null;p.pose=null}else{p.pose='work';p.face=Math.atan2(b.x-p.x,b.z-p.z);b.fix+=dt*2*(p.kit.belt==='tool'?2:1)*(b.site&&b.cost>stock.salvage?PLAN.sites.tape:1);weld(p)}}}
 
 /* ---------- 6f. MICRO FLYERS, ROCKS AND COMETS ---------- */
 const FL=PLAN.flyer,hullMax=()=>FL.hull+5*tech.hull,holdMax=()=>FL.hold+30*tech.hold,field=[],pickups=[],shots=[],flyers=PLAN.rooms.find(q=>q.gates).gates.map((t,i)=>{const at=PLAN.rooms.find(q=>q.gates).at,a=rad(at+t),q=P(PLAN.roomOut-2.35,a),b=P(PLAN.roomOut-2.7,rad(at),i?1:-1),out=P(PLAN.roomOut+9,a),yaw=Math.atan2(Math.cos(a),Math.sin(a));
@@ -2999,6 +3000,7 @@ function guestSend(dt){if(!net.guest||net.state!=='on'||(net.ti-=dt)>0)return;ne
 function guestCmd(c){if(net.state!=='on')return false;
   if(c.do==='go'){if(me.grab||me.out||me.drift||me.fly)return false;me.patching=false;const ok=route(me,c.x,c.z);if(ok)send({t:'cmd',c:{do:'go'}});return ok}
   if(c.do==='dash'){const ok=net.own&&dash(me,c.x,c.z);if(ok)send({t:'cmd',c:{do:'dash',x:r2(me.dashX),z:r2(me.dashZ)}});return ok}
+  if(c.do==='act'&&['ask','patch','ring','swap','clean'].includes(me.can))me.path=[];      // pressed on the way: stand still, or the host sees you walk off from the work
   send({t:'cmd',c});return true}
 /* ---------- 13. PLACES AWAY FROM THE STATION ----------
    One world, one set of rules. The lower deck is page 1 of the walk grid and the place the shuttle is at is page 2 (see section 5).
