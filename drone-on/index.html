@@ -1102,6 +1102,9 @@ function room(cx,cz,w,d,door,c){
   else{for(const s of[-1,1])wb('pl',.86,5,.34,0x2b2e33,x0+.3,2.5,cz+s*(g+.1));wb('pl',.9,.5,5.6,0x2b2e33,x0+.3,4.95,cz);wb('glow',.1,.14,2.6,0xffc06a,x0-.2,4.95,cz)}
 }
 const lamps=[],pools=[];
+// sculpted things standing about: [model, x, z, turn, size, height, dye]. Placed once the models are unpacked (6a)
+const STUFF=[];const stuff=(n,x,z,ry=0,s=1,y=0,c=0)=>STUFF.push([n,x,z,ry,s,y,c]);
+const AIR={uRim:{value:new THREE.Color()},uSky:{value:new THREE.Color()},uGnd:{value:new THREE.Color()}};
 function buildWorld(){
   const ground=new THREE.Mesh(new THREE.PlaneGeometry(160,120),new THREE.MeshPhongMaterial({map:tex(2048,1536,drawGround),shininess:10,specular:lin(0x20242a)}));ground.rotation.x=-Math.PI/2;ground.receiveShadow=true;scene.add(ground);
   ground.material.onBeforeCompile=s=>{s.uniforms.tG={value:grit};s.fragmentShader=s.fragmentShader.replace('void main() {','uniform sampler2D tG;\nvoid main() {').replace('#include <map_fragment>','#include <map_fragment>\n diffuseColor.rgb*=mix(.62,1.16,texture2D(tG,vUv*vec2(36.,27.)).g)*mix(.8,1.12,texture2D(tG,vUv*vec2(5.,3.7)).r);')};
@@ -1121,21 +1124,20 @@ function buildWorld(){
   for(const h of[2.9,3.2,3.5]){wire.push(-62,h,-39.5,62,h,-39.5,-62,h,39.5,62,h,39.5,-61.5,h,-40,-61.5,h,40,61.5,h,-40,61.5,h,40)}
   const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute(wire,3));scene.add(new THREE.LineSegments(wg,new THREE.LineBasicMaterial({color:lin(0x5a6066)})));
   // crates, containers, junk
-  const crate=(x,z,s,y=0,ry=0,c=0x86704e)=>{wb('pl',s,s*.82,s,c,x,y+s*.41,z,ry);for(const e of[-1,1]){wb('pl',s+.05,.12,s+.05,0x5d4c34,x,y+s*.41+e*s*.33,z,ry)}};
+  const crate=(x,z,s,y=0,ry=0)=>stuff('w_crate',x,z,ry,s,y);
   [[-55,36],[-28,30],[40,-34],[8,34],[-58,-10],[58,30]].forEach(([x,z],i)=>{crate(x,z,2,0,i*.3);crate(x+1.9,z-.8,1.4,0,i);if(i%2)crate(x+.2,z-.1,1.5,1.64,.4+i)});
-  const cont=(x,z,ry,c)=>{wb('rib',6,2.5,2.4,c,x,1.27,z,ry);const o=new V3(3.02,0,0).applyAxisAngle(new V3(0,1,0),ry);wb('pl',.08,2.3,2.2,0x2f3338,x+o.x,1.27,z+o.z,ry);for(const e of[-1,1]){const q=new V3(e*3,0,0).applyAxisAngle(new V3(0,1,0),ry);wb('pl',.2,2.62,2.5,c,x+q.x*.985,1.3,z+q.z*.985,ry)}const s=ry?[1.2,3]:[3,1.2];COL_STATIC.push(addCol(x-s[0],x+s[0],z-s[1],z+s[1],2.6,null))};
+  const cont=(x,z,ry,c)=>{stuff('w_cont',x,z,ry,1,0,c);const s=ry?[1.2,3]:[3,1.2];COL_STATIC.push(addCol(x-s[0],x+s[0],z-s[1],z+s[1],2.6,null))};
   cont(-22,34.5,0,0x9a4a34);cont(-15,34.6,0,0x3f6374);cont(2,35.5,0,0x6d7a44);cont(-20,37,0,0x4b5a68);cont(37.5,35.5,Math.PI/2,0x9a4a34);cont(-58.5,2,Math.PI/2,0x3f6374);
-  for(const[x,z,n]of[[-33,11.5,5],[30,-11.2,4],[-12,11.5,4],[43.5,-6,4]])for(let i=0;i<n;i++)for(let j=0;j<2;j++)put('pl',new THREE.SphereGeometry(.5,7,5),0x8f8262,x+i*.92+(j?.46:0),.22+j*.3,z,0,0,0);
+  for(const[x,z,n]of[[-33,11.5,5],[30,-11.2,4],[-12,11.5,4],[43.5,-6,4]])for(let i=0;i<n;i++)for(let j=0;j<3;j++){if(j<2||i<n-1)stuff('w_bag',x+i*.94+(j%2?.47:0),z+rand(-.03,.03),rand(-.09,.09)+(i%2?Math.PI:0),1,j*.235)}
   // lamp posts
-  [[-30,10.6],[0,11.4],[30,-11.6],[-20,-11.6],[40,11.8],[-54,-4],[56,-12]].forEach(([x,z])=>{const s=z>0?-1:1;wc('pl',.1,.15,6.4,0x2f3439,x,3.2,z,8);wb('pl',.12,.12,1.8,0x2f3439,x,6.35,z+s*.8);wb('pl',.5,.16,1,0x2f3439,x,6.3,z+s*1.7);wb('glow',.36,.06,.8,0xffd9a0,x,6.2,z+s*1.7);lamps.push([x,z+s*1.7])});
+  [[-30,10.6],[0,11.4],[30,-11.6],[-20,-11.6],[40,11.8],[-54,-4],[56,-12]].forEach(([x,z])=>{const s=z>0?-1:1;stuff('w_lamp',x,z,s>0?0:Math.PI);lamps.push([x,z+s*1.7])});
   const poolM=new THREE.MeshBasicMaterial({map:softTex,color:lin(0xffb766),transparent:true,opacity:.3,depthWrite:false,blending:THREE.AdditiveBlending});
   for(const[x,z]of lamps){const p=new THREE.Mesh(new THREE.PlaneGeometry(12,12),poolM);p.rotation.x=-Math.PI/2;p.position.set(x,.05,z);scene.add(p);pools.push(p)}
   // the way home: pad ring, beam, and the dropship that hasn't left yet
   const exM=new THREE.MeshBasicMaterial({color:lin(0x9be36b),transparent:true,opacity:.5,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending});
   const ex=new THREE.Mesh(new THREE.RingGeometry(3.4,4.3,48),exM);ex.rotation.x=-Math.PI/2;ex.position.set(54,.07,-30);scene.add(ex);
   const beam=new THREE.Mesh(new THREE.CylinderGeometry(3.6,3.6,26,24,1,true),new THREE.MeshBasicMaterial({color:lin(0x9be36b),transparent:true,opacity:.07,side:THREE.DoubleSide,depthWrite:false,blending:THREE.AdditiveBlending}));beam.position.set(54,13,-30);scene.add(beam);
-  (function(){const x=53.5,z=-36.2,c=0x5d6c60;wb('pl',7.4,2,2.7,c,x,1.9,z);wb('pl',1.9,1.4,2.2,0x26303a,x-4.2,1.9,z);wb('glow',.1,.34,1.6,0x7fd8e6,x-5.16,2.1,z);wb('pl',5,.5,2.2,0x47544a,x+.4,3,z);wb('pl',1.6,2.4,.3,c,x+3.8,3.6,z);
-    for(const e of[-1,1]){wb('pl',2.6,.24,1.6,0x47544a,x+.3,2.7,z+e*1.7);wc('pl',.62,.62,1.5,0x2b3036,x+.3,2.7,z+e*2.3,12,0,Math.PI/2);wb('pl',.2,.9,.2,0x2b3036,x-2,.5,z+e*1.1);wb('pl',.2,.9,.2,0x2b3036,x+2,.5,z+e*1.1);wb('glow',.1,.1,.1,0x9be36b,x+3.75,1.5,z+e*1.2)}
+  (function(){const x=53.5,z=-36.2;stuff('w_ship',x+.3,z-.1,0,.84,.02);
     COL_STATIC.push(addCol(x-5.2,x+4.2,z-1.5,z+1.5,3.3,null))})();
   // ---- drone-only architecture: he has boots, you have rotors ----
   // sealed annex: solid walls and roof, one hole high in the east wall
@@ -1154,10 +1156,10 @@ function buildWorld(){
   // server room: real roof with plant on it
   const roof=(x0,x1,z0,z1,y,c)=>{solid(x0,x1,z0,z1,y,y+.3,c,'rib');for(const[a,b,e,f]of[[x0,x1,z0,z0+.22],[x0,x1,z1-.22,z1],[x0,x0+.22,z0,z1],[x1-.22,x1,z0,z1]])wb('pl',b-a+.02,.5,f-e+.02,0x5a626a,(a+b)/2,y+.5,(e+f)/2)};
   roof(15.8,34.2,-31.2,-16.8,5.05,0x59626b);
-  for(const[x,z,w,d]of[[20.4,-21,2.4,1.8],[20.4,-27,2.4,1.8],[30.5,-28,1.8,1.8]]){wb('pl',w,1.1,d,0x8d979f,x,5.95,z);wc('pl',.62,.62,.12,0x23282d,x,6.55,z,14);for(let i=0;i<3;i++)wb('pl',w+.04,.08,d*.8,0x5e676e,x,5.65+i*.26,z)}
+  for(const[x,z,q]of[[20.4,-21,0],[20.4,-27,0],[30.5,-28,1.57]])stuff('w_ac',x,z,q,1,5.35);
   wc('pl',.06,.1,5.5,0x4b5258,32.2,8,-20,6);for(const y of[9,9.8,10.5])wb('pl',1.5,.05,.05,0x4b5258,32.2,y,-20,.6);wb('glow',.18,.18,.18,0xff4a3a,32.2,10.85,-20);wc('pl',1,.1,.5,0xb9c1c6,28.6,6.6,-19.4,14,.9,.3);
   for(let i=0;i<5;i++)for(const s of[-1,1]){const x=25+s*6,z=-29.5+i*2.4;if(s===1&&i>3)continue;wb('pl',1,2.6,1.9,0x23292f,x,1.3,z);for(let j=0;j<5;j++)wb('glow',.04,.05,1.2,pick([0x3fd0c6,0x3fd0c6,0x9be36b,0xffa03a]),x-s*.53,.6+j*.42,z)}
-  roof(43.8,56.2,3.8,16.2,5.05,0x6b5f50);wb('pl',1.8,.9,1.2,0x7c7462,47,5.8,8);wc('pl',.3,.3,1.6,0x4b4a45,54,6.1,14,10);
+  roof(43.8,56.2,3.8,16.2,5.05,0x6b5f50);stuff('w_ac',47,8,.0,.8,5.35);wc('pl',.3,.3,1.6,0x4b4a45,54,6.1,14,10);
   // drone hangar: no ground door. The way in is up.
   (function(){const x0=41,x1=55,z0=26,z1=38,t=.6,h=5,c=0x6f7d88;wall(x0,x1,z1-t,z1,h,c);wall(x0,x1,z0,z0+t,h,c);wall(x0,x0+t,z0,z1,h,c);wall(x1-t,x1,z0,z1,h,c);
     const y=5.05,k=0x5b6974;solid(x0-.2,45.7,z0-.2,z1+.2,y,y+.3,k,'rib');solid(50.3,x1+.2,z0-.2,z1+.2,y,y+.3,k,'rib');solid(45.7,50.3,z0-.2,29.7,y,y+.3,k,'rib');solid(45.7,50.3,34.3,z1+.2,y,y+.3,k,'rib');
@@ -1204,7 +1206,7 @@ let MOOD=MOODS.dusk;
 function setMood(k,lights=true){MOOD=MOODS[k]||MOODS.dusk;const o=MOOD,dim=lights?1:.3,T=lin(o.top),Mi=lin(o.mid),L=lin(o.low),c=new THREE.Color(),p=sky.m.geometry.attributes.position,q=sky.m.geometry.attributes.color,sd=new V3(...o.sp).normalize(),v=new V3();
   for(let i=0;i<p.count;i++){v.fromBufferAttribute(p,i).normalize();const y=v.y;if(y>.28)c.lerpColors(Mi,T,smooth(.28,.85,y));else c.lerpColors(L,Mi,smooth(-.02,.28,y));const s=Math.max(0,v.dot(sd));c.lerp(L,Math.pow(s,5)*.5*(o.disc?1:0));c.multiplyScalar(lights?1:.45);q.setXYZ(i,c.r,c.g,c.b)}q.needsUpdate=true;
   const F=lin(o.fog).multiplyScalar(lights?1:.32);scene.background=F.clone();scene.fog.color.copy(F);scene.fog.density=o.fd*(lights?1:1.5);
-  hemi.color.copy(lin(o.hs));hemi.groundColor.copy(lin(o.hg));hemi.intensity=o.hi*1.5*(lights?1:.34);sun.color.copy(lin(o.sun));sun.intensity=o.si*1.35*(lights?1:.22);sun.position.set(...o.sp);
+  hemi.color.copy(lin(o.hs));hemi.groundColor.copy(lin(o.hg));hemi.intensity=o.hi*1.5*(lights?1:.34);sun.color.copy(lin(o.sun));sun.intensity=o.si*1.35*(lights?1:.22);sun.position.set(...o.sp);{const g=lights?1:.35;AIR.uSky.value.copy(lin(o.hs)).lerp(L,.25).multiplyScalar(o.hi*1.5*g);AIR.uGnd.value.copy(lin(o.hg)).multiplyScalar(o.hi*g);AIR.uRim.value.copy(L).lerp(lin(o.sun),.5).multiplyScalar((.35+.35*o.si)*g)}
   sky.st.material.opacity=o.stars;sky.st.visible=o.stars>0;sky.disc.visible=!!o.disc;if(o.disc)sky.disc.material.color.copy(lin(o.disc));
   sky.c2.material.color.copy(F).lerp(L,.42).multiplyScalar(.82);sky.c1.material.color.copy(F).multiplyScalar(.55);sky.win.visible=o.pool>.2;sky.rain.visible=!!o.rain;
   for(const x of pools){x.visible=lights&&o.pool>0;x.material.opacity=o.pool}if(worldGlow)worldGlow.color.setScalar(lights?1:.32);
@@ -1244,10 +1246,10 @@ gfxApply();buildWorld();setMood('dusk');
 /* ---------------- 6a. sculpted figures ----------------
    The shapes live in models.js: small packed meshes with painted corners. Each figure is one draw call.
    aFx: x = how shiny, y = how much it glows. Colour alpha picks the dye: 1 suit, 2 darker suit, 3 visor, 4 drone paint. */
-const FIG={uSun:{value:new THREE.Vector3(.5,.7,.3)},uRim:{value:new THREE.Color(.5,.45,.4)},uSky:{value:new THREE.Color(.5,.6,.7)},uGnd:{value:new THREE.Color(.2,.17,.14)}};
+const FIG=AIR;
 const FM={};
-function figMat(skin){const k=skin?'s':'r';if(FM[k])return FM[k];
-  const m=new THREE.MeshPhongMaterial({vertexColors:true,shininess:34,specular:0x111111,skinning:!!skin});
+function figMat(skin){const k=skin==='i'?'i':skin?'s':'r';if(FM[k])return FM[k];
+  const m=new THREE.MeshPhongMaterial({vertexColors:true,shininess:34,specular:0x111111,skinning:skin===true});
   m.onBeforeCompile=s=>{Object.assign(s.uniforms,FIG);
     s.vertexShader=s.vertexShader.replace('#include <common>','#include <common>\nattribute vec2 aFx;varying vec2 vFx;').replace('#include <begin_vertex>','#include <begin_vertex>\nvFx=aFx;');
     s.fragmentShader=s.fragmentShader.replace('#include <common>','#include <common>\nvarying vec2 vFx;uniform vec3 uRim,uSky,uGnd;')
@@ -1386,6 +1388,13 @@ function droneFace(mesh,dt,mood,look){const u=mesh.userData,m=u.m;m.t+=dt;m.blin
   u.ears.forEach((e,i)=>{const s=i?1:-1;e.rotation.set(.5-m.perk*.42+Math.sin(m.t*2.2+i)*.03,0,-s*(.36-m.perk*.30)+tw*(i?.3:-.2))});
   if(look){u.eye.rotation.x+=(look.x-u.eye.rotation.x)*(1-Math.exp(-dt*7));u.eye.rotation.y+=(look.y-u.eye.rotation.y)*(1-Math.exp(-dt*7))}}
 function droneFeels(mood,t){const u=D.mesh&&D.mesh.userData;if(!u||!u.m)return;u.m.held=mood;u.m.hold=t||1.4}
+/* everything in STUFF: one draw call per kind, colour and corner of the yard, so what's behind you costs nothing */
+function placeStuff(){const by={},G={};for(const s of STUFF){const k=s[0]+s[6]+'|'+Math.round(s[1]/42)+'|'+Math.round(s[2]/42);(by[k]=by[k]||[]).push(s)}const m=new THREE.Matrix4(),q=new THREE.Quaternion(),up=new V3(0,1,0);
+  for(const k in by){const L=by[k],n=L[0][0],gk=n+L[0][6],src=G[gk]=G[gk]||figGeo([n],[L[0][6],0,0,0],false),g=new THREE.BufferGeometry(),bb=new THREE.Box3(),r=src.boundingSphere.radius;for(const a in src.attributes)g.setAttribute(a,src.attributes[a]);g.setIndex(src.index);
+    const I=new THREE.InstancedMesh(g,figMat('i'),L.length);L.forEach((s,i)=>{const p=new V3(s[1],s[5],s[2]);I.setMatrixAt(i,m.compose(p,q.setFromAxisAngle(up,s[3]),new V3(s[4],s[4],s[4])));p.y+=src.boundingSphere.center.y*s[4];bb.expandByPoint(p.clone().addScalar(r*s[4]));bb.expandByPoint(p.addScalar(-r*s[4]))});
+    g.boundingSphere=bb.getBoundingSphere(new THREE.Sphere());I.castShadow=I.receiveShadow=true;scene.add(I)}R.shadowMap.needsUpdate=true}
+placeStuff();
+const model=(n,g)=>{const m=still(n,[0,0,0,0],n);g.add(m);return m};
 /* ---------------- 5. campaign state ---------------- */
 const SAVE='droneon.save.v1',LAST='droneon.last.v1'; // LAST: the save as it stood before the final mission, so it can be flown again
 function save(){try{localStorage.setItem(SAVE,JSON.stringify(S))}catch(e){}}
@@ -1451,26 +1460,20 @@ const camCone=(()=>{const g=new THREE.CircleGeometry(9,18,Math.PI/2-.55,1.1);g.r
 function addProp(type,id,x,z,extra){
   const p={type,id,pos:new V3(x,0,z),alive:true,hp:0,mesh:null};
   const g=p.mesh=new THREE.Group();
-  if(type==='barrel'){p.hp=20;p.r=.6;cyl(.42,.42,1.1,0xb5402f,0,.56,0,g,14);for(const y of[.1,.4,.75,1.06])cyl(.45,.45,.06,0x8a2f22,0,y,0,g,14);cyl(.43,.43,.2,0xe8dfc8,0,.58,0,g,14);cyl(.07,.07,.06,0x222222,.2,1.13,0,g,8);g.rotation.y=x}
-  if(type==='truck'){p.hp=60;p.r=3.3;const c=0x7f8b74,dk=0x24282c;box(1.9,1.7,2.2,c,-2.9,1.5,0,g,{ch:.2});box(.12,.7,1.8,0x26343c,-3.86,1.85,0,g);box(1.1,.6,2.24,0x26343c,-2.9,1.9,0,g,{ch:.05});box(.5,.6,2.1,c,-3.9,1,0,g,{ch:.12});for(const s of[-.7,.7])box(.06,.22,.34,0xfff0c0,-4.16,1.02,s,g,{emissive:0xffe2a0,emissiveIntensity:.8});
-    const t=cyl(1.08,1.08,4.6,0xd9a33a,.95,1.95,0,g,20);t.rotation.z=Math.PI/2;for(const s of[-1.3,.95,3.2]){const b=cyl(1.12,1.12,.12,0x8b6a26,s,1.95,0,g,20);b.rotation.z=Math.PI/2}box(6.9,.3,1.5,dk,-.4,.78,0,g);box(1.2,.2,.7,dk,.9,3.08,0,g);
-    for(const wx of[-3,.6,2.2])for(const s of[-1,1]){const w=cyl(.5,.5,.36,0x15171a,wx,.5,s*.95,g,14);w.rotation.x=Math.PI/2;const h=cyl(.22,.22,.38,0x7c8488,wx,.5,s*.96,g,8);h.rotation.x=Math.PI/2}
-    for(const s of[-1,1]){const l=add(new THREE.PlaneGeometry(2.2,.62),fuelMat,.95,1.98,s*1.13,g);if(s<0)l.rotation.y=Math.PI}COL_M.push(addCol(x-4,x+3.4,z-1.2,z+1.2,3,p))}
-  if(type==='generator'){p.hp=40;p.r=1.4;box(2.3,1.3,1.4,0x66735c,0,.95,0,g,{ch:.12});box(2.5,.25,1.6,0x2b2f33,0,.16,0,g);box(2.36,.14,1.46,0xe0b02c,0,1.15,0,g);for(let i=0;i<5;i++)box(.1,.7,.05,0x23282c,-.7+i*.2,.85,.72,g);box(.5,.36,.06,0x1a2226,.7,1,.72,g);cyl(.07,.07,.05,0x9be36b,.7,1.05,.77,g,8,{emissive:0x8be05a}).rotation.x=Math.PI/2;cyl(.1,.1,.9,0x33383c,-.8,2,0,g,8);box(1.2,.1,.5,0x3a4046,.3,1.66,0,g)}
-  if(type==='terminal'){p.hp=25;p.r=.6;box(.9,.14,.7,0x2b2f34,0,.07,0,g);box(.62,1.1,.42,0x46525c,0,.65,0,g,{ch:.08});const h=box(.86,.62,.2,0x2b3238,0,1.42,.04,g,{ch:.06});h.rotation.x=-.18;const s=box(.72,.46,.05,0x5fe1d9,0,1.42,.15,g,{emissive:0x46c9c1});s.rotation.x=-.18;box(.6,.05,.26,0x1c2126,0,1.06,.3,g);for(let i=0;i<3;i++)box(.08,.05,.05,[0x9be36b,0xffb347,0xff5a4e][i],-.2+i*.2,.86,.22,g,{emissive:[0x9be36b,0xffb347,0xff5a4e][i]});cyl(.03,.03,1,0x2b2f34,.3,2.1,-.05,g,6);ball(.09,0x5fe1d9,.3,2.62,-.05,g,{emissive:0x5fe1d9})}
+  if(type==='barrel'){p.hp=20;p.r=.6;model('w_barrel',g);g.rotation.y=x}
+  if(type==='truck'){p.hp=60;p.r=3.3;model('w_truck',g);for(const s of[-1,1]){const l=add(new THREE.PlaneGeometry(1.35,.5),fuelMat,.95,1.98,s*1.092,g);if(s<0)l.rotation.y=Math.PI}COL_M.push(addCol(x-4,x+3.4,z-1.2,z+1.2,3,p))}
+  if(type==='generator'){p.hp=40;p.r=1.4;model('w_generator',g)}
+  if(type==='terminal'){p.hp=25;p.r=.6;model('w_terminal',g)}
   if(type==='door'){for(const s of[-1,1]){box(2.55,4.5,.4,0xb8702c,s*1.3,2.28,0,g,{ch:.05});for(const y of[1.1,2.3,3.5])box(2.3,.12,.5,0x8a5220,s*1.3,y,0,g);box(.3,4.52,.5,0x26282b,s*.16,2.28,0,g)}for(let i=0;i<9;i++){const b=box(.26,.62,.06,i%2?0x17181a:0xe0b02c,-2.2+i*.55,.55,.24,g);b.rotation.z=-.6}box(1,.36,.1,0xff5a4e,0,3.05,.28,g,{emissive:0xff4433});p.col=addCol(x-2.6,x+2.6,z-.3,z+.3,4.6,p);COL_M.push(p.col)}
-  if(type==='camera'){p.hp=10;p.yaw=extra||0;p.r=.5;cyl(.07,.1,3,0x33393e,0,1.5,0,g,8);const h=box(.34,.32,.7,0xdadde0,0,3.12,-.2,g,{ch:.05});cyl(.12,.12,.1,0x14181b,0,3.12,-.58,g,12).rotation.x=Math.PI/2;box(.4,.05,.8,0x9aa3a8,0,3.32,-.22,g);ball(.055,0xff2222,.12,3.2,-.57,g,{emissive:0xff2a1c});
+  if(type==='camera'){p.hp=10;p.yaw=extra||0;p.r=.5;model('w_camera',g);
     const c=new THREE.Mesh(camCone,camConeM);c.position.set(0,.09,-.3);g.add(c);g.rotation.y=p.yaw}
   fuse(p.mesh);p.mesh.position.copy(p.pos);p.mesh.traverse(o=>{if(o.isMesh)o.castShadow=type!=='camera'});MG.add(p.mesh);M.props[id]=p;
 }
 const chipBeam=new THREE.CylinderGeometry(.1,.1,6,8,1,true),chipBeamM=new THREE.MeshBasicMaterial({color:lin(0x9be36b),transparent:true,opacity:.35,depthWrite:false,blending:THREE.AdditiveBlending});chipBeam.userData.keep=1;
 function addPickup(kind,id,x,z,y,zone){
   const p={kind,id,zone:zone||null,pos:new V3(x,y!=null?y:1.2,z),alive:true,mesh:new THREE.Group(),t:Math.random()*6};
-  if(kind==='mod'){box(.86,.7,.86,0x34454f,0,0,0,p.mesh,{ch:.1});for(const s of[-1,1]){box(.92,.08,.92,0x1f2a31,0,s*.24,0,p.mesh);box(.88,.05,.88,0x5fe1d9,0,s*.12,0,p.mesh,{emissive:0x4fd0c8})}box(.3,.3,.3,0x5fe1d9,0,.4,0,p.mesh,{emissive:0x5fe1d9});const l=label(ITEMS[id].name,'#5fe1d9',34);l.position.y=1.15;l.scale.multiplyScalar(.62);p.mesh.add(l)}
-  if(kind==='medkit'){box(.8,.5,.56,0xf0eee8,0,0,0,p.mesh,{ch:.08});for(const s of[-1,1]){box(.36,.12,.03,0xd8322b,0,0,s*.285,p.mesh);box(.12,.36,.03,0xd8322b,0,0,s*.285,p.mesh)}box(.36,.03,.12,0xd8322b,0,.255,0,p.mesh);box(.12,.03,.36,0xd8322b,0,.255,0,p.mesh);box(.3,.06,.08,0x9aa3a8,0,.3,0,p.mesh)}
-  if(kind==='ammo'){box(.94,.46,.5,0x66743f,0,0,0,p.mesh,{ch:.06});box(.98,.1,.54,0x4b5630,0,.2,0,p.mesh);box(.5,.16,.02,0xf2d23c,0,0,.26,p.mesh);box(.5,.16,.02,0xf2d23c,0,0,-.26,p.mesh);for(let i=0;i<4;i++)cyl(.04,.04,.2,0xd9a33a,-.24+i*.16,.32,0,p.mesh,6)}
-  if(kind==='chip'){box(.6,.1,.42,0x9be36b,0,0,0,p.mesh,{emissive:0x86d455});box(.36,.14,.24,0x20301a,0,0,0,p.mesh);const c=new THREE.Mesh(chipBeam,chipBeamM);c.position.y=3;p.mesh.add(c)}
-  if(kind==='scrap'){box(.42,.12,.5,0x8d9396,0,0,0,p.mesh).rotation.z=.3;box(.26,.26,.26,0x6d7376,.22,.1,.1,p.mesh).rotation.y=.6;cyl(.05,.05,.6,0xb0b6b9,-.1,.12,0,p.mesh,6).rotation.x=1.2;box(.1,.1,.1,0xffc04a,0,.22,0,p.mesh,{emissive:0xffb43a})}
+  if(kind==='mod'){model('w_part',p.mesh);const l=label(ITEMS[id].name,'#5fe1d9',34);l.position.y=1.15;l.scale.multiplyScalar(.62);p.mesh.add(l)}
+  else model('w_'+kind,p.mesh);if(kind==='chip'){const c=new THREE.Mesh(chipBeam,chipBeamM);c.position.y=3;p.mesh.add(c)}
   fuse(p.mesh);if(kind!=='scrap'){const b=blob(.8);b.position.y=.07-p.pos.y+floorAt(x,z,p.pos.y);p.mesh.add(b);p.blob=b}p.mesh.position.copy(p.pos);MG.add(p.mesh);M.pickups.push(p);
 }
 function spawn([type,x,z,zone,id,door]){
@@ -1963,7 +1966,7 @@ function finish(ok,reason,delay=0){if(M.endT>0||M.over)return;if(delay<=0)delay=
 /* ---------------- 9. enemies, props, weapons ---------------- */
 function updateEnemies(dt){
   for(const e of M.enemies){
-    if(!e.alive){e.deadT=(e.deadT||0)+dt;if(e.deadT>1.5)continue;e.mesh.userData.s.visible=false;if(e.type==='turret'){e.mesh.userData.head.rotation.x=lerp(e.mesh.userData.head.rotation.x,.5,dt*5);continue}{const W=e.mesh.userData.W,P=W.p;P.aim=lerp(P.aim,0,dt*9);P.gait=0;P.crouch=lerp(P.crouch,.7,dt*5);P.nod=lerp(P.nod,-.6,dt*6);P.kick=.8;const k=Math.min(1,e.deadT*1.9);e.mesh.rotation.x=(e.ph%2<1?1:-1)*Math.PI/2*k*k;e.mesh.rotation.z=(e.ph%1-.5)*.7*k;e.mesh.position.y=(e.ph%2<1?.14:.2)*k;poseWalker(W,dt)}continue}
+    if(!e.alive){e.deadT=(e.deadT||0)+dt;if(e.deadT>1.5){if(e.type==='grunt'&&e.mesh.visible&&e.deadT>7){e.mesh.position.y-=dt*.35;if(e.deadT>8.5)e.mesh.visible=false}continue}e.mesh.userData.s.visible=false;if(e.type==='turret'){e.mesh.userData.head.rotation.x=lerp(e.mesh.userData.head.rotation.x,.5,dt*5);continue}{const W=e.mesh.userData.W,P=W.p;P.aim=lerp(P.aim,0,dt*9);P.gait=0;P.crouch=lerp(P.crouch,.7,dt*5);P.nod=lerp(P.nod,-.6,dt*6);P.kick=.8;const k=Math.min(1,e.deadT*1.9);e.mesh.rotation.x=(e.ph%2<1?1:-1)*Math.PI/2*k*k;e.mesh.rotation.z=(e.ph%1-.5)*.7*k;e.mesh.position.y=(e.ph%2<1?.14:.2)*k;poseWalker(W,dt)}continue}
     e.mark.visible=e.tagged;e.mark.rotation.y+=dt*3;
     const W=e.mesh.userData.W;if(W&&(!awake(e)||H.down&&D.down>0)){if(dist3(e.pos,cam.position)<40){W.p.aim=lerp(W.p.aim,0,dt*4);W.p.gait=0;poseWalker(W,dt)}continue}if(!awake(e)||H.down&&D.down>0)continue;
     const dh=H.down?1e9:dist3(e.pos,H.pos),dd=D.down>0?1e9:dist3(e.pos,D.pos);
