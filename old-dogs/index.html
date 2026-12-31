@@ -97,7 +97,7 @@ h1,h2{font-family:Chango,"Arial Black",sans-serif;font-weight:400;line-height:1.
 <button id="p_mabel"><canvas id="c_mabel" width="220" height="170" aria-hidden="true"></canvas><b>Mabel</b><span>Shoves heavy things. Goes through fences. Needs a nap.</span><em id="n_mabel"></em></button>
 <button id="p_duke"><canvas id="c_duke" width="220" height="170" aria-hidden="true"></canvas><b>Duke</b><span>Fetches, leaps, swims. One squirrel from disaster.</span><em id="n_duke"></em></button>
 <button id="p_gus"><canvas id="c_gus" width="220" height="170" aria-hidden="true"></canvas><b>Gus</b><span>Herds anything with legs. Sees mostly his own hair.</span><em id="n_gus"></em></button></div>
-<div id="opts"></div><div id="resets"><button id="ry" type="button">Reset yards</button><button id="rn" type="button">Reset neighborhood</button><span id="rev">rev 7</span></div><p id="note" role="status"></p></div>
+<div id="opts"></div><div id="resets"><button id="ry" type="button">Reset yards</button><button id="rn" type="button">Reset neighborhood</button><span id="rev">rev 8</span></div><p id="note" role="status"></p></div>
 <div id="win" class="sheet" hidden><div><h2 id="wh"></h2><figure class="pol"><img id="wi" alt="Photo of the escape"><b id="wn"></b><span id="wd"></span></figure><p id="parts"></p><p id="stats"></p><p id="unl"></p><div class="row"><button id="wb">Scrapbook</button><button id="sw">Pick a dog</button><button id="again" class="pri">Throw it back over</button></div></div></div>
 <div id="scrap" class="sheet" hidden><div><h2>Scrapbook</h2><button data-fs type="button" style="width:100%;margin-bottom:12px" hidden>Full screen</button><div id="tabs"><button id="t_walter">Walter</button><button id="t_pickles">Pickles</button><button id="t_mabel">Mabel</button><button id="t_duke">Duke</button><button id="t_gus">Gus</button></div><div id="grid"></div><div class="row"><button id="sw2">Pick a dog</button><button id="rs">Restart</button><button id="ry2">Reset yards</button><button id="cl" class="pri">Back to the yard</button></div></div></div>
 
@@ -194,10 +194,10 @@ const MOON={n:'One small hop',h:'With Moon gravity on, a good hop clears the fen
 const MAINS={walter:['dig','sling','mail','ramp','mower','stack','tow','sheet'],pickles:['balloon','slide','parcel','team','mail','sling','sheet'],mabel:['ram','roller','tramp','team','mail','sheet'],duke:['fetch','pool','swing','parade','mail'],gus:['sheep','nip','herd','mail']};const MAIN=()=>MAINS[who];
 const UN=[['eve','Evening',3],['hat','Party hat',6],['moon','Moon gravity',9],['fit','Costume box',12]];const total=()=>Object.keys(found).length;
 let found={};try{found=JSON.parse(localStorage.getItem('olddogs.found'))||{}}catch{}
-const save=()=>{try{localStorage.setItem('olddogs.found',JSON.stringify(found))}catch{}};
+const save=()=>{try{localStorage.setItem('olddogs.found',JSON.stringify(found))}catch{try{localStorage.setItem('olddogs.found',JSON.stringify(Object.fromEntries(Object.keys(found).map(k=>[k,1]))))}catch{}}};
 
 // ---------- State ----------
-let dog,hum,mail,cat,hole,line,gate,fris,cam,bubs,parts,time,run,items,mow,brk=[],cr=[],tun,dee,camA=0,camS=0,used,boxDown,gates,pk,wal,earl,wet,tapOn,box2,wnd={x:0,y:0},state='title',aim=null,intro=0,paused=false,once={},wind=0,snap=null;
+let dog,hum,mail,cat,hole,line,gate,fris,cam,bubs,parts,time,run,items,mow,brk=[],cr=[],tun,dee,camA=0,camS=0,used,boxDown,gates,pk,wal,earl,wet,tapOn,box2,wnd={x:0,y:0},state='title',aim=null,intro=0,paused=false,once={},wind=0,snap=null,snapS=null;
 let cake=1,hole2=0,played=0,kids=[],kg={},tom={},sq={},wag={x:0,y:0};const joy={x:0,y:0},key={l:0,r:0,a:0,u:0,d:0};
 const WAY=[{x:245,y:78,a:-1.57},{x:640,y:330,a:1.4},{x:175,y:420,a:Math.PI}];
 // ---------- Seasons. Off is the normal game. On, the device's date picks the season, and the season brings weather.
@@ -259,13 +259,13 @@ function reset(){
  kids=[{x:2280,y:420,h:0,st:'play',t:0,ph:0,i:0,tx:2280,ty:420},{x:2440,y:230,h:2,st:'play',t:1,ph:0,i:1,tx:2440,ty:230}];kg={cool:7,n:0,par:0};tom={x:-1240,y:300,z:0,h:1.5,rot:0,st:'walk',t:0,i:0,nerve:0,col:'#e08a3c'};sq={st:'away',t:9};wag={...DU.wag,h:1.57};if(opt.fit)dog.fit=rnd(Object.keys(FITS));
  brk=[];cr=[];tun={p:0,open:0};dee={x:M.door.x,y:M.door.y-40,h:1.57,st:'in',t:0,ph:0,see:0};camS=0;hole2=0;tapOn=0;cake=1;PB.x=14;PB.y=PICK.y;
  boxDown=false;used=new Set();mow={x:P.mow.x,y:P.mow.y,h:Math.PI,v:0,fuel:T.fuel,key:false,rope:0};
- fris={...P.fris,z:0,fly:false};bubs=[];parts=[];time=0;run={naps:0,shots:0,caught:0};aim=null;snap=null;once={};
+ fris={...P.fris,z:0,fly:false};bubs=[];parts=[];time=0;run={naps:0,shots:0,caught:0};aim=null;snap=snapS=null;once={};
  if(played)loadW();const q=pr(dog.x,dog.y,20);cam={x:q[0],y:q[1],z:1};
 }
 const pr=(x,y,z=0)=>[(x-y)*.866,(x+y)*.5-z];
 const PB={x:14,y:440};reset();
 // ---------- Sound ----------
-let AC,mute=false;
+let AC,mute=!!opt.mute;
 function snd(k){if(mute||!AC)return;const t=AC.currentTime,g=AC.createGain();g.connect(AC.destination);
  const tone=(ty,a,b,d,v)=>{const o=AC.createOscillator(),e=AC.createGain();o.type=ty;o.frequency.setValueAtTime(a,t);o.frequency.exponentialRampToValueAtTime(b,t+d);e.gain.setValueAtTime(v,t);e.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(e).connect(g);o.start(t);o.stop(t+d)};
  const noise=(d,f,v)=>{const b=AC.createBuffer(1,AC.sampleRate*d,AC.sampleRate),q=b.getChannelData(0);for(let i=0;i<q.length;i++)q[i]=(Math.random()*2-1)*(1-i/q.length);const s=AC.createBufferSource(),l=AC.createBiquadFilter(),e=AC.createGain();s.buffer=b;l.type='bandpass';l.frequency.value=f;e.gain.value=v;s.connect(l).connect(e).connect(g);s.start(t)};
@@ -328,7 +328,7 @@ function drop(){const d=dog,i=items[d.has];if(!i)return;const q=i.t=='crate'||i.
 function press(){
  const d=dog,k=ctx(),t=kind();
  if(k=='Let go'&&d.m=='aim')return fire();if(k=='Bail')return bail();if(k=='Get off')return off();
- if(k=='Get out'){d.m='play';items.box.gone=0;items.box.x=d.x;items.box.y=d.y;d.y=Math.min(596,d.y+26);return}
+ if(k=='Get out'){const c=d.held&&mail.st=='carry';d.held=0;d.z=0;d.m='play';items.box.gone=0;items.box.x=d.x;items.box.y=d.y;if(c){const o=d.y>P.d+30;mail.st=o?'flee':'out';if(o){gate.want=0;return escape('parcel')}}d.y=Math.min(596,d.y+26);return}
  if(k=='Get in'){d.m='box';d.t=0;d.x=items.box.x;d.y=items.box.y;d.vx=d.vy=0;items.box.gone=1;used.add('cardboard box');snd('flop');hint('inbox','I am a package. Packages don\u2019t move when he\u2019s looking.',3);return}
  if(k=='Tap on'||k=='Tap off'){if(cold()){snd('creak');say(d,'Frozen solid. So is that tarp.');return}tapOn=k=='Tap on'?1:0;snd('creak');used.add('garden tap');if(tapOn)hint('tap','Loud. Better be quick.');return}
  if(k=='Bounce'){const q=items.tramp,a=Math.atan2(q.y-d.y,q.x-d.x),l=D2(q,d);d.vz=185;d.z=3;d.air=1;d.tr=1;d.tired=false;d.vx=Math.cos(a)*l*1.7;d.vy=Math.sin(a)*l*1.7;snd('hop');hint('tb','Hop again right as I land.',3);return}
@@ -384,7 +384,7 @@ function off(){const d=dog,b=items.board;d.m='play';d.pit=0;Object.assign(b,{gon
 function bark(){const d=dog;if(!['play','aim','ride','drive','box'].includes(d.m))return;d.bark=.35;
  if(d.en<20){snd('wheeze');say(d,'hhhff.',1);return}
  use(T.barkCost);snd('bark');say(d,small()?rnd(['YAP','YAP YAP','YAPYAPYAP']):big()?'BORF':who=='gus'?'BUFF':'WOOF',.8);const s=mail.st;barkNew();if(d.ln<0)noise(small()?.42:.6);
- if(d.m=='box'){if(s=='carry'){mail.st='flee';snd('cat');say(mail,'THE PARCEL IS BARKING!',2.6);d.m='play';d.z=0;items.box.gone=0;items.box.x=d.x;items.box.y=d.y;if(d.y>P.d+30){return escape('parcel')}d.y=Math.min(d.y,596)}else if(D2(mail,d)<430&&['peek','in','box'].includes(s)){mail.st='flee';gate.want=0;say(mail,'Nope. Not that box.')}return}
+ if(d.m=='box'){if(s=='carry'){d.held=0;mail.st='flee';snd('cat');say(mail,'THE PARCEL IS BARKING!',2.6);d.m='play';d.z=0;items.box.gone=0;items.box.x=d.x;items.box.y=d.y;if(d.y>P.d+30){return escape('parcel')}d.y=Math.min(d.y,596)}else if(D2(mail,d)<430&&['peek','in','box'].includes(s)){mail.st='flee';gate.want=0;say(mail,'Nope. Not that box.')}return}
  if(big()&&wal.st=='sulk'&&(near(M.te,120)||D2(wal,d)<200)){wal.st='mgo';wal.m='play';wal.leg=0;say(PBw,'Fine, fine. Once more.')}
  else if(small()&&D2(wal,d)<200&&wal.st=='sulk'){wal.st='go';wal.m='play';wal.leg=0;say(wal,'Fine, fine. Once more.')}
  else if(!wlt()&&['dig','mdig'].includes(wal.st)&&D2(wal,d)<280){wal.hush=5;wal.dig=0;wal.m='nap';say(wal,'Acting natural.',1.6)}
@@ -426,10 +426,10 @@ function lean(p,me){const c=Math.cos(p.h),n=Math.sin(p.h),N=23,H=[],O=[];for(let
  p.za=best.v-best.m*N/2;p.zb=best.v+best.m*N/2;p.sup=[O[best.i],O[best.j]];p.pu=O[best.i]==='fence'||best.i<1?-99:-PL+best.i*4;p.pv=O[best.j]==='fence'||best.j>N-1?99:-PL+best.j*4;if(p.za<0)p.za=0;if(p.zb<0)p.zb=0}
 
 // ---------- Escaping ----------
-function photo(){try{const o=document.createElement('canvas');o.width=400;o.height=300;const q=pr(dog.x,dog.y,dog.z+16);
- draw(o.getContext('2d'),400,300,{x:q[0],y:q[1],z:1},.58,1);return o.toDataURL('image/jpeg',.72)}catch{return''}}
+function photo(w=400,q0=.72){try{const o=document.createElement('canvas');o.width=w;o.height=w*.75;const q=pr(dog.x,dog.y,dog.z+16);
+ draw(o.getContext('2d'),w,w*.75,{x:q[0],y:q[1],z:w/400},.58,1);return o.toDataURL('image/jpeg',q0)}catch{return''}}
 function escape(k,slow){const d=dog;if(d.m=='free')return;if(d.has&&items[d.has]){d.has=null}d.has=null;d.m='free';d.kind=k;d.t=slow?-1.2:0;d.dig=0;d.vx=d.vy=0;d.pit=0;d.sp=0;run.time=time;d.air=0;d.on=null;snd('win')}
-function finish(){state='win';const k=dog.kind,E=anyE(k),key=pk0()+k,isNew=!found[key],n0=total();found[key]=snap||1;const fk=pk0()+'fit',nf=dog.fit&&!found[fk];if(nf)found[fk]=snap||1;save();saveW(1);const n1=total();
+function finish(){state='win';const k=dog.kind,E=anyE(k),key=pk0()+k,isNew=!found[key],n0=total();found[key]=snapS||1;const fk=pk0()+'fit',nf=dog.fit&&!found[fk];if(nf)found[fk]=snapS||1;save();saveW(1);const n1=total();
  $('wh').textContent=isNew?'New escape!':'Got it. Again.';$('wn').textContent=E.n;$('wi').hidden=!snap;if(snap)$('wi').src=snap;
  $('wd').textContent=E.d+(cat.st=='sit'&&cat.y>P.d+20?' The cat got there first.':'')+(dog.fit?` Costume: ${FITS[dog.fit][0].toLowerCase()}.`:'')+(nf?' That\u2019s a second photo for the scrapbook: Dressed for it.':'');$('parts').textContent=used.size?'Parts used: '+[...used].join(', ')+'.':`Parts used: just ${me().name}.`;
  const got=UN.filter(u=>n0<u[2]&&n1>=u[2]).map(u=>u[1]),nx=UN.find(u=>n1<u[2]);$('unl').textContent=got.length?`Unlocked: ${got.join(', ')}. Switch it on when you pick a dog.`:nx?`${nx[2]-n1} more ${nx[2]-n1==1?'escape':'escapes'} to unlock: ${nx[1]}.`:'Everything unlocked.';$('unl').className=got.length?'got':'';
@@ -555,7 +555,7 @@ function upDog(dt){const d=dog,j=lured(stick(),dt);d.t+=dt;d.herd=0;d.clr=Math.m
    if(d.over&&d.y>P.d+44){escape('slide')}}
  else if(d.m=='free'){d.z=0;if(d.t>0){const to=d.y<P.d+30?{x:P.gate+lane(d)*900,y:P.d+44}:fris,dx=to.x-d.x,dy=to.y-d.y,l=hyp(dx,dy);
    if(l>40||to!==fris){d.sp=Math.min(Math.min(430,T.puppy*Math.max(1,l/520)),d.sp+dt*400);d.h=turn(d.h,Math.atan2(dy,dx),dt*8);d.vx=dx/l*d.sp;d.vy=dy/l*d.sp;d.x+=d.vx*dt;d.y+=d.vy*dt;d.ph+=d.sp*dt*.13}
-   else{d.vx=d.vy=0;d.h=turn(d.h,.9,dt*6);if(!d.done){d.done=d.t;say(d,'Got you.',2);snd('bark')}if(d.t-d.done>.5&&!snap)snap=photo();if(d.t-d.done>1.6&&state=='play')finish()}}}}
+   else{d.vx=d.vy=0;d.h=turn(d.h,.9,dt*6);if(!d.done){d.done=d.t;say(d,'Got you.',2);snd('bark')}if(d.t-d.done>.5&&!snap){snap=photo();snapS=photo(240,.6)}if(d.t-d.done>1.6&&state=='play')finish()}}}}
 function crash(t){const d=dog,b=items.board;Object.assign(b,{gone:0,x:cx(d.x+30),y:clamp(d.y-20,20,598),z:d.z,h:d.h+.6,vx:d.vx*-.25,vy:d.vy*-.25,vz:60});splat(t);use(T.flopCost*.6)}
 // Which side of a side fence is a dog allowed on?
 function bound(d,ox){for(const e of [-1800,-900,0,900,1800,2700]){const lo=e==d.ln*900,hi=e==d.ln*900+900;if(!lo&&!hi)continue;const inner=e>-1800&&e<2700,m=small()?14:20,near=lo?d.x-e:e-d.x;if(near>=m)continue;
@@ -584,7 +584,7 @@ function charge(d,j,dt){const ox=d.x,oy=d.y;d.ct=(d.ct||0)+dt;d.cv=Math.min(272,
 function hintsM(){const d=dog,I=items;if(near(I.roller,80))hint('mr','Heavy. Good. If I hit it running...');if(near(I.tramp,90))hint('mt',I.tramp.y>540?'Close enough. Hop, and hop again as I land.':'A bouncy thing. I could shove it.');if(I.sausage&&!I.sausage.gone&&near(I.sausage,70))hint('ms','Sausage. Walter would tunnel for that.');if(near(M.te,70))hint('me','Walter\u2019s tunnel. Smells go through. I don\u2019t.');
  if(near(M.cam,150))hint('mc','The doorbell camera. It tells on me.');if(near(I.bin,70))hint('mb','I could park this in front of that camera.');if(d.y>560&&d.ln==1&&!cr.length)hint('mf','This fence has never met me at speed.');if(d.x<960&&d.ln==1)hint('ml','Side fence. Thinner than the front.');if(hole2>=1&&near(M.dig,90))hint('md','Loose posts. One good hit.')}
 // The scrapbook photo: taken a few frames after the dog is clear of the fence, whatever got it there
-function upSnap(dt){const d=dog;if(d.y<P.d){d.snT=0;return}if(d.snT<0||d.y<P.d+(d.kind=='parcel'?245:6)||d.bal&&d.z>34||['tunnel','box','held','burrow'].includes(d.m))return;d.snT=(d.snT||0)+dt;if(d.snT>=.13){d.snT=-1;snap=photo()}}
+function upSnap(dt){const d=dog;if(d.y<P.d){d.snT=0;return}if(d.snT<0||d.y<P.d+(d.kind=='parcel'?245:6)||d.bal&&d.z>34||['tunnel','box','held','burrow'].includes(d.m))return;d.snT=(d.snT||0)+dt;if(d.snT>=.13){d.snT=-1;snap=photo();snapS=photo(240,.6)}}
 function land(k){const d=dog;d.z=0;d.sq=.5;snd('flop');puff(d.x,d.y,3,'#cfc7b4',14,160);escape(k,1)}
 
 function upMow(dt){const m=mow;if(dog.m!='drive'){if(brk.length&&m.v>0){m.v=Math.max(0,m.v-90*dt);m.x+=Math.cos(m.h)*m.v*dt;m.y+=Math.sin(m.h)*m.v*dt}return}
@@ -769,7 +769,7 @@ function upItems(dt){for(const k in items){const o=items[k];if(o&&!o.gone&&o.t==
   if(o.t=='board'){const c=Math.cos(o.h),n=Math.sin(o.h);let a=o.vx*c+o.vy*n;a-=(u.gx*c+u.gy*n)*600*dt;a*=Math.exp(-dt*.7);o.vx=c*a;o.vy=n*a}
   else{const f=Math.exp(-dt*(o.t=='ball'?1.3:7));o.vx=(o.vx-(o.t=='ball'?u.gx*500*dt:0))*f;o.vy=(o.vy-(o.t=='ball'?u.gy*500*dt:0))*f}}
  o.rot+=sp*dt*.08;
- if(o.fl&&sp>90){if(D2(o,hum)<26&&o.z<110){hum.st='look';hum.look=-1.57;hum.t=5;say(hum,'Who threw a '+(LBL[o.t]||'thing').toUpperCase()+'?',2.6);o.vx*=-.3;o.vy*=-.3;snd('flop')}
+ if(o.fl&&sp>90){if(D2(o,hum)<26&&o.z<110&&hum.st!='cart'){hum.st='look';hum.look=-1.57;hum.t=5;say(hum,'Who threw a '+(LBL[o.t]||'thing').toUpperCase()+'?',2.6);o.vx*=-.3;o.vy*=-.3;snd('flop')}
   if(!['away','drive','off','spill','flee','carry'].includes(mail.st)&&D2(o,mail)<28&&o.z<110){mail.st='spill';mail.rattled=1;mail.t=T.spill+1;say(mail,'OW! What was THAT?',2.4);mail.letters=[0,1,2,3,4].map(i=>({x:mail.x-34+i*17,y:mail.y+Math.sin(i*2)*22,h:i*1.3}));o.vx*=-.3;o.vy*=-.3;snd('flop')}}
  if(o.y<P.d+10){if(o.x<-1786||o.x>2686){o.x=clamp(o.x,-1786,2686);o.vx*=-.6}for(const e of [-900,0,900,1800])if(!(e==0&&o.t=='ball'&&small()&&Math.abs(o.y-PICK.y)<20)&&!opening(e,o.y,20)&&!sb(e,o.y)&&Math.abs(o.x-e)<14&&!(o.z>60)){o.x=e+(o.x-e-o.vx*dt*2<0?-1:1)*14;o.vx*=-.6}if(o.y<14&&k!='keys'){o.y=14;o.vy*=-.6}if(o.y>P.d-16&&o.z<P.fh&&!gap(o.x)&&o.vy>=0){o.y=P.d-16;o.vy*=-.6}
   if(!['crate','keys','balloon'].includes(o.t)&&o.z<30&&o.y<P.d-20&&!o.on&&sp>4)solid(o,10)}
@@ -1208,7 +1208,7 @@ sure($('ry'),'Reset yards','Put everything back?',()=>{resetYards();reset();pick
 sure($('rn'),'Reset neighborhood','Erase scrapbook too?',()=>{resetAll();reset();picker();told('Fresh start. Yards, scrapbook and unlocks are reset.')});
 sure($('ry2'),'Reset yards','Put it all back?',()=>{resetYards();state='title';start()});
 addEventListener('pagehide',()=>{if(state=='play')saveW()});document.addEventListener('visibilitychange',()=>{if(document.hidden&&state=='play')saveW()});
-$('book').onclick=book;$('snd').onclick=()=>{mute=!mute;$('snd').textContent=mute?'Unmute':'Mute';$('snd').blur()};
+$('book').onclick=book;$('snd').textContent=mute?'Unmute':'Mute';$('snd').onclick=()=>{mute=!mute;opt.mute=mute?1:0;saveO();$('snd').textContent=mute?'Unmute':'Mute';$('snd').blur()};
 window.claude?.hot?.snapshot?.(()=>({found}));if(window.claude?.hot?.data?.found)found={...window.claude.hot.data.found,...found};
 count();picker();requestAnimationFrame(frame);
 window.oldDogs={DU,GU,FITS,drawTest(c){draw(c.getContext('2d'),390,760,cam,.47)},wipe(){resetYards();state='title'},saveW,get W(){return W0},season(v,k){opt.sea=v?1:0;opt.show=v||'';WX.force=k},wx(k){WX.k=k;WX.i=.8;WX.ph=1.2},T,T0,P,K,opt,noise,found,picker,setTap:v=>tapOn=v,setWet:v=>wet=v,key,joy,press,hop,bark,start,step:n=>{for(let i=0;i<Math.round(n*60);i++){step(1/60);camera(1/60)}},get s(){return{state,dog,hum,mail,cat,hole,line,gate,aim,time,mow,items,kids,kg,tom,sq,wag,pat,SEA,WX,birds,fp,brk,cr,tun,dee,camA,camS,hole2,gates,pk,wal,earl,wet,tapOn,used:[...used],label:ctx()}},aimAt(a,p){aim.a=a;aim.p=p},skip(){intro=9}};
