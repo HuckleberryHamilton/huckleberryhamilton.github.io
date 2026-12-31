@@ -473,7 +473,8 @@ function gritPixels(kind,sheet){
     for(let i=0;i<N;i++){let s=0;for(let j=-r;j<=r;j++)s+=t[((j+N)%N)*N+i];for(let j=0;j<N;j++){o[j*N+i]=s/d;s+=t[((j+r+1)%N)*N+i]-t[((j-r+N)%N)*N+i]}}return o};
   const hb=blur(blur(h,5),5),hs=blur(h,1),grime=fbm(6,kind.length*131,3),big=fbm(3,kind.length*57+3,3),out=new Uint8Array(N*N*4),K=kind==='rock'?5:4;
   for(let j=0;j<N;j++)for(let i=0;i<N;i++){const p=j*N+i,cav=Math.max(0,hb[p]-h[p]),edge=Math.max(0,h[p]-hb[p]);
-    const dx=(hs[j*N+(i+1)%N]-hs[j*N+(i+N-1)%N])*K,dy=(hs[((j+1)%N)*N+i]-hs[((j+N-1)%N)*N+i])*K,l=hyp(dx,dy,1);
+    const dx=(hs[j*N+(i+1)%N]-hs[j*N+(i+N-1)%N])*K,dy=(hs[((j+1)%N)*N+i]-hs[((j+N-1)%N)*N+i])*K,l=Math.sqrt(dx*dx+dy*dy+1);      // (hyp lives outside this function, so the helper thread cannot see it)
+   
     const d=.62-cav*2.6+edge*1.3+ap[p*4]/255*.3+(ap[p*4+2]-128)/255*1.2-Math.max(0,grime[p]-.45)*.55+(R()-.5)*.05;
     out[p*4]=Math.round((-dx/l*.5+.5)*255);out[p*4+1]=Math.round((-dy/l*.5+.5)*255);out[p*4+2]=Math.max(0,Math.min(255,Math.round(d*255)));out[p*4+3]=Math.round(Math.max(0,Math.min(1,big[p]))*255)}
   return out}
@@ -1133,7 +1134,7 @@ function workerThink(a,dt){if(a.job)return repair(a,dt);if(a.eggJob)return eggRe
 
 const dots=new T.InstancedMesh(new T.CircleGeometry(.09,12).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:'#ffffff'}),900);dots.frustumCulled=false;dots.count=0;dots.setColorAt(0,new T.Color);layer.overlay.add(dots);
 const mark=new T.Mesh(new T.RingGeometry(.3,.42,28).rotateX(-Math.PI/2),new T.MeshBasicMaterial({color:C.coral}));mark.visible=false;layer.overlay.add(mark);
-function goTo(x,z){if(!command(me,{do:'go',x,z}))return;pan.set(0,0,0);if(overview)setOver(false);const p=me.path;if(!p.length)return;
+function goTo(x,z){if(!command(me,{do:'go',x,z}))return;pan.set(0,0,0);if(overview)setOver(false);const p=me.path;if(!p.length)return;$('tip')?.remove();
   mark.position.set(p.at(-1)[0],.06,p.at(-1)[1]);mark.visible=true}
 const mx=new T.Matrix4,dc=new T.Color;
 function drawPaths(){let k=0;                       // your route always, everyone's when the grid is on
@@ -1467,7 +1468,7 @@ function weapon(p,dt){const w=PLAN.weapons[p.gun],ok=p.armed&&!p.fly&&!p.out&&!p
     if(w2&&p.cool3<=0&&d<w2.range){p.cool3=w2.wait;fire(p,p.foe,{...w2,dmg:w2.dmg*(1+PLAN.tune*(p.kit.tune[p.kit.gun2]||0))})}}
   if((p.hurtT-=dt)<=0&&!p.out)p.hp=Math.min(maxHp(p),p.hp+dt*.8)}
 
-function boardUs(s){const n=Math.max(PLAN.raid.size[0],Math.min(2+Math.floor(raid.wins/2)-raid.lostRow+(Math.random()<.35?1:0),PLAN.raid.size[1]));raid.size=n;for(const p of players)tell(p,n+' raiders at '+s.b.name+(s.dead?'. Their ship is crippled, so they give up':p.armed?'':'! Draw your weapon'),1);
+function boardUs(s){const n=Math.max(PLAN.raid.size[0],Math.min(2+Math.floor(raid.wins/2)-raid.lostRow+(Math.random()<.35?1:0),PLAN.raid.size[1]));raid.size=n;for(const p of players)tell(p,n+' raiders at '+s.b.name+(s.dead?'. Their ship is crippled, so they give up':p.armed||p.fly?'':'! Draw your weapon'),1);
   for(let i=0;i<n;i++){const a=person('raider',s.b.x,s.b.z,PLAN.raid.speed*rnd(.92,1.08),RAIDER_LOOK);Object.assign(a,{hidden:true,state:'wait',wait:.2+i*.8,hp:PLAN.raid.hp,look:0,foe:null,shoot:.6,side:0,sv:0,angry:0,hunt:0});holdGun(a.fig,3).q.visible=false;s.crew.push(a)}
   if(!s.dead&&Math.random()<PLAN.filter.raid)s.crew[0].smash=pickBox()}      // the first one off may go for a filterbox before looting
 const LOOT=['Supply','Supply','Cargo bay','Workshop','Medbay','Canteen'];
@@ -1609,10 +1610,11 @@ function jailFrom(n){const C=cellsOf();n=Math.min(n|0,C.length);for(let i=0;i<n;
 
 /* ---------- 6d2. EGGSTROIDS AND ALIENS ----------
    Now and then one rock in a storm is not a rock. It latches onto a room's outer wall, bores through, and aliens pour out
-   until the egg is destroyed. Then the hole it leaves leaks air until someone patches it.
+   until the egg is destroyed, or burns out by itself after `life` seconds. Without an egg the aliens left aboard die off (`wither` seconds each),
+   so ships always come back. Then the hole it leaves leaks air until someone patches it.
    Skitters: small fast packs that bite. Lurchers: lunge, and drag downed crew back to the egg. Greys: tall, slow,
    a phaser that glows before it fires, so step out of its line. Everything here runs on the host; guests draw it. */
-PLAN.alien={first:420,every:[300,460],alone:70,fly:3.2,latch:4,bore:7,hp:34,hpUp:8,spawn:[2.6,4.2],cap:6,most:12,budget:22,budgetUp:6,spent:35,leak:.22,fix:8,reward:20,
+PLAN.alien={first:420,every:[300,460],alone:70,fly:3.2,latch:4,bore:7,hp:34,hpUp:8,spawn:[2.6,4.2],cap:6,most:12,budget:22,budgetUp:6,spent:35,life:180,wither:[45,75],leak:.22,fix:8,reward:20,
   skitter:{hp:1.5,speed:5,dmg:.4,reach:.8,wait:.75,salvage:1,bar:.85},
   lurcher:{hp:5,speed:3.3,dmg:1.2,reach:1,wait:1.5,lunge:3.4,salvage:2,bar:2.05},
   grey:{hp:8,speed:2.1,dmg:2,range:9.5,charge:.95,wait:2.8,shot:{range:11,speed:24,col:'#7dffb0',len:1.6},salvage:3,bar:2.75}};
@@ -1722,13 +1724,13 @@ function sendEgg(){if(egg||raid.ship)return false;const s=eggSpot();if(!s)return
   say('Something big is falling '+(storm.phase==='on'?'out of the storm':'out of the dark')+' towards '+s.room,1);return true}
 function eggLatch(e){e.st='latch';e.t=0;shake=Math.max(shake,.3);const[x,z]=P(RO+.8,e.a);burst(x,1.4,z,24,6);say('Something latched onto the hull outside '+e.room+'. It looks like an egg',1)}
 function eggOpen(e){e.st='open';e.t=0;const[x,z]=P(RO-.3,e.a);burst(x,1.3,z,30,5);for(let i=0;i<16;i++)bit(x,rnd(.6,2),z,rnd(-3,3),rnd(0,3),rnd(-3,3),rnd(.5,1.1),i%2?'#7dff6a':'#5a2a3d',rnd(.6,1.4));shake=Math.max(shake,.45);
-  for(const p of players)tell(p,'It broke through into '+e.room+'! Aliens are coming out'+(p.armed?'':'. Draw your weapon'),1)}
+  for(const p of players)tell(p,'It broke through into '+e.room+'! Aliens are coming out'+(p.armed||p.fly?'':'. Draw your weapon'),1)}
 function hurtEgg(dmg){const e=egg;if(!e||e.st!=='open')return;e.hp-=dmg;e.tgt.hp=e.hp;e.hot=.12;if(e.hp<=0)eggDie(e,false)}
 const eggHit=b=>{const e=egg;if(!e||e.st!=='open')return false;if(hyp(b.x-e.hit[0],b.z-e.hit[1])>.9)return false;hurtEgg(b.dmg);FX.impact(1,b.x,1.2,b.z,'#9dff6a',b.vx,b.vz);return true};
-function eggDie(e,spent){e.st='dead';e.t=0;e.tgt.hidden=true;const[x,z]=P(RO+.4,e.a);burst(x,1.3,z,40,8);FX.impact(3,x,1.3,z,'#7dff6a',0,0,.8);for(let i=0;i<30;i++)bit(x,rnd(.5,2.2),z,rnd(-6,6),rnd(0,5),rnd(-6,6),rnd(.6,1.4),pick(['#7dff6a','#5c4c55','#5a2a3d','#c6ff7a']),rnd(.8,2));shake=Math.max(shake,.5);
+function eggDie(e,spent){e.beaten=!spent;e.st='dead';e.t=0;e.tgt.hidden=true;const[x,z]=P(RO+.4,e.a);burst(x,1.3,z,40,8);FX.impact(3,x,1.3,z,'#7dff6a',0,0,.8);for(let i=0;i<30;i++)bit(x,rnd(.5,2.2),z,rnd(-6,6),rnd(0,5),rnd(-6,6),rnd(.6,1.4),pick(['#7dff6a','#5c4c55','#5a2a3d','#c6ff7a']),rnd(.8,2));shake=Math.max(shake,.5);
   for(const a of people)if(a.cocoon){a.cocoon=false;a.dragged=null;a.down=PLAN.carry.downTime;const c=grid.nearest(...e.inn,3);if(c>=0)[a.x,a.z]=grid.pos(c)}
   say(spent?'The eggstroid shrivelled up. It left a hole in '+e.room+'. Patch it before the air leaks out':'Eggstroid destroyed! It left a hole in '+e.room+'. Patch it before the air leaks out',1)}
-function eggPatched(e){e.st='plate';e.t=0;eggN++;stock.salvage+=PLAN.alien.reward;for(const p of players)p.eggfix=false;for(const a of people)if(a.eggJob){a.eggJob=null;a.pose=null;if(a.base){a.speed=a.base}}
+function eggPatched(e){e.st='plate';e.t=0;if(e.beaten)eggN++;stock.salvage+=PLAN.alien.reward;for(const p of players)p.eggfix=false;for(const a of people)if(a.eggJob){a.eggJob=null;a.pose=null;if(a.base){a.speed=a.base}}
   say(e.room+' patched. Alien goo sold for '+PLAN.alien.reward+' salvage',1)}
 const canEggFix=p=>!!egg&&egg.st==='hole'&&!p.out&&!p.drift&&!p.fly&&!p.seated&&hyp(p.x-egg.inn[0],p.z-egg.inn[1])<1.7;
 // what comes out next: skitter packs at first, lurchers soon, greys after a few seconds (and more of everything with each egg beaten)
@@ -1736,7 +1738,7 @@ function eggSpawn(e){const L=aliensLive(),n=k=>L.filter(a=>a.role===k).length,ca
   const r=Math.random(),out=[];if((e.age>10||eggN>0)&&r<.24+.04*eggN&&n('grey')<1+Math.floor(eggN/2))out.push('grey');else if(r<.6&&n('lurcher')<2+Math.floor(eggN/2))out.push('lurcher');else for(let i=Math.round(rnd(2,3+eggN*.5));i--;)out.push('skitter');
   out.forEach((k,i)=>{if(aliensLive().length>=cap)return;const a=spawnAlien(k,e.inn[0]+rnd(-.3,.3),e.inn[1]+rnd(-.3,.3));a.emerge=.6+i*.12;e.spent++;if(k==='skitter'&&!e.chewed&&e.age>6){e.chewed=true;if(Math.random()<PLAN.filter.alien)a.smash=pickBox(quarterAt(...e.inn))}});       // one skitter an egg may go and chew on the closest filterbox
   for(let i=0;i<8;i++)bit(e.inn[0],rnd(.3,1.4),e.inn[1],rnd(-2,2),rnd(0,2),rnd(-2,2),.6,'#7dff6a',.8)}
-function hurtAlien(a,dmg,by){if(a.dead)return;a.hp-=dmg;a.angry=4;a.at=by;if(a.hp>0)return;const T0=ALIEN[a.role];a.dead=true;a.down=1.5;a.pose='lie';a.path=[];a.aiming=false;a.foe=null;stock.salvage+=T0.salvage;
+function hurtAlien(a,dmg,by){if(a.dead)return;a.hp-=dmg;a.angry=4;a.at=by;if(a.hp>0)return;const T0=ALIEN[a.role];a.dead=true;a.down=1.5;a.pose='lie';a.path=[];a.aiming=false;a.foe=null;if(by)stock.salvage+=T0.salvage;
   if(a.drag){const v=a.drag;v.dragged=null;a.drag=null;const c=grid.nearest(v.x,v.z,3);if(c>=0)[v.x,v.z]=grid.pos(c)}
   for(let i=0;i<10;i++)bit(a.x,rnd(.2,1),a.z,rnd(-2.5,2.5),rnd(.5,3),rnd(-2.5,2.5),rnd(.4,.9),i%3?'#7dff6a':'#3b2f46',rnd(.5,1.1))}
 // a target for an alien: the closest crew member it can see, players first, never a trader at their stall
@@ -1775,13 +1777,16 @@ function eggs(dt){const A=PLAN.alien;kioskSync();
     if(e.st==='fly'){e.u=c01(e.t/A.fly);if(Math.random()<dt*30){const[x,z]=P(RO+1.75+70*(1-e.u)**2,e.a);bit(x,1.3+26*(1-e.u)**2,z,rnd(-1,1),rnd(-1,1),rnd(-1,1),.5,'#7dff6a',1.2)}if(e.u>=1)eggLatch(e)}
     else if(e.st==='latch'){if(e.t>=A.latch){e.st='bore';e.t=0;say('The egg is boring through the wall of '+e.room+'! Get ready',1)}}
     else if(e.st==='bore'){e.u=c01(e.t/A.bore);if(Math.random()<dt*20){const[x,z]=P(RO-.2,e.a);bit(x,rnd(.8,1.8),z,rnd(-2,2),rnd(0,2.5),rnd(-2,2),.4,pick(['#ffe9b8','#7dff6a','#8a7f88']),.7)}if(e.u>=1)eggOpen(e)}
-    else if(e.st==='open'){e.age+=dt;if((e.spawnT-=dt)<=0){e.spawnT=rnd(...A.spawn)*(1-Math.min(.35,eggN*.05));eggSpawn(e)}if(e.spent>=e.budget&&(e.spentT=(e.spentT||0)+dt)>A.spent)eggDie(e,true)}
+    else if(e.st==='open'){e.age+=dt;if((e.spawnT-=dt)<=0){e.spawnT=rnd(...A.spawn)*(1-Math.min(.35,eggN*.05));eggSpawn(e)}if(e.spent>=e.budget&&(e.spentT=(e.spentT||0)+dt)>A.spent||e.age>A.life)eggDie(e,true)}
     else if(e.st==='dead'){if(e.t>1.2){e.st='hole';e.t=0}}
     else if(e.st==='hole'){stock.air=Math.max(0,stock.air-A.leak*dt);if(Math.random()<dt*8){const[x,z]=P(RO-.25,e.a);bit(x,rnd(.8,1.7),z,0,0,0,.8,C.bone2,rnd(.3,.6),false)}
       for(const p of players){if(p.eggfix&&(!canEggFix(p)||p.going||p.dashT>0)){p.eggfix=false;if(p.pose==='work')p.pose=null}if(p.eggfix){p.pose='work';p.face=Math.atan2(e.hit[0]-p.x,e.hit[1]-p.z);e.fix+=dt*1.6*(p.kit.belt==='tool'?2:1);weld(p)}}
       if(!aliensLive().length&&!people.some(a=>a.eggJob)){const w=people.filter(a=>a.role==='worker'&&!a.job&&!a.haul&&!(a.down>0)&&!a.gang).sort((p,q)=>(q.trade==='Workshop')-(p.trade==='Workshop'))[0];if(w&&e.t>6){release(w);w.base=w.speed;w.speed=3.6;w.eggJob=e;w.wait=0}}
       if(e.fix>=A.fix)eggPatched(e)}
     else if(e.st==='plate'){if(e.t>90)eggClear()}}
+  // aliens left over once their egg is gone do not last long
+  if(!egg||['dead','hole','plate'].includes(egg.st)){const L=aliensLive();for(const a of L){a.wither=(a.wither??rnd(...A.wither))-dt;if(a.wither<=0)hurtAlien(a,1e3,null)}
+    if(egg&&L.length&&!egg.told&&L.some(a=>a.dead)){egg.told=1;say('Without their egg, the last aliens are dying off')}}
   for(const a of people)if(a.cocoon&&egg){a.x=egg.inn[0];a.z=egg.inn[1];a.y=.2;a.pose='lie'}
   if(egg)eggPose(egg,dt)}
 function eggRepair(a,dt){const e=a.eggJob;if(!e||e!==egg||e.st!=='hole'){a.eggJob=null;a.pose=null;if(a.base)a.speed=a.base;return}if(a.gang||a.path.length)return;
@@ -1810,7 +1815,7 @@ const STORE={salvage:{name:'Salvage',col:'#d9b48a'},fuel:{name:'Fuel',col:'#ff9a
 for(const k of KINDS)stock[k]=rnd(...PLAN.stores.start);
 const weigh=(l,f)=>{const w=l.map(f);let t=Math.random()*w.reduce((a,b)=>a+b,0);for(let i=0;i<l.length;i++)if((t-=w[i])<=0)return l[i];return l.at(-1)};
 // every ship has too much of one thing and needs another. What we are short of is likelier to turn up, since traders follow demand
-function makeDeal(s){const S=PLAN.stores,give=wish||weigh(KINDS,k=>(112-stock[k])**1.6),can=KINDS.filter(k=>k!==give&&stock[k]>S.keep),take=stock.salvage>=12&&(!can.length||Math.random()<.4)?'salvage':can.length?pick(can):null;
+function makeDeal(s){const S=PLAN.stores,give=wish||weigh(KINDS,k=>(112-stock[k])**1.6),can=KINDS.filter(k=>k!==give&&stock[k]>S.keep),take=can.length&&Math.random()>.4?pick(can):null;      // never salvage: that is yours to spend, not a passing ship's to take. The deals that used to ask for it are on credit now
   wish=null;s.deal={give,take,n:Math.round(rnd(...S.give)),m:take?Math.round(rnd(...S.take)):0,p:0};{const c=1+(Math.random()<.4?1:0),each=Math.max(3,Math.round(s.deal.n*(1-PLAN.carry.piped)/c));s.freight=boxes.length>14?[]:Array(c).fill({k:give,n:each});s.deal.pipe=Math.max(2,s.deal.n-each*s.freight.length)}const n=k=>STORE[k].name.toLowerCase(),d=s.deal;say(s.name+': '+d.n+' '+n(give)+(take?' for '+d.m+' '+n(take):' on credit'))}
 function trade(s,dt){const d=s.deal;if(shut(s.b)||d.p>=1||s.t<1.5||d.take&&stock[d.take]<6)return;const f=Math.min(1-d.p,dt/Math.max(6,s.leave-6));d.p+=f;stock[d.give]=Math.min(100,stock[d.give]+d.pipe*f);if(d.take)stock[d.take]=Math.max(0,stock[d.take]-d.m*f)}
 const gaugeMat={};for(const k of KINDS)gaugeMat[k]=new T.MeshBasicMaterial({color:STORE[k].col});
@@ -1888,7 +1893,8 @@ const ROCKS={salvage:.52,power:.2,air:.15,fuel:.13},HP=[0,3,7,14],SIZE=[0,.85,1.
 function rockAt(x,z,vx,vz,size,kind){const q={id:++uid,x,z,vx,vz,size,kind,r:SIZE[size],hp:HP[size],spin:rnd(-1,1),shape:Math.random()*3|0,comet:false};field.push(q);return q}
 function bigRock(){const a=rnd(0,6.283),R=rnd(...FL.field),v=rnd(.8,2.6)*(Math.random()<.5?-1:1);rockAt(Math.cos(a)*R,Math.sin(a)*R,-Math.sin(a)*v,Math.cos(a)*v,3,weigh(Object.keys(ROCKS),k=>ROCKS[k]))}
 const drop=(x,z,kind,n)=>{if(pickups.length<90)pickups.push({id:++uid,x:x+rnd(-.6,.6),z:z+rnd(-.6,.6),vx:rnd(-3,3),vz:rnd(-3,3),kind,n,left:45})};
-function comet(){const a=rnd(0,6.283),R=FL.edge+4,b=rnd(58,84)*(Math.random()<.5?-1:1),dx=-Math.cos(a),dz=-Math.sin(a),v=8.5,q=rockAt(Math.cos(a)*R-dz*b,Math.sin(a)*R+dx*b,dx*v,dz*v,3,'air');Object.assign(q,{comet:true,r:2.3,hp:30,spin:.6});say('A comet is passing. Rich in fuel and life support')}
+let cometSay=-1;
+function comet(){const a=rnd(0,6.283),R=FL.edge+4,b=rnd(58,84)*(Math.random()<.5?-1:1),dx=-Math.cos(a),dz=-Math.sin(a),v=8.5,q=rockAt(Math.cos(a)*R-dz*b,Math.sin(a)*R+dx*b,dx*v,dz*v,3,'air');Object.assign(q,{comet:true,r:2.3,hp:30,spin:.6});const news=clock>cometSay;if(news)cometSay=clock+300;for(const p of players)if(news||p.fly)tell(p,'A comet is passing. Rich in fuel and life support')}      // pilots always hear of one, everybody else once in five minutes
 function crack(q){field.splice(field.indexOf(q),1);burst(q.x,FL.height,q.z,q.comet?40:8+q.size*7,3+q.size*2);FX.impact(5,q.x,FL.height,q.z,q.comet?'#9fe6ee':STORE[q.kind].col,0,0,q.comet?3:Math.min(3,+q.size||1));
   if(q.comet){for(let i=0;i<4;i++){drop(q.x,q.z,'air',Math.round(rnd(2,4)));drop(q.x,q.z,'fuel',Math.round(rnd(2,4)))}drop(q.x,q.z,'salvage',5);return}
   if(q.size>1){const t=rnd(0,6.28);for(let i=0;i<2;i++){const u=t+i*Math.PI+rnd(-.4,.4),v=rnd(2,4.5);rockAt(q.x+Math.cos(u)*q.r*.5,q.z+Math.sin(u)*q.r*.5,q.vx+Math.cos(u)*v,q.vz+Math.sin(u)*v,q.size-1,q.kind)}}
@@ -1915,7 +1921,7 @@ PLAN.kiosk={stay:[180,240],most:2,chance:.7,unfold:1.2,at:[[6.6,0],[6.6,180],[6.
 const KIOSK={weapons:{name:'Weapons trader',stall:'weapons stall',col:C.coral,look:{suit:'#5a3c44',trim:C.coral,hat:'#2b2230',skin:'#c98f6b'}},
   suit:{name:'Suit trader',stall:'suits and armour stall',col:C.teal,look:{suit:'#3d5a66',trim:C.teal,hat:'#e9dccb',skin:'#8a5a42'}},
   extra:{name:'Extras trader',stall:'extras stall',col:C.must,look:{suit:'#5f5640',trim:C.must,hat:'#7a6478',skin:'#efc3a0'}}};
-let wishK=null,kioskEver=false;
+let wishK=null,kioskEver=false;const an=t=>(/^[aeiou]/i.test(t)?'an ':'a ')+t;
 const kioskMat=grit(std({roughness:.7}),'hull','object'),kioskGlow=new T.MeshBasicMaterial({vertexColors:true});
 // one stall per kind: a counter, a striped canopy on poles, a sign, and what it sells on show. Built facing +z, the hub side
 const kioskGeo={};
@@ -1957,7 +1963,7 @@ function vendorThink(a,dt){const k=a.k;if(!k){a.hidden=true;return}
   if(a.gang)return;
   if(a.state==='out'){a.state='walk';a.hunt=0}
   if(a.state==='walk'){a.tries+=dt;if(hyp(a.x-k.front[0],a.z-k.front[1])<1.1||a.tries>45){a.path=[];a.state='sell';k.st='open';kioskBlock(k,true);a.x=k.back[0];a.z=k.back[1];a.face=a.yaw=k.yaw;
-      say(KIOSK[k.kind].name+' set up a '+KIOSK[k.kind].stall+' in the hub');return}
+      say(KIOSK[k.kind].name+' set up '+an(KIOSK[k.kind].stall)+' in the hub');return}
     if(!a.path.length&&(a.hunt-=dt)<=0){a.hunt=1;route(a,...k.front)}return}
   if(a.state==='sell'){a.path=[];a.x=k.back[0];a.z=k.back[1];a.face=k.yaw;a.pose=Math.sin(clock*.4+k.i)>.6?'work':null;k.left-=dt;
     if(k.left<=0&&!players.some(p=>p.use===k.spot&&p.can==='use')){a.state='pack';k.st='closing';say(KIOSK[k.kind].name+' is packing up in the hub')}return}
@@ -2003,7 +2009,7 @@ function goods(p,shop){const K=p.kit,L=[],W=PLAN.weapons,gi=(w,i)=>'Damage '+(w.
   if(shop==='med')L.push({id:'patch',name:'Med patch',note:'Saves you from one knockout, by itself.',info:'Carrying '+K.patches+' of '+PLAN.maxPatches,cost:PLAN.patchCost,no:K.patches>=PLAN.maxPatches?'Full':''});
   if(shop==='supply')for(const k of KINDS)L.push({id:'cycle:'+k,name:'Turn salvage into '+STORE[k].name.toLowerCase(),note:'Get '+PLAN.recycle[1]+' for the station.',info:STORE[k].name+' is at '+Math.round(stock[k])+'%',cost:PLAN.recycle[0],no:stock[k]>99?'Full':''});
   if(shop==='comms'){for(const k of KINDS)L.push({id:'hail:'+k,name:'Ask for '+STORE[k].name.toLowerCase(),note:'The next trader brings some.',info:STORE[k].name+' is at '+Math.round(stock[k])+'%',cost:PLAN.hail.cost,pay:'power',no:wish?'On its way':hailT>0?'Wait '+Math.ceil(hailT)+' s':''});
-    for(const k in KIOSK)L.push({id:'call:'+k,name:'Ask for a '+KIOSK[k].stall,note:'The next trade ship brings a trader who sets up in the hub.',info:'Traders stay a few minutes',cost:PLAN.hail.cost,pay:'power',no:kioskOpen(k)?'In the hub now':wishK?'On its way':hailT>0?'Wait '+Math.ceil(hailT)+' s':''})}
+    for(const k in KIOSK)L.push({id:'call:'+k,name:'Ask for '+an(KIOSK[k].stall),note:'The next trade ship brings a trader who sets up in the hub.',info:'Traders stay a few minutes',cost:PLAN.hail.cost,pay:'power',no:kioskOpen(k)?'In the hub now':wishK?'On its way':hailT>0?'Wait '+Math.ceil(hailT)+' s':''})}
   return L}
 function buy(p,id){const shop=p.use?.use;if(p.can!=='use'||!shop)return false;const g=goods(p,shop).find(q=>q.id===id),pay=g?.pay||'salvage';if(!g||g.no||stock[pay]<g.cost)return false;stock[pay]-=g.cost;const[t,v]=id.split(':'),K=p.kit;
   if(t==='gun'){K.guns.push(+v);K.guns.sort();K.gun=+v;setGun(p,p.armed,+v)}
@@ -2069,10 +2075,14 @@ function drawBars(){const R=[...raiders(),...aliensLive()];let k=0;for(const a o
 }
 // a pointer to the closest raider whenever they are off screen or under a roof
 const seekV=new T.Vector3;
+// the pointers at the edge of the screen (enemies, the way home, Supply) step left of any button that would cover them
+const BTNS=['gear','mini','kit','talk','fire','act','gun','suit'];let btnR=[],btnT=0;addEventListener('resize',()=>btnT=0);
+function dodge(X,Y,w,up,down){if(performance.now()>btnT){btnT=performance.now()+250;btnR=BTNS.map(i=>$(i)).filter(b=>!b.hidden).map(b=>b.getBoundingClientRect())}
+  for(let k=0;k<4;k++)for(const r of btnR)if(X+w>r.left&&X-w<r.right&&Y+down>r.top&&Y-up<r.bottom)X=r.left-w-6;return X}
 function seek(){const a=hostiles().sort((p,q)=>hyp(p.x-me.x,p.z-me.z)-hyp(q.x-me.x,q.z-me.z))[0],el=$('seek');if(!a||mapOpen||sheet||me.fly){el.hidden=true;return}
   seekV.set(a.x,1,a.z).project(cam);const x=(seekV.x+1)/2*W,y=(1-seekV.y)/2*Ht,z=zones[grid.zone[grid.at(a.x,a.z)]],m=34,top=112,bot=140,in_=x>m&&x<W-m&&y>top&&y<Ht-bot;
   if(in_&&!(z?.roof&&z.fade>.5)){el.hidden=true;return}
-  const X=Math.max(m,Math.min(W-m,x)),Y=in_?y-26:Math.max(top,Math.min(Ht-bot,y));el.hidden=false;el.style.transform=`translate(${X}px,${Y}px) rotate(${in_?90:Math.atan2(y-Y,x-X)*57.3}deg)`}
+  let X=Math.max(m,Math.min(W-m,x));const Y=in_?y-26:Math.max(top,Math.min(Ht-bot,y));X=dodge(X,Y,28,28,28);el.hidden=false;el.style.transform=`translate(${X}px,${Y}px) rotate(${in_?90:Math.atan2(y-Y,x-X)*57.3}deg)`}
 $('raidsOn').onclick=()=>{raid.on=!raid.on;$('raidsOn').setAttribute('aria-pressed',raid.on)};
 $('raidNow').onclick=()=>{startRaid();setPanel(false)};
 $('eggsOn').onclick=()=>{eggClock.on=!eggClock.on;$('eggsOn').setAttribute('aria-pressed',eggClock.on)};
@@ -2230,7 +2240,7 @@ const WRENCH='M14.500 6.500a4 4 0 0 1 5-5l-2.500 2.500 3 3 2.500-2.500a4 4 0 0 1
 // the alert lines under the station name. A broken docking ring shows underneath while there is room
 let feedKey='';
 function drawFeed(dt){for(let i=feed.length;i--;)if((feed[i].left-=dt)<=0)feed.splice(i,1);
-  const bad=berths.filter(b=>b.broken).map(b=>b.name).join(' and '),L=feed.slice().reverse(),box=$('news');for(const f of filters)if(f.bad&&L.length<FEED&&!L.some(q=>q.t.startsWith(FSYS[f.bad].bad+f.spoke)))L.push({t:FSYS[f.bad].short+f.spoke,hi:false,left:9});if(bad&&L.length<FEED)L.push({t:bad+(bad.includes(' and ')?' rings':' ring')+' broken',hi:false,left:9});
+  const L=feed.slice().reverse(),bad=berths.filter(b=>b.broken&&!L.some(q=>q.t.startsWith(b.name+' ring is broken'))).map(b=>b.name).join(' and '),box=$('news');for(const f of filters)if(f.bad&&L.length<FEED&&!L.some(q=>q.t.startsWith(FSYS[f.bad].bad+f.spoke)))L.push({t:FSYS[f.bad].short+f.spoke,hi:false,left:9});if(bad&&L.length<FEED)L.push({t:bad+(bad.includes(' and ')?' rings':' ring')+' broken',hi:false,left:9});
   const key=L.map(q=>(q.hi?'!':'')+q.t).join('\n');if(key!==feedKey){feedKey=key;box.replaceChildren(...L.map(q=>{const p=document.createElement('p');p.textContent=q.t;if(q.hi)p.className='hot';return p}));box.hidden=!L.length}
   L.forEach((q,i)=>{const p=box.children[i],o=Math.round((i?.7:1)*Math.min(1,q.left/.5)*20)/20;if(p&&p._o!==o){p._o=o;p.style.opacity=o}})}
 // each filterbox on this screen: how dark its quarter is, its three lamps and beacon, and the sign that floats over a failed one
@@ -2248,7 +2258,7 @@ function present(dt){gritFrame(dt);FX.frame(dt);drawFilters(dt);
   drawFeed(dt);
   once('suit',me.suited,v=>{$('suitT').textContent=v?'Suit down':'Suit up';$('suit').setAttribute('aria-pressed',v)});
   once('gun',me.armed+'|'+me.gun+'|'+me.kit.guns.length+!!me.fly,()=>{$('gun').setAttribute('aria-pressed',me.armed);$('gunT').textContent=me.armed?'Holster':'Draw';});
-  once('need',raiders().length>0&&!me.armed,v=>$('gun').classList.toggle('need',v));
+  once('need',hostiles().length>0&&!me.armed,v=>$('gun').classList.toggle('need',v));
   once('fly',!!me.fly,v=>{$('suit').hidden=$('gun').hidden=v;$('home').hidden=true});show('hull',me.fly);show('hold',me.fly);if(me.fly){fill('hull',Math.max(0,me.fly.hp)/hullMax());fill('hold',me.fly.load/holdMax())}
   once('salv',Math.round(stock.salvage),v=>{$('s-salvage').querySelector('b').textContent=v;$('s-salvage').setAttribute('aria-label','Salvage '+v)});
   const fixB=me.can==='ring'?brokenBy(me):null,offB=me.can==='off'?flyerBy(me)&&flyerOff()||spotOff(me.use):null;once('act',me.can+'|'+(me.can==='use'?me.use.use:'')+(fixB?.bad||'')+(offB?.bad||''),()=>{const v=me.can;$('act').hidden=!v;if(v)$('act').querySelector('path').setAttribute('d',ICON[v]);$('act').className=v==='off'?'off':['fly','dock','use','pick','down'].includes(v)?'calm':'';$('actT').textContent={eggfix:'Patch hole',patch:'Patch hull',ring:fixB?.filter?FSYS[fixB.bad].fix:fixB?.home?'Fix flyer':'Fix ring',off:offB?.bad==='fuel'?'No fuel':'No power',fly:'Fly',dock:'Dock',use:VERB[me.use?.use],pick:'Pick up',drag:'Drag',down:'Put down'}[v]||'Grab hold';if(v){$('tip')?.remove();if(v==='grab'){setMap(false);setSheet('')}}});once('held',me.grab,v=>$('act').classList.toggle('held',v));
@@ -2318,14 +2328,14 @@ function sheets(){if(me.shopN&&me.shopN!==shopSeen){shopSeen=me.shopN;pickId='';
   once('shS',sheet==='comms'?'Power '+Math.floor(stock.power):'Salvage '+Math.floor(stock.salvage),v=>$('shS').textContent=v);drawDoll()}
 // ---------- progress is kept in this browser only
 const SAVE='station-save-1';let saveT=5,opened=false;
-const packed=()=>net.guest?{...(net.mine||{}),v:1,kit:me.kit,tech:net.mine?.tech||{},stock:net.mine?.stock||{},raids:net.mine?.raids||0}:({v:1,kit:me.kit,tech:{...tech},stock:{...stock},raids:raid.wins,eggs:eggN,jail:people.filter(a=>a.cell).length,filters:filters.map(f=>f.bad?[f.bad,r2(f.fix)]:0)});
-function unpack(d){if(!d||d.v!==1)return;Object.assign(me.kit,d.kit);Object.assign(tech,d.tech);for(const k in stock)if(Number.isFinite(d.stock?.[k]))stock[k]=k==='salvage'?d.stock[k]:Math.max(35,d.stock[k]);raid.wins=d.raids||0;eggN=Math.max(0,d.eggs|0);wear(me,me.suited);setGun(me,false,me.kit.gun);dress(me);for(const f of flyers)f.hp=hullMax();jailFrom(d.jail);boxesFrom(d.filters,true)}
+const packed=()=>net.guest?{...(net.mine||{}),v:1,kit:me.kit,tech:net.mine?.tech||{},stock:net.mine?.stock||{},raids:net.mine?.raids||0}:({v:1,kit:me.kit,buff:{fed:Math.ceil(me.buff.fed),rested:Math.ceil(me.buff.rested)},tech:{...tech},stock:{...stock},raids:raid.wins,eggs:eggN,jail:people.filter(a=>a.cell).length,filters:filters.map(f=>f.bad?[f.bad,r2(f.fix)]:0)});
+function unpack(d){if(!d||d.v!==1)return;Object.assign(me.kit,d.kit);Object.assign(tech,d.tech);for(const k in stock)if(Number.isFinite(d.stock?.[k]))stock[k]=k==='salvage'?d.stock[k]:Math.max(35,d.stock[k]);raid.wins=d.raids||0;eggN=Math.max(0,d.eggs|0);for(const k in PLAN.buffs)me.buff[k]=Math.max(0,Math.min(PLAN.buffs[k].time,+d.buff?.[k]||0));me.hp=maxHp(me);wear(me,me.suited);setGun(me,false,me.kit.gun);dress(me);for(const f of flyers)f.hp=hullMax();jailFrom(d.jail);boxesFrom(d.filters,true)}
 // failed boxes as saved or as the host has them. Anything odd counts as working
 function boxesFrom(L,saved){if(!Array.isArray(L))L=[];let n=0;filters.forEach((f,i)=>{const o=L[i],k=Array.isArray(o)&&FKEYS.includes(o[0])&&n<PLAN.filter.most?o[0]:null;if(k)n++;if(k!==f.bad){const was=f.bad;setBox(f,k);if(k&&!saved&&opened)burst(f.x,1.3,f.z,18,5);if(saved||was===undefined)f.flick=0}if(k)f.fix=Math.max(0,Math.min(f.need-.1,+o[1]||0))})}
 const save=()=>{try{localStorage.setItem(SAVE,JSON.stringify(packed()))}catch(e){}};
 addEventListener('pagehide',()=>{if(opened&&saveT!==null)save()});
 {let sure=0;$('reset').onclick=()=>{if(!sure){sure=1;$('reset').textContent='Tap again to erase everything';setTimeout(()=>{sure=0;$('reset').textContent='Start over'},4000);return}saveT=null;try{localStorage.removeItem(SAVE)}catch(e){}
-  Object.assign(me.kit,{guns:[3],tune:{},suits:['space'],gear:[],gun:3,suit:'space',boots:null,mask:null,belt:null,back:null,gun2:null,patches:0});for(const k in tech)tech[k]=0;stock.salvage=0;raid.wins=raid.lostRow=0;eggN=0;boxesFrom(null,true);wear(me,me.suited);setGun(me,false,3);dress(me);saveT=5;sure=0;$('reset').textContent='Done. Starting fresh'}}
+  Object.assign(me.kit,{guns:[3],tune:{},suits:['space'],gear:[],gun:3,suit:'space',boots:null,mask:null,belt:null,back:null,gun2:null,patches:0});for(const k in tech)tech[k]=0;stock.salvage=0;raid.wins=raid.lostRow=0;eggN=0;me.buff.fed=me.buff.rested=0;me.hp=Math.min(me.hp,maxHp(me));boxesFrom(null,true);wear(me,me.suited);setGun(me,false,3);dress(me);saveT=5;sure=0;$('reset').textContent='Done. Starting fresh'}}
 $('reset').addEventListener('click',()=>{if($('reset').textContent==='Done. Starting fresh')for(const a of people.filter(a=>a.cell))unjail(a)});     // Start over empties the brig too
 // drawing the flyers, rocks, cargo and shots. One mesh per thing, made when it first shows up in the state
 const flyLook=flyers.map((f,i)=>{const b=new Build,c=[C.coral,C.teal][i];b.geo(new T.CapsuleGeometry(.52,1.1,5,14).rotateX(Math.PI/2),C.bone);b.geo(new T.SphereGeometry(.44,16,10).scale(1,.85,1.35).translate(0,.34,.25),C.glass);b.geo(new T.BoxGeometry(2,.12,.75).translate(0,-.05,-.3),C.bone2);b.geo(new T.BoxGeometry(1.1,.14,.3).translate(0,.02,.62),c);
@@ -2402,11 +2412,11 @@ function drawFlight(dt){drawBoxes();
 // while you carry a crate, an arrow shows the way to the stores, and hangs over the room once it is in view
 const STOREZ=zones[STORES];
 function stowing(){const el=$('stow'),far=f=>hyp(f.x-me.x,f.z-me.z),crate=boxesOf(me).length&&me.zone!==STORES&&STOREZ.mid,f=crate?null:filters.filter(f=>f.bad).sort((p,q)=>far(p)-far(q))[0],to=crate||f&&[f.x,f.z];if(!to||me.fly||me.out>0||mapOpen||sheet){el.hidden=true;return}      // with empty hands it points to the closest failed filterbox instead
-  seekV.set(to[0],1.5,to[1]).project(cam);const x=(seekV.x+1)/2*W,y=(1-seekV.y)/2*Ht,m=40,top=190,bot=150,in_=seekV.z<1&&x>m&&x<W-m&&y>top&&y<Ht-bot,X=Math.max(m,Math.min(W-m,x)),Y=Math.max(top,Math.min(Ht-bot,y));
+  seekV.set(to[0],1.5,to[1]).project(cam);const x=(seekV.x+1)/2*W,y=(1-seekV.y)/2*Ht,m=40,top=190,bot=150,in_=seekV.z<1&&x>m&&x<W-m&&y>top&&y<Ht-bot,Y=Math.max(top,Math.min(Ht-bot,y)),X=dodge(Math.max(m,Math.min(W-m,x)),in_?Y-34:Y,42,30,28);
   if(f&&in_){el.hidden=true;return}el.hidden=false;el.style.transform=`translate(${X}px,${in_?Y-34:Y}px)`;el.firstChild.style.transform=`rotate(${in_?90:Math.atan2(y-Y,x-X)*57.3}deg)`;el.lastChild.textContent=(f?'Filterbox ':'Supply ')+Math.round(hyp(me.x-to[0],me.z-to[1]))+' m'}
 // the way back to the bay
 function homing(){const f=me.fly,el=$('home');if(!f||f.state!=='fly'||mapOpen||sheet||atGate(f)){el.hidden=true;return}
-  seekV.set(f.gate[0],2,f.gate[1]).project(cam);const x=(seekV.x+1)/2*W,y=(1-seekV.y)/2*Ht,m=40,top=190,bot=70,in_=x>m&&x<W-m&&y>top&&y<Ht-bot,X=Math.max(m,Math.min(W-m,x)),Y=Math.max(top,Math.min(Ht-bot,y));el.hidden=false;el.style.transform=`translate(${X}px,${in_?Y-34:Y}px)`;el.firstChild.style.transform=`rotate(${in_?90:Math.atan2(y-Y,x-X)*57.3}deg)`;el.lastChild.textContent=Math.round(hyp(f.x-f.gate[0],f.z-f.gate[1]))+' m'}
+  seekV.set(f.gate[0],2,f.gate[1]).project(cam);const x=(seekV.x+1)/2*W,y=(1-seekV.y)/2*Ht,m=40,top=190,bot=70,in_=x>m&&x<W-m&&y>top&&y<Ht-bot,Y=Math.max(top,Math.min(Ht-bot,y)),X=dodge(Math.max(m,Math.min(W-m,x)),in_?Y-34:Y,24,24,36);el.hidden=false;el.style.transform=`translate(${X}px,${in_?Y-34:Y}px)`;el.firstChild.style.transform=`rotate(${in_?90:Math.atan2(y-Y,x-X)*57.3}deg)`;el.lastChild.textContent=Math.round(hyp(f.x-f.gate[0],f.z-f.gate[1]))+' m'}
 // the map is drawn from the same plan and the same live state, turned to match the camera
 let mapOpen=false,mapT=0,listT=0,listKey='',REACH=49;
 const setMap=v=>{if(v===mapOpen)return;mapOpen=v;$('map').hidden=!v;if(v){setPanel(false);setSheet('');mapT=listT=0;$('mapX').focus({preventScroll:true})}};
@@ -2562,10 +2572,10 @@ function coopGot(m){
     if(m.t==='in')return hostInput(p,m);
     if(m.t==='cmd')return hostCmd(p,m.c);return}
   if(net.guest){
-    if(m.t==='state')return leanGot(m.s);
+    if(m.t==='state'){net.heard=performance.now();if(net.quiet){net.quiet=false;shout('The host is back')}return leanGot(m.s)}
     if(m.t==='to'){for(const q of Array.isArray(m.m?.say)?m.m.say:[])shout(String(q[0]).slice(0,160),q[1]);guestChat(m.m?.chat);return}
-    if(m.t==='hostAway')return shout('The host lost connection. Waiting for them',1);
-    if(m.t==='hostBack')return shout('The host is back')}}
+    if(m.t==='hostAway'){net.quiet=true;return shout('The host lost connection. Waiting for them',1)}
+    if(m.t==='hostBack')return}}      // they are back once their station moves again
 
 /* ---------- 12a. SMALLER CO-OP MESSAGES: the host sends the whole station now and then, and in between only what changed ----------
    Lists of things with a number (people, rocks, crates…) are compared line by line. Rocks and pickups that just drift along
@@ -2679,7 +2689,7 @@ function becomeGuest(m){net.guest=true;try{net.mine=JSON.parse(localStorage.getI
   for(const a of[...people])if(a!==me){if(isPlayer(a))removePlayer(a);else{people.splice(people.indexOf(a),1);layer.actors.remove(a.fig.root)}}
   for(const s of[...ships])gone(s);boxes.length=field.length=pickups.length=shots.length=bolts.length=bits.length=0;FX.clear();for(const k of rocks)scene.remove(k.m);rocks.length=0;
   if(B&&B.state==='sealed')grid.blockIf(B.bay.band,-1);B=null;for(const b of bays)b.want=0;holeTo[0]=holeTo[1]=0;for(const f of flyers)f.pilot=null;
-  boxesFrom(null,true);standUp(me);me.fly=null;me.hidden=false;Object.assign(me,{path:[],task:null,fixing:null,patching:false,drag:null,seated:null,out:0,drift:null,swap:0});me.name=net.name;reskin(me,m.slot);
+  boxesFrom(null,true);standUp(me);me.fly=null;me.hidden=false;Object.assign(me,{path:[],task:null,fixing:null,patching:false,drag:null,seated:null,out:0,drift:null,swap:0});me.name=net.name;[me.x,me.z]=PLAN.players.spawn[m.slot]||[me.x,me.z];me.zone=0;look.set(me.x,0,me.z);reskin(me,m.slot);
   for(const id of['storms','raidsOn','eggsOn','reset'])$(id).parentElement.parentElement.hidden=true;setPanel(false);shout('Joined '+(m.host||'a friend')+"'s station",1)}
 function applyBody(a,b,own){a.tx=b[1];a.ty=b[2];a.tz=b[3];if(a.x===undefined||a.fresh){a.x=b[1];a.y=b[2];a.z=b[3];a.yaw=b[4];a.fresh=false}
   if(!own){a.face=b[4];a.going=b[6]}else if(b[7])a.face=b[4];
@@ -2843,7 +2853,9 @@ function chatFrame(dt){if(chat.open&&(mapOpen||sheet))chatShow(false);
     const f=p.fly;seekV.set(f?f.x:p.x,f?(f.y||0)+2.4:(p.y||0)+2.35,f?f.z:p.z).project(cam);const x=(seekV.x+1)/2*W;let y=(1-seekV.y)/2*Ht;for(let k=0;k<4&&placed.some(q=>Math.abs(q[0]-x)<120&&Math.abs(q[1]-y)<30);k++)y-=32;const on=seekV.z<1&&x>-60&&x<W+60&&y>20&&y<Ht+20;
     el.hidden=!on;if(on){placed.push([x,y]);el.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-100%)`;const o=Math.round(Math.min(1,s.left/.4)*20)/20;if(el._o!==o){el._o=o;el.style.opacity=o}}}
   for(const[p,el]of bubbleEls)if(!players.includes(p)){el.remove();bubbleEls.delete(p)}}
-function coopFrame(dt){if(net.host)hostSend(dt);else if(net.guest)guestSend(dt)}
+function coopFrame(dt){if(net.host)hostSend(dt);else if(net.guest){guestSend(dt);
+  // the host's phone may be locked or on another page: still connected, but its game stands still
+  if(net.state==='on'&&net.heard&&!net.quiet&&performance.now()-net.heard>5000){net.quiet=true;shout("The host's game is paused. Waiting for them",1)}}}
 // the Play together part of the settings panel
 function coopBoot(){
   const nm=$('coopName');try{net.name=localStorage.getItem('farvoid-name')||''}catch(e){}nm.value=net.name;
