@@ -140,7 +140,7 @@ footer{color:var(--mute);font-size:13px;padding-bottom:24px}
 .hud>*{pointer-events:auto}.hud h1{font-size:clamp(26px,4.5vw,42px);flex:1 1 auto;text-shadow:0 2px 12px #000;pointer-events:none}
 #messbar{position:absolute;top:calc(max(10px,env(safe-area-inset-top)) + 58px);left:50%;transform:translateX(-50%);width:min(92%,520px);margin:0;background:rgba(28,20,40,.9);border:1px solid #8ee05a;border-radius:14px;padding:8px 14px;font-size:15px;text-align:center}
 #load{position:absolute;inset:0;display:grid;place-items:center;margin:0;color:var(--mute);font-size:18px}
-#tags{position:absolute;inset:0;pointer-events:none}
+#tags{position:absolute;inset:0;pointer-events:none;z-index:0}
 .tag{position:absolute;left:0;top:0;border:1px solid rgba(255,255,255,.25);background:rgba(28,20,40,.82);border-radius:99px;padding:5px 12px;font-size:14px;font-weight:800;white-space:nowrap;min-height:32px;transition:opacity .3s}
 .tag::after{content:"";position:absolute;left:50%;bottom:-6px;width:10px;height:10px;background:inherit;border-right:1px solid rgba(255,255,255,.25);border-bottom:1px solid rgba(255,255,255,.25);transform:translateX(-50%) rotate(45deg)}
 .dock{position:absolute;left:0;right:0;bottom:0;display:flex;gap:6px;justify-content:flex-start;overflow-x:auto;padding:8px max(10px,env(safe-area-inset-left)) max(10px,env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(12,8,20,.85) 40%)}
@@ -324,6 +324,14 @@ button.mt svg{animation:fbob 1.8s ease-in-out infinite}
 <style>/* full screen button, Home Screen steps and rev tag */
 :root{--fs-bg:#2a1d3f;--fs-ink:#f3ebff;--fs-dim:#b9a9d6;--fs-btn:#f0c35a;--fs-btn-ink:#241534;--fs-soft:#43305f;--fs-line:#6b4f8f;--fs-font:Nunito;--fs-head:Fondamento}
 .chip[data-fs]{min-height:44px;padding:6px 14px;font:800 15px/1 Nunito,system-ui,sans-serif;color:inherit;cursor:pointer}.chip[data-fs][hidden]{display:none}.hud #rev{position:absolute;left:max(18px,env(safe-area-inset-left));top:100%;font:600 11px system-ui,sans-serif;opacity:.6;pointer-events:none}
+/* phone held sideways: boards sized by height, so the whole puzzle is in view */
+@media (max-height:520px){
+ #info{font-size:13px;line-height:1.3;margin:0 0 4px}.pbar{padding:4px 0}
+ .ball{width:min(92vw,calc(100dvh - 150px))}.frame{width:min(100%,calc(100dvh - 120px))}.fboard{width:min(100%,calc(100dvh - 60px))}
+ .spw{width:100%;display:grid;grid-template-columns:auto auto;justify-content:center;align-items:center}.spill{width:calc(100dvh - 130px);grid-row:1/3}
+ .heck{max-height:calc(100dvh - 110px)}
+}
+@media(max-width:600px){#growBtn{position:sticky;right:0;z-index:1}}
 </style>
 </head>
 <body>
@@ -477,7 +485,7 @@ button.mt svg{animation:fbob 1.8s ease-in-out infinite}
 <div id="vig" aria-hidden="true"></div>
 <div id="fallback" hidden></div>
 <div id="tags"></div>
-<header class="hud"><h1>Moonbrew Hollow</h1><span class="chip" title="Moonstones"><svg><use href="#gem"/></svg><span id="stones">0</span></span><span class="chip">Hut <span id="hutlv">0</span></span><button class="icon-btn" id="snd" aria-label="Sound on or off"><svg><use href="#i-snd"/></svg></button><button class="chip" data-fs hidden>Full screen</button><span id="rev">rev 7</span><a id="maker" href="/#fantasy" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a></header>
+<header class="hud"><h1>Moonbrew Hollow</h1><span class="chip" title="Moonstones"><svg><use href="#gem"/></svg><span id="stones">0</span></span><span class="chip">Hut <span id="hutlv">0</span></span><button class="icon-btn" id="snd" aria-label="Sound on or off"><svg><use href="#i-snd"/></svg></button><button class="chip" data-fs hidden>Full screen</button><span id="rev">rev 8</span><a id="maker" href="/#fantasy" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a></header>
 <p id="messbar" hidden></p>
 <p id="load">Lighting the candles in the hut…</p>
 <div class="sheet" id="sheet" hidden><div class="shead"><h2 id="gname">Grow the hut</h2><button class="icon-btn" id="sheetX" aria-label="Close">&times;</button></div><p id="gdesc"></p><div class="bar"><i id="gbar"></i></div><button class="btn gold" id="buy">Grow</button><div class="ulist" id="ulist"></div></div>
@@ -938,7 +946,7 @@ function seek3D(L){endSeek3D();const T=H.T,mk=H.mk,r=RNG(hash('seek3',L,S.wins))
  puff(new T.Vector3(0,1.1,-3.2),['#3ef2d0','#ff5fb0','#ffd36b','#9d7bff','#bff59a'],40,3.2);sfx(90,.5,'sawtooth',.08,.5);setTimeout(()=>SFX.pour(),150);skInfo()}
 function skInfo(){const sk=H.sk;if(!sk)return;$('#skleft').textContent=`${sk.left} left`;const mb=$('#messbar');mb.hidden=false;mb.innerHTML=sk.left?`A potion blew up and flung things all over the hut! Find everything on the list and the mess will clear. Drag to look around.${sk.misses?` Misses: ${sk.misses}`:''}`:'Found it all! Sweeping up the mess…'}
 function seekTap3D(e){const sk=H.sk;if(!sk||sk.done)return;const T=H.T,v=new T.Vector2(e.clientX/innerWidth*2-1,-(e.clientY/innerHeight)*2+1);H.pickR.setFromCamera(v,H.cam);
- const hs=H.pickR.intersectObjects(sk.pick.filter(h=>{const it=sk.items[h.userData.item];return !it.found&&it.g.visible}),false);if(!hs.length)return;const it=sk.items[hs[0].object.userData.item];if(sk.fly.some(f=>f.o===it.g))return;
+ const hs=H.pickR.intersectObjects(sk.pick.filter(h=>{const it=sk.items[h.userData.item];return !it.found&&it.g.visible}),false);if(!hs.length)return;const c=new T.Vector3(),ray=H.pickR.ray;hs.sort((a,b)=>ray.distanceToPoint(a.object.getWorldPosition(c))-ray.distanceToPoint(b.object.getWorldPosition(c)));const it=sk.items[hs[0].object.userData.item];if(sk.fly.some(f=>f.o===it.g))return;
  const p=new T.Vector3();it.g.getWorldPosition(p);p.y+=.15;
  if(!it.target){sk.misses++;G.misses=sk.misses;SFX.bad();puff(p,['#ff6b6b','#ffb0b0'],8,1.2);it.shake=.4;return skInfo()}
  it.found=1;it.gone=.0001;sk.left--;SFX.find();puff(p,['#ffd36b','#fff6c2','#3ef2d0'],16);if(sk.hint){sk.root.remove(sk.hint.s);sk.hint=null}
@@ -978,9 +986,9 @@ function spillTap(li){if(G.done||G.f[li]>=G.lanes[li].length)return;G.hintL=null
  G.hist.push({g:G.g.slice(),f:G.f.slice(),perch:G.perch.map(p=>({...p}))});
  const st={g:G.g,f:G.f,perch:G.perch,lanes:G.lanes},r=spillStep(st,G.n,li,G.perchMax);G.perch=st.perch;G.fx=r.took;
  G.peak=Math.max(G.peak,G.perch.length);
- if(r.fail){G.done=1;SFX.bad();drawSpill(true);return setTimeout(()=>fail('The perch is full','Too many motes were waiting for drops they couldn\'t reach. Look for motes whose colour is on the edge of the spill.'),600)}
+ if(r.fail){G.done=1;SFX.bad();drawSpill(true);return laterFail(600,'The perch is full','Too many motes were waiting for drops they couldn\'t reach. Look for motes whose colour is on the edge of the spill.')}
  r.took[0][1].length?SFX.pour():SFX.bad();drawSpill();
- if(G.g.every(x=>x<0)){G.done=1;setTimeout(()=>win(G.peak<=1&&!G.undos&&!G.hints?3:G.peak<=G.perchMax-2&&G.hints<=1?2:1),Q.calm?400:Math.min(G.fxEnd,2.6)*1000+400)}}
+ if(G.g.every(x=>x<0)){G.done=1;later(G.peak<=1&&!G.undos&&!G.hints?3:G.peak<=G.perchMax-2&&G.hints<=1?2:1,Q.calm?400:Math.min(G.fxEnd,2.6)*1000+400)}}
 function spillHint(){const s=spillSolveFrom(G.g,G.n,G.lanes,G.perchMax,G.f,G.perch);G.hints++;if(s&&s.length){G.hintL=s[0];drawSpill()}else info('No sure path from here. Try undo, or start the spill again.')}
 function spillSolveFrom(g,n,lanes,pm,f,perch){return spillSolve(g,n,lanes,pm,40000,f,perch)}
 
@@ -1078,8 +1086,8 @@ function hkManSVG(h,ox){const q=hkP(h.x,0,h.z,ox),sc=hkScale(h),k=q.s*1.7/152*sc
  if(wind)s+=`<g transform="translate(0 -${(190+Math.sin(f*20)*4).toFixed(1)}) scale(${h.dir} 1)"><circle r="16" fill="#ff5f5f"/><path d="M0-9V3" stroke="#fff" stroke-width="5" stroke-linecap="round"/><circle cy="9" r="2.8" fill="#fff"/></g>`;
  if(h.flash>0)s+=`<circle cy="-80" r="${(60+(1-h.flash)*40).toFixed(1)}" fill="#c6ff9a" opacity="${(h.flash*.6).toFixed(2)}"/>`;
  return s+`</g></g>`}
-function hkBubble(h,ox){if(!h.say||h.state=='frog')return '';const q=hkP(h.x,0,h.z,ox),top=q.y-q.s*1.95*hkScale(h)-26,w=Math.max(60,h.say.length*5.2+20),x=Math.max(w+100,Math.min(700-w,q.x));
- return `<g transform="translate(${x.toFixed(0)} ${Math.max(76,top).toFixed(0)})"><path d="M${-w}-28H${w}Q${w+12}-28 ${w+12}-16V6Q${w+12} 18 ${w} 18H14L0 34-10 18H${-w}Q${-w-12} 18 ${-w-12} 6V-16Q${-w-12}-28 ${-w}-28Z" fill="#f4ecff" stroke="#c8bad9" stroke-width="2"/><text y="0" text-anchor="middle" font-size="18" font-weight="800" fill="#2a1f3a">${h.say}</text></g>`}
+function hkBubble(h,ox){if(!h.say||h.state=='frog')return '';const q=hkP(h.x,0,h.z,ox),top=q.y-q.s*1.95*hkScale(h)-26,w=Math.max(60,h.say.length*5.2+20),z=Math.min(HZ(),Math.max(1,330/w)),wz=w*z,x=Math.max(wz+(z>1?20:100),Math.min((z>1?780:700)-wz,q.x));
+ return `<g transform="translate(${x.toFixed(0)} ${Math.max(76,top-34*(z-1)).toFixed(0)}) scale(${z.toFixed(2)})"><path d="M${-w}-28H${w}Q${w+12}-28 ${w+12}-16V6Q${w+12} 18 ${w} 18H14L0 34-10 18H${-w}Q${-w-12} 18 ${-w-12} 6V-16Q${-w-12}-28 ${-w}-28Z" fill="#f4ecff" stroke="#c8bad9" stroke-width="2"/><text y="0" text-anchor="middle" font-size="18" font-weight="800" fill="#2a1f3a">${h.say}</text></g>`}
 function startHeck(L){const d=heckDiff(),waves=L<3?3:L<6?4:5,wl=L<3?20:L<6?17:15;
  G={id:'heck',L,d,f:0,phase:'night',time:0,waves,waveLen:wl,night:waves*wl,wave:-1,hk:[],queue:[],tn:[],lf:[],bolts:[],parts:[],ft:[],nid:0,
   pouch:L<3?8:L<6?7:6,cap:10,streak:0,best:0,hits:0,misses:0,bonks:0,ducks:0,frogsN:0,cov:0,covGoal:0,covT:0,lastT:-1,splat:0,ban:null,zMin:4.9,zMax:Math.min(7.6+d*.25,9.5),
@@ -1165,7 +1173,7 @@ function hkFrogDone(h){h.gone=1;G.lf.push({x:h.x,z:h.z,y:0,hT:0,ht:.5+Math.rando
 function hkEndNight(kind){if(G.phase!='night')return;G.phase=kind;G.endT=2.6;G.tn=[];G.queue=[];G.covGoal=0;G.covT=0;
  G.ban=kind=='dawn'?{t:2.6,a:'Dawn!',b:'The rooster crows and the lane goes home'}:{t:2.6,a:'Out of hexes',b:'Your pouch is empty for tonight'};
  G.hk.forEach(h=>{if(h.state!='frog'){h.state='leave';h.lidUp=0;hkSay(h,kind=='dawn'?hkPick(HKL.home):'Ha! Out of sparkles!',2)}});if(kind=='dawn')[392,494,588].forEach((q,i)=>setTimeout(()=>sfx(q,.3,'triangle',.05),i*160))}
-function heckTick(dt){const d=G.d;
+function heckTick(dt){if(G.phase=='away'&&heckHere())return play('heck');const d=G.d;
  if(G.covT>0){G.covT-=dt;if(G.covT<=0)G.covGoal=0}G.cov+=(G.covGoal-G.cov)*Math.min(1,dt*18);
  if(G.phase=='night'){G.time+=dt;const w=Math.min(G.waves-1,Math.floor(G.time/G.waveLen));if(w!=G.wave)hkWave(w);
   G.queue=G.queue.filter(q=>{q.t-=dt;if(q.t<=0){hkSpawn(q.type,q.anger,q.friend);return false}return true});if(G.time>=G.night)hkEndNight('dawn')}
@@ -1177,6 +1185,7 @@ function heckTick(dt){const d=G.d;
  if(G.phase=='night'&&G.pouch<=0&&!G.bolts.length)hkEndNight('out');
  if(G.phase=='dawn'||G.phase=='out'){G.endT-=dt;if(G.endT<=0&&!G.over){G.over=1;heckEnd();return}}
  hkDraw(dt)}
+const HZ=()=>innerWidth<600?1.55:1; // upright phones show the lane at under half size, so its words grow
 function hkDraw(dt){const ox=-G.cov*110,fx=-G.cov*540,par=$('#hkpar');if(!par)return;par.setAttribute('transform',`translate(${ox.toFixed(1)} 0)`);$('#hkfr').setAttribute('transform',`translate(${fx.toFixed(1)} 0)`);
  const p=G.phase=='away'?.5:Math.min(1,G.time/G.night),mx=120+560*p,my=118-Math.sin(p*Math.PI)*66;
  $('#hkmoon').innerHTML=`<circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="100" fill="url(#glow)" opacity=".26"/><circle cx="${mx.toFixed(1)}" cy="${my.toFixed(1)}" r="30" fill="url(#hkm)"/><circle cx="${(mx-10).toFixed(1)}" cy="${(my-8).toFixed(1)}" r="6" fill="#e6cf8a" opacity=".6"/><circle cx="${(mx+10).toFixed(1)}" cy="${(my+9).toFixed(1)}" r="4.5" fill="#e6cf8a" opacity=".6"/>`;
@@ -1195,12 +1204,12 @@ function hkDraw(dt){const ox=-G.cov*110,fx=-G.cov*540,par=$('#hkpar');if(!par)re
  if(G.splat>0){const o=Math.min(1,G.splat/.9);top+=`<g opacity="${(o*.92).toFixed(2)}"><circle cx="400" cy="250" r="120" fill="url(#hkspl)"/><circle cx="300" cy="200" r="50" fill="url(#hkspl)"/><circle cx="510" cy="300" r="62" fill="url(#hkspl)"/><circle cx="470" cy="160" r="34" fill="url(#hkspl)"/><circle cx="320" cy="330" r="40" fill="url(#hkspl)"/><path d="M380 360q6 40 2 70M440 350q4 30 0 52M330 260q-8 30-4 60" stroke="#e9c6e4" stroke-width="12" stroke-linecap="round" fill="none"/><path d="M360 150l-20-30M420 140l6-28M380 145l-4-24" stroke="#4f9a3a" stroke-width="9" stroke-linecap="round"/></g>`}
  $('#hktop').innerHTML=top;
  // hud
- const T=(s,x,y,sz=18,a='start',c='#fff5d6')=>`<text x="${x}" y="${y}" font-size="${sz}" text-anchor="${a}" fill="${c}" stroke="#1a1222" stroke-width="5" paint-order="stroke" stroke-linejoin="round">${s}</text>`;
+ const T=(s,x,y,sz=18,a='start',c='#fff5d6')=>`<text x="${x}" y="${y}" font-size="${sz*HZ()}" text-anchor="${a}" fill="${c}" stroke="#1a1222" stroke-width="5" paint-order="stroke" stroke-linejoin="round">${s}</text>`;
  let hud='';if(G.phase!='away'){
-  hud+=frogSVG(30,44,.55)+T(`× ${G.frogsN}`,52,40,22)+T(G.phase=='night'?`Wave ${G.wave+1} of ${G.waves}`:'',14,66,14);
+  hud+=frogSVG(30,44,.55)+T(`× ${G.frogsN}`,52,40,22)+T(G.phase=='night'?`Wave ${G.wave+1} of ${G.waves}`:'',14,HZ()>1?74:66,14);
   const left=Math.max(0,Math.ceil(G.night-G.time));hud+=T(G.phase=='night'?`Dawn in ${left/60|0}:${String(left%60).padStart(2,'0')}`:'',786,38,18,'end');
   for(let i=0;i<G.cap;i++){const on=i<G.pouch,x=58+i*28;hud+=`<circle cx="${x}" cy="466" r="${on?10:7}" fill="${on?'#ff9be0':'#2a1f3a'}" stroke="${on?'#ffe9fb':'#5a4a72'}" stroke-width="2"/>${on?`<circle cx="${x}" cy="466" r="20" fill="url(#glow)" opacity=".35"/>`:''}`}
-  hud+=T('Hexes',58+G.cap*28-6,472,14);if(G.streak>=2)hud+=T(`Streak ${G.streak}`,58,438,15,'start','#ffd36b');
+  hud+=T('Hexes',58+G.cap*28-6,472,14);if(G.streak>=2)hud+=T(`Streak ${G.streak}`,58,HZ()>1?434:438,15,'start','#ffd36b');
   if(G.phase=='night'&&G.tn.length&&Math.abs(G.cov)<.45&&!G.covGoal)hud+=`<g opacity="${(.6+Math.sin(G.f*18)*.4).toFixed(2)}">${T(hkTouch()?'Swipe to duck!':'Duck! ← or →',400,425,24,'middle','#ffb0b0')}</g>`;
   if(G.ban){const o=Math.min(1,G.ban.t/.5,(2.6-G.ban.t)/.3+.1);hud+=`<g opacity="${Math.max(0,o).toFixed(2)}">${T(G.ban.a,400,150,40,'middle','#ffd36b').replace('font-size','font-family="Fondamento,Georgia,serif" font-weight="400" font-size')}${T(G.ban.b,400,184,18,'middle')}</g>`}
   G.ft.forEach(x=>{const k=1-x.t/x.d;hud+=`<g opacity="${Math.min(1,x.t*2.5).toFixed(2)}">${T(x.s,Math.max(90,Math.min(710,x.x)),(x.y-k*36).toFixed(0),20,'middle',x.c)}</g>`})}
@@ -1247,7 +1256,7 @@ function traceTo(s,drag){if(G.done||G.phase!='trace')return;const cur=G.path.len
  const free=G.E.some((e,k)=>!G.used[k]&&(e[0]==s||e[1]==s)),k=cur<0?-1:G.E.findIndex((e,j)=>!G.used[j]&&(e[0]==cur&&e[1]==s||e[1]==cur&&e[0]==s));
  if(k<0){if(!G.seq.length&&free&&(!drag||cur<0)){if(cur>=0)G.hist.pop();G.path=[s];G.hist.push({s});SFX.tap();return drawTrace()}if(!drag){SFX.bad();drawTrace(-1,s)}return}
  G.used[k]=1;G.seq.push(k);G.path.push(s);G.hist.push({e:k});SFX.pour();
- if(G.used.every(x=>x)){G.done=1;G.drag=0;drawTrace(-1,-1,1);const b=board.querySelector('.ball');setTimeout(()=>b&&b.classList.add('vision'),300);const st=G.taps<=G.par+(G.link?2:1)&&!G.hints&&!G.undos?3:G.hints<=1&&G.undos<=3?2:1;setTimeout(()=>win(st),1300);return}
+ if(G.used.every(x=>x)){G.done=1;G.drag=0;drawTrace(-1,-1,1);const b=board.querySelector('.ball');setTimeout(()=>b&&b.classList.add('vision'),300);const st=G.taps<=G.par+(G.link?2:1)&&!G.hints&&!G.undos?3:G.hints<=1&&G.undos<=3?2:1;later(st,1300);return}
  drawTrace(-1,-1,1)}
 function gzCanFinish(cur,used){const deg=G.st.map(()=>0);G.E.forEach((e,k)=>{if(!used[k]){deg[e[0]]++;deg[e[1]]++}});if(!deg.some(d=>d))return true;if(cur>=0&&!deg[cur])return false;const odd=deg.map((d,i)=>d%2?i:-1).filter(i=>i>=0);if(odd.length>2||odd.length==2&&cur>=0&&!odd.includes(cur))return false;
  const stk=[cur>=0?cur:deg.findIndex(d=>d)],seen=new Set(stk);while(stk.length){const v=stk.pop();G.E.forEach((e,k)=>{if(used[k]||e[0]!=v&&e[1]!=v)return;const o=e[0]==v?e[1]:e[0];if(!seen.has(o)){seen.add(o);stk.push(o)}})}return deg.every((d,i)=>!d||seen.has(i))}
@@ -1352,8 +1361,8 @@ function drawHub(fresh){
  $('#ulist').innerHTML=UPG.map((u,i)=>`<div class="${i<n?'got':''}">${u[0]}</div>`).join('');
  $('#snd').innerHTML=`<svg><use href="#${S.sound?'i-snd':'i-mute'}"/></svg>`;
  apply3D(fresh)}
-function goHub(){if(H.sk)endSeek3D();G=null;closeModal();document.body.classList.remove('playing');closeGame();drawHub()}
-function play(id){if(id=='seek'&&H.ok){closeModal();$('#sheet').hidden=true;return seek3D(S.lv.seek)}closeModal();$('#sheet').hidden=true;document.body.classList.add('playing');$('#play').scrollTop=0;G=null;board.innerHTML='';
+function goHub(){if(pend){const p=pend;pend=null;clearTimeout(p.t);if(G===p.g){win(p.st);return}}if(H.sk)endSeek3D();G=null;closeModal();document.body.classList.remove('playing');closeGame();drawHub()}
+function play(id){H.opening=null;if(id=='seek'&&H.ok){closeModal();$('#sheet').hidden=true;return seek3D(S.lv.seek)}closeModal();$('#sheet').hidden=true;document.body.classList.add('playing');$('#play').scrollTop=0;G=null;board.innerHTML='';
  const g=GAMES.find(x=>x.id==id),tidy=id=='seek'&&!H.ok&&messOn();$('#ptitle').textContent=tidy?'Tidy the hut':g.name;
  $('#restart').hidden=id=='heck';
  ({sort:startSort,spill:startSpill,pics:startPics,fae:startFae,seek:startSeek,heck:startHeck,gaze:startGaze})[id](S.lv[id]);
@@ -1397,9 +1406,8 @@ function sortTap(i){const t=G.tubes;if(G.done||G.anim)return;
  if(G.sel<0){if(t[i].length&&!isDoneTube(t[i])){G.sel=i;SFX.tap()}drawSort();return}
  if(G.sel==i){G.sel=-1;drawSort();return}
  const a=t[G.sel],b=t[i],top=a[a.length-1];
- if(b.length<CAP&&(!b.length||b[b.length-1]==top)){G.hist.push(t.map(x=>x.slice()));const from=G.sel,n0=b.length,was=isDoneTube(b);while(a.length&&a[a.length-1]==top&&b.length<CAP)b.push(a.pop());G.moves++;SFX.pour();const n=b.length-n0,cork=!was&&isDoneTube(b)?i:-1,won=sortWon(t);if(won)G.done=1;
-  pourFX(from,i,top,n,e=>{G.anim=0;G.sel=-1;if(G.id!='sort')return;drawSort(undefined,{to:i,n:e?0:n,cork});if(cork>=0){const el=board.querySelector(`.vial[data-i="${i}"]`);if(el){const r=el.getBoundingClientRect();if(r.width)setTimeout(()=>sparkBurst(r.left+r.width/2,r.top+r.height*.2,16,[COL[top].c,'#fff','#ffd36b']),380)}}
-   if(won)setTimeout(()=>win(G.undos==0?3:G.undos<=3?2:1),700)})}
+ if(b.length<CAP&&(!b.length||b[b.length-1]==top)){G.hist.push(t.map(x=>x.slice()));const from=G.sel,n0=b.length,was=isDoneTube(b);while(a.length&&a[a.length-1]==top&&b.length<CAP)b.push(a.pop());G.moves++;SFX.pour();const n=b.length-n0,cork=!was&&isDoneTube(b)?i:-1,won=sortWon(t);if(won){G.done=1;later(G.undos==0?3:G.undos<=3?2:1,Q.calm?700:1860+n*140)}
+  pourFX(from,i,top,n,e=>{if(!G||G.id!='sort')return;G.anim=0;G.sel=-1;drawSort(undefined,{to:i,n:e?0:n,cork});if(cork>=0){const el=board.querySelector(`.vial[data-i="${i}"]`);if(el){const r=el.getBoundingClientRect();if(r.width)setTimeout(()=>sparkBurst(r.left+r.width/2,r.top+r.height*.2,16,[COL[top].c,'#fff','#ffd36b']),380)}}})}
  else if(b.length&&!isDoneTube(b)){G.sel=i;SFX.tap();drawSort()}
  else{SFX.bad();drawSort(i)}}
 
@@ -1416,7 +1424,7 @@ function picsLayout(){board.querySelectorAll('.tile').forEach(el=>{const t=+el.d
 function picTap(p){if(G.lock)return;if(G.tileAt[p]==p)return;
  if(G.sel<0){G.sel=p;SFX.tap()}else if(G.sel==p)G.sel=-1;else{swapPics(G.sel,p);return}picsLayout()}
 function swapPics(a,b){if(a==b||G.tileAt[a]==a||G.tileAt[b]==b)return;[G.tileAt[a],G.tileAt[b]]=[G.tileAt[b],G.tileAt[a]];G.sel=-1;G.swaps++;SFX.pour();picsLayout();
- if(G.tileAt.every((t,p)=>t==p)){G.lock=true;G.done=1;setTimeout(()=>board.querySelector('.frame')?.classList.add('whole'),250);setTimeout(()=>win(!G.peeks&&G.swaps<=G.min+Math.ceil(G.n/2)?3:G.swaps<=G.min*1.5+G.n?2:1),600)}}
+ if(G.tileAt.every((t,p)=>t==p)){G.lock=true;G.done=1;setTimeout(()=>board.querySelector('.frame')?.classList.add('whole'),250);later(!G.peeks&&G.swaps<=G.min+Math.ceil(G.n/2)?3:G.swaps<=G.min*1.5+G.n?2:1,600)}}
 
 // fae flight
 function startFae(L){let t,a=0;while(!(t=genFae(L,a++)));G={id:'fae',L,R:t.R,C:t.C,cells:t.cells,init:t.cells.map(c=>c&&c!='x'?{...c}:c),hearts:3,hints:0,intro:1};tools(0,1);drawFae()}
@@ -1427,9 +1435,9 @@ function faeTap(i){const c=G.cells[i];if(!c||c=='x'||G.done)return;
  const el=board.querySelector(`.fae[data-i="${i}"]`),blk=blockerAt(G.cells,G.R,G.C,i,c.d),[dr,dc]=DIRS[c.d],cell=el.parentElement.getBoundingClientRect().width+3;
  board.querySelectorAll('.hint').forEach(x=>x.classList.remove('hint'));
  if(!blk){G.cells[i]=null;SFX.pour();const far=(Math.max(G.R,G.C)+1)*cell;el.classList.add('fly');el.style.transform=`translate(${dc*far}px,${dr*far}px)`;setTimeout(()=>el.remove(),520);faeInfo();
-  if(G.cells.every(x=>!x||x=='x')){G.done=1;setTimeout(()=>win(G.hearts==3&&!G.hints?3:G.hearts>=2&&G.hints<=1?2:1),600)}}
+  if(G.cells.every(x=>!x||x=='x')){G.done=1;later(G.hearts==3&&!G.hints?3:G.hearts>=2&&G.hints<=1?2:1,600)}}
  else{G.hearts--;SFX.bad();el.style.setProperty('--bx',dc*(blk.k-.6)*cell+'px');el.style.setProperty('--by',dr*(blk.k-.6)*cell+'px');el.classList.remove('bump');void el.offsetWidth;el.classList.add('bump');
-  const bc=board.querySelector(`[data-c="${blk.i}"]`);bc.classList.remove('jolt');void bc.offsetWidth;bc.classList.add('jolt');faeInfo();if(G.hearts<=0){G.done=1;setTimeout(fail,500)}}}
+  const bc=board.querySelector(`[data-c="${blk.i}"]`);bc.classList.remove('jolt');void bc.offsetWidth;bc.classList.add('jolt');faeInfo();if(G.hearts<=0){G.done=1;laterFail(500)}}}
 
 // seek and find
 function startSeek(L){const mess=!H.ok&&messOn();let items;
@@ -1442,13 +1450,16 @@ function drawSeek(){board.innerHTML=`<div class="sk"><svg class="room" id="room"
 function seekInfo(){const left=G.items.filter(x=>!x.f).length;info(G.mess?`One of your spells backfired. Tap each bit of clutter to clean it away. <b>${left} left</b>`:`Find the witchy things listed below the room. A wrong tap counts as a miss. <b>${left} left</b>, misses ${G.misses}`)}
 function seekTap(e){if(G.done)return;const g=e.target.closest('.it'),svg=$('#room');if(!svg||!svg.contains(e.target))return;
  if(g){const i=+g.dataset.i,it=G.items[i];if(it.f)return;it.f=1;SFX.find();g.classList.add('got');$(`[data-f="${i}"]`).classList.add('got');$('#fx').innerHTML='';setTimeout(()=>g.parentNode.remove(),520);seekInfo();
-  if(G.items.every(x=>x.f)){G.done=1;setTimeout(()=>win(G.mess?3:!G.hints&&G.misses<=2?3:G.hints<=1&&G.misses<=6?2:1),600)}return}
+  if(G.items.every(x=>x.f)){G.done=1;later(G.mess?3:!G.hints&&G.misses<=2?3:G.hints<=1&&G.misses<=6?2:1,600)}return}
  const pt=svg.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(svg.getScreenCTM().inverse());G.misses++;SFX.bad();
  const c=document.createElementNS('http://www.w3.org/2000/svg','circle');c.setAttribute('class','miss');c.setAttribute('cx',p.x);c.setAttribute('cy',p.y);c.setAttribute('r',18);$('#fx').appendChild(c);setTimeout(()=>c.remove(),700);seekInfo()}
 function seekHint(){const left=G.items.filter(x=>!x.f);if(!left.length)return;const it=left[Math.random()*left.length|0];G.hints++;$('#fx').innerHTML=`<circle class="hintring" cx="${it.x}" cy="${it.y}" r="${(it.m?55:34)*it.s+8}"/>`;
  const sk=board.querySelector('.sk'),svg=$('#room');sk.scrollLeft=Math.max(0,it.x/1000*svg.clientWidth-sk.clientWidth/2)}
 
 // ---------- results
+let pend=null;
+function later(st,ms){const g=G;pend={g,st,t:setTimeout(()=>{pend=null;if(G===g)win(st)},ms)}}
+function laterFail(ms,...a){const g=G;setTimeout(()=>{if(G===g&&g.done)fail(...a)},ms)}
 function win(st){const id=G.id,mess=G.mess;let rew=4+st*2+Math.min(G.L>>2,6)+(G.bonus||0),backfire=false;
  if(mess){rew=20;S.mess=[]}else{S.lv[id]++;S.stars[id]=(S.stars[id]||0)+st}
  S.stones+=rew;S.wins++;
@@ -1485,16 +1496,16 @@ document.addEventListener('click',e=>{const b=e.target.closest('button');const i
  if(G.id=='fae'&&b?.dataset.i)return faeTap(+b.dataset.i);
  if(G.id=='pics'&&b?.dataset.t&&e.detail===0)return picTap(G.tileAt.indexOf(+b.dataset.t));
  if(G.id=='seek')return seekTap(e)});
-function restart(){if(!G)return;const id=G.id;
+function restart(){if(!G||pend)return;const id=G.id;
  if(id=='sort'){G.tubes=G.init.map(x=>x.slice());G.hist=[];G.moves=0;G.sel=-1;G.undos++;G.done=0;return drawSort()}
  if(id=='spill'){Object.assign(G,{g:G.init.slice(),f:G.lanes.map(()=>0),perch:[],peak:0,hist:[],done:0,hintL:null});G.undos++;return drawSpill()}
  if(id=='gaze'){G.done=0;G.hist=[];if(G.phase=='trace'){G.used=G.E.map(()=>0);G.seq=[];G.path=[];return drawTrace()}if(G.phase=='rings'){G.turn=G.turn0.slice();G.taps=0;return drawRings()}return}
  if(id=='fae'){G.cells=G.init.map(c=>c&&c!='x'?{...c}:c);G.hearts=3;G.done=0;return drawFae()}
  if(id=='pics')return startPics(G.L);
  if(id=='seek'){G.items.forEach(x=>x.f=0);G.misses=0;G.done=0;return drawSeek()}}
-board.addEventListener('pointerdown',e=>{if(G?.id!='pics'||G.lock)return;const el=e.target.closest('.tile');if(!el||el.classList.contains('ok'))return;drag={el,x:e.clientX,y:e.clientY,moved:false};try{el.setPointerCapture(e.pointerId)}catch(_){}});
-board.addEventListener('pointermove',e=>{if(!drag)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&Math.hypot(dx,dy)<8)return;drag.moved=true;drag.el.classList.add('drag');drag.el.style.transform=`translate(${dx}px,${dy}px)`});
-board.addEventListener('pointerup',e=>{if(!drag)return;const d=drag;drag=null;d.el.classList.remove('drag');d.el.style.transform='';if(!G||G.id!='pics')return;const pA=G.tileAt.indexOf(+d.el.dataset.t);
+board.addEventListener('pointerdown',e=>{if(drag||G?.id!='pics'||G.lock)return;const el=e.target.closest('.tile');if(!el||el.classList.contains('ok'))return;drag={id:e.pointerId,el,x:e.clientX,y:e.clientY,moved:false};try{el.setPointerCapture(e.pointerId)}catch(_){}});
+board.addEventListener('pointermove',e=>{if(!drag||e.pointerId!==drag.id)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(!drag.moved&&Math.hypot(dx,dy)<8)return;drag.moved=true;drag.el.classList.add('drag');drag.el.style.transform=`translate(${dx}px,${dy}px)`});
+board.addEventListener('pointerup',e=>{if(!drag||e.pointerId!==drag.id)return;const d=drag;drag=null;d.el.classList.remove('drag');d.el.style.transform='';if(!G||G.id!='pics')return;const pA=G.tileAt.indexOf(+d.el.dataset.t);
  if(d.moved){d.el.style.visibility='hidden';const u=document.elementFromPoint(e.clientX,e.clientY)?.closest('.tile');d.el.style.visibility='';if(u&&u!==d.el&&!u.classList.contains('ok')){G.sel=-1;swapPics(pA,G.tileAt.indexOf(+u.dataset.t))}else picsLayout()}
  else picTap(pA)});
 board.addEventListener('pointercancel',()=>{if(drag){drag.el.classList.remove('drag');drag.el.style.transform='';drag=null}});
