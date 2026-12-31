@@ -2174,7 +2174,7 @@ function letGo(a){for(const b of boxesOf(a))setDown(b,a);a.carry=false}
 function undrag(p){const a=p.drag;if(!a)return;p.drag=null;a.dragged=null;a.y=.27;if(!grid.open(a.x,a.z)){const c=grid.nearest(a.x,a.z,4);if(c>=0)[a.x,a.z]=grid.pos(c)}}
 function putDown(p){const b=boxesOf(p).at(-1);if(b)setDown(b,p);else undrag(p);p.carry=boxesOf(p).length>0}
 function dropAll(p){letGo(p);undrag(p)}
-const reachFor=p=>{if(heldBy(p)>=slotsOf(p)||p.seated)return null;let r=null,d=1.35;if(!p.drag)for(const a of people)if(a.down>1&&!a.dragged&&!a.beaten&&!isPlayer(a)){const l=Math.min(hyp(a.x-p.x,a.z-p.z),hyp(a.x-Math.sin(a.yaw)*1.3-p.x,a.z-Math.cos(a.yaw)*1.3-p.z));if(l<d){d=l;r=a}}if(r)return r;d=1.1;for(const b of boxes)if(!b.by){const l=hyp(b.x-p.x,b.z-p.z);if(l<d){d=l;r=b}}return r};
+const reachFor=p=>{if(heldBy(p)>=slotsOf(p)||p.seated)return null;let r=null,d=1.35;if(!p.drag)for(const a of people)if(a.down>1&&!a.dragged&&!a.beaten&&!a.dead&&!isPlayer(a)){const l=Math.min(hyp(a.x-p.x,a.z-p.z),hyp(a.x-Math.sin(a.yaw)*1.3-p.x,a.z-Math.cos(a.yaw)*1.3-p.z));if(l<d){d=l;r=a}}if(r)return r;d=1.1;for(const b of boxes)if(!b.by){const l=hyp(b.x-p.x,b.z-p.z);if(l<d){d=l;r=b}}return r};
 function takeUp(p){const t=reachFor(p);if(!t)return false;if(p.armed&&heldBy(p)+2>slotsOf(p))setGun(p,false,p.kit.gun);
   if(t.role){p.drag=t;t.dragged=p;tell(p,'Drag '+(t.name||'them')+(pageOf(p.x)?' to the shuttle':' to the medbay'))}else{t.by=p;p.carry=true;tell(p,(STORE[t.kind]?t.n+' '+STORE[t.kind].name.toLowerCase():stuff(t.kind).name)+(pageOf(p.x)>1?STORE[t.kind]?'. Carry it to the shuttle':'':'. Follow the arrow to Supply'))}return true}
 function knock(a,t){if(a.goal)release(a);a.path=[];letGo(a);a.haul=null;a.chore=null;a.run=false;a.pose='lie';a.y=.27;a.down=t*(AW.has('clinickit')?.5:1);say(who(a)+' is hurt in '+(zones[zoneAt(a.x,a.z)]?.name||'the airlock'),1)}
@@ -3230,7 +3230,7 @@ AW.after=()=>{const t=AW.trip;if(t&&net.guest&&AW.wind?.state==='open')for(let i
 // back to the station's own page, whatever was going on
 AW.leave=()=>{want='';if(!net.guest)Q.k='';for(const p of players)if(pageOf(p.x)===2){p.kept=false;p.out=0;if(!net.guest)move(p,...PLAN.players.spawn[p.slot]);else{[p.x,p.z]=PLAN.players.spawn[p.slot];p.zone=0;if(p===me)look.set(p.x,0,p.z)}}closeTrip();AW.on=false};
 // ---------- mission files are fetched the first time they are needed
-const MV=1,loads={};       // raise MV with every release that changes a mission file
+const MV=parseInt($('rev').textContent.slice(4))||1,loads={};       // goes up with the rev number, so phones fetch new mission files with every update
 AW.load=id=>loads[id]??=new Promise((ok,no)=>{const at=()=>SITES[id]||(id==='shuttle'?window.SHUTTLE:null);if(at())return ok(at());const e=document.createElement('script');e.src='missions/'+id+'.js?v='+MV;e.onload=()=>at()?ok(at()):no(new Error('nothing called '+id+' in its file'));e.onerror=()=>{delete loads[id];no(new Error('could not load '+id))};setTimeout(()=>{if(!at())e.onerror()},12000);document.head.append(e)});
 // open a place at once, with no launch: for mission builders (?trip=<id>&seed=<n>&danger=<1..3>&twist=<id>) and for tests
 AW.go=async(id,seed=1,o={})=>{const def=await AW.place(id),t=openTrip(def,id,seed|0,o);AW.on=true;for(const p of players){dropAll(p);standUp(p);AW.arrive(p);if(def.air!==true)wear(p,true);p.kept=false}if(net.host)lean.key=true;def.begin?.(K,t);return t};
