@@ -85,17 +85,47 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
 #grain::after{content:"";position:absolute;inset:-128px;background-image:var(--noise);opacity:.06;animation:grain 1s steps(5) infinite}
 @keyframes grain{0%{transform:translate(0,0)}20%{transform:translate(-37px,21px)}40%{transform:translate(52px,-44px)}60%{transform:translate(-18px,63px)}80%{transform:translate(29px,-9px)}100%{transform:translate(0,0)}}
 @media(prefers-reduced-motion:reduce){#grain::after{animation:none}}
+#news{display:grid;gap:1px}#news p{margin:0}#news p.hot{color:#ffa48f;font-weight:600}#news p+p{font-size:14px}
+#talk{position:fixed;right:12px;top:220px;width:48px;height:48px;padding:0;background:var(--panel);border-radius:12px}#talk[aria-expanded=true]{background:var(--on);color:#2a1220}
+@media(max-height:460px){#talk{right:68px;top:12px}header{max-width:calc(100vw - 170px)}}
+#chat{position:fixed;left:12px;bottom:16px;width:min(380px,calc(100vw - 236px));display:flex;flex-direction:column;align-items:flex-start;gap:3px;pointer-events:none;transition:opacity .25s}
+@media(max-width:455px){#chat{width:max(150px,calc(100vw - 214px))}body:not(.chatting):has(#tip,#dashTip) #chat{bottom:178px}}
+#chat p{margin:0;max-width:100%;background:#1d1528c0;border-radius:9px;padding:3px 9px 4px;font-size:15px;line-height:1.3;overflow-wrap:anywhere}
+#chat b{font-weight:600;margin-right:6px}#chat p.sys{color:#c9b8cf;font-size:14px}#chat.dim{opacity:.25}
+body.chatting #chat{bottom:calc(var(--kbh,300px) + 10px);width:min(520px,calc(100vw - 24px));max-height:calc(100% - var(--kbh,300px) - 24px);overflow:hidden;justify-content:flex-end}
+@media(max-height:460px){body.chatting header{visibility:hidden}}
+#bubbles>div{position:fixed;left:0;top:0;max-width:200px;background:var(--ink);color:#2a1220;border-radius:12px;padding:4px 10px 5px;font-size:14px;line-height:1.25;pointer-events:none;overflow-wrap:anywhere;box-shadow:0 3px 10px #0007;white-space:pre-wrap}
+#bubbles>div::after{content:"";position:absolute;left:50%;bottom:-6px;margin-left:-6px;border:6px solid transparent;border-bottom:0;border-top-color:var(--ink)}
+#kb{position:fixed;left:0;right:0;bottom:0;margin:0 auto;width:min(720px,100vw);background:#241a30f2;border-radius:16px 16px 0 0;padding:8px 6px calc(8px + env(safe-area-inset-bottom));display:grid;gap:6px;box-shadow:0 -6px 24px #0008;z-index:4;animation:kbUp .18s ease-out}
+@keyframes kbUp{from{transform:translateY(100%)}}
+#kbChips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;touch-action:pan-x}#kbChips::-webkit-scrollbar{display:none}
+#kbChips button{flex:none;background:var(--panel);padding:0 14px;min-height:38px;border-radius:19px;font-size:14px;touch-action:pan-x}
+#kbLine{display:flex;gap:6px;align-items:stretch}
+#kbText{flex:1;min-height:44px;background:#14101b;border-radius:10px;padding:9px 12px;font-size:16px;line-height:1.6;overflow-wrap:anywhere;white-space:pre-wrap;cursor:text}
+#kbT::after{content:"";display:inline-block;width:2px;height:1.15em;vertical-align:-.22em;margin-left:1px;background:var(--on);animation:blink 1s steps(1) infinite}
+#kbT:empty::before{content:"";display:inline-block;width:2px;height:1.15em;vertical-align:-.22em;margin-right:4px;background:var(--on);animation:blink 1s steps(1) infinite}
+#kbT:empty::after{content:attr(data-ph);display:inline;width:auto;height:auto;margin:0;background:none;animation:none;color:#8f7f99}
+@keyframes blink{50%{opacity:0}}
+#kbSend{background:var(--on);color:#2a1220;font-weight:600;padding:0 16px}#kbX{width:44px;padding:0;background:var(--panel)}#kbLen{align-self:center;font-size:13px;color:#a797ad;min-width:20px;text-align:right}
+#kbKeys{display:grid;gap:5px}#kbKeys div{display:flex;gap:5px}
+#kbKeys button{flex:1;min-height:44px;background:#4a3a58;border-radius:8px;font-size:18px;padding:0;touch-action:manipulation}
+#kbKeys button.w{flex:1.5;font-size:14px;background:#33253f}#kbKeys button.sp{flex:5;font-size:14px}#kbKeys button.on{background:var(--ink);color:#2a1220}#kbKeys button.down{background:var(--ink);color:#2a1220}
+#kbKeys svg{width:22px;height:22px}
+#kb.pc #kbKeys{display:none}
+@media(max-height:460px){#kb{width:min(640px,100vw);gap:4px;padding-top:6px}#kbKeys{gap:4px}#kbKeys div{gap:4px}#kbKeys button{min-height:34px;font-size:16px}#kbChips button{min-height:32px}#kbText{min-height:36px;padding:4px 12px}#kbLine button{min-height:36px}}
+@media(prefers-reduced-motion:reduce){#kb{animation:none}#kbT::after,#kbT:empty::before{animation:none}}
 svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 </style></head><body>
 <canvas id="sky"></canvas>
 <canvas id="view" tabindex="0" aria-label="Farvoid VII, an isometric space station. Tap the floor to walk, drag to steer, or use the arrow keys."></canvas>
 <div id="grain"></div>
 <div id="alarm"></div>
-<header><h1 id="where">Farvoid VII</h1><p id="news"></p><div id="stock"><span id="s-fuel" role="img" style="--c:#ff9a6b"><svg viewBox="0 0 24 24"><path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/></svg><i><u></u></i></span><span id="s-power" role="img" style="--c:#f0b84a"><svg viewBox="0 0 24 24"><path d="M13 2 5 13h6l-1 9 9-12h-6z"/></svg><i><u></u></i></span><span id="s-air" role="img" style="--c:#5fd0c0"><svg viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3M3 19h6"/></svg><i><u></u></i></span><span id="s-salvage" role="img"><svg viewBox="0 0 24 24"><path d="M12 3l8 5v8l-8 5-8-5V8zM4 8l8 5 8-5M12 13v8"/></svg><b>0</b></span></div>
+<header><h1 id="where">Farvoid VII</h1><div id="news" aria-live="polite" hidden></div><div id="stock"><span id="s-fuel" role="img" style="--c:#ff9a6b"><svg viewBox="0 0 24 24"><path d="M12 3c4 5 6 8 6 11a6 6 0 0 1-12 0c0-3 2-6 6-11z"/></svg><i><u></u></i></span><span id="s-power" role="img" style="--c:#f0b84a"><svg viewBox="0 0 24 24"><path d="M13 2 5 13h6l-1 9 9-12h-6z"/></svg><i><u></u></i></span><span id="s-air" role="img" style="--c:#5fd0c0"><svg viewBox="0 0 24 24"><path d="M3 9h11a3 3 0 1 0-3-3M3 14h15a3 3 0 1 1-3 3M3 19h6"/></svg><i><u></u></i></span><span id="s-salvage" role="img"><svg viewBox="0 0 24 24"><path d="M12 3l8 5v8l-8 5-8-5V8zM4 8l8 5 8-5M12 13v8"/></svg><b>0</b></span></div>
 <p id="buffs" hidden></p><span id="hull" class="bar" hidden><b>Hull</b><i><u></u></i></span><span id="hold" class="bar" hidden><b>Cargo</b><i><u></u></i></span><span id="job" class="bar" hidden><b id="jobT">Repair</b><i><u></u></i></span><span id="hp" class="bar" hidden><b>Health</b><i><u></u></i></span><span id="air" class="bar" hidden><b>Air</b><i><u></u></i></span></header>
 <p id="msg">Farvoid VII<br>Far out. No help coming. Some duct tape.</p>
 <div id="hurt"></div><div id="home" hidden><svg viewBox="0 0 24 24"><path d="M21 12 5 4l4 8-4 8z"/></svg><span></span></div><div id="stow" hidden><svg viewBox="0 0 24 24"><path d="M21 12 5 4l4 8-4 8z"/></svg><span>Supply</span></div><div id="seek" hidden><svg viewBox="0 0 24 24"><path d="M21 12 5 4l4 8-4 8z"/></svg></div>
 <div id="dark"></div>
+<div id="bubbles" aria-hidden="true"></div><div id="chat" aria-live="polite"></div>
 <div id="stick" aria-hidden="true" hidden><div id="knob"></div></div>
 <button id="fire" class="pad" hidden aria-label="Fire the cannon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.500"/><circle cx="12" cy="12" r="1.500"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg><span>Fire</span></button>
 <p id="tip">Drag anywhere to walk</p>
@@ -104,6 +134,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 <button id="suit"><svg viewBox="0 0 24 24"><path d="M4 13a8 8 0 0 1 16 0v3a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4z"/><rect x="7" y="9" width="10" height="7" rx="3.2"/></svg><span id="suitT">Suit up</span></button>
 <button id="mini" aria-label="Open the station map"><canvas></canvas></button>
 <button id="kit" aria-label="Equipment"><svg viewBox="0 0 24 24"><circle cx="12" cy="6.500" r="3.500"/><path d="M5 21v-4a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v4M9 21v-4M15 21v-4"/></svg></button>
+<button id="talk" aria-label="Chat" aria-expanded="false" aria-controls="kb"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.5h8M8 12.5h5"/></svg></button>
 <button id="gear" aria-label="Settings" aria-expanded="false" aria-controls="set"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v3M12 18.2v3M2.8 12h3M18.2 12h3M5.5 5.5l2.1 2.1M16.4 16.4l2.1 2.1M18.5 5.5l-2.1 2.1M7.6 16.4l-2.1 2.1"/><circle cx="12" cy="12" r="6.6"/></svg></button>
 <section id="set" aria-label="Settings" hidden>
  <div id="coop"><h2>Play together</h2><div class="set" id="coopBtns"><button id="coopHost">Host a game</button><button id="coopJoin">Join a game</button></div>
@@ -123,6 +154,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
   <button id="rr" aria-label="Rotate view right"><svg viewBox="0 0 24 24"><path d="M20 5v5h-5M19.4 10A8 8 0 1 0 20 14"/></svg></button></div></div>
 </section>
 <div id="coopAsk" hidden></div>
+<section id="kb" aria-label="Chat" hidden><div id="kbChips"></div><div id="kbLine"><div id="kbText" role="textbox" aria-label="Your message"><span id="kbT" data-ph="Say something"></span></div><span id="kbLen"></span><button id="kbSend">Send</button><button id="kbX" aria-label="Close chat"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="kbKeys"></div></section>
 <section id="sheet" role="dialog" aria-label="Equipment and shops" hidden><div class="top"><div><h2 id="shT">Equipment</h2><p id="shS"></p></div><button id="shX" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div><div id="sheetIn"></div></section>
 <section id="map" role="dialog" aria-label="Station map" hidden><div id="mapTop"><h2>Farvoid VII</h2><button id="mapX" aria-label="Close map"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <div id="mapIn"><canvas id="big" aria-label="Live map. Tap a room to walk there."></canvas><div id="list"></div></div></section>
@@ -956,7 +988,9 @@ const MODELS={                                       // local space: nose and ha
 MODELS.raider=(b,c)=>{const D='#3a2f42',E='#54465c';b.geo(cyl(1.3,1.3,.5,0,1.15,-.25),D);b.geo(cyl(1.3,1.9,1.6,0,1.15,-1.3,6),E);b.geo(cyl(1.9,1.5,4,0,1.15,-4.1,6),D);b.geo(cyl(1.96,1.96,.35,0,1.15,-2.5,6),c);b.geo(box(1.3,.35,1.4,0,2.75,-2.8),c);
   for(const s of[-1,1]){b.geo(new T.BoxGeometry(3.2,.22,2.2).rotateY(s*.5).translate(s*2.6,1,-4.900),E);b.geo(new T.BoxGeometry(.22,.22,3.4).translate(s*3.9,1,-4),c);b.geo(cyl(.55,.4,1.4,s*1.3,1.15,-6.4,8),E);b.geo(new T.BoxGeometry(.16,1.5,1.6).rotateZ(-s*.5).translate(s*1.2,2.9,-5),c)}return[[1.3,1.15,-7],[-1.3,1.15,-7]]};
 const NAMES=['Kestrel','Marigold','Long Haul','Pipit','Osprey','Tin Lark','Second Wind','Juniper','Halfpenny','Wayfarer'],COLS=[C.coral,C.teal,C.must,C.rose],shipGeo={};
-let named=Math.random()*10|0,news='',newsT=0;let newsHi=false;const shout=(t,hi=0)=>{if(!hi&&newsHi&&newsT>0)return;news=t;newsT=hi?5:7;newsHi=!!hi},say=(t,hi=0)=>{shout(t,hi);for(const p of players)if(p.remote)p.inbox.push([t,hi])},tell=(p,t,hi=0)=>{if(p===me)shout(t,hi);else if(p.remote)p.inbox.push([t,hi])};
+// station alerts stack: the newest on top and up to two older ones under it, each fading on its own clock, so things that happen close together all get read
+let named=Math.random()*10|0;const feed=[],FEED=3;const shout=(t,hi=0)=>{t=String(t);let q=feed.find(f=>f.t===t);if(q)feed.splice(feed.indexOf(q),1);else q={t,hi:false};q.hi=q.hi||!!hi;q.left=hi?7:6;feed.push(q);
+  while(feed.length>FEED){const i=feed.findIndex(f=>!f.hi);feed.splice(i>=0&&i<feed.length-1?i:0,1)}},say=(t,hi=0)=>{shout(t,hi);for(const p of players)if(p.remote)p.inbox.push([t,hi])},tell=(p,t,hi=0)=>{if(p===me)shout(t,hi);else if(p.remote)p.inbox.push([t,hi])};
 const ships=[],ease=u=>u*u*(3-2*u),c01=u=>Math.max(0,Math.min(1,u));
 function launch(b,delay=0,foe=false,force=null){
   const kind=force?.kind||(foe?'raider':b.kind==='pad'?'lander':Math.random()<.5?'courier':'hauler'),col=force?.col||(foe?'#e2483d':COLS[named%4]),key=kind+col;
@@ -1972,8 +2006,14 @@ function snapshot(){const body=a=>({id:a.id,role:a.role,x:r2(a.x),y:r2(a.y),z:r2
 /* ---------- 11. THIS SCREEN: heads-up display and map. Reads the game, never changes it ---------- */
 const seen={};const once=(k,v,f)=>{if(seen[k]!==v){seen[k]=v;f(v)}},fill=(id,v)=>once('w'+id,Math.round(v*100),w=>$(id).querySelector('u').style.width=w+'%'),show=(id,v)=>once('h'+id,!!v,q=>$(id).hidden=!q);
 const WRENCH='M14.500 6.500a4 4 0 0 1 5-5l-2.500 2.500 3 3 2.500-2.500a4 4 0 0 1-5 5L8 19a2.500 2.500 0 0 1-3.500-3.500z',ICON={grab:'M8 12V5.5a1.5 1.5 0 0 1 3 0V11V4a1.5 1.5 0 0 1 3 0v7V5.5a1.5 1.5 0 0 1 3 0V14a7 7 0 0 1-7 7c-3 0-4.500-1.500-6-4.500L2.600 13a1.500 1.500 0 0 1 2.700-1.300L8 15z',patch:WRENCH,ring:WRENCH,pick:'M4 9l8-4 8 4v9l-8 4-8-4zM4 9l8 4 8-4M12 13v9',down:'M12 3v12M7 10l5 5 5-5M5 20h14',drag:'M9 3h6v6h6v6h-6v6H9v-6H3V9h6z',use:'M5 8h14l1 13H4zM8.500 8V6.500a3.500 3.500 0 0 1 7 0V8',fly:'M21 3 3 10.500l7 3.500 3.500 7zM10 14 21 3',dock:'M12 3v11M7 10l5 5 5-5M4 15v5h16v-5'};
+// the alert lines under the station name. A broken docking ring shows underneath while there is room
+let feedKey='';
+function drawFeed(dt){for(let i=feed.length;i--;)if((feed[i].left-=dt)<=0)feed.splice(i,1);
+  const bad=berths.filter(b=>b.broken).map(b=>b.name).join(' and '),L=feed.slice().reverse(),box=$('news');if(bad&&L.length<FEED)L.push({t:bad+(bad.includes(' and ')?' rings':' ring')+' broken',hi:false,left:9});
+  const key=L.map(q=>(q.hi?'!':'')+q.t).join('\n');if(key!==feedKey){feedKey=key;box.replaceChildren(...L.map(q=>{const p=document.createElement('p');p.textContent=q.t;if(q.hi)p.className='hot';return p}));box.hidden=!L.length}
+  L.forEach((q,i)=>{const p=box.children[i],o=Math.round((i?.7:1)*Math.min(1,q.left/.5)*20)/20;if(p&&p._o!==o){p._o=o;p.style.opacity=o}})}
 function present(dt){gritFrame(dt);FX.frame(dt);
-  newsT-=dt;if(newsT<=0&&newsHi){newsHi=false;}const n=berths.filter(b=>b.ship&&['open','docked'].includes(b.ship.state)).length,bad=berths.filter(b=>b.broken).map(b=>b.name).join(' and '),t=newsT>0?news:bad?bad+(bad.includes(' and ')?' rings':' ring')+' broken':'';if($('news').textContent!==t){$('news').textContent=t;$('news').hidden=!t};once('news',newsHi&&newsT>0,v=>$('news').className=v?'hot':'')
+  drawFeed(dt);
   once('suit',me.suited,v=>{$('suitT').textContent=v?'Suit down':'Suit up';$('suit').setAttribute('aria-pressed',v)});
   once('gun',me.armed+'|'+me.gun+'|'+me.kit.guns.length+!!me.fly,()=>{$('gun').setAttribute('aria-pressed',me.armed);$('gunT').textContent=me.armed?'Holster':'Draw';});
   once('need',raiders().length>0&&!me.armed,v=>$('gun').classList.toggle('need',v));
@@ -1990,7 +2030,7 @@ function present(dt){gritFrame(dt);FX.frame(dt);
   if((hud-=dt)<=0){hud=.25;for(const q of gauges)q.m.scale.y=Math.max(.01,q.h*stock[q.k]/100);
     for(const k of KINDS){const e=$('s-'+k),v=Math.round(stock[k]);fill('s-'+k,v/100);e.className=v<PLAN.stores.low?'low':'';e.setAttribute('aria-label',STORE[k].name+' '+v+' percent')}}
   {const L=Object.keys(me.buff).filter(k=>me.buff[k]>0).map(k=>PLAN.buffs[k].name+' '+Math.floor(me.buff[k]/60)+':'+String(Math.floor(me.buff[k]%60)).padStart(2,'0'));once('buffs',L.join(', '),v=>{$('buffs').hidden=!v;$('buffs').textContent=v})}
-  once('zone',me.zone,v=>{const n=zones[v].name;if(TIPS[n]&&!tipped[n]&&newsT<4&&!newsHi){tipped[n]=1;shout(TIPS[n])}});for(const t of spots)if(t.mark&&t.use==='harvest')t.mark.visible=t.crop<=0;
+  once('zone',me.zone,v=>{const n=zones[v].name;if(TIPS[n]&&!tipped[n]&&feed.length<2&&!feed.some(q=>q.hi)){tipped[n]=1;shout(TIPS[n])}});for(const t of spots)if(t.mark&&t.use==='harvest')t.mark.visible=t.crop<=0;
   sheets(dt);drawBars();drawAliens(dt);drawFlight(dt);maps(dt)}
 const tipped={},TIPS={Canteen:'Canteen: eat to move faster','Crew quarters':'Crew quarters: sleep for extra health',Medbay:'Medbay: heal up or buy med patches','Cargo bay':'Cargo bay: crates come and go here','Workshop':'Workshop: where Mirren keeps things running',Supply:'Supply: walk crates in here. Upgrades and recycling at the desk',Greenhouse:'Greenhouse: harvest for life support','Flyer bay':'Flyer bay: fly out. Flyer upgrades are at the Supply desk',Brig:'Brig: lock up stranded bandits here','Observation deck':'Observation deck: use the telescope to see what\'s coming'};
 // the cannon's shots and the raider ship's bolts, the ship flashing when hit, a crippled ship's smoke and dying engines, the Fire button and Arrest
@@ -2203,7 +2243,7 @@ function tick(ms){requestAnimationFrame(tick);const dt=Math.min(.05,(ms-last)/10
   placeCam();cut.uP.value.set(me.fly?1e4:me.x,.85,me.z);cut.uD.value.copy(dir);
   if(!calm)lights.forEach((m,i)=>m.material.color.set((ms/160|0)%lights.length===i?'#fff3e6':C.coral));
   if(saveT!==null&&(saveT-=dt)<=0){saveT=5;save()}
-  seek();homing();stowing();if(!sheet&&!mapOpen||!skip++)gl.render(scene,cam);if(skip>8)skip=0}
+  seek();homing();stowing();chatFrame(dt);if(!sheet&&!mapOpen||!skip++)gl.render(scene,cam);if(skip>8)skip=0}
 /* ---------- 12. PLAYING TOGETHER: one screen hosts the station, friends join it with a room code ----------
    The host's screen runs simulate() as usual and sends what the station looks like (netState) ten times a second.
    A guest's screen runs no rules. It draws the host's station (mirror) and sends its controls back:
@@ -2267,7 +2307,7 @@ function coopGot(m){
     if(m.t==='cmd')return hostCmd(p,m.c);return}
   if(net.guest){
     if(m.t==='state')return guestState(m.s);
-    if(m.t==='to'){for(const q of Array.isArray(m.m?.say)?m.m.say:[])shout(String(q[0]).slice(0,160),q[1]);return}
+    if(m.t==='to'){for(const q of Array.isArray(m.m?.say)?m.m.say:[])shout(String(q[0]).slice(0,160),q[1]);guestChat(m.m?.chat);return}
     if(m.t==='hostAway')return shout('The host lost connection. Waiting for them',1);
     if(m.t==='hostBack')return shout('The host is back')}}
 
@@ -2281,7 +2321,7 @@ function takeKit(p,k){if(!k||typeof k!=='object')return;const W=PLAN.weapons.len
   wear(p,p.suited);setGun(p,false,K.gun);dress(p)}
 function hostJoined(m){const old=players.find(q=>q.slot===m.slot);if(old&&old!==me)removePlayer(old);
   const p=addPlayer(String(m.name||'Friend').slice(0,14),m.slot);if(!p)return;
-  Object.assign(p,{remote:true,inbox:[],tx:p.x,tz:p.z,tf:p.face,tgo:0});takeKit(p,m.hello?.kit);
+  Object.assign(p,{remote:true,inbox:[],chat:[],tx:p.x,tz:p.z,tf:p.face,tgo:0});takeKit(p,m.hello?.kit);
   say(p.name+' came aboard',1);tell(p,'Welcome aboard Farvoid VII');coopCount()}
 function hostInput(p,m){const n=v=>Number.isFinite(v)?v:0,c=v=>Math.max(-1,Math.min(1,n(v)));p.input.x=c(m.ix);p.input.z=c(m.iz);p.input.grab=!!m.g;
   p.input.fire=!!m.fi;
@@ -2297,6 +2337,7 @@ function remoteStep(p,dt){const i=p.input;p.grab=i.grab&&p.can==='grab';if(p.gra
   let step=Math.min(d,p.speed*(p.armed?PLAN.drawnSpeed:1)*1.4*dt+.03);if(fast)step=Math.min(d,Math.max(step,p.dashV*1.3*dt));
   let moved=0;for(let left=step;left>1e-4;){const s=Math.min(.1,left);left-=s;if(!slide(p,dx/d*s,dz/d*s))break;moved=1}if(moved){p.going=p.tgo||d>.1?1:0;if(!p.aiming)p.face=p.tf}}
 function hostCmd(p,c){if(!c||typeof c!=='object')return;const d=c.do;
+  if(d==='chat')return hostChat(p,c);
   if(d==='go'){if(!p.grab&&!p.out&&!p.drift&&!p.fly){p.patching=false;standUp(p)}return}
   if(d==='dash'&&Number.isFinite(c.x)&&Number.isFinite(c.z))return command(p,{do:'dash',x:c.x,z:c.z});
   if(d==='suit'||d==='act')return command(p,{do:d});
@@ -2325,7 +2366,7 @@ function netState(full){const r=r2,id=a=>a?.id||0;
     so:shots.map(b=>[r(b.x),r(b.z),r(b.vx),r(b.vz)]),bo:bolts.map(b=>[r(b.x),r(b.z),r(b.vx),r(b.vz),b.col,b.len]),
     cr:spots.map((t,i)=>t.crop>0?i:-1).filter(i=>i>=0),sh:r(shake),eg:eggNet(),ki:kioskNet(),fx:FX.take()}}
 function hostSend(dt){if(!net.host||net.state!=='on'||!net.ws||net.ws.readyState!==1||(net.t-=dt)>0)return;net.t=1/NET.hz;if(!players.some(p=>p.remote))return;
-  send({t:'state',s:netState(net.n++%5===0)});for(const p of players)if(p.remote&&p.inbox.length)send({t:'to',slot:p.slot,m:{say:p.inbox.splice(0,8)}})}
+  send({t:'state',s:netState(net.n++%5===0)});for(const p of players)if(p.remote&&(p.inbox.length||p.chat?.length))send({t:'to',slot:p.slot,m:{say:p.inbox.splice(0,8),chat:(p.chat||[]).splice(0,8)}})}
 
 /* the guest's side */
 // this screen's player takes the colours of the seat the room gave it
@@ -2412,6 +2453,92 @@ function guestCmd(c){if(net.state!=='on')return false;
   if(c.do==='go'){if(me.grab||me.out||me.drift||me.fly)return false;me.patching=false;const ok=route(me,c.x,c.z);if(ok)send({t:'cmd',c:{do:'go'}});return ok}
   if(c.do==='dash'){const ok=net.own&&dash(me,c.x,c.z);if(ok)send({t:'cmd',c:{do:'dash',x:r2(me.dashX),z:r2(me.dashZ)}});return ok}
   send({t:'cmd',c});return true}
+/* ---------- 12b. CHAT: a keyboard drawn by the game, so the phone's own keyboard never opens and full screen stays put ----------
+   The last few lines sit in the bottom-left corner and fade out, and each line floats over the speaker for a moment.
+   A guest's line goes to the host, which checks it and passes it on to everyone else. Text only ever goes on screen as plain text.
+   On a computer, Enter opens the box and the real keyboard types (the typing switch keeps game keys out of it). */
+const CHAT_MAX=80,QUICK=['On my way','Help!','Raiders!','Thanks','Follow me','Wait here'];
+const chat={open:false,text:'',shift:true,nums:false,log:[],ver:0,drawn:-1,hint:false,last:0,dimT:0,pt:'',rep:0};
+const cleanChat=t=>String(t??'').replace(/[\u0000-\u001f\u007f-\u009f\u00ad\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g,' ').replace(/\s+/g,' ').trim().slice(0,CHAT_MAX);
+const cleanName=v=>String(v??'').replace(/[^\p{L}\p{N} ._'-]/gu,'').trim().slice(0,14);
+const slotCol=s=>PLAN.players.look[s]?.trim||'#fbf1e4';
+function chatAdd(slot,name,text,sys){chat.log.push({slot,name,text,sys:!!sys,age:0});if(chat.log.length>30)chat.log.shift();chat.ver++;
+  if(!sys){const p=players.find(q=>q.slot===slot);if(p)p.saying={t:text,left:4.5}}}
+function chatSend(t){t=cleanChat(t);if(!t)return false;const now=performance.now();if(now-chat.last<450)return false;
+  if(net.guest&&net.state!=='on'){chatAdd(0,'','Not connected right now. Try again in a moment.',true);return false}
+  chat.last=now;const nm=me.name||'You';chatAdd(me.slot,nm,t);
+  if(net.guest)send({t:'cmd',c:{do:'chat',text:t}});else if(net.host)for(const p of players)if(p.remote)(p.chat||=[]).push([me.slot,nm,t]);
+  return true}
+// the host's check on a guest's line: plain text, 80 letters, four lines in four seconds at most
+function hostChat(p,c){if(typeof c.text!=='string')return;const t=cleanChat(c.text),n=performance.now();p.chatAt=(p.chatAt||[]).filter(v=>n-v<4000);
+  if(!t||p.chatAt.length>=4)return;p.chatAt.push(n);chatAdd(p.slot,p.name,t);for(const q of players)if(q.remote&&q!==p)(q.chat||=[]).push([p.slot,p.name,t])}
+function guestChat(list){for(const q of Array.isArray(list)?list.slice(0,8):[])if(Array.isArray(q)){const s=q[0]|0,t=cleanChat(q[2]);if(t&&s>=0&&s<PLAN.players.max)chatAdd(s,cleanName(q[1])||'Friend',t)}}
+
+// the keyboard
+const ICONS={shift:'M12 4 4 12h4.5v7h7v-7H20z',back:'M9 5h11v14H9l-6-7zM12 9l5 6M17 9l-5 6'};
+const ROWS={abc:[[...'qwertyuiop'],[...'asdfghjkl'],['shift',...'zxcvbnm','back'],['123',',','space','.','?']],
+  num:[[...'1234567890'],[...'-/:;()&@$\''],['!','"','#','+','=','*','%','~','back'],['ABC',',','space','.','?']]};
+const kbIcon=d=>'<svg viewBox="0 0 24 24"><path d="'+d+'"/></svg>';
+function drawKeys(){const box=$('kbKeys'),rows=ROWS[chat.nums?'num':'abc'];box.replaceChildren(...rows.map(r=>{const row=document.createElement('div');
+  for(const k of r){const b=document.createElement('button');b.dataset.k=k;
+    if(k==='shift'){b.innerHTML=kbIcon(ICONS.shift);b.className='w'+(chat.shift?' on':'');b.setAttribute('aria-label','Capital letter')}
+    else if(k==='back'){b.innerHTML=kbIcon(ICONS.back);b.className='w';b.setAttribute('aria-label','Delete')}
+    else if(k==='123'||k==='ABC'){b.textContent=k;b.className='w'}else if(k==='space'){b.textContent='space';b.className='sp'}
+    else b.textContent=chat.shift?k.toUpperCase():k;
+    row.append(b)}return row}))}
+function drawText(){$('kbT').textContent=chat.text;const n=[...chat.text].length;$('kbLen').textContent=n>CHAT_MAX-20?CHAT_MAX-n:''}
+function addText(s){s=String(s).replace(/[\u0000-\u001f\u007f-\u009f\u00ad\u200b-\u200f\u2028-\u202e\u2060-\u206f\ufeff]/g,' ');chat.text=[...(chat.text+s).replace(/ {2,}/g,' ')].slice(0,CHAT_MAX).join('');drawText()}
+function press(k){
+  if(k==='shift'){chat.shift=!chat.shift;drawKeys();return}
+  if(k==='123'||k==='ABC'){chat.nums=k==='123';drawKeys();return}
+  if(k==='back'){chat.text=[...chat.text].slice(0,-1).join('');drawText()}
+  else{addText(k==='space'?' ':chat.shift?k.toUpperCase():k);if(chat.shift&&/\p{L}/u.test(k)){chat.shift=false;drawKeys()}}
+  if(!chat.text&&!chat.shift&&!chat.nums){chat.shift=true;drawKeys()}}
+function chatShow(v,pc){v=!!v;if(v===chat.open)return;chat.open=v;const kb=$('kb');kb.hidden=!v;$('talk').setAttribute('aria-expanded',v);document.body.classList.toggle('chatting',v);setTyping(v);chat.ver++;
+  if(!v){clearInterval(chat.rep);return}
+  kb.classList.toggle('pc',!!pc);setPanel(false);if(document.activeElement&&document.activeElement!==document.body)document.activeElement.blur?.();
+  chat.shift=!chat.text;chat.nums=false;drawKeys();drawText();kbSize();
+  if(!chat.hint&&!players.some(p=>p!==me)){chat.hint=true;chatAdd(0,'',net.state==='on'?'Nobody else is aboard yet. Share your room code to bring friends.':'Only you can see this. Host a game in Settings to chat with friends.',true)}}
+const kbSize=()=>{chat.ver++;if(chat.open)document.documentElement.style.setProperty('--kbh',$('kb').offsetHeight+'px')};
+function sendTyped(){if(!cleanChat(chat.text))return;if(chatSend(chat.text)){chat.text='';chat.shift=true;chat.nums=false;drawKeys();drawText();if($('kb').classList.contains('pc'))chatShow(false)}}
+function chatBoot(){
+  $('talk').addEventListener('pointerdown',e=>{chat.pt=e.pointerType});
+  $('talk').onclick=()=>{chatShow(!chat.open,chat.pt==='mouse');chat.pt=''};
+  $('kbX').onclick=()=>chatShow(false);$('kbSend').onclick=sendTyped;
+  $('kbChips').replaceChildren(...QUICK.map(q=>{const b=document.createElement('button');b.textContent=q;b.onclick=()=>{if(chatSend(q))chatShow(false)};return b}));
+  $('kbText').addEventListener('pointerdown',e=>{if(e.pointerType!=='mouse'&&$('kb').classList.contains('pc')){$('kb').classList.remove('pc');kbSize()}});
+  const keys=$('kbKeys'),stop=()=>{clearInterval(chat.rep);chat.rep=0};
+  keys.addEventListener('contextmenu',e=>e.preventDefault());
+  keys.addEventListener('pointerdown',e=>{const b=e.target.closest('button');if(!b)return;e.preventDefault();const k=b.dataset.k;press(k);
+    const lit=keys.querySelector(`[data-k="${CSS.escape(k)}"]`);if(lit){lit.classList.add('down');setTimeout(()=>lit.classList.remove('down'),110)}
+    stop();if(k==='back'){let n=0;chat.rep=setInterval(()=>{if(++n>5)press('back')},70)}});
+  for(const n of['pointerup','pointercancel'])addEventListener(n,stop);
+  // on a computer: Enter opens the box, the real keyboard types, Enter sends, Escape closes
+  addEventListener('keydown',e=>{
+    if(!chat.open){const a=document.activeElement;if(e.key==='Enter'&&!e.repeat&&!typing()&&!mapOpen&&!sheet&&(!a||a===document.body||a===view)){e.preventDefault();e.stopImmediatePropagation();chatShow(true,true)}return}
+    if(e.ctrlKey||e.metaKey||e.altKey)return;const k=e.key;
+    if(k==='Escape')chatShow(false);else if(k==='Enter'){if(!e.repeat){if(cleanChat(chat.text))sendTyped();else chatShow(false)}}
+    else if(k==='Backspace'){chat.text=[...chat.text].slice(0,-1).join('');drawText()}else if(k.length===1||[...k].length===1){addText(k);if(chat.shift){chat.shift=false;drawKeys()}}else return;
+    e.preventDefault();e.stopImmediatePropagation()},true);
+  addEventListener('paste',e=>{if(!chat.open)return;const t=e.clipboardData?.getData('text');if(t){e.preventDefault();addText(t)}});
+  addEventListener('resize',kbSize);if(window.ResizeObserver)new ResizeObserver(kbSize).observe($('kb'))}
+
+// what this screen shows: the corner lines, and a bubble over whoever spoke
+const bubbleEls=new Map;
+function chatFrame(dt){if(chat.open&&(mapOpen||sheet))chatShow(false);
+  const box=$('chat'),n=chat.open?(Ht<=460?4:6):3;for(const q of chat.log)q.age+=dt;
+  if(chat.drawn!==chat.ver){chat.drawn=chat.ver;box.replaceChildren(...chat.log.slice(-n).map(q=>{const p=document.createElement('p');
+    if(q.sys){p.className='sys';p.textContent=q.text}else{const b=document.createElement('b');b.textContent=q.name;b.style.color=slotCol(q.slot);p.append(b,document.createTextNode(q.text))}p._q=q;return p}))}
+  for(const p of box.children){const a=p._q.age,o=chat.open?1:a<7?1:a<8.2?Math.round((8.2-a)/1.2*20)/20:0;if(p._o!==o){p._o=o;p.style.opacity=o;p.style.visibility=o?'':'hidden'}}
+  // the joystick shows wherever the thumb lands, often right here: the lines dim under it rather than move
+  if((chat.dimT-=dt)<=0){chat.dimT=.15;let dim=false;if(!$('stick').hidden&&!chat.open&&box.children.length){const r=box.getBoundingClientRect(),m=72;dim=stick.cx>r.left-m&&stick.cx<r.right+m&&stick.cy>r.top-m&&stick.cy<r.bottom+m}box.classList.toggle('dim',dim)}
+  const bb=$('bubbles'),placed=[];
+  for(const p of players){const s=p.saying;let el=bubbleEls.get(p);if(s)s.left-=dt;
+    if(!s||s.left<=0||p.hidden||mapOpen||sheet){if(s&&s.left<=0)p.saying=null;if(el){el.remove();bubbleEls.delete(p)}continue}
+    if(!el){el=document.createElement('div');bb.append(el);bubbleEls.set(p,el)}if(el._t!==s.t){el._t=s.t;el.textContent=s.t.length>60?s.t.slice(0,58)+'…':s.t}
+    const f=p.fly;seekV.set(f?f.x:p.x,f?(f.y||0)+2.4:(p.y||0)+2.35,f?f.z:p.z).project(cam);const x=(seekV.x+1)/2*W;let y=(1-seekV.y)/2*Ht;for(let k=0;k<4&&placed.some(q=>Math.abs(q[0]-x)<120&&Math.abs(q[1]-y)<30);k++)y-=32;const on=seekV.z<1&&x>-60&&x<W+60&&y>20&&y<Ht+20;
+    el.hidden=!on;if(on){placed.push([x,y]);el.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-100%)`;const o=Math.round(Math.min(1,s.left/.4)*20)/20;if(el._o!==o){el._o=o;el.style.opacity=o}}}
+  for(const[p,el]of bubbleEls)if(!players.includes(p)){el.remove();bubbleEls.delete(p)}}
 function coopFrame(dt){if(net.host)hostSend(dt);else if(net.guest)guestSend(dt)}
 // the Play together part of the settings panel
 function coopBoot(){
@@ -2431,7 +2558,7 @@ if(/[?&]test\b/.test(location.search))window.station.ev=s=>eval(s);   // test pa
 const hot=window.claude?.hot;
 hot?.snapshot?.(()=>({x:me.x,z:me.z,roof:roofMode,grid:gridOn,turn,zoom,suited:me.suited}));
 const start=d=>{try{unpack(JSON.parse(localStorage.getItem(SAVE)))}catch(e){}
-  if(d&&grid.open(d.x,d.z)){me.x=d.x;me.z=d.z;turn=d.turn|0;wear(me,!!d.suited);zoom=d.zoom||8;setRoofs(d.roof||'near');setGrid(!!d.grid)}size();msg.remove();requestAnimationFrame(tick);try{coopBoot()}catch(e){console.error(e)}};
+  if(d&&grid.open(d.x,d.z)){me.x=d.x;me.z=d.z;turn=d.turn|0;wear(me,!!d.suited);zoom=d.zoom||8;setRoofs(d.roof||'near');setGrid(!!d.grid)}size();msg.remove();requestAnimationFrame(tick);try{coopBoot()}catch(e){console.error(e)}try{chatBoot()}catch(e){console.error(e)}};
 hot?.ready?hot.ready(start):start(hot?.data);
 }
 }
