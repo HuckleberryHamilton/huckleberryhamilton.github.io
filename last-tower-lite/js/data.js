@@ -1,24 +1,43 @@
 // THE LAST TOWER LITE: every number you may want to tune lives here.
 // 1 unit = 1 metre. North is -z. The Watch is an eight sided wall round a keep.
 
-export const VERSION = 1;               // co-op: everyone in a room must speak the same version
+export const VERSION = 2;               // co-op: everyone in a room must speak the same version
 export const TAU = Math.PI * 2;
 
 export const MAP = {
   apo: 15, half: 15 * Math.tan(Math.PI / 8), band: .7,       // the wall: middle line, half length of a side, half thickness
   gate: 1.7,                                                 // half width of a gate
   keep: { x: 0, z: 3.5, r: 3.6, h: 9 },
-  spawn: 46, edge: 41,                                       // where gorbs appear, how far heroes may roam
+  spawn: 60, edge: 54, rim: 67,                              // where gorbs appear, where the Host's bowmen can reach you, where the trees really stop you
   start: [[-1.2, -6], [1.2, -6], [-3.6, -5.6], [3.6, -5.6]],
 };
 
 // ---- the Watch ----
+// callings: what you do. Anybody of any blood can take up any of them
 export const HEROES = {
-  warrior: { name: 'Warrior', blood: 'Human', col: '#c8443a', hp: 130, sp: 6.1, dmg: 15, cd: .5, range: 2.9, arc: 1.5, sp1: 'Whirlwind', spCd: 11, say: 'Big sword, wide swings. Wades in.' },
-  archer:  { name: 'Archer',  blood: 'Elf',   col: '#4e9b57', hp: 90,  sp: 6.6, dmg: 17, cd: .46, range: 13,  shot: 'arrow', v: 30, sp1: 'Arrow storm', spCd: 12, say: 'Fast and far reaching. Hates being hugged.' },
-  mage:    { name: 'Mage',    blood: 'Human', col: '#6f63d8', hp: 90,  sp: 6.0, dmg: 17, cd: .8,  range: 10.5, shot: 'bolt', v: 19, splash: 1.9, sp1: 'Frost nova', spCd: 13, say: 'Bolts that burst. Freezes a crowd solid.' },
-  dwarf:   { name: 'Dwarf',   blood: 'Dwarf', col: '#d3953a', hp: 160, sp: 5.7, dmg: 30, cd: .85, range: 2.6, blast: 2.1, kb: 5, sp1: 'Earthbreaker', spCd: 10, say: 'Hammer first. Everything nearby goes flying.' },
+  warrior:   { name: 'Warrior', col: '#c8443a', hp: 125, sp: 6.1, dmg: 15, cd: .5, range: 2.9, arc: 1.5, sp1: 'Whirlwind', spCd: 11, say: 'Big sword, wide swings. Wades in.' },
+  archer:    { name: 'Archer',  col: '#4e9b57', hp: 90,  sp: 6.4, dmg: 16, cd: .5, range: 13,  shot: 'arrow', v: 30, sp1: 'Arrow storm', spCd: 12, say: 'Fast and far reaching. Hates being hugged.' },
+  mage:      { name: 'Mage',    col: '#6f63d8', hp: 85,  sp: 6.0, dmg: 17, cd: .8, range: 10.5, shot: 'bolt', v: 19, splash: 1.9, sp1: 'Frost nova', spCd: 14, say: 'Bolts that burst. Freezes a crowd solid.' },
+  berserker: { name: 'Berserker', col: '#d3953a', hp: 150, sp: 5.8, dmg: 27, cd: .85, range: 2.6, blast: 2.1, kb: 4.5, rage: .35, sp1: 'Earthbreaker', spCd: 10, say: 'Big axe, short temper. The more it hurts, the faster it swings.' },
+  shadow:    { name: 'Shadowblade', col: '#8a63d0', hp: 90, sp: 6.8, dmg: 11, cd: .27, range: 2.5, arc: .8, stab: 1, crit: .2, sp1: 'Shadowstep', spCd: 9, lock: 1, say: 'Two knives, no manners. Steps through the dark from gorb to gorb.' },
 };
+// bloods: what you are. Every number is a share added on top (cd, spCd and dashCd come back that much sooner). A half-blood has half of each
+export const BLOODS = {
+  human: { n: 'Human',     say: 'Hard to put down. Big moves come back sooner.', hp: .2, spCd: .22 },
+  elf:   { n: 'Elafai',    say: 'Quick hands, quick feet, long reach.', cd: .16, sp: .08, range: .08 },
+  dwarf: { n: 'Duorvkiln', say: 'Hits hard, and everything hit goes flying.', dmg: .18, kb: .7, hp: .06, sp: -.03 },
+  gorb:  { n: 'Gorbling',  say: 'Small and slippery. Dashes harder and more often.', dashCd: .35, dashD: .4, dodge: .15, hp: -.06, lock: 1 },
+};
+const HALF = { 'human+elf': 'Humelf', 'human+dwarf': 'Humarf', 'elf+dwarf': 'Elarf', 'elf+human': 'Eluman', 'dwarf+elf': 'Dwarelf', 'dwarf+human': 'Dwarmen', 'human+gorb': 'Humgorb', 'elf+gorb': 'Elgorb', 'dwarf+gorb': 'Dwargorb', 'gorb+human': 'Gorbman', 'gorb+elf': 'Gorbelf', 'gorb+dwarf': 'Gorbarf' };
+export const isBlood = b => typeof b === 'string' && (Object.hasOwn(BLOODS, b) || Object.hasOwn(HALF, b));
+export const bloodName = b => HALF[b] || BLOODS[b]?.n || 'Human';
+/** The child of `blood` and somebody of people `w`. Human and Elafai make a Humelf; a Humelf and an Elafai make an Elafai (three parts in four is close enough). */
+export function wed(blood, w) { const [p, s] = blood.split('+'); if (!w || w === 'same') return blood; if (!s) return w === p ? p : p + '+' + w; return w === p ? p : w === s ? s : w + '+' + p; }
+const GIFT = ['hp', 'sp', 'dmg', 'cd', 'range', 'kb', 'spCd', 'dashCd', 'dashD', 'dodge'], gifts = {};
+/** What a blood adds: all of a people's gifts, or half of each for a half-blood. */
+export function gift(b) { if (gifts[b]) return gifts[b]; const [p, s] = String(b).split('+'), A = BLOODS[p] || BLOODS.human, B = BLOODS[s], o = {}; for (const k of GIFT) o[k] = B ? ((A[k] || 0) + (B[k] || 0)) / 2 : A[k] || 0; return gifts[b] = o; }
+// before bloods could be chosen, every calling had one
+export const OLDBLOOD = { warrior: 'human', archer: 'elf', mage: 'human', berserker: 'dwarf', shadow: 'gorb' };
 export const DASH = { cd: 1.9, time: .2, v: 27, r: 1.05, dmg: 42 };
 export const HEIRS = ['Vesna', 'Zane', 'Maelis', 'Ivo', 'Joren', 'Tamsin', 'Oswin', 'Brida', 'Halden', 'Runa', 'Edric', 'Sable', 'Corin', 'Wynn', 'Asta', 'Bram'];
 
@@ -41,8 +60,10 @@ export const BOONS = {
   pierce: { n: 'Bodkin points',  d: 'Arrows go through one more gorb.', max: 3, c: 'archer', i: 'arrow' },
   chain:  { n: 'Chain spark',    d: 'Bolts leap to two more gorbs.', max: 3, c: 'mage', i: 'spark' },
   burst:  { n: 'Bigger burst',   d: 'Bolts burst 25% wider.', max: 3, c: 'mage', i: 'burst' },
-  quake:  { n: 'Aftershock',     d: 'Hammer blows shake a second ring.', max: 3, c: 'dwarf', i: 'quake' },
-  stone:  { n: 'Throwing stones', d: 'You lob a boulder at crowds every few seconds.', max: 3, c: 'dwarf', i: 'stone' },
+  quake:  { n: 'Aftershock',     d: 'Axe blows shake a second ring.', max: 3, c: 'berserker', i: 'quake' },
+  stone:  { n: 'Throwing stones', d: 'You lob a boulder at crowds every few seconds.', max: 3, c: 'berserker', i: 'stone' },
+  knives: { n: 'Shadow knives',  d: 'Every fifth strike throws a fan of knives.', max: 3, c: 'shadow', i: 'split' },
+  crit:   { n: 'Soft spots',     d: 'You find a weak spot more often, for triple damage.', max: 3, c: 'shadow', i: 'spark' },
 };
 
 // ---- what the Watch can build. Costs are shared iron ----
@@ -87,9 +108,10 @@ export const FOES = {
   lord:    { hp: 900, sp: 2.5, r: .95, d: 18, w: 26, cd: 1.4, xp: 30, fe: 1, kb: .05, boss: 1, n: 'Warlord' },
   echlin:  { hp: 3000, sp: 1.8, r: .9, d: 13, w: 0,  cd: 2.6, xp: 60, fe: 1, kb: 0, boss: 1, range: 13, n: 'Echlin the Deathless' },
   golkar:  { hp: 2600, sp: 13, r: 2.6, d: 24, w: 60, cd: 2.6, xp: 60, fe: 1, kb: 0, boss: 1, n: 'Golkar the Ash-Wing' },
+  wagon:   { hp: 330, sp: 1.75, r: 1.5, d: 0, w: 0,  cd: 1,   xp: 10, fe: 1, kb: 0, n: 'Prison cart' },
 };
 export const KINDS = Object.keys(FOES);      // the order is what co-op messages use: only add at the end
-export const BIG = new Set(['ram', 'cata', 'troll', 'giant', 'golkar']);
+export const BIG = new Set(['ram', 'cata', 'troll', 'giant', 'golkar', 'wagon']);
 
 // Warlords. more = what they bring extra of
 export const LORDS = {
@@ -131,6 +153,14 @@ export const WATCHES = [
   { y: 498, age: 2, n: 'The Drowning', o: 'They turned the river. Everyone is coming.', sky: 'flood', len: 130, lord: 'skarn', lord2: 'murga', boss: 'giant', flood: 1,
     w: [['grunt', 0, 130, 2.8, 12, 2.2], ['ladder', 8, 130, 14, 2, 2], ['troll', 25, 120, 32, 1, 1.4], ['ram', 15, 115, 34, 1, 1.4], ['laffer', 20, 130, 13, 6, 4], ['sapper', 30, 130, 10, 4, 2], ['necro', 45, 120, 36, 1, 1], ['climber', 35, 130, 13, 5, 3], ['voidw', 20, 130, 14, 4, 2]] },
 ];
+// Who is in the prison carts. Break one open while it rolls past and they fight beside you for a while
+export const CAPTIVES = {
+  ranger:      { n: 'Elafai ranger', a: 'an Elafai ranger', col: '#8fc27a', t: 70, say: 'The Ashwood pays its debts in arrows.', bye: 'The ranger slips back to the Ashwood' },
+  shaman:      { n: 'Shadowblade', a: 'an old Gorb shaman', col: '#b48cff', t: 70, say: 'You freed our shaman, and we leave no blood-debt unpaid. His life was yours, and in return so is mine.', bye: 'The Shadowblade is gone. You did not see it leave' },
+  stonekeeper: { n: 'Duorvkiln stonekeeper', a: 'a Duorvkiln stonekeeper', col: '#e8a860', t: 75, say: 'Who let this wall get into this state? Hold my beer.', bye: 'The stonekeeper heads home, grumbling about mortar' },
+  magelord:    { n: 'Human magelord', a: 'a Human magelord', col: '#8fb4ff', t: 65, say: 'Stand behind me. No. Further.', bye: 'The magelord walks back to the Westmarch' },
+};
+export const CARTS = { 2: 'ranger', 4: 'shaman', 6: 'stonekeeper', 8: 'magelord', 10: 'any', 11: 'any' };   // which watch each cart first rolls by
 export const MUSTER = 22, MUSTER1 = 14, ALIVE = 280;
 
 export const DIFF = {
@@ -144,5 +174,5 @@ export const CROWD = [1, 1, 1.5, 1.9, 2.3], BOSSHP = [1, 1, 1.75, 2.5, 3.2];
 export const BOOK = {
   grunt: 'Small, green, and there is always another one.', torch: 'Runs for the gates. Gates are wood. You see the problem.', archer: 'Stops, aims, misses a lot. Not always.', shield: 'Shots bounce off the front. Go round, or go through.', ladder: 'Kick their ladder off before they are all inside.', sapper: 'Fizzing keg. Squash it among its friends.', climber: 'Does not need a ladder. Very proud of that.',
   brute: 'Big arms, small plans.', brood: 'Throws jars of muck. Stand somewhere else.', voidw: 'Purple bolts that slow you, and wards for its friends.', drum: 'Everyone near it runs faster. Kill the music.', laffer: 'Runs on all fours, straight at you.', bones: 'Already dead once. Still annoying.', necro: 'Gets the dead ones up again. Go and stop it.',
-  ram: 'Knock knock. Break it before it reaches a gate.', cata: 'Throws rocks from far off. Go out there.', troll: 'It has never seen a door before.', giant: 'You will hear it before you see it.', lord: 'Eight of them. All of them brought friends.', echlin: 'Squash his risen to break his ward.', golkar: 'Bows hurt it in the air. Hammers when it lands.',
+  ram: 'Knock knock. Break it before it reaches a gate.', cata: 'Throws rocks from far off. Go out there.', troll: 'It has never seen a door before.', giant: 'You will hear it before you see it.', lord: 'Eight of them. All of them brought friends.', echlin: 'Squash his risen to break his ward.', golkar: 'Bows hurt it in the air. Axes when it lands.', wagon: 'Somebody is locked in there. Break it open before it is gone.',
 };

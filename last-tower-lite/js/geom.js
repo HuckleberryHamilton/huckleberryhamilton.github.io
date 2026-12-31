@@ -30,7 +30,7 @@ export function moveHero(W, h, dx, dz) {
     const K = MAP.keep, b = K.r + r; // the keep is a square
     if (Math.abs(x - K.x) < b && Math.abs(z - K.z) < b) { const ex = b - Math.abs(x - K.x), ez = b - Math.abs(z - K.z); if (ex < ez) x += Math.sign(x - K.x || 1) * ex; else z += Math.sign(z - K.z || 1) * ez; }
     for (let p = 0; p < 8; p++) if (W.pads[p].k) { const q = PADS[p], a = x - q.x, c = z - q.z, m = hyp(a, c); if (m < 1.45 && m > .001) { x = q.x + a / m * 1.45; z = q.z + c / m * 1.45; } }
-    const e = hyp(x, z); if (e > MAP.edge) { x *= MAP.edge / e; z *= MAP.edge / e; }
+    const e = hyp(x, z); if (e > MAP.rim) { x *= MAP.rim / e; z *= MAP.rim / e; }
     h.x = x; h.z = z;
   }
 }
