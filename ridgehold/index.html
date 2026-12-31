@@ -44,7 +44,7 @@ button:disabled{opacity:.4}
 .chip.dead{opacity:.55}
 .chip .hp{height:4px;background:#0a0f0e;border-radius:2px;overflow:hidden}
 .chip .hp i{display:block;height:100%;background:var(--ok)}
-.chip small{color:var(--dim)}
+.chip small{color:var(--dim);font-size:11px}
 #orders{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:5px}
 #orders button{padding:2px 0;min-height:52px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;font-size:11.5px}
 #orders svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
@@ -157,7 +157,7 @@ button[data-fs][hidden]{display:none}#hangar .wrap>[data-fs]{width:100%;margin-t
 
 <section id="hangar" class="screen show">
   <div class="wrap">
-    <div class="hero"><canvas id="heroCv"></canvas><h1>Ridgehold</h1><p>Squad battles for one hill</p><span id="rev">rev 13</span><a id="maker" href="/#tactics" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a></div>
+    <div class="hero"><canvas id="heroCv"></canvas><h1>Ridgehold</h1><p>Squad battles for one hill</p><span id="rev">rev 14</span><a id="maker" href="/#tactics" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a></div>
     <button data-fs hidden>Full screen</button>
     <h2>Match</h2>
     <div class="seg" id="modes">
@@ -666,17 +666,18 @@ function makeGame(cfg){
         if(e&&lim&&((e.x-u.gx)**2+(e.y-u.gy)**2)>lim*lim){u.engage=null;return null}
         return e;
       };
-      if(o.type==='move'){goal=o;const dd=d2(u,o);if(dd<(o.best||1e18)-4){o.best=dd;o.stall=0}else o.stall=(o.stall||0)+dt;if(dd<64||(dd<3600&&o.stall>1.2)){order(u,{type:'idle'})}}
+      if(o.type==='move'){goal=o;const dd=d2(u,o);if(dd<(o.best||1e18)-4){o.best=dd;o.stall=0}else o.stall=(o.stall||0)+dt;if(dd<64||(dd<8100&&o.stall>1.2)){order(u,{type:'idle'})}}
       else if(o.type==='attack'){
         const e=byId(o.id);
         if(!e||e.dead||!e.vis[u.team]){order(u,{type:'idle'})}
         else{u.engage=e.id;if(d2(u,e)>(Math.max(eng,30))**2||(direct&&!shotClear(u,e)))goal=e;else stopAt=1e9}
       }else if(o.type==='amove'||o.type==='patrol'){
         const e=engageNear(0);
-        if(e){if(tooFar(e))goal=e}
+        if(e){o.best=0;if(tooFar(e))goal=e}
         else{
           const tgt=o.type==='patrol'?(o.leg?{x:o.bx,y:o.by}:{x:o.ax,y:o.ay}):o;goal=tgt;
-          if(d2(u,tgt)<100){if(o.type==='patrol')o.leg=!o.leg;else order(u,{type:'idle'})}
+          const dd=d2(u,tgt);if(dd<(o.best||1e18)-4){o.best=dd;o.stall=0}else o.stall=(o.stall||0)+dt;
+          if(dd<100||(dd<8100&&o.stall>1.2)){if(o.type==='patrol'){o.leg=!o.leg;o.best=0;o.stall=0}else order(u,{type:'idle'})}
         }
       }else if(o.type==='idle'){
         const e=engageNear(130);
