@@ -24,7 +24,7 @@ const N={
   vents:{first:12,every:[45,36,28],warn:2.6,size:[2,4,5],most:[8,10,12]},      // more climb in this long after the last sleeper woke, then every so often
   warm:{ear:1.25,fit:.5},      // Still warm: sleepers in the light hear further, and the reactor starts in half the time
   nest:{every:13,most:4,burn:5,pays:20},
-  raiders:4,seesAhead:8,seesBehind:2.5,haul:[35,55]};
+  raiders:4,haul:[35,55]};
 /* ---------- where things can be ---------- */
 const NAPS={Spine:[['skitter',-7.5,-1.35],['skitter',7.2,1.35],['skitter',16.5,-1.3],['skitter',-17.4,-1.3]],
   Reactor:[['skitter',-23.4,4.6],['lurcher',-23.6,-4.2],['skitter',-30,2.4],['lurcher',-29.6,-2.6]],
