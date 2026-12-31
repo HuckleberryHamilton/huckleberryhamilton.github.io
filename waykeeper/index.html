@@ -34,7 +34,7 @@ button:disabled{opacity:.45;cursor:default}
 .ic{width:20px;height:20px;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;vertical-align:-4px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
-<style>/* maker logo: back to this game's tab on the landing page */a#maker{position:absolute;top:calc(96px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));z-index:1;line-height:0;border-radius:14px;pointer-events:auto;touch-action:manipulation}a#maker img{display:block;width:84px;height:84px;max-width:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.55))}a#maker:focus-visible{outline:3px solid #fff;outline-offset:2px}</style>
+<style>/* maker logo: back to this game's tab on the landing page */a#maker{position:absolute;top:calc(96px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));z-index:1;line-height:0;border-radius:14px;pointer-events:auto;touch-action:manipulation}a#maker img{display:block;width:84px;height:84px;max-width:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.55))}@media(max-height:480px){a#maker{top:8px}}a#maker:focus-visible{outline:3px solid #fff;outline-offset:2px}</style>
 <style>/* full screen button, Home Screen steps and rev tag */
 :root{--fs-bg:#14281e;--fs-ink:#eef0e6;--fs-dim:#aebcae;--fs-btn:#ffd25e;--fs-btn-ink:#2a1b06;--fs-soft:#24402f;--fs-line:#d9a44155;--fs-font:"Alegreya Sans";--fs-head:"IM Fell English SC"}
 button[data-fs][hidden]{display:none}#lodge>[data-fs]{position:absolute;left:16px;top:calc(100px + env(safe-area-inset-top,0px));z-index:1;padding:6px 14px;min-height:40px;font-size:15px;background:#0c1a14cc;pointer-events:auto}#rev{font-size:12px;opacity:.7;text-align:center;margin:0}
@@ -185,7 +185,7 @@ button.chip{min-height:34px}
       <div class="chips" id="almWx"></div>
       <p class="sub">Shifts the shared clock for this browser only, so you can try winter, night or a storm without waiting.</p>
     </details>
-    <p class="sub" id="rev">rev 6</p>
+    <p class="sub" id="rev">rev 7</p>
   </div>
 </section>
 
@@ -342,7 +342,7 @@ $('#bRoad').innerHTML=ic('lantern')+'Take the road';
 const KEY='waykeeper.v1';
 const save={standing:8,coin:0,gift:'',keeps:[],charms:0,yearly:{year:-1,p:0,done:false},scars:[],party:3,offset:0,wx:null,legs:0,inv:['staff','cloak','tin'],eq:{weapon:'staff',armor:'cloak',lantern:'tin'}};
 try{const s=JSON.parse(localStorage.getItem(KEY));if(s)Object.assign(save,s)}catch(e){}
-function fixSave(){if(!Array.isArray(save.inv))save.inv=['staff','cloak','tin'];for(const d of['staff','cloak','tin'])if(!save.inv.includes(d))save.inv.push(d);if(!save.eq||typeof save.eq!=='object')save.eq={weapon:'staff',armor:'cloak',lantern:'tin'};for(const[s,d]of[['weapon','staff'],['armor','cloak'],['lantern','tin']])if(!save.inv.includes(save.eq[s]))save.eq[s]=d}
+function fixSave(){for(const k of['scars','keeps'])if(!Array.isArray(save[k]))save[k]=[];if(!save.yearly)save.yearly={year:-1,p:0,done:false};if(!Array.isArray(save.inv))save.inv=['staff','cloak','tin'];for(const d of['staff','cloak','tin'])if(!save.inv.includes(d))save.inv.push(d);if(!save.eq||typeof save.eq!=='object')save.eq={weapon:'staff',armor:'cloak',lantern:'tin'};for(const[s,d]of[['weapon','staff'],['armor','cloak'],['lantern','tin']])if(!save.inv.includes(save.eq[s]))save.eq[s]=d}
 fixSave();
 const persist=()=>{let pd=0;try{pd=run&&!run.banked?run.purse:0}catch(e){}save.pend=pd;try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
 
@@ -649,7 +649,7 @@ cv.addEventListener('pointermove',e=>{if(!inp.active||e.pointerId!==inp.id)retur
 const endPtr=e=>{if(!inp.active||e.pointerId!==inp.id)return;if(performance.now()-inp.t0<240&&inp.moved<14)inp.dash=true;inp.active=false;inp.dx=inp.dy=0};
 cv.addEventListener('pointerup',endPtr);cv.addEventListener('pointercancel',endPtr);
 addEventListener('keydown',e=>{const k=e.key.toLowerCase();if(k===' '){inp.dash=true;e.preventDefault()}else keys.add(k)});
-addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));
+addEventListener('keyup',e=>keys.delete(e.key.toLowerCase()));addEventListener('blur',()=>keys.clear());
 function inputDir(){if(inp.active)return[inp.dx,inp.dy];let x=0,y=0;if(keys.has('a')||keys.has('arrowleft'))x--;if(keys.has('d')||keys.has('arrowright'))x++;if(keys.has('w')||keys.has('arrowup'))y--;if(keys.has('s')||keys.has('arrowdown'))y++;const m=Math.hypot(x,y)||1;return[x/m,y/m]}
 
 /* ---------- update ---------- */
@@ -1069,7 +1069,7 @@ function renderLodge(){const cal=calendar(),wx=worldWx(cal),night=cal.phase==='n
   $('#cNext').textContent=SEASONS[(cal.season+1)%4]+' in '+fmtDur(sEnd-now())+'. Days last 5 minutes, seasons 2 hours.';
   const[rn,tier,next]=rank(save.standing);
   $('#sStand').textContent=save.standing;$('#sRank').textContent=rn+(next?' · next '+next:'');
-  $('#sCoin').textContent=save.coin;$('#sKeep').textContent=save.keeps.length;$('#sCharm').textContent=save.charms?save.charms+" Tinker's charm":'keepsakes';
+  $('#sCoin').textContent=save.coin;$('#sKeep').textContent=save.keeps.length;$('#sCharm').textContent=save.charms?save.charms+" Tinker's charm"+(save.charms===1?'':'s'):'keepsakes';
   setHTML('#kitRow',['weapon','armor','lantern'].map(s=>{const it=GI(save.eq[s]);return`<span class="who kit"><i>${ic(it.icon)}</i>${it.name}</span>`}).join(''));
   const ch=yearlyCharge(cal),yp=save.yearly.year===cal.year?save.yearly:{p:0,done:false};const yEnd=new Date(EPOCH+(cal.year+1)*DPY*DAY-(save.offset||0));
   setHTML('#yearCard',`<span class="medal">${ic('scroll')}</span><div><span class="k">This year's charge · ends ${pad(yEnd.getUTCHours())}:${pad(yEnd.getUTCMinutes())} GMT ${MON[yEnd.getUTCMonth()]} ${yEnd.getUTCDate()}</span><b>${ch.text}</b><div class="bar"><i style="width:${Math.min(1,yp.p/ch.goal)*100}%"></i></div><p class="sub">${yp.done?"Done. Tinker's charm earned.":Math.min(yp.p,ch.goal)+' of '+ch.goal+". Reward: a Tinker's charm, so your next run starts with a free boon."}</p></div>`);
@@ -1088,8 +1088,10 @@ $('#almTime').addEventListener('click',e=>{const b=e.target.closest('button');if
   if(t==='h3')save.offset+=DAY/8;else if(t==='day')save.offset+=DAY;else if(t==='season')save.offset+=DAY*DPS;else if(t==='real')save.offset=0;else if(t==='stand')save.standing+=10;else if(t==='coin')save.coin+=200;
   persist();G=newLeg(idleTrail(),null,true);renderLodge()});
 $('#almWx').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;save.wx=b.dataset.w==='auto'?null:b.dataset.w;persist();G=newLeg(idleTrail(),null,true);renderLodge()});
-setInterval(()=>{if(screen==='lodge')renderLodge()},1000);
-$('#bRoad').addEventListener('click',()=>{run={node:'hearth',purse:0,boons:[],legs:0};if(save.charms>0){save.charms--;const b=BOONS[Math.floor(Math.random()*BOONS.length)];run.boons.push(b.id);persist();setTimeout(()=>toast("Tinker's charm: "+b.name,'good'),300)}showMap()});
+// the Almanac's test buttons (time, coin, standing, weather) show only with ?test in the address; everyone else gets real time and weather back
+if(!/[?&]test\b/.test(location.search)){$('details.alm').hidden=true;save.offset=0;save.wx=null}
+let mKey='';setInterval(()=>{if(screen==='lodge')renderLodge();else if(screen==='map'){const c=calendar(),k=c.td+c.phase+worldWx(c);if(k!==mKey){mKey=k;renderMap()}}},1000);
+$('#bRoad').addEventListener('click',()=>{run={node:'hearth',purse:0,boons:[],legs:0};if(save.charms>0){const b=BOONS.find(x=>x.id===save.cb)||BOONS[Math.floor(Math.random()*BOONS.length)];save.cb=b.id;run.boons.push(b.id);run.charm=1;persist();setTimeout(()=>toast("Tinker's charm: "+b.name,'good'),300)}showMap()});
 
 /* ---------- kit screen ---------- */
 const dcv=$('#doll'),DCX=dcv.getContext('2d');let gSlot='weapon',gSel=save.eq.weapon,dollT=0;const DOLL=mk({id:'you',face:1,isPlayer:true});
@@ -1240,7 +1242,7 @@ function renderMap(){const cal=calendar(),tier=rank(save.standing)[1],ROMAN=['0'
   else if(locked)h+=`<p class="sub">The station master won't hand a tier ${ROMAN[NODES[tr.b].tier]} client to ${aRank(rank(save.standing)[0])}. Raise your standing on safer roads.</p>`;
   else h+=`<div class="job"><span class="medal">${ic(CLIENTS[c.type].icon)}</span><div><b>${c.name}</b><span class="sub">${CLIENTS[c.type].title} · <span class="pay">${c.pay} coin</span></span><q>“${c.line}”</q></div></div>`;
   $('#mInfo').innerHTML=h;$('#bTake').disabled=!(out&&st.open&&!locked)}
-$('#bTake').addEventListener('click',()=>{const tr=TRAILS.find(t=>t.id===selTrail);if(!tr)return;const c=contractFor(tr,calendar());G=newLeg(tr,c,false);paused=false;show(null);
+$('#bTake').addEventListener('click',()=>{const tr=TRAILS.find(t=>t.id===selTrail);if(!tr)return;if(!trailStatus(tr,calendar()).open){renderMap();return}if(run.charm){run.charm=0;save.charms--;save.cb=''}const c=contractFor(tr,calendar());G=newLeg(tr,c,false);paused=false;show(null);
   if(save.legs<2){$('#hint').hidden=false;setTimeout(()=>$('#hint').hidden=true,7000)}});
 $('#bHome').addEventListener('click',()=>{if(run){save.coin+=run.purse;run.banked=true;persist()}showLodge()});
 
@@ -1293,7 +1295,7 @@ function loop(ts){requestAnimationFrame(loop);const dt=Math.min(.05,(ts-last)/10
   try{if(G){if(!paused)update(dt);if(screen!=='map'&&screen!=='gear')draw();hud(dt)}
   if(screen==='map')drawMap(dt);if(screen==='gear')drawDoll(dt)}
   catch(e){C=CV;try{C.setTransform(1,0,0,1,0,0);C.globalAlpha=1}catch(_){}if(loopErr++<3)console.error(e)}}
-function start(d){if(d&&typeof d.standing==='number')Object.assign(save,d);fixSave();if(save.pend>0){const pd=Math.round(save.pend);save.coin+=pd;save.pend=0;persist();setTimeout(()=>toast('Banked '+pd+' coin from your last run','good'),400)}save.scars=save.scars.filter(s=>s.until>calendar().td);showLodge();requestAnimationFrame(loop)}
+function start(d){if(d&&typeof d.standing==='number')Object.assign(save,d);save.inv=save.inv.filter(GI);fixSave();if(save.pend>0){const pd=Math.round(save.pend);save.coin+=pd;save.pend=0;persist();setTimeout(()=>toast('Banked '+pd+' coin from your last run','good'),400)}save.scars=save.scars.filter(s=>s.until>calendar().td);showLodge();requestAnimationFrame(loop)}
 window.claude?.hot?.snapshot?.(()=>save);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
