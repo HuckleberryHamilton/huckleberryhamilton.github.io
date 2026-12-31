@@ -5,7 +5,7 @@
 {
 const N={                          // every number worth tuning, in seconds and metres
   pace:1,                          // stretch the whole clock: 1.2 gives a fifth more time
-  first:62, gap:[40,38,38,38,28],  // when the first piece goes, then the time between pieces: far, far, near, near, Control, the dock ring
+  first:57, gap:[37,35,35,35,26],  // when the first piece goes, then the time between pieces: far, far, near, near, Control, the dock ring
   crew:[1,.88,.8,.75],             // the clock runs faster for two, three and four players
   warn:20, tear:2.6,               // flashing before a piece goes, and how long it pulls at whoever is inside before it drops
   drag:2.1,                        // how hard it pulls while it tears. Walking in a suit is 4.3, so you can still make the door from close by
@@ -15,6 +15,7 @@ const N={                          // every number worth tuning, in seconds and 
   jams:[2,1,1,1,0],                // doors jammed at the start, then after each piece that goes
   follow:3.8, lost:17,             // slowest follower, and how far behind is lost
   orla:{speed:5.7,ahead:6.5,wait:3.2}, vesh:{near:27,run:6.2,close:2.6,cry:7,talk:3.5}, doc:{free:4}, pim:{speed:3.6}, jun:{work:8,hold:40}, told:{speed:5.4},
+  stow:14,                         // how far off a stowaway smells you
   liar:{time:13,steal:25,bounty:20}, head:15,
   loot:[['salvage',12,-15.9,9.6],['power',10,24.4,2.9],['air',10,20.2,-21.4],['salvage',10,3.4,3.9],['fuel',10,13.4,12.2],['salvage',12,-24.2,-3]]};
 
@@ -25,7 +26,7 @@ const F={
   bunks:{n:'Bunks',rooms:['Bunks'],door:'Bunks door',far:[-30.6,0],in:[-22.4,0],near:['Ring west','West spoke'],c:[-25.8,0]},
   shop:{n:'Workshop',rooms:['Workshop'],door:'Workshop door',far:[30.6,0],in:[22.4,0],near:['Ring east','East spoke'],c:[25.8,0]},
   control:{n:'Control',rooms:['Control','South spoke','West spoke','East spoke'],door:'South door',also:['West door','East door'],far:[0,-7.6],in:[0,15.2],near:['Ring dock'],c:[0,0]},
-  ring:{n:'Dock ring',rooms:['Ring west','Ring dock','Ring east'],door:'Dock door',far:[0,13],in:[0,20.2],near:[],c:[0,18.5],more:['West ring door','East ring door']}};
+  ring:{n:'Dock ring',rooms:['Ring west','Ring dock','Ring east'],door:'Dock door',far:[0,13],in:[0,20.2],near:[],c:[0,18.5],lab:[11.5,14.2],more:['West ring door','East ring door']}};
 const KEYS=Object.keys(F),DOORS=[...KEYS.flatMap(k=>[F[k].door,...F[k].also||[],...F[k].more||[]])],doorKey=Object.fromEntries(KEYS.flatMap(k=>[F[k].door,...F[k].also||[],...F[k].more||[]].map(d=>[d,k])));
 
 // the people. at = where they wait, home = where Vesh runs back to
@@ -71,6 +72,10 @@ const gone=(M,k)=>M.order.indexOf(k)<M.down;
 const boxOf=(K,t,kind)=>K.boxes.find(b=>b.kind===kind)||null;
 const aboard=(t,x,z)=>room(x,z)==='Shuttle';
 const goal=(K,t,f,x,z,every=.35)=>{f.re-=f.dt;if(f.re>0&&f.a.path.length)return true;if(f.re>0&&f.stuck)return false;f.re=every;const ok=K.route(f.a,x,z);f.stuck=!ok;return ok};
+// the stowaway goes for players and whoever is with them, and leaves people who wait alone: one loose thing should not empty the station by itself
+function prowl(K,t,a,dt){let q=null,b=N.stow;const see=(o,k=0)=>{const d=hyp(o.x-a.x,o.z-a.z)-k;if(d<b&&!(o.down>0)){b=d;q=o}};for(const p of K.players)if(upright(p))see(p,2.5);for(const v of t.M.folk)if(v.st==='lead'&&v.w!=='doc')see(v.a);
+  if(q){a.foe=q;a.look=1;return false}
+  a.foe=null;a.aiming=false;a.wild=(a.wild||0)-dt;if(!a.path.length&&a.wild<=0){a.wild=1+K.rnd(0,2);const r=K.rnd(2.2,3.2),p=K.near(...t.at(18.5*Math.cos(r),18.5*Math.sin(r)));if(p)K.route(a,...p)}return true}
 const saved=M=>M.folk.filter(f=>f.st==='safe').length;
 
 function begin(K,t){K0=K;const M=t.M=fresh(),R=t.rng,flip=()=>R()<.5;
@@ -83,7 +88,7 @@ function begin(K,t){K0=K;const M=t.M=fresh(),R=t.rng,flip=()=>R()<.5;
   M.of=M.folk.length;const T=TOOLS[R()*TOOLS.length|0];M.tools=T[0];
   const put=(kind,n,x,z)=>{const p=t.at(x,z),q=K.near(...p)||p;return GOODS[kind]?K.special(kind,...q,GOODS[kind]):K.crate(kind,n,...q)};
   put('tools',1,T[1],T[2]);put('seeds',1,...CASE);for(const[kind,n,x,z]of N.loot)put(kind,n,x,z);
-  if(M.twist==='stow')for(let i=0;i<1+t.crew;i++){const p=K.near(...t.at(-15.5+i*.9,10.6-i*1.7));if(p)K.foe('skitter',...p,{sense:14})}
+  if(M.twist==='stow')for(let i=0;i<1+t.crew;i++){const p=K.near(...t.at(-15.5+i*.9,10.6-i*1.7));if(p)K.foe('skitter',...p,{sense:14,mind:(a,dt)=>prowl(K,t,a,dt)})}
   jam(K,t,M,N.jams[0]);
   for(let i=0;i<4;i++)t.dark(i,M.twist==='dark'?1:0);
   t.say('Last Call: five people aboard, and it won\u2019t hold'.replace('five',full?'seven':'five'),1)}
@@ -91,10 +96,11 @@ const fresh=()=>({order:[],at:[],i:0,down:0,ph:'calm',phT:0,folk:[],talk:[],talk
 
 function step(K,t,dt){const M=t.M;if(!M)return;M.phT+=dt;if(M.job&&!M.job.ok()){M.job.h.off();M.job=null}pieces(K,t,M,dt);for(const f of M.folk){f.dt=dt;if(!OUT.includes(f.st))person(K,t,M,f,dt)}
   shutIn(K,t,M,dt);liar(K,t,M,dt);
+  t.red((M.ph==='warn'||M.ph==='tear')&&K.players.some(p=>upright(p)&&inRooms(t,next(M),p.x,p.z)));      // the light turns red for as long as someone stands in what is about to go
   t.count('saved',saved(M),'Saved '+saved(M)+' of '+M.of);
-  if(!M.told&&(M.ph==='over'||M.folk.every(f=>OUT.includes(f.st)))){M.told=1;const n=saved(M);
-    if(M.kept)t.find(M.kept);const T=M.folk.find(f=>f.st==='safe'&&f.w===M.liar);if(T&&M.ph==='over'){T.st='got';t.pay(N.liar.bounty);t.say(T.name+' was a raider. Tied up in the back, bounty '+N.liar.bounty,1)}
-    t.over(n===M.of?'Everyone is out. Take them home':n+' of '+M.of+' aboard, the rest took pods. Take them home')}}
+  if(!M.told&&(M.ph==='over'||M.folk.every(f=>OUT.includes(f.st)))){M.told=1;
+    if(M.kept)t.find(M.kept);const T=M.folk.find(f=>f.st==='safe'&&f.w===M.liar);if(T){T.st='got';M.of--;t.pay(N.liar.bounty);t.say(T.name+' was a raider. Tied up in the back, bounty '+N.liar.bounty,1)}
+    const n=saved(M);t.count('saved',n,'Saved '+n+' of '+M.of);t.over(n===M.of?'Everyone is out. Take them home':n+' of '+M.of+' aboard, the rest took pods. Take them home')}}
 
 function pieces(K,t,M,dt){if(M.ph==='over')return;const f=next(M),T=left(t,M),d=t.door[f.door];
   if(M.ph==='calm'||M.ph==='warn'){const w=T<=N.warn;if(w&&M.ph==='calm'){M.ph='warn';M.phT=0;t.say(f.n+' is going in '+N.warn+' seconds',1)}else if(!w&&M.ph==='warn')M.ph='calm';
@@ -104,15 +110,16 @@ function pieces(K,t,M,dt){if(M.ph==='over')return;const f=next(M),T=left(t,M),d=
     let inside=0;const D=dirOf(f);for(const p of K.players)if(upright(p)&&inRooms(t,f,p.x,p.z)){inside++;K.blowOut(p,D)}
     if(inside)return;                                             // never drop a floor with a player on it: they are off it first, then it goes
     for(const v of M.folk)if(!OUT.includes(v.st)&&(inRooms(t,f,v.a.x,v.a.z)))pod(K,t,M,v,f);
+    if(f===F.ring)for(const a of[...K.people])if(a.trip&&(a.role==='skitter'||a.role==='lurcher'))K.gone(a,true);      // nothing left out there to walk on
     t.drop(f.rooms);M.down++;for(const e of f.also||[])t.door[e].shut();
     for(const v of M.folk)if(!OUT.includes(v.st)&&!floor(v.a.x,v.a.z))pod(K,t,M,v,f);
     M.ph='wind';M.phT=0;if(M.sealed||!f.near.length)settle(K,t,M,f);else windOn(t,f);return}
   if(M.ph==='wind'&&M.phT>=N.wind)settle(K,t,M,f)}
-function settle(K,t,M,f){t.windOff();slam(t,f);if(M.sealed)t.say(f.n+' is gone. The door held');M.sealed=false;M.i++;if(M.i>=M.order.length){M.ph='over';M.i=M.order.length-1;return}M.ph='calm';M.phT=0;jam(K,t,M,N.jams[M.i]||0);if(next(M)===F.control&&M.folk.some(v=>v.w==='jun'&&!OUT.includes(v.st)))t.say('Control goes next, and Jun is still at her desk',1)}
+function settle(K,t,M,f){t.windOff();slam(t,f);if(M.sealed)t.say(f.n+' is gone. The door held');M.sealed=false;M.i++;if(M.i>=M.order.length){M.ph='over';M.i=M.order.length-1;return}M.ph='calm';M.phT=0;jam(K,t,M,N.jams[M.i]||0);if(next(M)===F.control&&M.folk.some(v=>v.w==='jun'&&!OUT.includes(v.st)))t.say('Control goes next, and Jun is still at the desk',1)}
 const near=(t,v,f)=>{const h=t.at(...f.in);return hyp(v.a.x-h[0],v.a.z-h[1])<N.vesh.near};
 // the frame twists and a door sticks. There is nearly always another way round, or force it
 function jam(K,t,M,n){for(;n>0;n--){const L=DOORS.filter(d=>d!=='Dock door'&&!t.door[d].isShut&&!gone(M,doorKey[d])&&doorKey[d]!==M.order[M.i]);if(!L.length)return;const d=L[t.rng()*L.length|0];M.jam.push(d);t.door[d].shut();if(t.clock>1)t.say('The '+d+' has jammed shut')}}
-// Vesh bolts the first time something blows near by, unless someone is standing still beside him
+// Vesh bolts the first time something blows near by, unless someone is standing still beside them
 function scare(K,t,M,f){for(const v of M.folk)if(v.w==='vesh'&&v.st==='lead'&&!v.calm&&near(t,v,f)){v.calm=true;const p=v.lead,with_=p&&upright(p)&&hyp(p.x-v.a.x,p.z-v.a.z)<N.vesh.close&&(p.grab||!p.going);
     if(with_){say(K,t,v,'vesh3');continue}const safe=!gone(M,'bunks')&&f!==F.bunks&&!t.door['Bunks door'].isShut&&canReach(v.a.x,v.a.z,...v.home);v.lead=null;say(K,t,v,'vesh2');t.say('Vesh panicked'+(safe?' and ran back to the Bunks':' and froze'),1);v.st=safe?'panic':'lost';v.a.path=[];v.re=0}}
 function pod(K,t,M,v,f){const c=[v.a.x,v.a.z];M.podN=(M.podN||0)+1;M.pods=[...M.pods.slice(-3),[M.podN,Math.round(c[0]*10)/10,Math.round(c[1]*10)/10,M.order.indexOf(KEYS.find(k=>F[k]===f))]];v.st='pod';v.lead=null;K.gone(v.a);const b=v.w==='pim'&&boxOf(K,t,'tools');if(b&&!b.by&&!floor(b.x,b.z))K.take(b);t.say(v.name+' got to an escape pod')}
@@ -166,7 +173,8 @@ function shutIn(K,t,M,dt){if(t.clock<5||(M.tick-=dt)>0)return;M.tick=.25;const L
 
 // someone lied: once nobody is watching the shuttle, they go for the helm
 function liar(K,t,M,dt){const v=M.folk.find(f=>f.w===M.liar);if(!v)return;const a=v.a,home=K.players.some(p=>upright(p)&&aboard(t,p.x,p.z));
-  if(v.st==='safe'&&!home&&M.ph!=='over'&&(M.alone=(M.alone||0)+dt)>2.5){v.st='bolt';v.work=0;const q=K.near(...t.at(0,27.4));if(q)K.route(a,...q);say(K,t,v,'liar');t.say(v.name+' is a raider and is at your helm! Get back',1);return}
+  if(v.st==='safe'&&!home&&M.ph!=='over'&&(M.alone=(M.alone||0)+dt)>2.5){v.st='bolt';v.work=0;M.of--;      // a raider was never one of the people to save
+    const q=K.near(...t.at(0,27.4));if(q)K.route(a,...q);say(K,t,v,'liar');t.say(v.name+' is a raider and is at your helm! Get back',1);return}
   if(home)M.alone=0;if(v.st!=='bolt')return;
   const p=K.players.find(p=>upright(p)&&hyp(p.x-a.x,p.z-a.z)<1.5);if(p){v.st='got';a.path=[];a.pose='surrender';t.pay(N.liar.bounty);t.say('Got them. The bounty is '+N.liar.bounty+' salvage',1);return}
   if(!a.path.length)a.pose='work';v.work+=dt;if(v.work>=N.liar.time){v.st='pod';M.podN=(M.podN||0)+1;M.pods=[...M.pods.slice(-3),[M.podN,a.x,a.z,5]];K.gone(a);const n=Math.min(N.liar.steal,t.hold?.salvage||0);t.pay(-n);t.say(v.name+' took '+n+' salvage and an escape pod',1)}}
@@ -246,7 +254,7 @@ function look(K,t){const T=K.T,V={p:{},signs:[],doors:{},flying:[]},mb=(c,o={})=
 // the map, big and small: the next piece fills with colour and its time runs down on it
 function map(K,t,m){const M=t.M;if(!M||!M.order.length||M.ph==='over')return;const g=m.g,U=m.big?1:.62;
   M.order.forEach((k,i)=>{if(i<M.down)return;const f=F[k],now=i===M.i,hot=now&&M.ph!=='calm';for(const n of f.rooms){const s=t.room[n]?.shape;if(s&&(now||m.big))m.poly(s,now?(hot?(m.blink?'#ff3b2a':'#7a2430'):'#ffa53dcc'):null,now?'#ffe3d2':null,1.5*U)}});
-  M.order.forEach((k,i)=>{if(i<M.down)return;const f=F[k],now=i===M.i,T=M.at[i]-t.clock,c=t.at(...f.c),u=m.at(...c),hot=now&&M.ph!=='calm';if(T<0)return;
+  M.order.forEach((k,i)=>{if(i<M.down)return;const f=F[k],now=i===M.i,T=M.at[i]-t.clock,c=t.at(...f.lab||f.c),u=m.at(...c),hot=now&&M.ph!=='calm';if(T<0)return;
     if(now){const r=(m.big?15:9.5),of=hot?N.warn:Math.max(40,M.at[i]-(M.at[i-1]||0));g.beginPath();g.arc(u[0],u[1],r+1.5,0,7);g.fillStyle='#1d1528';g.fill();g.beginPath();g.moveTo(u[0],u[1]);g.arc(u[0],u[1],r,-1.571,-1.571+6.283*Math.min(1,T/of));g.closePath();g.fillStyle=hot?'#ff5a46':'#ffb13d';g.fill()}
     if(m.big){const s=Math.ceil(T),y=u[1]+(now?31:21);g.font='600 '+(now?17:13)+'px Saira,sans-serif';g.textAlign='center';g.textBaseline='middle';g.lineWidth=4;g.strokeStyle='#1d1528';const q=mmss(s);g.strokeText(q,u[0],y);g.fillStyle=now?(hot?'#ff9a86':'#ffd27a'):'#c9b8cf';g.fillText(q,u[0],y)}});
   for(const d of DOORS)if(t.door[d].isShut&&!gone(M,doorKey[d])){const u=m.at(t.door[d].x,t.door[d].z),w=(m.big?6:4.5);g.lineCap='round';for(const[c,l]of[['#1d1528',w*.9],['#ff5a46',w*.45]]){g.strokeStyle=c;g.lineWidth=l;g.beginPath();g.moveTo(u[0]-w,u[1]-w);g.lineTo(u[0]+w,u[1]+w);g.moveTo(u[0]+w,u[1]-w);g.lineTo(u[0]-w,u[1]+w);g.stroke()}}
@@ -254,7 +262,7 @@ function map(K,t,m){const M=t.M;if(!M||!M.order.length||M.ph==='over')return;con
     if(m.big){const u=m.at(a.x,a.z);g.font='600 13px Saira,sans-serif';g.textAlign='center';g.lineWidth=3.5;g.strokeStyle='#1d1528';g.strokeText(v.name,u[0],u[1]-14);g.fillStyle='#fff6ea';g.fillText(v.name,u[0],u[1]-14)}}}
 
 // the list under the big map: what goes when, and who is where
-const STATE={doc:{pinned:'pinned under a cabinet',wait:'has to be dragged',lost:'has to be dragged',lead:'being dragged'},orla:{wait:'wants her seed case',ahead:'running ahead'},vesh:{wait:'needs a moment with you',panic:'running back'},pim:{wait:'won\u2019t leave without the toolbox'},jun:{wait:'last to leave',busy:'holding a piece on',lost:'last to leave'}};
+const STATE={doc:{pinned:'pinned under a cabinet',wait:'has to be dragged',lost:'has to be dragged',lead:'being dragged'},orla:{wait:'wants the seed case',ahead:'running ahead'},vesh:{wait:'needs a moment with you',panic:'running back'},pim:{wait:'won\u2019t leave without the toolbox'},jun:{wait:'last to leave',busy:'holding a piece on',lost:'last to leave'}};
 function list(K,t){const M=t.M,L=[];if(!M||!M.order.length)return L;
   for(const v of M.folk){const a=v.a;if(!a||OUT.includes(v.st))continue;const r=room(a.x,a.z),w=v.shut?'shut in':STATE[v.w]?.[v.st]||{wait:'waiting',lead:'with you',lost:'waiting for someone',run:'on the way'}[v.st]||'';L.push({s:'Still inside',c:v.shut?'#ff5a46':v.st==='lead'||v.st==='ahead'||v.st==='run'?'#5fd0c0':'#ffd27a',bad:+!!v.shut,t:v.name+', '+r+(w?': '+w:''),x:a.x,z:a.z})}
   if(M.ph!=='over')M.order.forEach((k,i)=>{if(i<M.down)return;const f=F[k],T=Math.max(0,Math.ceil(M.at[i]-t.clock)),q=t.at(...f.c);L.push({s:'What goes next',c:i===M.i?(M.ph==='calm'?'#ffb13d':'#ff5a46'):'#a3897f',bad:+(i===M.i&&M.ph!=='calm'),t:f.n+' in '+mmss(T),x:q[0],z:q[1]})});
