@@ -37,7 +37,7 @@ button:disabled{opacity:.45;cursor:default}
 <style>/* maker logo: back to this game's tab on the landing page */a#maker{position:absolute;top:calc(96px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));z-index:1;line-height:0;border-radius:14px;pointer-events:auto;touch-action:manipulation}a#maker img{display:block;width:84px;height:84px;max-width:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.55))}a#maker:focus-visible{outline:3px solid #fff;outline-offset:2px}</style>
 <style>/* full screen button, Home Screen steps and rev tag */
 :root{--fs-bg:#14281e;--fs-ink:#eef0e6;--fs-dim:#aebcae;--fs-btn:#ffd25e;--fs-btn-ink:#2a1b06;--fs-soft:#24402f;--fs-line:#d9a44155;--fs-font:"Alegreya Sans";--fs-head:"IM Fell English SC"}
-button[data-fs][hidden]{display:none}#lodge [data-fs]{width:100%;margin-top:10px}#rev{font-size:12px;opacity:.7;text-align:center;margin:0}
+button[data-fs][hidden]{display:none}#lodge>[data-fs]{position:absolute;left:16px;top:calc(100px + env(safe-area-inset-top,0px));z-index:1;padding:6px 14px;min-height:40px;font-size:15px;background:#0c1a14cc;pointer-events:auto}#rev{font-size:12px;opacity:.7;text-align:center;margin:0}
 </style>
 </head>
 <body>
@@ -164,6 +164,7 @@ button.chip{min-height:34px}
 
 <section id="lodge" class="screen">
   <div class="brand"><svg viewBox="0 0 54 62" aria-hidden="true"><path d="M27 2l23 8v18c0 15-10 26-23 32C14 54 4 43 4 28V10z" fill="#173024" stroke="#d9a441" stroke-width="2"/><path d="M27 8l17 6v14c0 11-7 20-17 25-10-5-17-14-17-25V14z" fill="#0c1a14"/><path d="M21 22h12M23 18h8M20 22l-2 5v12l2 3h14l2-3V27l-2-5" fill="none" stroke="#d9a441" stroke-width="2" stroke-linejoin="round"/><ellipse cx="27" cy="33" rx="5" ry="6" fill="#ffd25e"/><ellipse cx="27" cy="33" rx="10" ry="11" fill="#ffd25e" opacity=".18"/></svg><div><h1>Waykeeper</h1><p>Escort guild of the Hearthgate Compact</p></div></div><a id="maker" href="/#fantasy" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a>
+  <button data-fs hidden>Full screen</button>
   <div class="sheet">
     <div class="alm-top"><div id="cDial"></div><div><h2 id="cSeason">Thaw</h2><p id="cLine"></p><div class="bar"><i id="cBar"></i></div><p class="sub" id="cNext"></p></div></div>
     <div class="stats">
@@ -177,7 +178,6 @@ button.chip{min-height:34px}
     <div class="panel card" id="yearCard"></div>
     <div class="panel card" id="giftCard"></div>
     <div class="panel card" id="ageCard"></div>
-    <button data-fs hidden>Full screen</button>
     <details class="alm"><summary>Almanac: prototype time controls</summary>
       <div class="chips" id="almTime">
         <button class="chip" data-t="h3">+3 hours</button><button class="chip" data-t="day">+1 day</button><button class="chip" data-t="season">+1 season</button><button class="chip" data-t="real">Real time</button><button class="chip" data-t="stand">+10 standing</button><button class="chip" data-t="coin">+200 coin</button>
@@ -185,7 +185,7 @@ button.chip{min-height:34px}
       <div class="chips" id="almWx"></div>
       <p class="sub">Shifts the shared clock for this browser only, so you can try winter, night or a storm without waiting.</p>
     </details>
-    <p class="sub" id="rev">rev 5</p>
+    <p class="sub" id="rev">rev 6</p>
   </div>
 </section>
 
