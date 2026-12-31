@@ -3110,6 +3110,8 @@ const K={T,C,PART,THREE:T,scene,cam,gl,rnd,pick,hyp,rad,P,wrap,ease,c01,Build,bx
   special(name,x,z,look={}){const t=AW.trip;t.things[name]={name:look.name||name,col:okCol(look.col)?look.col:'#ffd27a',shape:look.shape||'box',load:look.load?1:0};const b=makeBox(name,1,x,z);b.sp=true;return b},
   take(b){const i=boxes.indexOf(b);if(i>=0)boxes.splice(i,1);if(b.by){const a=b.by;b.by=null;a.carry=boxesOf(a).length>0}return b},
   held:p=>boxesOf(p),
+  // put a loose thing straight into somebody's hands, the way picking it up does: the gun goes away if there is no hand left for it
+  give(b,p){if(p.armed&&heldBy(p)+2>slotsOf(p))setGun(p,false,p.kit.gun);b.by=p;b.age=0;p.carry=true;return b},
   // a speech bubble on this screen only: send which line it is in net() and call this in apply() and on the host
   speak(a,text,secs=4){if(a)a.saying={t:String(text),left:secs}},
   // hold still and work. K.fix({x,z,r,secs,verb,can(p),done(p)}) is a place to stand; K.fix(p,{seconds,verb,done}) starts that player at once
