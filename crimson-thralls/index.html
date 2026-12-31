@@ -3,6 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="apple-touch-icon" href="/brand/emai-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Crimson Thralls">
+<meta name="theme-color" content="#2b0813">
 <title>Crimson Thralls</title>
 <meta name="claude:search" content="A vampire gacha game prototype played in the browser. Summon monster essences by breaking the chains on a glowing coffin, turn the cards one at a time and swipe spares to drink, offer or keep, collect ninety-six thralls, merge spares into stars, send them on timed quests, upgrade a castle and fight three-on-three auto-battles past four bosses, climb an endless tower and finish daily goals. Two people can duel live with a room code, or fight a pasted team code. Dark oxblood look with a red moon, gothic lettering and painted monsters.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;500;700;800&family=Grenze+Gotisch:wght@500;700&display=swap">
@@ -24,6 +29,10 @@ svg{display:block}button,nav,.scene,#rite,#fight{-webkit-user-select:none;user-s
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <style>/* maker logo: back to this game's tab on the landing page */a#maker{position:absolute;right:12px;top:84px;z-index:1;line-height:0;border-radius:14px;pointer-events:auto;touch-action:manipulation}a#maker img{display:block;width:68px;height:68px;max-width:none;border-radius:14px;box-shadow:0 0 0 2px #8fefe2,0 0 16px rgba(143,239,226,.55)}a#maker:focus-visible{outline:3px solid #fff;outline-offset:2px}</style>
+<style>/* full screen button, Home Screen steps and rev tag */
+:root{--fs-bg:#3f0e1d;--fs-ink:#f7e9dc;--fs-dim:#d3aca6;--fs-btn:#d3182f;--fs-btn-ink:#fff;--fs-soft:#1c050d;--fs-line:#6b2135;--fs-font:"Alegreya Sans";--fs-head:"Grenze Gotisch"}
+[data-fs][hidden]{display:none}#rev{font-size:13px;margin-left:auto;align-self:center;color:var(--dim)}
+</style>
 </head>
 <body>
 <style>
@@ -541,7 +550,7 @@ castle(){const home=S.q.filter(q=>q.end<=Date.now()).length;
 ${daily()}<h2>Castle</h2><div class="list">${BUILD.map(b=>{const l=S.b[b[0]];return `<div class="item"><span class="med">${ico(b[0],30)}</span><div><h3>${b[1]}</h3><p class="dim">${b[2]}.</p><span class="pips" role="img" aria-label="Level ${l} of ${b[3]}">${Array.from({length:b[3]},(_,k)=>`<i class="${k<l?'on':''}"></i>`).join('')}</span></div>${l<b[3]?`<button class="bone" data-a="build" data-v="${b[0]}">Upgrade<br>${bCost(l)}</button>`:'<b>Complete</b>'}</div>`}).join('')}</div>
 <h2>Your bloodline</h2><p class="dim">Spare essences can be drunk to strengthen your whole team, up to the end of each bar. Or absorb them to give one thrall a star.</p>
 <div class="odds">${[['Blood','lifesteal',.5],['Bone','health',1],['Beast','attack',1],['Shade','dodge',.5]].map(([t,n,k])=>`<div><span class="row" style="gap:6px">${ico(t,18)}${t}</span><span class="tr"><i class="t${t}" style="width:${feedPts(t)*2.5}%"></i></span><span style="white-space:nowrap">+${feedPts(t)*k}%</span></div>`).join('')}</div>
-<button data-a="reset" style="justify-self:start">Start over</button></div>`},
+<div class="row"><button data-fs hidden>Full screen</button><button data-a="reset">Start over</button><span id="rev">rev 10</span></div></div>`},
 summon(){return `<div class="wrap"><h2>Blood ritual</h2><div class="ritual"><svg viewBox="0 0 300 300" aria-hidden="true"><image class="spin" href="img/x-circle.webp" width="300" height="300"/><circle cx="150" cy="150" r="74" fill="#14030a" opacity=".55"/><image class="heart" href="img/x-drop.webp" x="70" y="70" width="160" height="160"/></svg></div>
 <div class="row"><button class="go grow" data-a="pull" data-v="1">Summon 1<br>100</button><button class="bone grow" data-a="pull" data-v="10">Summon 10<br>900</button></div>
 ${S.tix?`<button class="gold" data-a="ticket">Epic ritual: Epic or better, ${S.tix} free</button>`:''}<p>About one summon in eight is a relic instead of a thrall. Epic or better guaranteed within ${30-S.pity} summon${30-S.pity==1?'':'s'}.</p>
@@ -760,5 +769,6 @@ use('room').then(r=>{room=r||null;if(NET.st=='idle'&&!/^d-/.test(document.active
 if(!self.claude?.use){room=null;drawDuel()}
 }
 </script>
+<script src="/brand/fullscreen.js" data-live data-title="Let the night fill the screen"></script>
 </body>
 </html>
