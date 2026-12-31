@@ -134,7 +134,7 @@ function rocks(K,t,dt){const m=t.data;if((m.rockT-=dt)<=0&&m.crew.length){m.rock
 
  can(K,t,p){const m=t.data;if(!up(p))return null;const D=drillAt(t),d=hyp(p.x-D[0],p.z-D[1]);if(d>DR+1.9)return null;
   if(fuelBox(K,p)){const f=burn(m,t);return f<N.fuel.most-N.fuel.burn*.5&&m.dug<seam(t)?{id:'feed',text:m.on||m.hp<=0?'Feed drill':'Start drill',icon:'M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z'}:null}
-  if(K.held(p).length||m.dug>=seam(t))return null;if(m.hp<N.drill.hp*(m.hp>0?.72:1)&&(m.hp<=0||!goods(K).some(b=>!b.by&&hyp(b.x-p.x,b.z-p.z)<1.1)))return{id:'patch',text:'Patch drill'};return null},
+  if(K.held(p).length||m.dug>=seam(t))return null;if(m.hp<N.drill.hp*(m.hp>0?.72:1)&&(m.hp<=0||!goods(K).some(b=>!b.by&&hyp(b.x-p.x,b.z-p.z)<1.1)))return{id:'patch',text:'Patch drill',icon:'M14.500 6.500a4 4 0 0 1 5-5l-2.500 2.500 3 3 2.500-2.500a4 4 0 0 1-5 5L8 19a2.500 2.500 0 0 1-3.500-3.500z'};return null},
  act(K,t,p,id){const m=t.data;if(id==='feed')return feed(K,t,p);if(id==='patch'){const D=drillAt(t);p.face=Math.atan2(D[0]-p.x,D[1]-p.z);K.fix(p,{seconds:m.hp>0?N.drill.patch:N.drill.mend,verb:'Patch drill',done:()=>{const was=m.hp;m.hp=N.drill.hp;m.said.low=0;if(!m.on&&m.fuel>0)start(K,t);t.say(was>0?'Good as new. Newish':m.on?'It runs again':'Patched. It still needs fuel')}})}},
  noise(){},
  loaded(K,t,b){const m=t.data;if(b.kind==='spareturret'||b.kind==='icecore'||b.kind==='drillhead'){if(t.find(b.kind==='spareturret'?'turret':b.kind))t.say(this.things[b.kind].name+' is safe aboard',1)}},
