@@ -27,6 +27,8 @@ input{min-height:44px;width:100%;border:2px solid var(--line);border-radius:6px;
 svg{display:block}button,nav,.scene,#rite,#fight{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}img,svg image{-webkit-user-drag:none;pointer-events:none}button:focus:not(:focus-visible){outline:none}
 .dim{color:var(--dim)}.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.grow{flex:1 1 160px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+/* phone held sideways: the two teams side by side, so the relic and Continue stay on screen */
+@media(max-height:560px) and (orientation:landscape){#fight.on{flex-flow:row wrap;align-content:space-between;overflow:auto}.bar,.help{flex:0 0 100%;box-sizing:border-box}.bar{padding:4px 16px}.side{flex:1 1 40%}.help{padding:6px 16px calc(8px + env(safe-area-inset-bottom,0px));font-size:13px}.dc .fa>svg{height:78px}}
 </style>
 <style>/* maker logo: back to this game's tab on the landing page */a#maker{position:absolute;right:12px;top:84px;z-index:1;line-height:0;border-radius:14px;pointer-events:auto;touch-action:manipulation}a#maker img{display:block;width:68px;height:68px;max-width:none;border-radius:14px;box-shadow:0 0 0 2px #8fefe2,0 0 16px rgba(143,239,226,.55)}a#maker:focus-visible{outline:3px solid #fff;outline-offset:2px}</style>
 <style>/* full screen button, Home Screen steps and rev tag */
@@ -318,20 +320,20 @@ const ESCORT=[['shark','corsair'],['coral','levi'],['ferry','scylla']];
 // Relics: name, type, rarity, what a sip does, what a full pour does. Shown as '~id' wherever thralls and relics mix.
 const RL={chal:['Chipped Chalice','Blood',0,'Heals your team a little','Heals your team a lot'],
 charm:['Knucklebone Charm','Bone',0,'Shields your weakest thrall','Shields your whole team'],
-whist:['Wolf-Tooth Whistle','Beast',0,'Your team hits 20% harder for a few seconds','Your team hits 30% harder for ten seconds'],
-cand:['Tallow Candle','Shade',0,'Your team dodges more for a moment','Your team dodges more for nine seconds'],
+whist:['Wolf-Tooth Whistle','Beast',0,'Your team hits 12% harder for a few seconds','Your team hits 40% harder for twelve seconds'],
+cand:['Tallow Candle','Shade',0,'Your team dodges more for a moment','Your team dodges more for twelve seconds'],
 jar:['Leech Jar','Blood',1,'Drains a little health from every enemy into your team','Drains a lot of health from every enemy into your team'],
 bell:['Ossuary Bell','Bone',1,'Stuns one enemy','Stuns every enemy'],
 snare:['Hunter’s Snare','Beast',1,'Slows one enemy','Slows every enemy'],
-glass:['Cracked Hourglass','Shade',1,'Fills your thralls’ specials a little','Fills your thralls’ specials by half'],
-heart:['Bloodstone Heart','Blood',2,'Your team heals from its hits for a few seconds','Your team heals from its hits for ten seconds'],
+glass:['Cracked Hourglass','Shade',1,'Fills your thralls’ specials a little','Fills your thralls’ specials completely'],
+heart:['Bloodstone Heart','Blood',2,'Your team heals from its hits for a few seconds','Your team heals from its hits for fourteen seconds'],
 relq:['Bone Reliquary','Bone',2,'Cures poison, weakness and stuns on your team','Cures your team, then shields and heals it'],
-crown:['Antler Crown','Beast',2,'Your team lands more critical hits for a few seconds','Every hit your team lands is critical for five seconds'],
+crown:['Antler Crown','Beast',2,'Your team lands more critical hits for a few seconds','Every hit your team lands is critical for ten seconds'],
 mirr:['Black Mirror','Shade',2,'Weakens one enemy','Turns every enemy’s own strength against it'],
 grail:['The Crimson Grail','Blood',3,'Heals your team well','Brings back a fallen thrall at half health, or heals your team a great deal'],
-phyl:['The Lich’s Phylactery','Bone',3,'Shields your whole team','Shields your team, and none of them can fall for five seconds'],
+phyl:['The Lich’s Phylactery','Bone',3,'Shields your whole team','Shields your team, and none of them can fall for six seconds'],
 horn:['The Hunting Horn','Beast',3,'Every thrall makes a free attack','Every thrall makes two sure, heavy attacks'],
-moon:['The Moon Under Glass','Shade',3,'Slows every enemy','Freezes every enemy for three seconds']};
+moon:['The Moon Under Glass','Shade',3,'Slows every enemy','Freezes every enemy for four seconds']};
 const RIDS=Object.keys(RL),isR=id=>id[0]=='~',K=id=>isR(id)?RL[id.slice(1)]:D[id];
 const rnd=()=>Math.random();
 const unit=(id,l,ix,m={},st=0)=>{const d=D[id],k=(1+.12*(l-1))*(1+.1*st),hp=Math.round(d[3]*k*(1+(m.hp||0)));return{id,ix,star:st,pw:st>2?1.25:1,ty:d[1],hp,max:hp,atk:d[4]*k*(1+(m.atk||0)),spd:d[5],g:rnd()*40,e:20,t:0,f:0,sh:0,cu:0,st:0,cd:0,po:0,pd:0,mk:0,ls:(d[1]=='Blood'?.25:0)+(m.ls||0),dg:(d[1]=='Shade'?.18:0)+(m.dg||0)}};
@@ -550,7 +552,7 @@ castle(){const home=S.q.filter(q=>q.end<=Date.now()).length;
 ${daily()}<h2>Castle</h2><div class="list">${BUILD.map(b=>{const l=S.b[b[0]];return `<div class="item"><span class="med">${ico(b[0],30)}</span><div><h3>${b[1]}</h3><p class="dim">${b[2]}.</p><span class="pips" role="img" aria-label="Level ${l} of ${b[3]}">${Array.from({length:b[3]},(_,k)=>`<i class="${k<l?'on':''}"></i>`).join('')}</span></div>${l<b[3]?`<button class="bone" data-a="build" data-v="${b[0]}">Upgrade<br>${bCost(l)}</button>`:'<b>Complete</b>'}</div>`}).join('')}</div>
 <h2>Your bloodline</h2><p class="dim">Spare essences can be drunk to strengthen your whole team, up to the end of each bar. Or absorb them to give one thrall a star.</p>
 <div class="odds">${[['Blood','lifesteal',.5],['Bone','health',1],['Beast','attack',1],['Shade','dodge',.5]].map(([t,n,k])=>`<div><span class="row" style="gap:6px">${ico(t,18)}${t}</span><span class="tr"><i class="t${t}" style="width:${feedPts(t)*2.5}%"></i></span><span style="white-space:nowrap">+${feedPts(t)*k}%</span></div>`).join('')}</div>
-<div class="row"><button data-a="reset">Start over</button><span id="rev">rev 11</span></div></div>`},
+<div class="row"><button data-a="reset">Start over</button><span id="rev">rev 12</span></div></div>`},
 summon(){return `<div class="wrap"><h2>Blood ritual</h2><div class="ritual"><svg viewBox="0 0 300 300" aria-hidden="true"><image class="spin" href="img/x-circle.webp" width="300" height="300"/><circle cx="150" cy="150" r="74" fill="#14030a" opacity=".55"/><image class="heart" href="img/x-drop.webp" x="70" y="70" width="160" height="160"/></svg></div>
 <div class="row"><button class="go grow" data-a="pull" data-v="1">Summon 1<br>100</button><button class="bone grow" data-a="pull" data-v="10">Summon 10<br>900</button></div>
 ${S.tix?`<button class="gold" data-a="ticket">Epic ritual: Epic or better, ${S.tix} free</button>`:''}<p>About one summon in eight is a relic instead of a thrall. Epic or better guaranteed within ${30-S.pity} summon${30-S.pity==1?'':'s'}.</p>
@@ -697,7 +699,7 @@ send(v){if(S.q.length>=slots())return say('All your parties are out');const l=Ob
 sendoff(id){const i=+$('dlg').dataset.q,q=QUESTS[i];if(S.q.some(x=>x.i==i)||questing(id)||S.team.includes(id))return;
  const pay=Math.round(q[2]*(D[id][1]==q[3]?1.5:1)*(1+.05*(S.own[id].l-1)+.1*D[id][2])*(1+.15*S.b.cellar)*(night()?1:1.25));S.q.push({i,id,end:Date.now()+q[1]*1000,pay});save();$('dlg').close();render()},
 collect(v){const k=S.q.findIndex(x=>x.i==v&&x.end<=Date.now());if(k<0)return;const q=S.q.splice(k,1)[0];S.blood+=q.pay;bump('quest');save();render();say(`${D[q.id][0]} returns with ${q.pay} Blood`)},
-stage(v){const i=+v;if(i>S.stage)return;fight(newBattle(S.team.map(t=>[t,S.own[t].l,starsOf(t)]),STAGES[i][1],mods(),{},[0,1],myRel()),{title:STAGES[i][0],place:PLACE[i],end(win){let g=0;if(win){g=i==S.stage?STAGES[i][2]:Math.round(STAGES[i][2]*.4);if(i==S.stage)S.stage++}else g=25;S.blood+=g;save();return[win?({5:'The dawn is broken',8:'The tide goes out',11:'The thorns wither',14:'You are the night now'})[i]||'Victory':'Defeat',win?`You drink ${g} Blood.`:`You crawl home with ${g} Blood. Level up your team, or save your specials for thralls you have the edge on.`]}})},
+stage(v){const i=+v;if(i>S.stage)return;fight(newBattle(S.team.map(t=>[t,S.own[t].l,starsOf(t)]),STAGES[i][1],mods(),{},[0,1],myRel()),{title:STAGES[i][0],place:PLACE[i],end(win){let g=0;if(win){g=i==S.stage?STAGES[i][2]:Math.round(STAGES[i][2]*.4);if(i==S.stage)S.stage++}else g=this.fled?0:25;S.blood+=g;save();return[win?({5:'The dawn is broken',8:'The tide goes out',11:'The thorns wither',14:'You are the night now'})[i]||'Victory':'Defeat',win?`You drink ${g} Blood.`:`You crawl home with ${g} Blood. Level up your team, or save your specials for thralls you have the edge on.`]}})},
 ghost(){const c=rival.toUpperCase(),t=dec(c);if(t.length!=3||t.some(x=>!x)||new Set(t).size<3)return say('That is not a team code');
  fight(newBattle(S.team.map(x=>[x,10]),t.map(x=>[x,10]),{},{}),{title:'Team '+c,end:w=>[w?'Victory':'Defeat',w?'Your friend’s team falls.':'Your friend’s team holds.']})},
 reset(){modal(`<div class="stack"><h2>Start over?</h2><p>This erases your thralls, castle and Blood. It cannot be undone.</p><div class="row"><button class="go grow" data-a="wipe">Erase everything</button><button class="grow" data-a="close">Keep playing</button></div></div>`)},
@@ -732,9 +734,9 @@ function screen(ids,me,title,tap,flee,place=6,stars=[],rel=null){let last=0;cons
 // Runs a battle on this device; net is set when a friend plays the other side
 function fight(b,o){b.ai=[0,o.net?0:1];const ids=b.u.map(u=>u.id);let iv,was=performance.now(),k=0,done=false,sp=0;
  const fin=(win,r)=>{if(done)return;done=true;clearInterval(iv);if(sp)bump('spec',sp);if(win&&!r)bump('win');r=r||o.end(win);save();B.over(...r)};
- B=screen(ids,0,o.title,i=>{if(i<3){const n=b.n;tapUnit(b,i);if(b.n>n)sp++}else{b.fo[0]=b.fo[0]==i?-1:i;B.aim(b.fo[0])}},()=>{if(done)return;b.w=1;o.net?.(pack(b),1);fin(false)},o.place,b.u.map(u=>u.star),b.rl?.id);
+ B=screen(ids,0,o.title,i=>{if(i<3){const n=b.n;tapUnit(b,i);if(b.n>n)sp++}else{b.fo[0]=b.fo[0]==i?-1:i;B.aim(b.fo[0])}},()=>{if(done)return;b.w=1;o.fled=1;o.net?.(pack(b),1);fin(false)},o.place,b.u.map(u=>u.star),b.rl?.id);
  B.relic=()=>{if(!done&&relicUse(b))B.draw(pack(b))};
- iv=setInterval(()=>{const now=performance.now();let dt=Math.min(1,(now-was)/1000);was=now;while(dt>0){step(b,Math.min(.05,dt));dt-=.05}
+ iv=setInterval(()=>{const now=performance.now();if(document.hidden&&!o.net){was=now;return}let dt=Math.min(1,(now-was)/1000);was=now;while(dt>0){step(b,Math.min(.05,dt));dt-=.05}
   const p=pack(b);B.draw(p);if(o.net&&(++k%3==0||b.w>=0))o.net(p);if(b.w>=0)fin(b.w==0)},50);
  return{b,stop:(t,m)=>fin(true,[t,m])}}
 

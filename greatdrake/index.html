@@ -65,6 +65,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 #pauseBtn{pointer-events:auto;width:44px;height:44px;border-radius:50%;border:1px solid #ffffff38;background:#0009;font-weight:900;font-size:13px;letter-spacing:-.1em}
 .pill{background:#000a;border:1px solid #ffffff22;border-radius:99px;padding:5px 10px;font-size:10.5px;font-weight:900;color:#ffdca0;white-space:nowrap}
 #bossui{position:absolute;z-index:3;left:calc(env(safe-area-inset-left,0px) + 14px);right:128px;top:calc(env(safe-area-inset-top,0px) + 192px);display:none;pointer-events:none;text-shadow:0 2px 4px #000}
+@media (max-height:480px){#bossui{left:calc(env(safe-area-inset-left,0px) + 340px);right:250px;top:calc(env(safe-area-inset-top,0px) + 10px)}}
 #bossui .tick{position:absolute;left:50%;top:0;bottom:0;width:2px;background:#ffe2a8cc}
 #bossN{font:900 14px/1.1 Cinzel,serif;color:#ffd6a0}
 #bossT{font-size:10px;color:#cdb68e;margin-top:3px;font-style:italic}
@@ -126,7 +127,7 @@ button{font:inherit;color:inherit;cursor:pointer}
 <div id="banner"></div>
 <div id="toast"></div>
 <!-- Build tag: bump the number (rev2, rev3, ...) every time an update to Ethyrvenge is pushed live -->
-<div id="rev" style="position:absolute;left:max(6px,env(safe-area-inset-left));bottom:max(4px,env(safe-area-inset-bottom));z-index:10;font:600 9px/1 system-ui,sans-serif;letter-spacing:.05em;color:#fff;opacity:.35;pointer-events:none;user-select:none">rev11</div>
+<div id="rev" style="position:absolute;left:max(6px,env(safe-area-inset-left));bottom:max(4px,env(safe-area-inset-bottom));z-index:10;font:600 9px/1 system-ui,sans-serif;letter-spacing:.05em;color:#fff;opacity:.35;pointer-events:none;user-select:none">rev12</div>
 <div id="zoneHint"></div>
 <div id="stick"><div id="knob"></div></div>
 <button id="fireBtn" class="R" aria-label="Breathe fire"><div id="fireRing"></div><div id="fireCore">FLAME</div><span id="autoChip">AUTO</span></button>
@@ -1370,9 +1371,9 @@ function updDragon(dt){
  const assist=act&&!input.stick&&eatTgt&&!eatTgt.dead;
  if(assist&&D.ground){const df=angD(D.yaw,Math.atan2(eatTgt.x-D.p.x,eatTgt.z-D.p.z));D.yaw+=CL(df,-.35,.35)*dt*1.3}
  if(mv>=2){const burst=mv===2;
-  if(D.ground){D.stam=Math.min(1,D.stam+dt*(burst?.65:1));if(D.stam>.35)D.tired=0;if(iy<-.3&&act){if(!burst||D.stam>.2){D.ground=false;D.p.y+=1;D.pitch=.45;sfx('flap')}else if(T>D.tw){D.tw=T+2;toast('WINGS TOO TIRED · REST A MOMENT')}}}
+  if(D.ground){D.stam=Math.min(1,D.stam+dt*(burst?.65:1));if(D.stam>.35)D.tired=0;if(iy<-.3&&act){if(!burst||D.stam>.2){D.ground=false;D.p.y+=1;D.pitch=.45;sfx('flap')}else if(T>D.tw){D.tw=T+2;toast(WD('stam')+' TOO TIRED · REST A MOMENT')}}}
   if(!D.ground){let tp=CL(-iy*.85,-1,.8);
-   if(burst){if(D.stam<=0&&!D.tired){D.tired=1;toast('WINGS SPENT · GLIDE DOWN TO REST')}
+   if(burst){if(D.stam<=0&&!D.tired){D.tired=1;toast(WD('stam')+' SPENT · GLIDE DOWN TO REST')}
     if(D.tired){tp=Math.min(tp,-.2);D.glide=true;D.stam=Math.min(1,D.stam+dt*.1);if(D.stam>.5)D.tired=0}else if(D.pitch>-.12)D.stam=Math.max(0,D.stam-dt/4.5);else D.stam=Math.min(1,D.stam+dt*.08)}
    D.pitch=LR(D.pitch,tp,Math.min(1,dt*2.8));const dive=D.pitch<-.3?1+(-D.pitch-.3)*.9:1;vy=Math.sin(D.pitch)*D.spd*dive;h=Math.cos(D.pitch)*D.spd*dive;D.flap+=dt*(D.glide?0:D.pitch>.2?12:D.pitch<-.3?2:7)}
   else D.pitch=0;
@@ -1923,7 +1924,7 @@ function showEnd(win){state='end';$('hud').style.display='none';$('fireBtn').sty
  $('eForm').textContent=win?f.form:stN(level);$('eForm').style.color=win?f.c:'#ffd38a';
  $('eP').textContent=win?f.fd:`You fell at stage ${level+1} of 10${boss?', facing '+boss.d.n:''}. Humanity will tell this story wrong.`;
  const m=Math.floor(runT/60),s=String(Math.floor(runT%60)).padStart(2,'0');
- $('eStats').innerHTML=[[level+1+'/10','stage'],[devoured,'devoured'],[burned,'razed'],[scars.length,'scars'],[kills,'total kills'],[m+':'+s,'time']].map(a=>`<div><b>${a[0]}</b><span>${a[1]}</span></div>`).join('');
+ $('eStats').innerHTML=[[level+1+'/10','stage'],[devoured,WD('ate')],[burned,'razed'],[scars.length,'scars'],[kills,'total kills'],[m+':'+s,'time']].map(a=>`<div><b>${a[0]}</b><span>${a[1]}</span></div>`).join('');
  $('eChips').innerHTML=scars.map(s=>`<span style="color:${s.c}">${PATHS[s.p].g} ${s.n}</span>`).join('');
  try{const b=JSON.parse(localStorage.getItem('greatdrake.best')||'{}');if(!b.l||level+(win?1:0)>b.l){b.l=level+(win?1:0);b.n=win?f.form:stN(level)}if(win)b.forms=[...new Set([...(b.forms||[]),f.form])];localStorage.setItem('greatdrake.best',JSON.stringify(b))}catch(e){}
  $('ovEnd').classList.add('on');showBest()}
@@ -1939,14 +1940,14 @@ function placeStick(x,y){sx0=x;sy0=y;stickEl.style.left=x+'px';stickEl.style.top
 function ghostStick(){const x=SET.hand==='R'?Math.max(90,W-190):Math.min(W-90,190);placeStick(x,H-Math.max(118,H*.15));stickEl.className='ghost';knob.style.transform=''}
 function layoutControls(){fireBtn.className=SET.hand;tailBtn.className=SET.hand;if(sid===null)ghostStick()}
 function relStick(){sid=null;input.stick=false;input.sx=input.sy=0;fid=null;input.ax=input.ay=0;$('fireCore').style.transform='';f2=null;input.fire=false;ghostStick();fireBtn.classList.remove('held')}
-touch.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();if(state!=='play')return;
+touch.addEventListener('pointerdown',e=>{e.preventDefault();initAudio();if(state!=='play'&&state!=='grow')return;
  if(sid===null){sid=e.pointerId;input.stick=true;placeStick(CL(e.clientX,66,W-66),CL(e.clientY,H*.25,H-66));stickEl.className='on';moveStick(e)}
  else if(f2===null){f2=e.pointerId}try{touch.setPointerCapture(e.pointerId)}catch(_){}});
 function moveStick(e){let dx=(e.clientX-sx0)/SRAD,dy=(e.clientY-sy0)/SRAD;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}const dz=.12;input.sx=Math.abs(dx)<dz?0:dx;input.sy=Math.abs(dy)<dz?0:dy;knob.style.transform=`translate(${dx*SRAD*.75}px,${dy*SRAD*.75}px)`}
 touch.addEventListener('pointermove',e=>{if(e.pointerId===sid)moveStick(e)});
 const endP=e=>{if(e.pointerId===sid){sid=null;input.stick=false;input.sx=input.sy=0;ghostStick()}if(e.pointerId===f2)f2=null};
 touch.addEventListener('pointerup',endP);touch.addEventListener('pointercancel',endP);touch.addEventListener('lostpointercapture',endP);
-fireBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();initAudio();if(state!=='play')return;fid=e.pointerId;const r=fireBtn.getBoundingClientRect();fx0=r.left+r.width/2;fy0=r.top+r.height/2;fAim(e);try{fireBtn.setPointerCapture(e.pointerId)}catch(_){}});
+fireBtn.addEventListener('pointerdown',e=>{e.preventDefault();e.stopPropagation();initAudio();if(state!=='play'&&state!=='grow')return;fid=e.pointerId;const r=fireBtn.getBoundingClientRect();fx0=r.left+r.width/2;fy0=r.top+r.height/2;fAim(e);try{fireBtn.setPointerCapture(e.pointerId)}catch(_){}});
 function fAim(e){let dx=(e.clientX-fx0)/FRAD,dy=(e.clientY-fy0)/FRAD;const m=Math.hypot(dx,dy);if(m>1){dx/=m;dy/=m}if(m<.25){dx=dy=0}input.ax=dx;input.ay=dy;$('fireCore').style.transform=`translate(${dx*22}px,${dy*22}px)${dx||dy?' scale(.92)':''}`}
 fireBtn.addEventListener('pointermove',e=>{if(e.pointerId===fid)fAim(e)});
 const fEnd=e=>{if(e.pointerId===fid){fid=null;input.ax=input.ay=0;$('fireCore').style.transform=''}};fireBtn.addEventListener('pointerup',fEnd);fireBtn.addEventListener('pointercancel',fEnd);fireBtn.addEventListener('lostpointercapture',fEnd);fireBtn.addEventListener('contextmenu',e=>e.preventDefault());
@@ -2033,7 +2034,7 @@ function draw2D(){oc.setTransform(ODPR,0,0,ODPR,0,0);oc.clearRect(0,0,W,H);
   else if(boss.st==='down'){oc.strokeStyle='#ffd36a';oc.lineWidth=3;oc.globalAlpha=.6+.3*Math.sin(T*6);oc.beginPath();oc.arc(p.x,p.y,26+6*Math.sin(T*6),0,TAU);oc.stroke();oc.globalAlpha=1}}
  radar()}
 let radY=130,radT=0;function edge(p,col,s=1){let ax=p.x-W/2,ay=p.y-H/2;if(p.b){ax=-ax;ay=Math.abs(ay)+H}const a=Math.atan2(ay,ax),m=Math.min((W/2-24)/Math.abs(Math.cos(a)||1e-3),(H/2-80)/Math.abs(Math.sin(a)||1e-3)),ex=W/2+Math.cos(a)*m,ey=H/2+Math.sin(a)*m;oc.save();oc.translate(ex,ey);oc.rotate(a);oc.scale(s,s);oc.fillStyle=col;oc.beginPath();oc.moveTo(9,0);oc.lineTo(-5,-8);oc.lineTo(-2,0);oc.lineTo(-5,8);oc.fill();oc.restore()}
-function radar(){if(T>radT){radT=T+1;radY=Math.max(120,($('score2').getBoundingClientRect().bottom||110)+12)}const r=44,cx0=W-14-r,cy0=radY+r;
+function radar(){if(T>radT){radT=T+1;radY=Math.max(120,($('score2').getBoundingClientRect().bottom||110)+12)}const r=44,lo=H<480,cx0=lo?W-150-r:W-14-r,cy0=lo?14+r:radY+r;
  oc.save();oc.translate(cx0,cy0);oc.fillStyle='#0b0907b0';oc.strokeStyle='#ffffff30';oc.lineWidth=1;oc.beginPath();oc.arc(0,0,r,0,TAU);oc.fill();oc.stroke();oc.beginPath();oc.arc(0,0,r*.5,0,TAU);oc.stroke();
  oc.beginPath();oc.arc(0,0,r,0,TAU);oc.clip();const rng=RENG*1.7,cs=Math.cos(-D.yaw),sn=Math.sin(-D.yaw);
  const pt=(x,z)=>{const dx=x-D.p.x,dz=z-D.p.z,rx=dx*cs+dz*sn,rz=-dx*sn+dz*cs;return[-rx/rng*r,-rz/rng*r]};

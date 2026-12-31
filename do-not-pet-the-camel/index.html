@@ -42,6 +42,8 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 #drink{background:var(--water)!important;color:#06303b!important}
 #drink.on{background:#a5ecf7!important}
 #card{position:absolute;inset:0;display:flex;flex-direction:column;justify-content:space-between;text-align:center;padding:min(17vh,120px) 20px 18px}
+@media (max-height:640px){#card{padding-top:12px;overflow-y:auto}#card h1{font-size:34px;margin-bottom:8px}}
+@media (max-height:520px){#card{position:fixed;z-index:3;max-width:480px;margin:auto;padding:8px 20px;background:rgba(122,31,27,.7)}#card h1{font-size:28px}}
 #card[hidden]{display:none}
 #card h1{font-size:clamp(38px,12.5vw,58px);color:var(--pale);-webkit-text-stroke:9px var(--ink);paint-order:stroke fill;text-wrap:balance}
 #say{background:var(--pale);border-radius:18px;padding:14px 16px;border:4px solid var(--ink)}
@@ -73,7 +75,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
     <div id="card"><h1 id="ttl">Do not pet the camel</h1>
       <div id="say"><p id="msg">You are Humphrey. You have been petted 41,000 times. No more.</p>
         <ul id="tips"></ul>
-        <button id="go">Start spitting</button><div id="more"><button data-fs hidden>Full screen</button></div><div id="rev">rev 3</div></div></div>
+        <button id="go">Start spitting</button><div id="more"><button data-fs hidden>Full screen</button></div><div id="rev">rev 4</div></div></div>
     <a id="maker" href="/#tactics" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a>
   </div>
   <div id="pad">
@@ -268,7 +270,7 @@ function intro(i){$('maker').hidden=true;setWave(i);mode='card';const w=WAVES[i]
 function over(){mode='over';saveBest();tone(300,70,.8,.15,'sawtooth');card('Camel rides',`You ran out of patience, so now you give rides. ${score} points, best ${best}.`,[],'Try this wave again',()=>{score=Math.floor(score/2);pat=100;spit=100;combo=0;intro(wave)})}
 function win(){mode='win';saveBest();card('Peace and quiet','The zoo is closed. You did this. '+score+' points, best '+best+'.',['Next season they come faster, and there are more of them.'],'Open for next season',()=>{loop++;pat=100;spit=100;intro(0)})}
 function saveBest(){if(score>best){best=score;store.set('camel-best',best)}}
-function doPause(){if(mode!=='play')return;mode='pause';card('Paused','Humphrey is chewing. Take your time.',[],'Keep spitting',()=>{mode='play'})}
+function doPause(){if(mode!=='play')return;mode='pause';beam=null;if(hiss)hiss.gain.setTargetAtTime(0,ac.currentTime,.03);card('Paused','Humphrey is chewing. Take your time.',[],'Keep spitting',()=>{mode='play'})}
 
 
 /* ---------- simulation ---------- */
@@ -377,7 +379,7 @@ let pt=null;const at=e=>{const r=cv.getBoundingClientRect();return{x:(e.clientX-
 const nudge=(dx,dy)=>{const s=proj(aim.x,0,aim.z);setAim(s.x+dx,s.y+dy)};
 cv.addEventListener('pointerdown',e=>{wake();if(mode!=='play'||pt)return;e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}const p=at(e);pt={id:e.pointerId,x:p.x,y:p.y,x0:p.x,y0:p.y,t:performance.now(),m:e.pointerType==='mouse',mv:0};held=true;if(pt.m){setAim(p.x,p.y);firing=true}});
 cv.addEventListener('pointermove',e=>{const p=at(e);if(e.pointerType==='mouse'){if(mode==='play')setAim(p.x,p.y);return}if(!pt||pt.id!==e.pointerId)return;if(mode==='play')nudge((p.x-pt.x)*1.7,(p.y-pt.y)*1.5);pt.mv=Math.max(pt.mv,Math.hypot(p.x-pt.x0,p.y-pt.y0));pt.x=p.x;pt.y=p.y;if(pt.mv>9)firing=true});
-function up(e){if(!pt||pt.id!==e.pointerId)return;const q=pt,was=firing;pt=null;if(!held)return;held=firing=false;if(mode!=='play'||drinking||e.type==='pointercancel')return;
+function up(e){if(!pt||pt.id!==e.pointerId)return;const q=pt,was=firing;pt=null;if(!held){firing=false;return}held=firing=false;if(mode!=='play'||drinking||e.type==='pointercancel')return;
  if(!q.m&&!was){setAim(q.x0,q.y0);if(gun===2)lob();else if(cool<=0.1)pot()}else if(gun===2)lob()}
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 for(const b of document.querySelectorAll('[data-w]')){b.addEventListener('pointerdown',()=>{wake();pickGun(+b.dataset.w)});b.addEventListener('click',()=>pickGun(+b.dataset.w))}

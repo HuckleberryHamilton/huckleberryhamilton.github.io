@@ -199,6 +199,10 @@ me:{
  deck:["Dark, damp, full of legs. Good. Good.","Every home has a room like this. I hope that's wrong."],
  deadweight:["Nobody home. That's the best kind of nobody.","Quiet as a grave. Let's not finish that thought.","Tiptoe. Think light thoughts."],
  lastcall:["It's coming apart. So am I, but I'm on the clock.","In, grab everyone, out. What could. No. Don't say it."],
+ coldharbor:["All this ice, and not one drink to put it in.","Dig, grab, leave. The trick is in the leaving.","No neighbours. That's what the last lot wrote, too."],
+ twocores:["The good kind of dark has stars in it. This isn't that.","One light, four rooms, and something breathing. Fine."],
+ hive:["The walls are warm. I won't be asking why.","In through the mouth. Let's not plan the way out."],
+ finderskeepers:["They took my things. I'm only borrowing them back.","Quiet feet. Why do my boots squeak now. Why now.","It's not stealing if you do it second."],
  fly:["Everything I own is behind me. Or on me.","Big sky. Small me. Fair's fair.","One thin window. I try not to lean on it.","Out for rocks. Back by supper, all being well."],
  duds:["I look like someone who makes it to the end.","It pinches. But it pinches protectively.","New gear. Same me. We'll see who wins.","If I go, I'm going well dressed."],
  gun:["It's heavier than I'd like. So is everything.","I hope I never need it. I'll need it by lunch."],
@@ -258,7 +262,7 @@ once:[
  {id:'owner',n:"One Careful Owner",t:"Bought a shuttle. Didn't ask about the stains.",k:'shuttle'},
  {id:'rise',n:"Rise and Shine",t:"Woke the whole freighter, and still made it home.",k:'risen'},
  {id:'captain',n:"Acting Captain",t:"Brought the cat home. It's in charge now.",k:'cat'},
- {id:'museum',n:"Museum of Near Misses",t:"All six finds, each on its own plinth.",k:'museum'},
+ {id:'museum',n:"Museum of Near Misses",t:"Every find there is, each on its own plinth.",k:'museum'},
  {id:'room',n:"Room for One More",t:"Somebody you saved moved in. Hide the good mug.",k:'hire'},
  {id:'company',n:"Company",t:"Someone came aboard on purpose.",k:'company'}],
 
@@ -275,6 +279,10 @@ again:[
  {id:'hold',n:"It'll Fit",t:"Docked with the hold full to the roof.",k:'fullhold'},
  {id:'hush',n:"Let Sleeping Things Lie",t:"Dead Weight: four crates out, and nobody woke up.",k:'quiet'},
  {id:'all',n:"Everybody Off",t:"Last Call: every last one of them came home.",k:'everyone'},
+ {id:'seam',n:"One More, Then We Go",t:"Cold Harbor: dug the seam dry. Nobody said when.",k:'seam'},
+ {id:'weepers',n:"Losers Weepers",t:"Finders Keepers: emptied the hoard, and no bell ever rang.",k:'weepers'},
+ {id:'battery',n:"Batteries Not Included",t:"Two Cores: signal sent, and every last core walked home in the dark.",k:'cores'},
+ {id:'heart',n:"Change of Heart",t:"The Hive: killed it, and left before it finished dying.",k:'hive'},
  {id:'bad',n:"Bad Idea, Well Done",t:"Flew a danger 3 trip and walked off the shuttle.",k:'danger'}],
 
 /* ---------- not shown until earned. h = the hint in the list ---------- */

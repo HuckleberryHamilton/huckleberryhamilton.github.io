@@ -692,7 +692,7 @@ let curEv=null,evMsg='';
 function act(a,arg){
  switch(a){
   case'start':newRun(run&&run.legs===0&&!run.started?run.seed:undefined);run.started=1;atNode(0);showMap();break;
-  case'continue':if(loadSave()){atNode(run.at);showNode()}break;
+  case'continue':if(loadSave()){atNode(run.at);if(dockAt.k==='start')showMap();else showNode()}break;
   case'go':{const e=run.map.edges[+arg];if(e&&e.from===run.at)startLeg(e);break}
   case'chart':showMap();break;
   case'node':showNode();break;
@@ -712,10 +712,10 @@ function act(a,arg){
 }
 function toggleMute(){muted=!muted;try{localStorage.setItem('oregonRun.mute',muted?'1':'0')}catch(e){}}
 /* saving: the journey is kept at every stop, so a closed tab only loses the leg in progress */
-function save(){try{localStorage.setItem('oregonRun.save',JSON.stringify({v:2,run}))}catch(e){}}
+function save(){run.hold=stats?stats.ore:0;try{localStorage.setItem('oregonRun.save',JSON.stringify({v:2,run}))}catch(e){}}
 function clearSave(){try{localStorage.removeItem('oregonRun.save')}catch(e){}}
-function peekSave(){try{const s=JSON.parse(localStorage.getItem('oregonRun.save')||'null');if(s&&s.v===2&&s.run&&s.run.map&&s.run.legs<LEGS&&s.run.crew.length)return s.run}catch(e){}return null}
-function loadSave(){const r=peekSave();if(!r)return false;run=r;stats={ore:0,parts:0,ice:0,lost:[]};dockInfo={ore:0,cr:0,pr:0,t:0,note:'',lost:[],resumed:1};return true}
+function peekSave(){try{const s=JSON.parse(localStorage.getItem('oregonRun.save')||'null');if(s&&s.v===2&&s.run&&s.run.map&&s.run.map.nodes&&s.run.map.nodes[s.run.at]&&s.run.legs<LEGS&&s.run.crew.length)return s.run}catch(e){}return null}
+function loadSave(){const r=peekSave();if(!r)return false;run=r;stats={ore:r.hold||0,parts:0,ice:0,lost:[]};dockInfo={ore:0,cr:0,pr:0,t:0,note:'',lost:[],resumed:1};return true}
 function resetP(){P={x:0,y:0,h:180,vz:0,yaw:0,steer:0,r:14,inv:1.4,flick:0,fdir:1,fcd:0,gun:0,roll:0};setCam(0,-170,235,.14,0)}
 function atNode(id){texts=[];toasts=[];run.at=id;state='stop';dockAt=nodeOf(id);flying=true;hangT=0;if(!P)resetP();for(const k in K)K[k]=false;if(!dockInfo)dockInfo={ore:0,cr:0,pr:0,t:0,note:'',lost:[]}}
 const price=(n,c)=>Math.max(4,Math.round(c*(n.pm||1)*(NODEK[n.k].cheap?.7:1)));
@@ -771,7 +771,7 @@ function showTitle(keep){
  <tr><td>Bomb (50 power)</td><td><kbd>F</kbd></td><td>B</td></tr>
  <tr><td>Pause</td><td><kbd>P</kbd> or <kbd>Esc</kbd></td><td>Start</td></tr></table>
  <p class="small">On a touch screen, drag anywhere to steer and swipe quickly sideways to roll. The throttle sits on the side away from your steering hand: slide it up to boost and down to brake, and it stays where you leave it. Firing is automatic. Plays upright or sideways.</p></details>
- <p class="small">Your journey is saved at every stop.${best?` Best score ${best}.`:''} <span id="rev">rev 3</span></p></div>`,keep,'hero');
+ <p class="small">Your journey is saved at every stop.${best?` Best score ${best}.`:''} <span id="rev">rev 4</span></p></div>`,keep,'hero');
 }
 function showEvent(ev){
  const rows=evMsg?'':ev.opts.map((o,i)=>`<button class="wide" data-act="ev" data-arg="${i}" data-key="${i+1}" ${o[2]&&!o[2]()?'disabled':''}>${o[0]}</button>`).join('');
@@ -820,7 +820,7 @@ function mapSvg(all){
   if(been||here)s+=`<circle cx="${x}" cy="${y}" r="${r+3}" fill="${c}" opacity=".35" filter="url(#gl)"/>`;
   s+=`<circle cx="${x}" cy="${y}" r="${r}" fill="${been||here?c:'#160d2a'}" stroke="${c}" stroke-width="2"/>`;
   s+=`<g transform="translate(${x-r*.55} ${y-r*.55}) scale(${r*1.1/24})"><path fill-rule="evenodd" d="${ICO[n.k]}" fill="${been||here?'#160d2a':c}"/></g>`;
-  s+=`<text x="${x}" y="${y+(V?-r-7:r+16)}" text-anchor="middle" font-size="${V?12:13}" font-weight="${here?700:400}" fill="${been||here?'#f7eee2':'#a99fbd'}">${n.name}</text>`}
+  s+=`<text x="${x}" y="${y+(V&&n.c?-r-7:r+16)}" text-anchor="middle" font-size="${V?12:13}" font-weight="${here?700:400}" fill="${been||here?'#f7eee2':'#a99fbd'}">${n.name}</text>`}
  return s+'</svg>';
 }
 const pips=d=>`<span class="pips">${[1,2,3].map(i=>`<i class="${i<=d?'on':''}"></i>`).join('')}</span>`;
@@ -1755,7 +1755,7 @@ function drawHud(){
  ringCD(sx+(PORT?78:76),sy,17,P.fcd<=0?1:1-P.fcd/(1.6*pc),'#ffc8a0','roll','ROLL',P.fcd<=0);
  ringCD(sx+(PORT?128:124),sy,17,run.power/bc,'#8fd3ff','bomb','BOMB',run.power>=bc);
  if(stK(P.y)>.3){
-  const x=W-34,y0=PORT?360:150,hh=PORT?260:260;glass(x-16,y0-30,40,hh+62,12);
+  const x=W-34,y0=PORT?360:Math.min(150,H*.24),hh=PORT?260:Math.min(260,H-230);glass(x-16,y0-30,40,hh+62,12);
   for(let i=0;i<=10;i++){g.fillStyle='rgba(255,255,255,.18)';g.fillRect(x,y0+hh*i/10,i%5?5:9,1)}
   const a=clamp(P.h/230,0,1),gr=g.createLinearGradient(0,y0+hh,0,y0);gr.addColorStop(0,'#ff5a1a');gr.addColorStop(.35,'#ffc857');gr.addColorStop(1,'#8fd3ff');g.fillStyle=gr;rrect(x+11,y0+hh*(1-a),5,hh*a,2.5);g.fill();
   g.fillStyle='#fff';g.beginPath();g.moveTo(x+9,y0+hh*(1-a));g.lineTo(x+1,y0+hh*(1-a)-5);g.lineTo(x+1,y0+hh*(1-a)+5);g.closePath();g.fill();
@@ -1769,22 +1769,22 @@ function wrapText(t,mw){const ws=t.split(' '),out=[];let cur='';for(const w of w
 /* a cinematic title card when you cross into a new stretch */
 function drawBanner(){
  if(bannerT>3.6)return;const Z=zd(zone),a=clamp(Math.min(bannerT*2.5,(3.6-bannerT)*1.8),0,1),rise=(1-clamp(bannerT*2.5,0,1))*14;
- const by=(PORT?H*.3:H*.3)+rise;g.save();g.globalAlpha=a;
+ const by=(PORT?Math.max(H*.3,PY_T()+36*toasts.length+30):H*(HQ>1.1?.37:.3))+rise;g.save();g.globalAlpha=a;
  g.font="16px Barlow,system-ui,sans-serif";const ls=wrapText(Z.rule,Math.min(620,W-60));
  const bg=g.createRadialGradient(W/2,by+20,10,W/2,by+20,Math.min(W*.6,520));bg.addColorStop(0,'rgba(6,3,14,.62)');bg.addColorStop(1,'rgba(6,3,14,0)');g.fillStyle=bg;g.fillRect(0,by-160,W,360);
- g.textAlign='center';g.font=F(700,PORT?30:38);const tw=g.measureText(Z.name).width;
+ g.textAlign='center';const bf=PORT?30:38;g.font=F(700,bf);let tw=g.measureText(Z.name).width;if(tw>W-30){g.font=F(700,bf*(W-30)/tw);tw=W-30}
  g.shadowColor='rgba(255,122,69,.55)';g.shadowBlur=24;const tg=g.createLinearGradient(0,by-30,0,by+4);tg.addColorStop(0,'#fff4e6');tg.addColorStop(1,'#ffb37a');g.fillStyle=tg;g.fillText(Z.name,W/2,by);g.shadowBlur=0;
  const lw=Math.min(160,(W-tw)/2-30);if(lw>20)for(const sd of[-1,1]){const x0=W/2+sd*(tw/2+16),lg=g.createLinearGradient(x0,0,x0+sd*lw,0);lg.addColorStop(0,'rgba(255,176,102,.9)');lg.addColorStop(1,'rgba(255,176,102,0)');g.fillStyle=lg;g.fillRect(Math.min(x0,x0+sd*lw),by-13,lw,2)}
  g.fillStyle='#e9dff1';g.font="16px Barlow,system-ui,sans-serif";ls.forEach((l,i)=>g.fillText(l,W/2,by+30+22*i));
  g.restore();
 }
 function drawToasts(){
- const tx0=W/2,ty0=PORT?PY_T():16;
- toasts.forEach((t,i)=>{const a=clamp(t.t*2,0,1);g.globalAlpha=a;g.font=F(600,14);let w=g.measureText(t.m).width+40;const lim=PORT?W-20:Math.min(640,W-760>0?640:W-420);
+ const tx0=PORT?W/2:Math.max(W/2,(376*HQ+W-90)/2),ty0=PORT?PY_T():16;
+ toasts.forEach((t,i)=>{const a=clamp(t.t*2,0,1);g.globalAlpha=a;g.font=F(600,14);let w=g.measureText(t.m).width+40;const lim=PORT?W-20:Math.min(640,2*(tx0-376*HQ),2*(W-90-tx0));
   if(w>lim){g.font=F(600,Math.max(10,14*(lim-40)/(w-40)));w=lim}const y=ty0+i*36+(1-clamp((3.4-t.t)*4,0,1))*-8;
   g.fillStyle='rgba(12,7,26,.86)';rrect(tx0-w/2,y,w,28,14);g.fill();g.strokeStyle='rgba(255,255,255,.08)';g.lineWidth=1;g.stroke();
   g.fillStyle=t.c;g.beginPath();g.arc(tx0-w/2+14,y+14,3.5,0,7);g.fill();g.textAlign='center';g.fillText(t.m,tx0+8,y+19)});g.globalAlpha=1}
-const PY_T=()=>PORT?262:16;
+const PY_T=()=>PORT?262:16;let HQ=1;
 /* the title: a Super Stroid with its ring, and the ship on its way out to the rim */
 let titleMet=[];
 function drawTitle(dt){
@@ -1817,7 +1817,7 @@ function render(dt){
  g.textAlign='center';g.font=F(700,14);for(const t of texts){g.globalAlpha=clamp(t.t,0,1);g.fillStyle=t.c;g.fillText(t.s,t.x,t.y)}g.globalAlpha=1;
  if(flash>0){g.fillStyle=`rgba(255,60,40,${flash*.5})`;g.fillRect(-20,-20,W+40,H+40)}
  g.restore();g.save();g.beginPath();g.rect(0,0,W,H);g.clip();
- drawHud();drawBanner();
+ {const q=PORT?1:clamp(.86/sc,1,1.4),w0=W,h0=H;g.save();g.scale(q,q);W/=q;H/=q;HQ=q;drawHud();W=w0;H=h0;g.restore()}drawBanner();
  drawToasts();
  g.restore();
  g.strokeStyle='rgba(255,190,140,.18)';g.lineWidth=1/sc;g.strokeRect(0,0,W,H);

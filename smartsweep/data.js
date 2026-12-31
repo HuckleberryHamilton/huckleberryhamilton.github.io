@@ -49,7 +49,7 @@ const fenceHp=l=>[0,60,115,180][l];
 const I={wave:'M4 16c4-8 8-8 12 0s8 8 12 0M4 24c4-8 8-8 12 0s8 8 12 0',boom:'M16 3v6M16 23v6M3 16h6M23 16h6M7 7l4 4M21 21l4 4M25 7l-4 4M11 21l-4 4',bolt:'M18 3L7 18h8l-2 11 12-16h-8z',drop:'M16 4c6 8 9 11 9 16a9 9 0 01-18 0c0-5 3-8 9-16z',spin:'M27 16a11 11 0 11-4-8.500M27 4v7h-7',clock:'M16 5a11 11 0 100 22 11 11 0 000-22zM16 10v6l4 3',back:'M12 8l-8 8 8 8M4 16h16a7 7 0 017 7',board:'M4 9h24v5H4zM4 19h24v5H4zM9 9v5M23 19v5',box:'M5 10l11-5 11 5v12l-11 5-11-5zM5 10l11 5 11-5M16 15v12',long:'M5 27L27 5M19 5h8v8',cup:'M6 10h16v9a7 7 0 01-7 7h-2a7 7 0 01-7-7zM22 12h3a3 3 0 010 7h-3M11 3v3M17 3v3',blow:'M4 12h14a4 4 0 10-4-4M4 17h20a4 4 0 11-4 4M4 22h9',ball:'M16 5a11 11 0 100 22 11 11 0 000-22zM8 8c6 4 6 12 0 16M24 8c-6 4-6 12 0 16',cat:'M7 27V9l5 4h8l5-4v18zM12 19v1M20 19v1M15 23h2',fire:'M16 3c2 6 8 8 8 15a8 8 0 01-16 0c0-4 3-5 3-9 3 1 4 3 5 5 1-4 0-7 0-11z',robe:'M11 4l5 6 5-6 6 5-3 5v14H8V14L5 9zM16 10v18',tag:'M4 14V5h9l15 14-9 9zM10 10v1'};
 const pc=(a,l)=>a[l-1];
 const BOONS={
-  sweep:{n:'Sweepstakes',c:'#d8402b',i:'wave',d:l=>`Every ${6-l}th swing sends out a shockwave.`},
+  sweep:{n:'Sweepstakes',c:'#d8402b',i:'wave',d:l=>`Every ${['5th','4th','3rd'][l-1]} swing sends out a shockwave.`},
   void:{n:'Warranty Void',c:'#d9720b',i:'boom',d:l=>`Destroyed appliances have a ${pc([25,40,55],l)}% chance to explode.`},
   chain:{n:'Chain Reaction',c:'#c23a7a',i:'boom',d:l=>`Explosions are ${l*30}% bigger and set off more explosions.`,w:['void']},
   static:{n:'Static Cling',c:'#3567d6',i:'bolt',d:l=>`Hits zap ${l+1} nearby enemies. Double damage if they're wet.`,w:['wet']},

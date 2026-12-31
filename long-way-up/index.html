@@ -30,7 +30,7 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavi
 'use strict';
 /* LONG WAY UP — a stranded greenie climbs a pyramid the humans built wrong.
    One canvas. Everything (world, HUD, menus) is drawn on it so it can be tested headless. */
-const REV='rev 13';
+const REV='rev 14';
 /* the shared /brand/fullscreen.js shows this hidden button when full screen (or its iPhone steps) can work here; the canvas draws its own and presses it */
 const fsb=document.getElementById('fsb'),fsOn=()=>fsb&&!fsb.hidden;
 const HERO="Yn'Dhíaana Ø'Qhønnël", NICK="Yn'Dhí";
@@ -292,7 +292,7 @@ function genFloor(f,seed){
  G.plaq=new Set();G.plaqs=[];{const cand=[];for(let y=1;y<th-1;y++)for(let x=1;x<tw-1;x++){const k=ti(x,y);if(t[k]!==T_WALL||G.alien[k]||G.fakeT.has(k))continue;const b=ti(x,y+1);if(t[b]!==T_FLOOR||td[b]<5)continue;cand.push([x,y])}shuffle(cand);const n=SD.alien?1:2+(R()<.5?1:0);for(const c of cand.slice(0,n)){if(G.plaqs.some(q=>Math.abs(q.x-c[0])+Math.abs(q.y-c[1])<6))continue;G.plaq.add(ti(c[0],c[1]));G.plaqs.push({x:c[0],y:c[1],i:Math.floor(R()*PLAQUES.length)})}}
  G.caption=f===0?'Our plans: the reactor room. Human renovations: a shrine to a radio.':pick(SD.caps);
  calcWZ(G);
- for(const p of G.pools)G.objs.push({k:'valve',x:p.vx,y:p.vy,pool:p});{const p=grab(5);if(p&&f>0)G.items.push({k:'memo',x:p[0],y:p[1],id:f-1})}
+ for(const p of G.pools)G.objs.push({k:'valve',x:p.vx,y:p.vy,pool:p});{const p=grab(5);if(p&&f>0&&MEMOS[f-1])G.items.push({k:'memo',x:p[0],y:p[1],id:f-1})}
  if(SHIFTY.includes(f)||md('night')&&!NOSHIFT.includes(f)){G.shift={t:9,st:0,n:0,pair:null};for(let y=1;y<lh-1;y++)for(let x=1;x<lw-1;x++){if((x&1)===(y&1)||inRoom[li(x,y)]>=0)continue;const hz=(x&1)===0,a=hz?[x-1,y]:[x,y-1],b=hz?[x+1,y]:[x,y+1];if(!carved(...a)||!carved(...b))continue;const ts=[];for(let yy=tp(y);yy<tp(y)+tsz(y);yy++)for(let xx=tp(x);xx<tp(x)+tsz(x);xx++)ts.push(ti(xx,yy));G.conns.push({x:tp(x)+tsz(x)/2,y:tp(y)+tsz(y)/2,ts,sides:[[tp(a[0]),tp(a[1])],[tp(b[0]),tp(b[1])]],lit:G.lights.some(l=>l.torch&&ts.includes(ti(Math.floor(l.x),Math.floor(l.y))))})}}
  return G;
 }
@@ -355,6 +355,7 @@ function handleDown(id,x,y){
   if(y>H*.18){const s=newStick(id,x,y,performance.now());if(input.stick)input.fingers.set(id,s);else input.stick=s}
   return}
  if(mode==='dialog'){uiDown='dlg';return}
+ if((mode==='pick'||mode==='camp')&&performance.now()-pickAt<600){uiDown=null;return}
  for(let i=ui.length-1;i>=0;i--){const b=ui[i];if(x>=b.x&&x<=b.x+b.w&&y>=b.y&&y<=b.y+b.h){uiDown=b.id;return}}
  uiDown='bg';
 }
@@ -367,7 +368,7 @@ function handleUp(id,x,y,cancel){
   if(!cancel&&mode==='play'&&G&&!G.fade&&performance.now()-s.t0<FLICK.ms){const dx=x-s.x0,dy=y-s.y0,m=Math.hypot(dx,dy);if(m>FLICK.px)queueDash(dx/m,dy/m);else queueZap()}
   return}
  if(mode==='dialog'&&uiDown==='dlg'){uiDown=null;nextDialog();return}
- if(uiDown&&mode!=='play'){for(let i=ui.length-1;i>=0;i--){const b=ui[i];if(b.id===uiDown&&x>=b.x-6&&x<=b.x+b.w+6&&y>=b.y-6&&y<=b.y+b.h+6){uiDown=null;onUI(b.id);return}}if(uiDown==='bg'&&mode==='map')mode=menuFrom==='pause'?'pause':'play'}
+ if(uiDown&&mode!=='play'){for(let i=ui.length-1;i>=0;i--){const b=ui[i];if(b.id===uiDown&&x>=b.x-6&&x<=b.x+b.w+6&&y>=b.y-6&&y<=b.y+b.h+6){uiDown=null;onUI(b.id);return}}if(uiDown==='bg'&&mode==='map')onUI('resume')}
  uiDown=null;
 }
 cv.addEventListener('pointerdown',e=>{e.preventDefault();try{cv.setPointerCapture(e.pointerId)}catch(_){}const r=cv.getBoundingClientRect();handleDown(e.pointerId,e.clientX-r.left,e.clientY-r.top)});
@@ -389,7 +390,7 @@ function nextDialog(){if(!D||Date.now()-D.t0<350)return;D.t0=Date.now();D.i++;if
 function toast(s,t){if(!G)return;G.toast=s;G.toastT=t||2.6}
 function newClimb(){const snd=S?S.snd:1,mus=S?S.mus:1,tp=S&&S.tapped,fk=S&&S.flicked;S=freshSave();S.snd=snd;S.mus=mus;S.tapped=tp;S.flicked=fk;S.mods=modSel.slice();S.hp=maxHp();writeSave();beginFloor(0)}
 function beginFloor(f){
- S.f=f;G=genFloor(f,S.seed);applyMods(G);if(bo('lunch'))S.hp++;P=newPlayer(G.start.x,G.start.y);P.hp=Math.min(S.hp,maxHp());P.union=bo('union')?1:0;if(f===19&&S.clocked)G.ally={x:8,y:16,t:4,cd:2,plug:9,face:1};{const c=newCombos();if(c.length)toast('Combo: '+c[0].who.slice(7),3)}
+ S.f=f;G=genFloor(f,S.seed);applyMods(G);if(S.opened&&S.opened.includes(f))for(const o of G.objs)if(o.k==='chest')o.open=1;if(bo('lunch'))S.hp++;P=newPlayer(G.start.x,G.start.y);P.hp=Math.min(S.hp,maxHp());P.union=bo('union')?1:0;if(f===19&&S.clocked)G.ally={x:8,y:16,t:4,cd:2,plug:9,face:1};{const c=newCombos();if(c.length)toast('Combo: '+c[0].who.slice(7),3)}
  if(f===0){P.y=G.start.y;P.fy=-1}
  input.taps=0;input.dash=null;P.z=hAt(P.x,P.y);cam.x=P.x;cam.y=P.y;cam.z=P.z;freezeT=slowT=0;if(has('eye'))surveyor();if(has('cat'))spawnCat();computeVis(true);for(let i=0;i<G.lum.length;i++)G.lum[i]=G.sight[i];mode='play';writeSave();
  if(f===0&&!S.intro){say([
@@ -412,7 +413,7 @@ function climb(){
  if(CHECKPOINTS.includes(nf)){S.bank+=S.carry;S.carry=0;S.cp=nf;S.due++;writeSave();campMsg='Checkpoint: '+floorLabel(nf)+'. Your shards are safe here.';goCamp();G=null}
  else{writeSave();beginFloor(nf)}
 }
-function die(){if(S.daily){SFX.die();S.earn+=G.got;S.bank+=G.got;dailyOver(false);return}SFX.die();S.deaths++;S.time+=G.time;S.carry=0;S.f=S.cp;S.hp=maxHp();writeSave();mode='dead'}
+function die(){if(S.daily){SFX.die();S.earn+=G.got;S.bank+=G.got;dailyOver(false);return}SFX.die();S.deaths++;S.opened=[];S.time+=G.time;S.carry=0;S.f=S.cp;S.hp=maxHp();writeSave();mode='dead'}
 function onUI(id){
  SFX.click();
  if(id==='new'){if(S&&S.f>0&&!S.won&&!confirmNew){confirmNew=1;return}confirmNew=0;modSel=[];if(META.wins)mode='mods';else newClimb()}
@@ -432,7 +433,7 @@ function onUI(id){
  else if(id==='cont'){if(S.f===S.cp&&(S.cp>0||S.deaths>0)){campMsg='Back at camp: '+floorLabel(S.cp)+'.';goCamp()}else beginFloor(S.f)}
  else if(id==='help'){mode='help';helpPg=0}
  else if(id==='back'){mode='title';confirmNew=0}
- else if(id==='resume'){mode='play'}
+ else if(id==='resume'){mode=mode==='map'?menuFrom:'play';menuFrom='play'}
  else if(id==='map'){menuFrom='pause';mode='map'}
  else if(id==='fs'){fsb.click()}
  else if(id==='mus'){S.mus=S.mus?0:1;writeSave()}
@@ -571,7 +572,7 @@ function shrineScene(){
 function pickup(it){
  if(it.k==='shard'){G.got++;SFX.pick();sparks(it.x,it.y,'#8fffea',5,2.4,.3);floatText(it.x,it.y-.4,'+1','#7fffd0')}
  else if(it.k==='pile'){G.got+=5;SFX.pick();sparks(it.x,it.y,'#8fffea',10,3,.4);floatText(it.x,it.y-.4,'+5','#7fffd0');burst(it.x,it.y,'#6fe8d0',10,2)}
- else if(it.k==='ankh'){if(P.hp<maxHp()){P.hp=Math.min(maxHp(),P.hp+(bo('dental')?2:1));floatText(it.x,it.y-.4,'+1 heart','#ff8a8a')}else{G.got+=3;floatText(it.x,it.y-.4,'+3','#7fffd0')}SFX.key()}
+ else if(it.k==='ankh'){if(P.hp<maxHp()){P.hp=Math.min(maxHp(),P.hp+(bo('dental')?2:1));floatText(it.x,it.y-.4,bo('dental')?'+2 hearts':'+1 heart','#ff8a8a')}else{G.got+=3;floatText(it.x,it.y-.4,'+3','#7fffd0')}SFX.key()}
  else if(it.k==='key'){P.key=1;SFX.key();toast('The eye key! The way up is open.',3)}
  else if(it.k==='memo'){SFX.pick();if(!META.memos.includes(it.id)){META.memos.push(it.id);saveMeta()}say([{who:'Memo from the Night Foreman',txt:MEMOS[it.id]}])}
  else if(it.k==='note'){SFX.pick();if(!S.notes.includes(it.id))S.notes.push(it.id);if(!META.notes.includes(it.id)){META.notes.push(it.id);saveMeta()}say([{who:'Builder\'s note',txt:NOTES[it.id]}])}
@@ -706,7 +707,7 @@ function updTip(dt){
 function heart(x,y,s,fill){ctx.save();ctx.translate(x,y);ctx.scale(s/16,s/16);ctx.beginPath();ctx.moveTo(0,5);ctx.bezierCurveTo(-8,-1,-8,-8,-3.5,-8);ctx.bezierCurveTo(-1,-8,0,-6,0,-5);ctx.bezierCurveTo(0,-6,1,-8,3.5,-8);ctx.bezierCurveTo(8,-8,8,-1,0,5);ctx.closePath();ctx.fillStyle=fill?'#ff4a5a':'rgba(255,255,255,.12)';ctx.fill();ctx.strokeStyle='rgba(0,0,0,.5)';ctx.lineWidth=1.5;ctx.stroke();if(fill){ctx.fillStyle='rgba(255,255,255,.55)';ell(-3.6,-5.2,1.9,1.3,-.6)}ctx.restore()}
 function drawHUD(){
  const top=10;const g=ctx.createLinearGradient(0,0,0,70);g.addColorStop(0,'rgba(0,0,0,.7)');g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.fillRect(0,0,W,74);
- for(let i=0;i<maxHp();i++)heart(20+i*21,top+12,19,i<P.hp);
+ const hs=Math.min(21,(W-226)/(maxHp()-1));for(let i=0;i<maxHp();i++)heart(20+i*hs,top+12,Math.min(19,hs),i<P.hp);
  for(let i=0;i<maxPips();i++){ctx.fillStyle='rgba(0,0,0,.55)';rr(11+i*13,top+27,12,9,3);ctx.fill();ctx.fillStyle=i<P.charge?lg(0,top+28,0,top+35,'#e2ffd8','#63e058'):'rgba(140,255,122,.18)';rr(12+i*13,top+28,10,7,2);ctx.fill()}
  text(floorLabel(G.f),12,top+48,13,'#e8dcc0','left',null,true);
  const sx=W-188;gem(sx-1,top+11,5.4);
@@ -848,7 +849,7 @@ function genShaft(f,seed){
  const put=(tr,fn)=>{for(let n=0;n<20;n++){const x=ri(X0,X1),y=Y(ri(tr.a,tr.b));if(t[ti(x,y)]===T_FLOOR&&!L.rd[ti(x,y)]&&!L.items.some(i=>Math.abs(i.x-x-.5)+Math.abs(i.y-y-.5)<1)&&!L.objs.some(i=>Math.abs(i.x-x-.5)+Math.abs(i.y-y-.5)<1.6)){fn(x+.5,y+.5);return 1}}return 0};
  const chestAt=N>>1;
  for(const tr of terr){if(tr.i===0)continue;const mid=tr.i<N;
-  if(tr.i===2)put(tr,(x,y)=>L.items.push({k:'memo',x,y,id:f-1}));if(tr.i===chestAt)put(tr,(x,y)=>L.objs.push({k:'chest',x,y}));
+  if(tr.i===2)put(tr,(x,y)=>L.items.push({k:'memo',x,y,id:f-1}));if(tr.i===5)put(tr,(x,y)=>L.items.push({k:'note',x,y,id:(f*5+3)%NOTES.length}));if(tr.i===chestAt)put(tr,(x,y)=>L.objs.push({k:'chest',x,y}));
   if(mid&&tr.i!==chestAt&&R()<.55){const x=ri(X0+1,X1-2),y=Y(tr.b),ph=R()*2.6;for(let a=0;a<2;a++)if(t[ti(x+a,y)]===T_FLOOR){t[ti(x+a,y)]=out?T_SPIKE:R()<.5?T_SPIKE:T_VENT;L.ph[ti(x+a,y)]=ph}}
   for(let n=ri(2,4);n>0;n--)put(tr,(x,y)=>L.items.push({k:'shard',x,y}));if(tr.i===N-1||tr.i===3)put(tr,(x,y)=>L.items.push({k:'ankh',x,y}));if(R()<.4)put(tr,(x,y)=>L.objs.push({k:'pot',x,y,hp:1}));
   if(mid&&R()<(out?.8:.65)){const k=['skeleton','scarab',out?'scorpion':'spider','scarab','mummy'][ri(0,4)];put(tr,(x,y)=>L.ents.push(mkEnemy(k,x,y)))}
@@ -903,7 +904,7 @@ const RELICS=[
 function openChest(o){if(o.open)return;o.open=1;o.ot=G.time;SFX.key();freezeT=.06;const z=hAt(o.x,o.y);ring(o.x,o.y,'#ffe08a',1.8);sparks(o.x,o.y,'#ffe08a',18,4);
  const left=RELICS.filter(r=>!has(r.k)&&!(r.k==='fish'&&S.fishUsed));
  if(!left.length){G.got+=10;floatText(o.x,o.y,'+10','#7fffd0');toast('Ten shards and a strongly worded packing slip.',2.5);return}
- const r=left[Math.floor(Math.random()*left.length)];S.relics.push(r.k);writeSave();if(r.k==='eye')surveyor();if(r.k==='cat')spawnCat();
+ const r=left[Math.floor(Math.random()*left.length)];S.relics.push(r.k);(S.opened=S.opened||[]).push(G.f);writeSave();if(r.k==='eye')surveyor();if(r.k==='cat')spawnCat();
  say([{who:'Relic: '+r.name,txt:r.desc,relic:r.k}].concat(newCombos()),()=>{if(G.f>=3){let n=0;for(let i=0;i<14&&n<Math.min(4,2+(G.f>>3));i++){const a=Math.random()*TAU,x=o.x+Math.cos(a)*3,y=o.y+Math.sin(a)*3;if(solidT(tAt(Math.floor(x),Math.floor(y)))||tAt(Math.floor(x),Math.floor(y))===T_PIT||Math.hypot(x-P.x,y-P.y)<1.8||!los(o.x,o.y,x,y))continue;const m=Object.keys(G.SD.mix).filter(k=>k!=='khepri'&&k!=='drone'),e=mkEnemy(m[Math.floor(Math.random()*m.length)],x,y);if(e.k==='spider'){e.st='rise';e.t=0}e.alert=9;e.cd=1.2;G.ents.push(e);smoke(x,y,5,'rgba(170,140,95,',14);n++}if(n){SFX.rumble();toast('It was a trap. Of course it was a trap.',2.4)}}})}
 function surveyor(){if(!G||!G.stair)return;const spots=[G.stair,...G.items.filter(i=>i.k==='key'),...G.objs.filter(o=>o.k==='chest')];for(const s of spots)for(let y=0;y<G.h;y++)for(let x=0;x<G.w;x++)if(Math.hypot(x+.5-s.x,y+.5-s.y)<2.6)G.seen[y*G.w+x]=1}
 function spawnCat(){G.cat={x:P.x+.4,y:P.y+.4,r:.18,z:P.z,t:0,fx:1,fy:0,hiss:0,sit:0}}
@@ -1485,7 +1486,7 @@ function button(id,label,x,y,w,h,style){ui.push({id,x,y,w,h});const pr=uiDown===
 /* ---------- things that outlive one climb: wins, scrapbook, daily scores ---------- */
 const MKEY='longwayup_meta',DKEY='longwayup_daily';let CUR=KEY;
 let META={wins:0,notes:[],memos:[],daily:{}};
-function loadMeta(){try{META=Object.assign(META,JSON.parse(localStorage.getItem(MKEY))||{})}catch(e){}if(S&&S.won&&!META.wins)META.wins=1;if(S&&S.notes)for(const n of S.notes)if(!META.notes.includes(n))META.notes.push(n);if(/unlock/.test(location.hash))META.wins=Math.max(1,META.wins)}
+function loadMeta(){try{META=Object.assign(META,JSON.parse(localStorage.getItem(MKEY))||{})}catch(e){}META.memos=META.memos.filter(i=>MEMOS[i]);if(S&&S.won&&!META.wins)META.wins=1;if(S&&S.notes)for(const n of S.notes)if(!META.notes.includes(n))META.notes.push(n);if(/unlock/.test(location.hash))META.wins=Math.max(1,META.wins)}
 function saveMeta(){try{localStorage.setItem(MKEY,JSON.stringify(META))}catch(e){}}
 function useSlot(k){const o=S;CUR=k;S=loadSave()||freshSave();if(o){S.snd=o.snd;S.mus=o.mus;S.tapped=S.tapped||o.tapped;S.flicked=S.flicked||o.flicked}}
 const has=k=>!!(S&&S.relics&&S.relics.includes(k)),bo=k=>!!(S&&S.boons&&S.boons.includes(k)),md=k=>!!(S&&S.mods&&S.mods.includes(k)),combo=k=>!!(S&&S.combos&&S.combos.includes(k));
@@ -1507,7 +1508,7 @@ const BOONS=[
 ];
 const rerollCost=()=>8+6*(S.rr||0);
 function boonPicks(){const left=BOONS.filter(b=>!bo(b.k)),R=mulberry32(hash(S.seed,S.boons.length*77+5,(S.rr||0)*13)),o=[];while(o.length<3&&left.length)o.push(left.splice(Math.floor(R()*left.length),1)[0]);return o}
-function goCamp(){mode=S.due>0&&S.boons.length<BOONS.length?'pick':'camp'}
+let pickAt=0;function goCamp(){pickAt=performance.now();mode=S.due>0&&S.boons.length<BOONS.length?'pick':'camp'}
 
 /* ---------- relic combos ---------- */
 const COMBOS=[
@@ -1653,7 +1654,14 @@ function drawBag2(){panelBg();ctx.fillStyle='rgba(8,6,4,.6)';ctx.fillRect(0,0,W,
 /* ---------- main loop ---------- */
 let lastTs=0,errs=0,freezeT=0,slowT=0,slowN=0;
 function update(dt){music(dt);if(freezeT>0){freezeT-=dt;dt*=.06}else if(slowT>0){slowT-=dt;dt*=.35}if(mode==='play'&&G)step(dt);else if(G&&(mode==='dialog'))updParts(dt*.3)}
+const MENUS=['help','camp','win','bag','bag2','pick','mods','daily','dres','book'],MH=600;
 function draw(){
+ if(H>=MH||!MENUS.includes(mode)){draw1();return}
+ const w=W,h=H,d=DPR,k=H/MH;
+ W=w/k;H=MH;DPR=d*k;try{drawMenu()}finally{W=w;H=h;DPR=d}for(const b of ui){b.x*=k;b.y*=k;b.w*=k;b.h*=k}
+}
+function drawMenu(){ctx.setTransform(DPR,0,0,DPR,0,0);draw1()}
+function draw1(){
  ctx.setTransform(DPR,0,0,DPR,0,0);ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);
  const mk=document.getElementById&&document.getElementById('maker');if(mk&&mk.hidden!==(mode!=='title'))mk.hidden=mode!=='title';
  if(mode==='title'){drawTitle();return}

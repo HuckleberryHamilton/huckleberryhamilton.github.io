@@ -96,6 +96,7 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
 @media(max-height:460px){#creep{right:322px;bottom:26px}}
 @media(max-width:455px){body:has(#creep:not([hidden])) #chat{width:calc(100vw - 228px)}}
 .rep{display:flex;justify-content:space-between;gap:12px;font-size:17px;padding:9px 14px;background:var(--panel);border-radius:12px}.repL,.repH{display:grid;gap:6px}.repL{margin-top:14px}.repF{margin:0;padding:10px 14px;border-radius:12px;background:#4a3a2a;display:grid;gap:2px;font-size:15px}.repF b{font-size:17px;color:#ffd27a}.repH h3{margin:8px 0 0;font-size:16px;font-weight:600}.repH p{margin:0;font-size:15px;color:#d9ccd6}
+@media(max-height:460px) and (min-width:620px){#sheetIn:not(:has(#stage)){max-width:820px}.pick,.repL{grid-template-columns:1fr 1fr}}   /* short and wide: two columns, so nothing hides under the big button */
 #scan{position:fixed;right:12px;top:276px;width:48px;height:48px;padding:0;background:var(--panel);border-radius:12px}#scan[aria-pressed=true]{background:#4fd8ff;color:#0f2530}#scan.need{outline:3px solid #ffb13d;outline-offset:2px}
 @media(max-height:460px){#scan{top:220px}#talk{right:68px;top:12px}header{max-width:calc(100vw - 170px)}}
 #chat{position:fixed;left:12px;bottom:16px;width:min(380px,calc(100vw - 236px));display:flex;flex-direction:column;align-items:flex-start;gap:3px;pointer-events:none;transition:opacity .25s}
@@ -144,7 +145,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 <p id="buffs" hidden></p><div id="trip" hidden><span id="tripS"></span><div id="tripT" hidden><b></b><i><u></u></i></div></div><span id="hull" class="bar" hidden><b>Hull</b><i><u></u></i></span><span id="hold" class="bar" hidden><b>Cargo</b><i><u></u></i></span><span id="job" class="bar" hidden><b id="jobT">Repair</b><i><u></u></i></span><span id="hp" class="bar" hidden><b>Health</b><i><u></u></i></span><span id="air" class="bar" hidden><b>Air</b><i><u></u></i></span></header>
 <div id="hurt"></div><div id="home" hidden><svg viewBox="0 0 24 24"><path d="M21 12 5 4l4 8-4 8z"/></svg><span></span></div><div id="fund" hidden><b></b><i><u></u><s></s></i><span></span><svg viewBox="0 0 24 24"><path d="M21 12 5 4l4 8-4 8z"/></svg></div><div id="stow" hidden><svg viewBox="0 0 24 24"><path d="M21 12 5 4l4 8-4 8z"/></svg><span>Supply</span></div><div id="seek" hidden><svg viewBox="0 0 24 24"><path d="M21 12 5 4l4 8-4 8z"/></svg></div>
 <div id="dark"></div>
-<div id="rev">rev 15</div>
+<div id="rev">rev 16</div>
 <div id="chat" aria-live="polite"></div>
 <div id="stick" aria-hidden="true" hidden><div id="knob"></div></div>
 <button id="fire" class="pad" hidden aria-label="Fire the cannon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.500"/><circle cx="12" cy="12" r="1.500"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg><span>Fire</span></button>
@@ -1133,7 +1134,7 @@ function dress(p){                                   // boots, mask, belt and ba
       else{cy(b,'#9fd0ff',.31,.31,.07,0,.68,0,20);cy(b,PART.steel,.315,.315,.03,0,.68,0,20);b.geo(new T.CylinderGeometry(.07,.07,.05,16).rotateX(Math.PI/2).translate(0,.68,.3),PART.steel);
         b.geo(new T.CylinderGeometry(.045,.045,.02,16).rotateX(Math.PI/2).translate(0,.68,.33),'#ffffff');for(let i=0;i<6;i++){const u=i/6*6.283+.5;bx(b,'#d8f0ff',.045,.045,.03,Math.sin(u)*.31,.68,Math.cos(u)*.31,u)}}}))}
   if(p.robo)roboPose(p,0,0)}
-const buffTime=k=>PLAN.buffs[k].time*(k==='fed'?1+tech.cook:1+.5*tech.bunk),maxHp=p=>PLAN.health+(p.buff.rested>0?PLAN.buffs.rested.health+2*tech.bunk:0),armourOf=p=>PLAN.outfits[p.suited?p.kit.suit:'jump'].armour,
+const buffTime=k=>PLAN.buffs[k].time*(k==='fed'?1+tech.cook:1+.5*tech.bunk+(AW.has('egglamp')?.5:0)),maxHp=p=>PLAN.health+(AW.has('hiveheart')?1:0)+(p.buff.rested>0?PLAN.buffs.rested.health+2*tech.bunk:0),armourOf=p=>PLAN.outfits[p.suited?p.kit.suit:'jump'].armour,
   speedOf=p=>PLAN.outfits[p.suited?p.kit.suit:'jump'].speed*(PLAN.gear[p.kit.boots]?.speed||1)*(p.buff.fed>0?PLAN.buffs.fed.speed:1)*loadSpeed(p)*(p.creep&&AW.trip?.def.creep?.5:1);
 function wear(p,on){p.suited=on;const k=on?p.kit.suit:'jump';p.fig=p.figs[k];for(const n in p.figs)if(n!==k)p.figs[n].root.visible=false}
 function standUp(p){if(!p.seated)return;const t=p.seated;p.seated=null;p.pose=null;t.taken=null;p.x=t.x;p.z=t.z;p.y=0}
@@ -1488,7 +1489,7 @@ function storms(dt){
 /* ---------- 6d. RAIDERS AND WEAPONS ---------- */
 const RAIDER_LOOK={suit:'#443650',trim:'#e2483d',visor:'#ff5a46',raider:true};
 const raid={t:PLAN.raid.first,on:true,ship:null,due:false,wins:0,lost:0,lostRow:0};
-const raiders=(g=0)=>people.filter(a=>a.role==='raider'&&pageOf(a.x)===g&&!a.hidden&&!(a.down>0)&&!a.yielded);
+const raiders=(g=0)=>people.filter(a=>a.role==='raider'&&pageOf(a.x)===g&&!a.hidden&&!(a.down>0)&&!a.yielded&&!a.nap);      // nap: a raider out there who has not noticed anyone
 // a shot passes over furniture but not through walls or shut breach doors
 const solidAt=(x,z)=>zoneAt(x,z)<0||(x>200?AW.wall(x,z):!!B&&B.state==='sealed'&&B.bay.band(x,z));
 function clearShot(x0,z0,x1,z1){const d=hyp(x1-x0,z1-z0),n=Math.ceil(d/.14);for(let i=1;i<n;i++)if(solidAt(x0+(x1-x0)*i/n,z0+(z1-z0)*i/n))return false;return true}
@@ -1539,8 +1540,8 @@ function weapon(p,dt){const w=PLAN.weapons[p.gun],ok=p.armed&&!p.fly&&!p.out&&!p
   const w2=twoGuns(p)?PLAN.weapons[p.kit.gun2]:null,far=Math.max(w.range,w2?.range||0);p.cool3-=dt;for(const m of p.second||[])m.visible=p.armed&&!!w2;
   if(!ok)p.foe=null;else if((p.look-=dt)<=0){p.look=.1;p.foe=hostiles(pageOf(p.x)).map(a=>[hyp(a.x-p.x,a.z-p.z),a]).filter(q=>q[0]<far&&solidAt(q[1].x,q[1].z)===false).sort((u,v)=>u[0]-v[0]).find(q=>clearShot(p.x,p.z,q[1].x,q[1].z))?.[1]||null}
   if(p.foe&&(p.foe.down>0||p.foe.hidden||p.foe.yielded))p.foe=null;
-  p.aiming=!!p.foe;if(p.foe){p.face=Math.atan2(p.foe.x-p.x,p.foe.z-p.z);const d=hyp(p.foe.x-p.x,p.foe.z-p.z);if(p.cool2<=0&&d<w.range){p.cool2=w.wait;fire(p,p.foe,{...w,dmg:w.dmg*(1+PLAN.tune*(p.kit.tune[p.gun]||0))})}
-    if(w2&&p.cool3<=0&&d<w2.range){p.cool3=w2.wait;fire(p,p.foe,{...w2,dmg:w2.dmg*(1+PLAN.tune*(p.kit.tune[p.kit.gun2]||0))})}}
+  p.aiming=!!p.foe;if(p.foe){p.face=Math.atan2(p.foe.x-p.x,p.foe.z-p.z);const d=hyp(p.foe.x-p.x,p.foe.z-p.z);if(p.cool2<=0&&d<w.range){p.cool2=w.wait*(AW.has('repeater')?.83:1);fire(p,p.foe,{...w,dmg:w.dmg*(1+PLAN.tune*(p.kit.tune[p.gun]||0))})}
+    if(w2&&p.cool3<=0&&d<w2.range){p.cool3=w2.wait*(AW.has('repeater')?.83:1);fire(p,p.foe,{...w2,dmg:w2.dmg*(1+PLAN.tune*(p.kit.tune[p.kit.gun2]||0))})}}
   if((p.hurtT-=dt)<=0&&!p.out)p.hp=Math.min(maxHp(p),p.hp+dt*.8)}
 
 function boardUs(s){const n=Math.max(PLAN.raid.size[0],Math.min(2+Math.floor(raid.wins/2)-raid.lostRow+(Math.random()<.35?1:0),PLAN.raid.size[1]));raid.size=n;for(const p of players){p.rk=0;p.rh=p.hits}for(const p of players)tell(p,n+' raiders at '+s.b.name+(s.dead?'. Their ship is crippled, so they give up':p.armed||p.fly?'':'! Draw your weapon'),1);
@@ -1855,7 +1856,7 @@ function alienThink(a,dt){if(a.dead||a.emerge>.3)return;const T0=ALIEN[a.role];a
 // the egg's life, once a frame on the host
 function eggs(dt){const A=PLAN.alien;kioskSync();
   for(const a of[...people])if(ALIEN[a.role]&&a.dead&&!(a.down>0)){const i=people.indexOf(a);people.splice(i,1);layer.actors.remove(a.fig.root)}
-  if(!egg){if(eggClock.on&&!AW.on&&!raid.ship&&!raid.due){eggClock.t-=dt;if(eggClock.t<=0){eggClock.due=true;eggClock.wait+=dt;if(storm.phase==='on'||eggClock.wait>A.alone||!storm.on){if(sendEgg()){eggClock.wait=0;eggClock.t=rnd(...A.every)}else eggClock.t=5}}}}
+  if(!egg){if(eggClock.on&&!AW.on&&!raid.ship&&!raid.due){const was=eggClock.t;eggClock.t-=dt;if(AW.has('arraykey')&&was>180&&eggClock.t<=180)say('The array hears an eggstroid, about three minutes out',1);if(eggClock.t<=0){eggClock.due=true;eggClock.wait+=dt;if(storm.phase==='on'||eggClock.wait>A.alone||!storm.on){if(sendEgg()){eggClock.wait=0;eggClock.t=rnd(...A.every)*(AW.has('quietgland')?2:1)}else eggClock.t=5}}}}
   else{const e=egg;e.t+=dt;
     if(e.st==='fly'){e.u=c01(e.t/A.fly);if(Math.random()<dt*30){const[x,z]=P(RO+1.75+70*(1-e.u)**2,e.a);bit(x,1.3+26*(1-e.u)**2,z,rnd(-1,1),rnd(-1,1),rnd(-1,1),.5,'#7dff6a',1.2)}if(e.u>=1)eggLatch(e)}
     else if(e.st==='latch'){if(e.t>=A.latch){e.st='bore';e.t=0;say('The egg is boring through the wall of '+e.room+'! Get ready',1)}}
@@ -1906,7 +1907,7 @@ const gaugeMat={};for(const k of KINDS)gaugeMat[k]=new T.MeshBasicMaterial({colo
 for(const q of gauges){q.m=new T.Mesh(new T.CylinderGeometry(q.r,q.r,1,10).translate(0,.5,0),gaugeMat[q.k]);q.m.position.set(q.x,q.y,q.z);layer.things.add(q.m)}
 let dim=1,hud=0,alarmOn=null;
 function supplies(dt){const S=PLAN.stores;
-  for(const k of KINDS)stock[k]=Math.max(0,stock[k]-S.use[k]*dt*(k==='power'&&stock.fuel<=0?3:1));
+  for(const k of KINDS)stock[k]=Math.max(0,stock[k]-S.use[k]*dt*(k==='power'&&stock.fuel<=0?3:k==='fuel'&&AW.has('icecore')?.75:1));
   if(B&&B.state==='open')stock.air=Math.max(0,stock.air-S.vent*dt);
   for(const k of KINDS){const v=stock[k],lv=v<=0?2:v<S.low?1:0;if(lv>(lowSaid[k]||0)&&!AW.on)moment('low');if(lv>(lowSaid[k]||0))say(lv===1?STORE[k].name+' is running low':{fuel:'Out of fuel. The reactor is down',power:'Power is out. Breach doors will be slow',air:'Life support is out. Suit up or get to the medbay'}[k],1,AW.on&&lv===2);if(lv||v>S.low+5)lowSaid[k]=lv}}
 // docking rings: broken means nobody docks, trades or leaves there until someone fixes it from inside the lock
@@ -1924,7 +1925,7 @@ const shut=b=>b.broken||!!lacks('fuel',b.x,b.z);                       // a bert
 const spotOff=t=>t&&t.room!=='Medbay'?lacks('power',t.x,t.z):null;      // the Medbay has backup power
 const flyerOff=()=>{const h=flyers[0].home;return lacks('fuel',h.x,h.z)||lacks('power',h.x,h.z)};
 const offWhy=p=>{const f=flyerBy(p)&&flyerOff()||spotOff(p.use);return f?(f.bad==='fuel'?'No fuel here. Fix the filterbox in ':'No power here. Fix the filterbox in ')+f.spoke:'Not working right now'};
-const canTrip=()=>filters.filter(f=>f.bad).length<PLAN.filter.most;
+const canTrip=()=>filters.filter(f=>f.bad).length<(AW.has('sparesocket')?1:PLAN.filter.most);
 // a healthy box to go for: in quarter q if given, else any
 const pickBox=q=>{if(!canTrip()||clock<PLAN.filter.calm)return null;const L=filters.filter(f=>!f.bad&&f.rest<=0);return L.find(f=>f.q===q)||pick(L)||null};
 function setBox(f,kind){f.bad=kind;f.broken=!!kind;f.fix=0;f.since=0;f.flick=.9}
@@ -1947,7 +1948,8 @@ function docks(dt){filterT-=dt;wearStep(dt);for(const f of filters)f.rest-=dt;
   for(const b of[...berths,...flyers,...filters])if(b.broken){b.since+=dt;if(b.filter){if(Math.random()<dt*4)bit(b.x+rnd(-.4,.4),rnd(.9,1.7),b.z+rnd(-.4,.4),rnd(-1,1),rnd(0,2),rnd(-1,1),.4,'#ffd27a',.7)}else if(Math.random()<dt*3)bit(b.x+rnd(-1.2,1.2),rnd(.2,2.4),b.z+rnd(-1.2,1.2),rnd(-1,1),rnd(0,2),rnd(-1,1),.4,'#ffd27a',.7);
     if(b.since>(b.filter?PLAN.filter.wait:6)&&!people.some(a=>a.job===b&&!(b.filter&&a.down>0))){const w=people.filter(a=>a.role==='worker'&&!a.job&&!(a.down>0)&&(b.filter||a.trade!=='Greenhouse')).sort((p,q)=>(q.trade==='Workshop')-(p.trade==='Workshop'))[0];if(w){release(w);w.base=w.speed;w.speed=3.2;w.job=b;w.wait=0}}
     if(b.fix>=needs(b)){for(const p of players)if(p.fixing===b)did(p,b.filter?'box':'ring');mendRing(b)}}
-  for(const p of players){const b=p.fixing;if(!b)continue;if(!b.broken||p.out||p.drift||p.grab||p.swap>0||p.hurtT>4.9||p.path.length||hyp(p.x-p.fixAt[0],p.z-p.fixAt[1])>.3||b.site&&!sites.includes(b)){p.fixing=null;p.pose=null}else{p.pose='work';p.face=Math.atan2(b.x-p.x,b.z-p.z);b.fix+=dt*2*(p.kit.belt==='tool'?2:1)*(b.site&&b.cost>stock.salvage?PLAN.sites.tape:1);weld(p)}}}
+  for(const p of players){const b=p.fixing;if(b!==p.fixWas){p.fixWas=b;p.fixNew=.6}if(!b)continue;if(p.remote&&(p.fixNew-=dt)>0)p.fixAt=[p.x,p.z];      // a friend's last step can arrive just after their press, and that is not walking off
+    if(!b.broken||p.out||p.drift||p.grab||p.swap>0||p.hurtT>4.9||p.path.length||hyp(p.x-p.fixAt[0],p.z-p.fixAt[1])>.3||b.site&&!sites.includes(b)){p.fixing=null;p.pose=null}else{p.pose='work';p.face=Math.atan2(b.x-p.x,b.z-p.z);b.fix+=dt*2*(p.kit.belt==='tool'?2:1)*(b.site&&b.cost>stock.salvage?PLAN.sites.tape:1);weld(p)}}}
 
 /* ---------- 6f. MICRO FLYERS, ROCKS AND COMETS ---------- */
 const FL=PLAN.flyer,hullMax=()=>FL.hull+5*tech.hull,holdMax=()=>FL.hold+30*tech.hold,field=[],pickups=[],shots=[],flyers=PLAN.rooms.find(q=>q.gates).gates.map((t,i)=>{const at=PLAN.rooms.find(q=>q.gates).at,a=rad(at+t),q=P(PLAN.roomOut-2.35,a),b=P(PLAN.roomOut-2.7,rad(at),i?1:-1),out=P(PLAN.roomOut+9,a),yaw=Math.atan2(Math.cos(a),Math.sin(a));
@@ -1971,13 +1973,13 @@ function flyStep(p,f,dt){f.t+=dt;f.cool-=dt;f.safe-=dt;
     for(const q of field){const dx=f.x-q.x,dz=f.z-q.z,d=hyp(dx,dz)||.1;if(d<q.r+.9){const u=dx/d,w=dz/d;f.x=q.x+u*(q.r+.92);f.z=q.z+w*(q.r+.92);f.vx=u*10+q.vx;f.vz=w*10+q.vz;if(f.safe<=0){f.safe=.8;f.hp-=[0,.5,1,2][q.size];p.hits++;burst(f.x,f.y,f.z,8,5);if(f.hp<=0){wreck(p,f);return}}}}
     if(f.safe<-3)f.hp=Math.min(hullMax(),f.hp+dt*.5)}
   p.x=f.x;p.z=f.z;p.yaw=p.face=f.yaw}
-function wreck(p,f){did(p,'wreck');p.muse='wreck';burst(f.x,f.y,f.z,40,10);FX.impact(3,f.x,f.y,f.z,'#ff8a50',0,0,.6);for(const k in f.hold)for(let n=f.hold[k];n>0;n-=6)drop(f.x,f.z,k,Math.min(6,n));f.hold={};f.load=0;const vx=f.vx*.2,vz=f.vz*.2,x=f.x,z=f.z;parkFlyer(f);f.broken=true;f.fix=0;f.since=0;f.hp=0;
+function wreck(p,f){did(p,'wreck');p.muse='wreck';burst(f.x,f.y,f.z,40,10);FX.impact(3,f.x,f.y,f.z,'#ff8a50',0,0,.6);for(const k in f.hold)for(let n=f.hold[k];n>0;n-=6)drop(f.x,f.z,k,Math.min(6,n),1);f.hold={};f.load=0;const vx=f.vx*.2,vz=f.vz*.2,x=f.x,z=f.z;parkFlyer(f);f.broken=true;f.fix=0;f.since=0;f.hp=0;
   Object.assign(p,{x,z,y:FL.height,pose:'tumble',drift:{t:0,vx,vy:0,vz}});say(p===me?'You had to eject! '+f.name+' needs fixing':p.name+' had to eject',1)}
 // the rock field. Big rocks split, small ones leave cargo floating
 const ROCKS={salvage:.52,power:.2,air:.15,fuel:.13},HP=[0,3,7,14],SIZE=[0,.85,1.6,2.7];
 function rockAt(x,z,vx,vz,size,kind){const q={id:++uid,x,z,vx,vz,size,kind,r:SIZE[size],hp:HP[size],spin:rnd(-1,1),shape:Math.random()*3|0,comet:false};field.push(q);return q}
 function bigRock(){const a=rnd(0,6.283),R=rnd(...FL.field),v=rnd(.8,2.6)*(Math.random()<.5?-1:1);rockAt(Math.cos(a)*R,Math.sin(a)*R,-Math.sin(a)*v,Math.cos(a)*v,3,weigh(Object.keys(ROCKS),k=>ROCKS[k]))}
-const drop=(x,z,kind,n)=>{if(pickups.length<90)pickups.push({id:++uid,x:x+rnd(-.6,.6),z:z+rnd(-.6,.6),vx:rnd(-3,3),vz:rnd(-3,3),kind,n,left:45})};
+const drop=(x,z,kind,n,own)=>{if(!own&&AW.has('drillhead'))n*=1.25;if(pickups.length<90)pickups.push({id:++uid,x:x+rnd(-.6,.6),z:z+rnd(-.6,.6),vx:rnd(-3,3),vz:rnd(-3,3),kind,n,left:45})};
 let cometSay=-1;
 function comet(){const a=rnd(0,6.283),R=FL.edge+4,b=rnd(58,84)*(Math.random()<.5?-1:1),dx=-Math.cos(a),dz=-Math.sin(a),v=8.5,q=rockAt(Math.cos(a)*R-dz*b,Math.sin(a)*R+dx*b,dx*v,dz*v,3,'air');Object.assign(q,{comet:true,r:2.3,hp:30,spin:.6});const news=clock>cometSay;if(news)cometSay=clock+300;for(const p of players)if(!AW.on&&(news||p.fly))tell(p,'A comet is passing. Rich in fuel and life support')}      // pilots always hear of one, everybody else once in five minutes
 function crack(q,by){did(by,q.comet?'comet':'rock');field.splice(field.indexOf(q),1);burst(q.x,FL.height,q.z,q.comet?40:8+q.size*7,3+q.size*2);FX.impact(5,q.x,FL.height,q.z,q.comet?'#9fe6ee':STORE[q.kind].col,0,0,q.comet?3:Math.min(3,+q.size||1));
@@ -2168,7 +2170,7 @@ function siteDone(s,p){const paid=p&&s.cost&&stock.salvage>=s.cost;      // the 
 const hintAt=q=>sites.some(s=>s.q===q&&!s.found&&s.grow>PLAN.sites.hint);
 const scanReach=()=>PLAN.scan.reach[tech.scan]||PLAN.scan.reach[0];
 function wearStep(dt){const S=PLAN.parts,N=PLAN.sites;if(spares.bait>0)spares.bait=Math.max(0,spares.bait-dt);wearT-=dt;
-  for(const f of filters){const gnaw=sites.some(s=>s.q===f.q&&s.kind==='pest')?N.gnaw:1;for(const k of FKEYS)f.life[k]=Math.max(0,f.life[k]-dt/S.life[k]*gnaw/(tech.press>0?1.25:1));
+  for(const f of filters){const gnaw=sites.some(s=>s.q===f.q&&s.kind==='pest')?N.gnaw:1;for(const k of FKEYS)f.life[k]=Math.max(0,f.life[k]-dt/S.life[k]*gnaw/(tech.press>0?1.25:1)/(k==='power'&&AW.has('oldcore')?2:1));
     if(f.bad||wearT>0||f.rest>0||clock<PLAN.filter.calm||!canTrip())continue;
     for(const k of FKEYS){const v=f.life[k];if(v<S.worn&&Math.random()<dt/S.trip*(1-v/S.worn)){wearT=S.gap;f.life[k]=0;tripBox(f,k,'A worn '+PART_OF[k]+' gave out. ');break}}}
   // trouble turns up, a little sooner while a storm is shaking the hull, and gets worse until someone sees to it
@@ -2221,7 +2223,7 @@ function haul(a,dt){const b=a.haul;if(!boxes.includes(b)||b.by&&b.by!==a||B&&B.b
 // life bars over raiders
 const barR=new T.Vector3(),barMesh=new T.InstancedMesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({color:'#ffffff',depthTest:false,transparent:true}),40);barMesh.frustumCulled=false;barMesh.renderOrder=9;barMesh.count=0;barMesh.setColorAt(0,new T.Color);scene.add(barMesh);
 function raids(dt){
-  if(raid.due)startRaid();else if(raid.on&&!AW.on&&!raid.ship&&!B&&!alienOn()&&storm.phase==='calm'&&(raid.t-=dt)<=0)startRaid();
+  if(raid.due)startRaid();else if(raid.on&&!AW.on&&!raid.ship&&!B&&!alienOn()&&storm.phase==='calm'){const was=raid.t;raid.t-=dt*(AW.has('flag')?.83:1);if(AW.has('transponder')&&was>40&&raid.t<=40)say('The transponder is chattering. Raiders in about 40 seconds',1);if(raid.t<=0)startRaid()}AW.gun(dt);
   for(const p of players)weapon(p,dt);fly(dt);foes(dt);eggs(dt)}
 function drawBars(){const G=pageOf(me.x),R=[...raiders(G),...aliensLive(G)];let k=0;for(const a of R){const M=a.hpMax||PLAN.raid.hp;if(a.hp>=M||k>30)continue;for(const[w,h,c]of[[.86,.17,'#2a1220'],[.78*Math.max(0,a.hp)/M,.1,ALIEN[a.role]?'#8dff6a':'#ff6a55']]){bitO.position.set(a.x,a.barY||2.15,a.z);bitO.quaternion.copy(cam.quaternion);bitO.scale.set(w,h,1);bitO.updateMatrix();barMesh.setMatrixAt(k,bitO.matrix);barMesh.setColorAt(k++,dc.set(c))}}
   for(const s of ships){if(!s.foe||s.dead||!s.hpMax||s.hp>=s.hpMax||!s.root.visible||k>33)continue;const[x,z]=shipMid(s);barR.set(1,0,0).applyQuaternion(cam.quaternion);   // a big bar over the ship, emptying from the right
@@ -2544,8 +2546,8 @@ function sheets(){if(me.shopN&&me.shopN!==shopSeen){shopSeen=me.shopN;pickId='';
   once('shS',sheet==='comms'?'Power '+Math.floor(stock.power):'Salvage '+Math.floor(stock.salvage),v=>$('shS').textContent=v);drawDoll()}
 // ---------- progress is kept in this browser only
 const SAVE='station-save-1';let saveT=5,opened=false;
-const packed=()=>net.guest?{...(net.mine||{}),v:1,kit:me.kit,tech:net.mine?.tech||{},stock:net.mine?.stock||{},raids:net.mine?.raids||0}:({v:1,kit:me.kit,buff:{fed:Math.ceil(me.buff.fed),rested:Math.ceil(me.buff.rested)},tech:{...tech},parts:{...spares,bait:Math.round(spares.bait)},life:filters.map(f=>FKEYS.map(k=>r2(f.life[k]))),sites:sites.map(s=>[s.kind,s.q,s.x,s.z,r2(s.grow),s.found?1:0]),...AW.saved(),stock:{...stock},raids:raid.wins,eggs:eggN,jail:people.filter(a=>a.cell).length,filters:filters.map(f=>f.bad?[f.bad,r2(f.fix)]:0)});
-function unpack(d){if(!d||d.v!==1)return;Object.assign(me.kit,d.kit);for(const k in tech)tech[k]=Math.max(0,Math.min(PLAN.tech[k].max,d.tech?.[k]|0));for(const k in stock)if(Number.isFinite(d.stock?.[k]))stock[k]=k==='salvage'?Math.max(0,d.stock[k]):Math.min(capOf(k),Math.max(35,d.stock[k]));partsFrom(d);raid.wins=d.raids||0;eggN=Math.max(0,d.eggs|0);for(const k in PLAN.buffs)me.buff[k]=Math.max(0,Math.min(buffTime(k),+d.buff?.[k]||0));me.hp=maxHp(me);wear(me,me.suited);setGun(me,false,me.kit.gun);dress(me);for(const f of flyers)f.hp=hullMax();jailFrom(d.jail);boxesFrom(d.filters,true);AW.unsave(d)}
+const packed=()=>net.guest?{...(net.mine||{}),v:1,kit:me.kit,tech:net.mine?.tech||{},stock:net.mine?.stock||{},raids:net.mine?.raids||0}:({v:1,kit:me.kit,buff:{fed:Math.ceil(me.buff.fed),rested:Math.ceil(me.buff.rested)},tech:{...tech},parts:{...spares,bait:Math.round(spares.bait)},life:filters.map(f=>FKEYS.map(k=>r2(f.life[k]))),sites:sites.map(s=>[s.kind,s.q,s.x,s.z,r2(s.grow),s.found?1:0]),...AW.saved(),stock:{...stock},raids:raid.wins,lost:raid.lost,eggs:eggN,jail:people.filter(a=>a.cell).length,filters:filters.map(f=>f.bad?[f.bad,r2(f.fix)]:0)});
+function unpack(d){if(!d||d.v!==1)return;Object.assign(me.kit,d.kit);for(const k in tech)tech[k]=Math.max(0,Math.min(PLAN.tech[k].max,d.tech?.[k]|0));for(const k in stock)if(Number.isFinite(d.stock?.[k]))stock[k]=k==='salvage'?Math.max(0,d.stock[k]):Math.min(capOf(k),Math.max(35,d.stock[k]));partsFrom(d);raid.wins=d.raids||0;raid.lost=Math.max(0,d.lost|0);eggN=Math.max(0,d.eggs|0);for(const k in PLAN.buffs)me.buff[k]=Math.max(0,Math.min(buffTime(k),+d.buff?.[k]||0));me.hp=maxHp(me);wear(me,me.suited);setGun(me,false,me.kit.gun);dress(me);for(const f of flyers)f.hp=hullMax();jailFrom(d.jail);boxesFrom(d.filters,true);AW.unsave(d)}
 // parts, spares and hidden trouble from a save. A save from before they existed keeps the fair start it was given
 function partsFrom(d){const n=(v,a,b)=>Math.max(a,Math.min(b,+v||0));if(d.parts&&typeof d.parts==='object')for(const k in spares)spares[k]=k==='bait'?n(d.parts[k],0,PLAN.bait.time):Math.round(n(d.parts[k],0,PLAN.parts.most));
   if(Array.isArray(d.life))filters.forEach((f,i)=>FKEYS.forEach((k,j)=>{const v=d.life[i]?.[j];if(Number.isFinite(v))f.life[k]=n(v,0,1)}));
@@ -2713,7 +2715,7 @@ function tick(ms){requestAnimationFrame(tick);if(QL.busy)return;const gap0=ms-la
   const e=calm?1:1-Math.exp(-dt*4.2);
   az+=(rad(45)+turn*Math.PI/2-az)*(calm?1:Math.min(1,dt*7));
   shown+=((overview?overSize():me.fly?flyZoom:zoom)-shown)*(calm?1:1-Math.exp(-dt*3.4));
-  if(pageOf(look.x)!==pageOf(me.x)){look.set(me.x,0,me.z);pan.set(0,0,0)}const O=AW.over||OVER,tx=overview?O.x:me.x,tz=overview?O.z:me.z;look.x+=(tx+pan.x-look.x)*e;look.z+=(tz+pan.z-look.z)*e;look.y+=((me.fly&&!overview?me.fly.y:0)-look.y)*e;
+  if(pageOf(look.x)!==pageOf(me.x)){look.set(me.x,0,me.z);pan.set(0,0,0)}const O=AW.over||OVER,S=AW.on&&AW.trip?.see,sk=S?Math.min(.55,(W>Ht?3.5:6)/(hyp(S[0]-me.x,S[1]-me.z)||1)):0,tx=overview?O.x:S?me.x+(S[0]-me.x)*sk:me.x,tz=overview?O.z:S?me.z+(S[1]-me.z)*sk:me.z;look.x+=(tx+pan.x-look.x)*e;look.z+=(tz+pan.z-look.z)*e;look.y+=((me.fly&&!overview?me.fly.y:0)-look.y)*e;
   placeCam();cut.uP.value.set(me.fly?1e4:me.x,.85,me.z);cut.uD.value.copy(dir);
   if(!calm){const n=(ms/160|0)%lights.length;if(n!==padLamps.lit){padLamps.lit=n;lights.forEach((_,i)=>padLamps.setColorAt(i,rgb(n===i?'#fff3e6':C.coral)));padLamps.instanceColor.needsUpdate=true}}
   if(saveT!==null&&(saveT-=dt)<=0){saveT=5;save()}
@@ -2999,6 +3001,7 @@ function guestSend(dt){if(!net.guest||net.state!=='on'||(net.ti-=dt)>0)return;ne
 function guestCmd(c){if(net.state!=='on')return false;
   if(c.do==='go'){if(me.grab||me.out||me.drift||me.fly)return false;me.patching=false;const ok=route(me,c.x,c.z);if(ok)send({t:'cmd',c:{do:'go'}});return ok}
   if(c.do==='dash'){const ok=net.own&&dash(me,c.x,c.z);if(ok)send({t:'cmd',c:{do:'dash',x:r2(me.dashX),z:r2(me.dashZ)}});return ok}
+  if(c.do==='act'&&['ask','patch','ring','swap','clean'].includes(me.can))me.path=[];      // pressed on the way: stand still, or the host sees you walk off from the work
   send({t:'cmd',c});return true}
 /* ---------- 13. PLACES AWAY FROM THE STATION ----------
    One world, one set of rules. The lower deck is page 1 of the walk grid and the place the shuttle is at is page 2 (see section 5).
@@ -3117,7 +3120,7 @@ const free=p=>!p.out&&!p.drift&&!p.fixing&&!p.patching&&!p.task&&!p.seated&&!p.f
 const cloth=()=>({suit:pick(['#8a6a4a','#5f7f94','#7a6b9a','#5a7f4e','#93705f','#a8506a']),trim:pick(['#5fd0c0','#f0b84a','#ff7a5c','#9fd0ff']),hair:pick(['#3a2a22','#c9803f','#e9dccb','#2b2230']),skin:pick(['#c98f6b','#8a5a42','#efc3a0','#a06a4c'])});
 const fixes=[];
 const K={T,C,PART,THREE:T,scene,cam,gl,rnd,pick,hyp,rad,P,wrap,ease,c01,Build,bx,cy,ball,shade,tint,stand,seat,FURN,people,players,boxes,grid,zones,stock,PLAN,STORE,ALIEN,FX,bit,burst,isPlayer,isFoe,free,cloth,gone,hurt,
-  mat:{floor:floorMat,wall:wallMat,low:lowMat,tall:tallMat,glow:glowMat,person:personMat,door:doorMat,ship:shipMat,flame:flameMat,holo:kioskGlow},get me(){return me},get clock(){return clock},get guest(){return net.guest},get calm(){return calm},get low(){return QL.lv===2},get grit(){return GFX.on},get scan(){return me.scan?scanReach():0},shake:v=>{shake=Math.max(shake,v)},
+  mat:{floor:floorMat,wall:wallMat,low:lowMat,tall:tallMat,glow:glowMat,person:personMat,door:doorMat,ship:shipMat,flame:flameMat,holo:kioskGlow},get me(){return me},get clock(){return clock},get guest(){return net.guest},get calm(){return calm},get low(){return QL.lv===2},get grit(){return GFX.on},get scan(){return me.scan?scanReach():0},get stolen(){return raid.lost},shake:v=>{shake=Math.max(shake,v)},
   open:(x,z)=>grid.open(x,z),sight:(a,b,c,d)=>clearShot(a,b,c,d),room:(x,z)=>zones[zoneAt(x,z)]?.name||'',route,near:(x,z,r)=>{const c=grid.nearest(x,z,r||4);return c<0?null:grid.pos(c)},far:(a,b)=>hyp(a.x-b.x,a.z-b.z),clearShot,reach:(a,b,c,d)=>!!grid.path(a,b,c,d),
   tell:(p,t,hot)=>tell(p,t,hot),slide:(a,dx,dz)=>slide(a,dx,dz),fire:(a,foe,w)=>fire(a,foe,w),
   // a foe. o: nap, post (stays there), patrol [[x,z]...], face, sense (metres), hp, mind(a,dt) returns true when it has decided for this frame
@@ -3138,6 +3141,8 @@ const K={T,C,PART,THREE:T,scene,cam,gl,rnd,pick,hyp,rad,P,wrap,ease,c01,Build,bx
   special(name,x,z,look={}){const t=AW.trip;t.things[name]={name:look.name||name,col:okCol(look.col)?look.col:'#ffd27a',shape:look.shape||'box',load:look.load?1:0};const b=makeBox(name,1,x,z);b.sp=true;return b},
   take(b){const i=boxes.indexOf(b);if(i>=0)boxes.splice(i,1);if(b.by){const a=b.by;b.by=null;a.carry=boxesOf(a).length>0}return b},
   held:p=>boxesOf(p),
+  // put a loose thing straight into somebody's hands, the way picking it up does: the gun goes away if there is no hand left for it
+  give(b,p){if(p.armed&&heldBy(p)+2>slotsOf(p))setGun(p,false,p.kit.gun);b.by=p;b.age=0;p.carry=true;return b},
   // a speech bubble on this screen only: send which line it is in net() and call this in apply() and on the host
   speak(a,text,secs=4){if(a)a.saying={t:String(text),left:secs}},
   // hold still and work. K.fix({x,z,r,secs,verb,can(p),done(p)}) is a place to stand; K.fix(p,{seconds,verb,done}) starts that player at once
@@ -3276,19 +3281,40 @@ PLAN.deck={price:[60,90,150],pour:5,       // what the three stages cost, and ho
   board:[360,480],rest:60,crew:4,pests:3}; // a contact changes every so many seconds; quiet seconds at home after landing; most people who can move in; pests under the hatch
 const DK=PLAN.deck,LIFT=[0,6.7],rate=PLAN.recycle[0]/PLAN.recycle[1];
 // places a contact can offer. A new mission is one line here and one file in missions/
-const CONTACTS=[{id:'deadweight',n:'Dead Weight',line:'A freighter drifts with nobody answering. Dark, quiet, full of crates.',pays:'fuel, power and salvage'},{id:'lastcall',n:'Last Call',line:'A station is coming apart with people still inside.',pays:'salvage for everyone you bring back'}];
+const CONTACTS=[{id:'deadweight',n:'Dead Weight',line:'A freighter drifts with nobody answering. Dark, quiet, full of crates.',pays:'fuel, power and salvage'},{id:'lastcall',n:'Last Call',line:'A station is coming apart with people still inside.',pays:'salvage for everyone you bring back'},
+  {id:'coldharbor',n:'Cold Harbor',line:'An ice rock with a drill on it. The noise wakes what lives below. Stop when you like.',pays:'salvage, power and life support, more with every crate you wait for'},{id:'finderskeepers',n:'Finders Keepers',line:"The raiders' own den. Go in quiet, come out with your things.",pays:'their hoard, and anything they took from you'},
+  {id:'twocores',n:'Two Cores',line:'Four dark wings and two power cores. Whatever moved in does not like the light.',pays:'salvage for every job done, and the vault'},
+  {id:'hive',n:'The Hive',line:'This is where the eggs come from. It has a door. It is a mouth.',pays:'a lot of salvage, if you get out',need:()=>eggN>2&&Object.keys(D.trips).length>2}];      // need: not on the board until then
 // things that stand on the plinths, and what each does from then on
-const FINDS={log:{n:"Captain's log",line:'Contacts now tell you what is wrong before you go.'},cat:{n:"Ship's cat",line:'Prowls the station and catches a pest every few minutes.'},coldbox:{n:'Cold box',line:'The medbay heals twice as fast.'},seedcase:{n:'Seed case',line:'The greenhouse gives half as much again.'},clinickit:{n:'Clinic kit',line:'Hurt crew get back up in half the time.'},trimwheel:{n:'Trim wheel',line:'Breach doors shut in half the time.'}};
+const FINDS={log:{n:"Captain's log",line:'Contacts now tell you what is wrong before you go.'},cat:{n:"Ship's cat",line:'Prowls the station and catches a pest every few minutes.'},coldbox:{n:'Cold box',line:'The medbay heals twice as fast.'},seedcase:{n:'Seed case',line:'The greenhouse gives half as much again.'},clinickit:{n:'Clinic kit',line:'Hurt crew get back up in half the time.'},trimwheel:{n:'Trim wheel',line:'Breach doors shut in half the time.'},
+  turret:{n:'Spare turret',line:'Stands outside the Cargo bay and shoots at raiders and aliens.'},icecore:{n:'Ice core',line:'The reactor burns a quarter less fuel.'},drillhead:{n:'Drill head',line:'Rocks you shoot give a quarter more cargo.'},
+  flag:{n:'Their flag',line:'Raiders think twice. They come a fifth less often.'},transponder:{n:'Transponder',line:'You hear raiders coming 40 seconds before they dock.'},repeater:{n:'Repeater',line:'Every gun you carry fires a fifth faster.'},
+  arraykey:{n:'Array key',line:'You hear about eggstroids three minutes early.'},sparesocket:{n:'Spare socket',line:'Only one filterbox can fail at a time.'},oldcore:{n:'Old core',line:'Power cores on the station wear half as fast.'},
+  quietgland:{n:'Quiet gland',line:'Eggstroids come half as often.'},egglamp:{n:'Egg lamp',line:'A night light. Being rested lasts half as long again.'},hiveheart:{n:'Heart',line:'You can take one more hit. Don\u2019t ask where it goes.'}};
 const findDraw={log(b){bx(b,'#7a4a2c',.5,.1,.38,0,.05,0);bx(b,'#fff6ea',.46,.06,.34,0,.13,0);bx(b,'#8a5532',.5,.03,.38,0,.175,0);bx(b,C.must,.16,.02,.1,0,.2,0)},
   cat(b,c='#e0913f'){bx(b,c,.2,.2,.46,0,.26,0);b.geo(new T.IcosahedronGeometry(.13,1).translate(0,.42,.27),c);for(const s of[-1,1]){b.geo(new T.ConeGeometry(.05,.1,4).translate(s*.07,.55,.27),c);bx(b,PART.dark,.025,.035,.02,s*.05,.44,.4);for(const z of[-.16,.16])bx(b,shade(c,.85),.06,.18,.06,s*.07,.09,z)}bx(b,shade(c,.85),.05,.3,.05,0,.44,-.24);bx(b,'#fff6ea',.1,.07,.03,0,.38,.385)},
   coldbox(b,g){bx(b,'#dfeaf0',.5,.34,.36,0,.17,0);bx(b,C.teal,.52,.08,.38,0,.37,0);bx(g,'#8fd8ff',.3,.05,.02,0,.2,.185)},seedcase(b,g){bx(b,C.teal,.56,.12,.36,0,.06,0);for(let i=0;i<3;i++){cy(b,'#6b4a34',.07,.06,.1,-.17+i*.17,.17,0,8);b.geo(new T.IcosahedronGeometry(.08,0).translate(-.17+i*.17,.29,0),'#8fcf6a')}},
-  clinickit(b){bx(b,'#f1ecef',.5,.32,.24,0,.16,0);bx(b,'#e2483d',.2,.06,.02,0,.18,.125);bx(b,'#e2483d',.06,.2,.02,0,.18,.125);b.geo(new T.TorusGeometry(.09,.02,5,10,3.14).translate(0,.32,0),PART.dark)},trimwheel(b){b.geo(new T.TorusGeometry(.24,.04,8,20).translate(0,.34,0),'#e2483d');for(let i=0;i<3;i++)b.geo(new T.BoxGeometry(.46,.05,.05).rotateZ(i*1.047).translate(0,.34,0),PART.metal);cy(b,PART.metal,.07,.09,.12,0,.06,0,10)}};
-const PLINTHS=[[7.2,-12],[9.2,-12],[11.2,-12],[13.2,-11],[13.2,-9],[13.2,-7]],FUSE=[3.7,-12.2],FUND=[0,0];      // the fund stands between the lift hall and the empty bay, where the eye goes first
+  clinickit(b){bx(b,'#f1ecef',.5,.32,.24,0,.16,0);bx(b,'#e2483d',.2,.06,.02,0,.18,.125);bx(b,'#e2483d',.06,.2,.02,0,.18,.125);b.geo(new T.TorusGeometry(.09,.02,5,10,3.14).translate(0,.32,0),PART.dark)},trimwheel(b){b.geo(new T.TorusGeometry(.24,.04,8,20).translate(0,.34,0),'#e2483d');for(let i=0;i<3;i++)b.geo(new T.BoxGeometry(.46,.05,.05).rotateZ(i*1.047).translate(0,.34,0),PART.metal);cy(b,PART.metal,.07,.09,.12,0,.06,0,10)},
+  turret(b,g){bx(b,'#ffd27a',.5,.2,.4,0,.1,0);bx(b,'#4a3f52',.52,.05,.42,0,.13,0);cy(b,PART.metal,.1,.13,.14,0,.27,0,12);bx(b,'#9fb4cc',.26,.2,.3,0,.43,0);bx(b,PART.dark,.07,.07,.3,0,.44,.26);bx(g,'#9fd0ff',.14,.05,.02,0,.48,.16)},
+  icecore(b){b.geo(new T.CylinderGeometry(.15,.15,.5,14).rotateZ(Math.PI/2).translate(0,.2,0),'#bdeefa');for(const x of[-.27,.27])b.geo(new T.CylinderGeometry(.19,.19,.1,14).rotateZ(Math.PI/2).translate(x,.2,0),PART.metal);bx(b,'#e2694a',.1,.05,.28,0,.36,0)},
+  drillhead(b){b.geo(new T.ConeGeometry(.24,.5,9).translate(0,.37,0),'#8a96ad');for(let i=0;i<3;i++)b.geo(new T.TorusGeometry(.22-i*.065,.03,5,14).rotateX(Math.PI/2).translate(0,.2+i*.13,0),'#f0b84a');cy(b,PART.dark,.23,.23,.12,0,.06,0,12)},
+  flag(b){bx(b,'#7a5a3c',.34,.06,.24,0,.03,0);cy(b,'#7a5a3c',.025,.025,.86,-.2,.45,0,8);bx(b,'#c23a34',.44,.34,.03,.04,.68,0);bx(b,'#efe3d3',.14,.14,.04,.04,.7,0);for(const x of[-.03,.03])bx(b,'#c23a34',.03,.04,.05,.04+x,.71,0)},
+  transponder(b,g){bx(b,'#4a5263',.5,.28,.34,0,.14,0);bx(g,'#5fd0c0',.28,.12,.02,-.06,.16,.175);cy(b,'#8a96ad',.015,.015,.4,.18,.46,0,6);b.geo(new T.SphereGeometry(.045,8,6).translate(.18,.68,0),'#ff5a46')},
+  repeater(b){for(const x of[-.2,.2])bx(b,'#7a5a3c',.06,.24,.2,x,.12,0);bx(b,PART.dark,.66,.16,.14,-.02,.31,0);bx(b,'#c23a34',.24,.06,.16,-.06,.35,0);for(const z of[-.035,.035])b.geo(new T.CylinderGeometry(.025,.025,.3,8).rotateZ(Math.PI/2).translate(.42,.32,z),'#8a96ad');bx(b,'#443650',.1,.16,.08,-.2,.19,0)},
+  arraykey(b,g){b.geo(new T.CylinderGeometry(.05,.05,.46,8).rotateZ(1.35).translate(.04,.2,0),PART.metal);bx(b,PART.metal,.05,.18,.08,.22,.12,0);bx(b,PART.metal,.05,.12,.08,.13,.13,0);g.geo(new T.TorusGeometry(.13,.045,8,18).translate(-.3,.26,0),'#8ff0dd')},
+  sparesocket(b,g){bx(b,'#5c4a5e',.56,.16,.42,0,.08,0);cy(b,'#f0b84a',.18,.22,.18,0,.25,0);cy(b,PART.dark,.13,.13,.02,0,.35,0);bx(g,'#ff7a5c',.1,.07,.02,.18,.1,.215)},
+  oldcore(b){cy(b,'#6d5b6e',.26,.3,.12,0,.06,0);cy(b,'#b98d6d',.2,.2,.44,0,.33,0);cy(b,'#6d5b6e',.28,.24,.12,0,.6,0);bx(b,'#fff6ea',.2,.12,.03,0,.36,.2)},
+  quietgland(b){ball(b,'#8d7bb8',.24,0,.24,0,.95);ball(b,'#a896d0',.14,.2,.34,.08);b.geo(new T.CylinderGeometry(.03,.05,.3,6).rotateZ(.5).translate(-.18,.44,0),'#5a2f42')},
+  egglamp(b,g){cy(b,'#5c4a5e',.2,.26,.12,0,.06,0);ball(g,'#8dff6a',.2,0,.38,0,1.35);b.geo(new T.TorusGeometry(.2,.03,6,16).rotateX(Math.PI/2).translate(0,.2,0),'#f0b84a')},
+  hiveheart(b){for(const x of[-.1,.1])ball(b,'#c2405a',.19,x,.36,0);ball(b,'#a8324c',.21,0,.24,0,1.2);b.geo(new T.CylinderGeometry(.05,.06,.24,8).rotateZ(-.4).translate(.08,.6,0),'#e58a9c')}};
+// [x, z, facing]. Six stand from the start. After the sixth find they move closer together and one more waits for the next. Nothing stands within 2.3 m of a door
+const PL6=[[7.2,-12,0],[9.2,-12,0],[11.2,-12,0],[13.2,-11,-90],[13.2,-9,-90],[13.2,-7,-90]],PL18=[...[6.7,7.9,9.1,10.3,11.5,12.7].map(x=>[x,-12.2,0]),...[-10.8,-9.6,-8.4,-7.2,-6].map(z=>[13.3,z,-90]),[7.5,-6.3,180],[6.3,-6.3,180],[8.3,-9.7,0],[9.7,-9.7,0],[11.1,-9.7,0],[8.3,-8.4,0],[9.7,-8.4,0]];
+const plinths=n=>n>5?PL18.slice(0,n+1):PL6,FUSE=[3.7,-12.2],FUND=[0,0];      // the fund stands between the lift hall and the empty bay, where the eye goes first
 const deckDef=(lv,finds)=>({id:'deck',title:'Lower deck',pal:'warm',col:'must',air:true,mirror:false,lit:lv>1,start:[0,-8.6],dark:[[-14.4,14.4,-13.4,14.4]],
   rooms:[{n:'Lift hall',b:[-5,5,-13,-5.6],c:'must'},{n:'Hangar',b:[-14,14,-5,14],c:'coral'},{n:'Workbench bay',b:[-14,-5.6,-13,-5.6],c:'teal'},{n:'Finds room',b:[5.6,14,-13,-5.6],c:'rose'},...lv>2?[{n:'Shuttle',b:[-2.2,2.2,4,12],open:1,hold:1,c:'bone',floor:['#d8cbb9','#e2d6c5','#cfc2b0']}]:[]],
   doors:[[0,-5.3,'z',4],[-10,-5.3,'z',3.2],[10,-5.3,'z',3.2],[-5.3,-9,'x',3],[5.3,-9,'x',3]],
   props:[['lift',0,-10.6],['fuse',...FUSE,0,{on:lv>1}],['crates',-12,9,90,{k:1}],['crates',-12,5,90,{k:3}],['fuel',11.8,10,-90],['loader',11,3,-90],['suits',-5.2,-4.45,0,{use:'kit'}],['suits',5.2,-4.45,0,{use:'kit'}],...lv<3?[['bay',0,8],['fund',...FUND]]:[['board',0,-1.6,0,{use:'board'}],['mark',0,-.05],['helm',0,10.6,180],['seat',-1.4,8.6,180],['seat',1.4,8.6,180],['seat',-1.4,6.9,180],['seat',1.4,6.9,180]],
-    ...lv>1?[['workbench',-9.8,-12,0,{use:'works'}],['mark',-9.8,-10.8],['printer',-13,-9,90,{use:'works'}],['lockers',-7,-12.4,0,{n:2,c:'#5fd0c0',use:'kit'}],...PLINTHS.map(([x,z],i)=>['plinth',x,z,i>2?-90:0,{k:finds[i]||''}])]:[['crates',-9,-11.6,20,{k:2}],['crates',9.6,-10,-15,{k:0}]]],
+    ...lv>1?[['workbench',-9.8,-12,0,{use:'works'}],['mark',-9.8,-10.8],['printer',-13,-9,90,{use:'works'}],['lockers',-7,-12.4,0,{n:2,c:'#5fd0c0',use:'kit'}],...plinths(finds.length).map(([x,z,r],i)=>['plinth',x,z,r,{k:finds[i]||''}])]:[['crates',-9,-11.6,20,{k:2}],['crates',9.6,-10,-15,{k:0}]]],
   extra:{fuse(b,g,o){bx(b,C.hull2,1.3,1.7,.36,0,.95,-.25);bx(b,C.kick,1.1,1.4,.06,0,.98,-.05);for(let i=0;i<3;i++){bx(b,PART.metal,.2,.36,.1,-.34+i*.34,1.2,0);bx(o.on?g:b,o.on?'#8ff0dd':'#3a2a30',.12,.12,.04,-.34+i*.34,.72,0)}bx(b,C.must,1.3,.1,.4,0,1.84,-.25);return{foot:[1.3,.6]}},
     bay(b,g){for(const s of[-1,1]){for(let i=0;i<8;i++)bx(b,i%2?C.must:C.kick,.22,.02,.9,s*2.3,.012,-3.6+i);for(let i=0;i<5;i++)bx(b,i%2?C.kick:C.must,.88,.02,.22,-1.76+i*.88,.012,s*4)}return{}},
     // the shuttle fund: a funnel over a glass tube. The salvage inside it is drawn apart, because it rises (fundFrame)
@@ -3323,7 +3349,7 @@ AW.home=(p,g)=>{if(Q.k==='launch'||Q.k==='land')return null;
   if(g===1){if(dist(p,PAGE,-10.6)<1.25)return{text:'Go up',icon:UP,fn:p=>warp(p,LIFT[0]+rnd(-.4,.4),LIFT[1]-.2,Math.PI)};
     if(D.deck<3&&dist(p,PAGE+FUND[0],FUND[1])<2.6||D.deck===1&&dist(p,PAGE+FUSE[0],FUSE[1]+1)<1.5)return D.deck===1&&pests()?{text:'Clear the pests',icon:'M5 5l14 14M19 5 5 19',fn:p=>tell(p,'Clear the pests first. They eat salvage',1)}:pouring('Pay in',D.deck);
     if(D.deck===3){const h=helmAt(places[1]);if(h&&dist(p,...h)<1.35)return Q.k==='count'?{text:'Wait',icon:'M8 5v14M16 5v14',fn:p=>{Q.k='';say(p.name+' stopped the countdown',0,1)}}:flyOffer()}
-    if(D.deck>1)for(let i=0;i<D.finds.length&&i<PLINTHS.length;i++)if(dist(p,PAGE+PLINTHS[i][0]-(i>2?.9:0),PLINTHS[i][1]+(i>2?0:.9))<.95){const f=FINDS[D.finds[i]];return f&&{text:'Look',icon:ICON.use,fn:p=>tell(p,f.n+'. '+f.line)}}return null}
+    if(D.deck>1){let f=null,d=1.4;plinths(D.finds.length).forEach(([x,z],i)=>{const l=dist(p,PAGE+x,z);if(l<d&&FINDS[D.finds[i]]){d=l;f=FINDS[D.finds[i]]}});if(f)return{text:'Look',icon:ICON.use,fn:p=>tell(p,f.n+'. '+f.line)}}return null}
   const t=AW.trip,h=t&&helmAt(t.S);if(!h||dist(p,...h)>1.35)return null;return Q.k==='count'?{text:'Wait',icon:'M8 5v14M16 5v14',fn:p=>{Q.k='';t.say(p.name+' stopped the countdown')}}:{text:'Fly home',icon:FLY,fn:p=>{if(players.every(q=>q.kept))return;count('back',p.name+' is taking the shuttle home')}}};
 // why the shuttle cannot leave just now: short for the button, long for the alert
 function whyNot(){if(!D.pick)return['Pick a trip','Pick a contact at the board first'];if(raid.ship||raid.due||raiders().length)return['Raiders here','Deal with the raiders before you leave'];if(alienOn())return['Aliens here','Clear the aliens before you leave'];if(B)return['Hull breach','Patch the hull before you leave'];const f=players.find(p=>p.fly);if(f)return[f.name+' is flying','Wait for '+f.name+' to land'];if(players.some(p=>p.out>0||p.drift))return['Someone is hurt','Wait until everyone is on their feet'];const o=oldFriend();if(o)return[o.name+' must reload',o.name+' has an older page. They need to reload it to come along'];return null}
@@ -3332,7 +3358,7 @@ const flyOffer=()=>{const w=whyNot();return{text:w?w[0]:'Fly',icon:FLY,fn:p=>{co
 const nameOf=id=>CONTACTS.find(c=>c.id===id)?.n||SITES[id]?.title||id;
 function count(to,line){Q.k='count';Q.to=to;Q.end=clock+DK.count;say(line+'. '+DK.count+' seconds',1,1)}
 // ---------- the board: one contact per place. Which twist it has is a number until the mission file says what twists there are
-const CT=()=>CONTACTS.filter(c=>!c.off);function contact(id){const seen=D.trips[id]|0,r=Math.random();return{id,seed:1+Math.random()*999999|0,danger:!seen?1:r<.4?1:r<.75?2:3,tw:Math.random()*1000|0}}
+const CT=()=>CONTACTS.filter(c=>!c.off&&(!c.need||D.trips[c.id]>0||D.pick===c.id||c.need()));function contact(id){const seen=D.trips[id]|0,r=Math.random();return{id,seed:1+Math.random()*999999|0,danger:!seen?1:r<.4?1:r<.75?2:3,tw:Math.random()*1000|0}}
 function roll(all){const L=CT();for(const c of L){const i=D.board.findIndex(q=>q.id===c.id);if(i<0)D.board.push(contact(c.id));else if(all&&D.pick!==c.id)D.board[i]=contact(c.id)}D.board=D.board.filter(q=>L.some(c=>c.id===q.id));boardT=rnd(...DK.board)}
 AW.refresh=()=>{if(D.deck>2){roll(true);say('New contacts on the board')}};
 const twistOf=c=>{const T0=SITES[c.id]?.twists,k=T0&&Object.keys(T0);return k?.length?k[c.tw%k.length]:''},short=()=>[spares.core<DK.pack.core&&'core',spares.filter<DK.pack.filter&&'filter'].filter(Boolean);
@@ -3354,17 +3380,18 @@ function haul(t){const m=DK.worth[t.danger-1]||1,h={};if(DK.keepHold||!t.lostAll
 function stow(r,st,cap,into){const got=[];let extra=0;for(const k in r.hold){const n=r.hold[k];if(k==='salvage'){st.salvage=(st.salvage||0)+n;continue}if(!STORE[k])continue;const cur=Number.isFinite(st[k])?st[k]:65,a=Math.max(0,Math.min(cap-cur,n));st[k]=cur+a;if(n-a>=1){extra+=(n-a)*rate*DK.over;got.push(k)}}
   extra=Math.round(extra);if(extra)st.salvage=(st.salvage||0)+extra;r.extra=extra;if(r.found&&!into.finds.includes(r.found))into.finds.push(r.found);else r.found='';for(const c of r.join)if(into.crew.length<DK.crew)into.crew.push(c);into.trips[r.id]=(into.trips[r.id]|0)+1;return r}
 // what everyone aboard did out there. Read before the place is taken down
-function tripDeeds(t,r){if(t.test)return;const m=t.data||{},M=t.M,safe=M?M.folk.filter(f=>f.st==='safe').length:0,none=!Object.values(r.hold).some(n=>n>0)&&!t.got.length&&!safe;for(const p of players){did(p,'trip');did(p,'save',safe);if(none)did(p,'empty');if(M?.folk.some(f=>f.st==='got'))did(p,'liar');if(p.kept)continue;      // out of rescues means carried home, not flown
+function tripDeeds(t,r){if(t.test)return;const m=t.data||{},M=t.M,safe=M?M.folk.filter(f=>f.st==='safe').length:m.saved|0,none=!Object.values(r.hold).some(n=>n>0)&&!t.got.length&&!safe;for(const p of players){did(p,'trip');did(p,'save',safe);if(none)did(p,'empty');if(M?.folk.some(f=>f.st==='got'))did(p,'liar');if(p.kept)continue;      // out of rescues means carried home, not flown
+     for(const k of[...t.deeds||[],...m.deed?[m.deed]:[]])did(p,k);      // what the mission itself says was done, by achievement key
     if(t.danger>2)did(p,'danger');if(t.id==='deadweight'){if(m.woke===0&&!m.ph&&(t.loads|0)>=4)did(p,'quiet');if(m.ph>0)did(p,'risen')}if(M&&safe>0&&safe===M.of)did(p,'everyone')}
   moment(none?'empty':'home')}
 function land(){const t=AW.trip,r=haul(t);tripDeeds(t,r);r.counts=Object.values(t.counts);r.loads=t.loads|0;r.got=t.got.filter(k=>!FINDS[k]).map(k=>stuff(k).name);
   if(!t.test){const n=D.crew.length;stow(r,stock,capOf('fuel'),D);for(const c of D.crew.slice(n)){hire(c);for(const p of players)did(p,'hire');if(people.at(-1).moved)people.at(-1).newHere=true}if(r.found)for(const p of players){if(r.found==='cat')did(p,'cat');if(D.finds.length>=Object.keys(FINDS).length)did(p,'museum')}}
   r.home=KINDS.map(k=>[STORE[k].name,pctOf(k)]);r.news=[...new Set((t.news||[]).filter(q=>q[1]).map(q=>q[0]))].slice(-4);
   const back=!!D.deck;closeTrip();AW.on=false;AW.wind=null;away=null;for(const p of players){p.kept=false;p.out=0;p.drift=null;p.pose=null;p.hp=Math.max(p.hp,maxHp(p)*.5)}deckSync();for(const p of players)move(p,...back?[PAGE+(p.slot%2?1:-1)*.8,3.2-(p.slot>>1)*1.1]:PLAN.players.spawn[p.slot],Math.PI);
-  raid.t=Math.max(raid.t,DK.rest);eggClock.t=Math.max(eggClock.t,DK.rest);r.n=D.rn=(D.rn|0)+1;D.R=r;Q.k='land';Q.opened=true;lean.key=true;save()}
+  raid.t=Math.max(raid.t,DK.rest,t.calm||0);raid.lost=Math.max(0,raid.lost-(t.back|0));eggClock.t=Math.max(eggClock.t,DK.rest);r.n=D.rn=(D.rn|0)+1;D.R=r;Q.k='land';Q.opened=true;lean.key=true;save()}
 AW.homeStep=dt=>{if(note&&clock>1.5){say(note,1,1);note=''}const t=AW.trip;
   if(D.deck===1&&!D.clear&&places[1]&&!pests()&&!people.some(a=>ALIEN[a.role]&&pageOf(a.x)===1)){D.clear=true;say('The deck is clear. Start the shuttle fund in the hangar with any salvage you have',1);save()}
-  if(D.deck>2){if((boardT-=dt)<=0){boardT=rnd(...DK.board);const L=D.board.filter(c=>c.id!==D.pick);if(L.length&&!t){const c=pick(L);D.board[D.board.indexOf(c)]=contact(c.id)}}if(D.finds.includes('cat')&&(D.catT=(D.catT??200)-dt)<=0){D.catT=rnd(160,260);const s=sites.find(s=>s.kind==='pest');if(s){dropSite(s);say('The cat caught a pest in '+zones[s.room].name)}}}
+  if(D.deck>2){if(!t&&!Q.k&&!raid.ship&&CT().length>D.board.length){const had=D.board.map(c=>c.id);roll();for(const c of D.board)if(!had.includes(c.id))say('A new contact on the board: '+nameOf(c.id),1)}if((boardT-=dt)<=0){boardT=rnd(...DK.board);const L=D.board.filter(c=>c.id!==D.pick);if(L.length&&!t){const c=pick(L);D.board[D.board.indexOf(c)]=contact(c.id)}}if(D.finds.includes('cat')&&(D.catT=(D.catT??200)-dt)<=0){D.catT=rnd(160,260);const s=sites.find(s=>s.kind==='pest');if(s){dropSite(s);say('The cat caught a pest in '+zones[s.room].name)}}}
   if(Q.k==='count'){if(Q.to==='out'){const w=whyNot();if(w){Q.k='';say('The shuttle waits. '+w[1],1);return}}else if(!t){Q.k='';return}if(clock>=Q.end){if(Q.to==='out')lift();else{Q.k='land';Q.t=0;Q.opened=Q.over=false;D.n++;for(const p of players){standUp(p);p.path=[];p.fixing=null;p.warpT=99}}}}
   else if(Q.k==='launch'){Q.t+=dt;const F=window.SHUTTLE?.launch;if(!Q.opened&&Q.t>=(F?1.5:.6))arrive();if(Q.opened&&(F?Q.over||Q.t>=DK.scene:Q.t>=1.3))there()}
   else if(Q.k==='land'){Q.t+=dt;const F=window.SHUTTLE?.land;if(!Q.opened){if(Q.t>=(F?1.5:.6))land()}else if(F?Q.over||Q.t>=DK.back:Q.t>=1.3){Q.k='';letGoAll()}}
@@ -3393,7 +3420,15 @@ let cat=null;AW.homePresent=dt=>{const t=AW.trip;AW.countQ=Q.k==='count'?{text:Q
   if(AW.scene&&((AW.sceneT+=dt)>6))AW.scene='';if(D.R&&seenR!==null&&D.R.n>seenR&&!Q.k){seenR=D.R.n;if(net.guest&&wasIn===D.R.key)payMine(D.R);wasIn='';setSheet('report')}if(!net.guest&&seenR===null)seenR=0;
   if(t&&window.SHUTTLE?.fill)once('fill',t.S.n+JSON.stringify(t.hold),()=>{try{window.SHUTTLE.fill(t.hold)}catch(e){}});else if(!t&&places.ship)once('fill','',()=>window.SHUTTLE.fill?.(0));
   if(!D.deck&&!net.guest&&stock.salvage>=DK.price[0]&&clock>40&&!AW.on)hintOnce('hatch','You can afford to open the hatch in the hub floor. Something is under it');
-  fundFrame();const on=AW.has('cat')&&!pageOf(me.x);if(on||cat)prowlCat(dt,on)};
+  fundFrame();const on=AW.has('cat')&&!pageOf(me.x);if(on||cat)prowlCat(dt,on);ringGun(dt)};
+// the spare turret from Cold Harbor, in the ring beside the Cargo bay door, which most raids pass. The host shoots with it, everyone sees it turn
+const HG={at:[Math.cos(3.473)*25.25,Math.sin(3.473)*25.25],range:11,wait:.8,dmg:2,speed:22,col:'#9fd0ff',len:.55,out:Math.atan2(-Math.cos(3.473),-Math.sin(3.473))};let gunM=null,hgT=0,hgL=0,hgFoe=null,hgOn=false;
+const hgSee=()=>{let f=null,d=HG.range;for(const a of hostiles(0)){if(!people.includes(a))continue;const l=hyp(a.x-HG.at[0],a.z-HG.at[1]);if(l<d&&clearShot(...HG.at,a.x,a.z)){d=l;f=a}}return f};
+AW.gun=dt=>{if(!AW.has('turret')||AW.on)return;hgT-=dt;if((hgL-=dt)<=0){hgL=.2;hgFoe=hgSee()}if(hgFoe&&hgT<=0&&people.includes(hgFoe)&&!hgFoe.dead){hgT=HG.wait;fire({x:HG.at[0],z:HG.at[1],role:'turret'},hgFoe,HG)}};
+function ringGun(dt){const on=AW.has('turret');if(on!==hgOn){hgOn=on;const inside=(x,z)=>hyp(x-HG.at[0],z-HG.at[1])<.7;grid.blockIf(inside,on?1:-1);if(on)for(const a of people)if(!a.hidden&&!a.gang&&!a.seated&&inside(a.x,a.z)){const c=grid.nearest(a.x,a.z,4);if(c>=0)[a.x,a.z]=grid.pos(c)}
+    if(on&&!gunM){const b=new Build,h=new Build;cy(b,C.kick,.42,.48,.06,0,.03,0,20);for(let i=0;i<3;i++){const u=i*2.094+.5;b.geo(new T.BoxGeometry(.1,.1,.6).rotateX(.42).translate(0,.2,.26).rotateY(u),PART.metal)}cy(b,PART.metal,.1,.13,.44,0,.44,0,12);cy(b,C.must,.18,.18,.07,0,.68,0,14);bx(h,'#9fb4cc',.38,.3,.46,0,.17,0);bx(h,PART.dark,.1,.1,.5,-.09,.17,.42);bx(h,PART.dark,.1,.1,.5,.09,.17,.42);bx(h,C.must,.4,.05,.2,0,.34,-.06);
+      gunM=new T.Group;gunM.position.set(HG.at[0],0,HG.at[1]);const m=b.mesh(personMat);m.castShadow=m.receiveShadow=true;gunM.head=h.mesh(personMat);gunM.head.position.y=.7;gunM.head.castShadow=true;gunM.add(m,gunM.head);layer.actors.add(gunM)}if(gunM)gunM.visible=on}
+  if(!on||pageOf(me.x))return;const f=hgSee(),to=f?Math.atan2(f.x-HG.at[0],f.z-HG.at[1]):HG.out+Math.sin(clock*.5)*.9;gunM.head.rotation.y+=wrap(to-gunM.head.rotation.y)*Math.min(1,dt*(f?10:1.5))}
 function prowlCat(dt,on){if(!cat){const b=new Build;findDraw.cat(b);cat={m:b.mesh(personMat),x:1,z:-3,path:[],wait:2,yaw:0,speed:2.2};cat.m.receiveShadow=true;layer.actors.add(cat.m)}cat.m.visible=on;if(!on)return;const c=cat;if(c.path.length){const q=c.path[0],dx=q[0]-c.x,dz=q[1]-c.z,d=hyp(dx,dz);if(d<.12)c.path.shift();else{const v=Math.min(d,c.speed*dt);c.x+=dx/d*v;c.z+=dz/d*v;c.yaw+=wrap(Math.atan2(dx,dz)-c.yaw)*Math.min(1,dt*8)}}else if((c.wait-=dt)<=0){c.wait=rnd(3,12);const s=pick(zones.slice(0,NZ).filter(z=>z.cells?.length>20)),i=(Math.random()*s.cells.length/2|0)*2,p=grid.open(s.cells[i],s.cells[i+1])&&grid.path(c.x,c.z,s.cells[i],s.cells[i+1]);if(p&&p.length)c.path=p}c.m.position.set(c.x,Math.abs(Math.sin(clock*11))*(c.path.length?.05:0),c.z);c.m.rotation.y=c.yaw}
 // ---------- the shuttle fund: how much is in, what it buys, and where it is. A sign floats over it from anywhere on the deck, and slides to the edge of the screen when it is out of view
 const fundOf=()=>(D.deck>1?DK.price[1]:0)+D.pour;let fundM=null,ghost=null;
@@ -3536,7 +3571,7 @@ TALE.count=(k,n)=>{if(!/^[a-z]{2,12}$/.test(k)||!Number.isFinite(n)||n<=0)return
 // a save from before any of this existed: what it proves was done counts, once
 function base(d){if(S.b)return;S.b=1;dirty=1;if(!d||d.v!==1)return;const K=me.kit,D=AW.base(),up=(k,n)=>{if(n>0)S.n[k]=Math.max(S.n[k]||0,n)},sum=o=>Object.values(o||{}).reduce((a,b)=>a+(+b||0),0);
   up('gun',K.guns.length-1);up('tune',sum(K.tune));up('suit',K.suits.length-1);up('gear',K.gear.length);up('arms',K.gear.includes('arms')?1:0);up('patchbuy',K.patches);up('allgear',ownsAll(K)?1:0);up('upg',sum(tech));up('egg',eggN);up('raidwin',raid.wins);up('jail',people.filter(a=>a.cell).length);
-  up('hatch',D.deck>0?1:0);up('deck',D.deck>1?1:0);up('shuttle',D.deck>2?1:0);up('trip',sum(D.trips));up('hire',D.crew.length);up('save',D.crew.length);up('cat',D.finds.includes('cat')?1:0);up('museum',D.finds.length>5?1:0)}
+  up('hatch',D.deck>0?1:0);up('deck',D.deck>1?1:0);up('shuttle',D.deck>2?1:0);up('trip',sum(D.trips));up('hire',D.crew.length);up('save',D.crew.length);up('cat',D.finds.includes('cat')?1:0);up('museum',D.finds.length>=Object.keys(AW.finds).length?1:0)}
 const ownsAll=K=>K.guns.length>=PLAN.weapons.length&&K.suits.length>=Object.keys(PLAN.outfits).length-1&&K.gear.length>=Object.keys(PLAN.gear).length;TALE.ownsAll=ownsAll;
 let baseN=0;TALE.start=d=>{const q=read(KEY);if(q&&q.v===1){const nums=(o,f)=>{const r={};for(const k in o&&typeof o==='object'?o:{})if(/^[a-z]{2,12}$/.test(k)&&Number.isFinite(o[k])&&o[k]>0)r[k]=Math.min(1e9,f(o[k]));return r};S={n:nums(q.n,v=>v),t:nums(q.t,Math.floor),b:q.b?1:0}}
   const u=read(SAIDKEY);if(u&&typeof u==='object')for(const k in u)if(Array.isArray(u[k]))used[k]=u[k].filter(Number.isInteger).slice(0,99);const first=!S.b;base(d);baseN=first?1:0;ready()};

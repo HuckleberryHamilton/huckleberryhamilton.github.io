@@ -58,7 +58,7 @@ button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
 #sheet{background:var(--panel);border-top:1px solid var(--line);border-radius:16px 16px 0 0;padding:0 8px calc(env(safe-area-inset-bottom) + 4px)}
 #panel{height:150px;padding:8px 2px 4px;display:flex;flex-direction:column;gap:6px}
 .ph{font-size:12.5px;line-height:1.3;color:var(--dim);display:flex;align-items:center;gap:8px;min-height:22px;max-height:34px;overflow:hidden}
-.ph b{color:var(--tx)}.ph .x{margin-left:auto;background:none;border:0;font-size:18px;padding:0 6px;color:var(--dim)}
+.ph b{color:var(--tx)}.ph .x{margin:-6px -6px -6px auto;background:none;border:0;font-size:18px;padding:6px 12px;color:var(--dim)}
 .ph img{width:26px;height:26px}
 .bad{color:var(--bad)}
 .cards{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none;margin-top:auto}
@@ -234,6 +234,12 @@ body{background:#0d0a12 var(--noise)}
 .lv .sc{border-style:dashed}
 .tagline,.p{color:#d8cde0}
 h2{text-shadow:0 0 18px #b07cff33}
+/* phone held sideways: garden on the left at full height, panels on the right */
+@media (orientation:landscape) and (max-height:500px){
+ #app{max-width:none;grid-template-columns:minmax(0,1fr) 340px;grid-template-rows:auto minmax(0,1fr);padding:0 env(safe-area-inset-right) 0 env(safe-area-inset-left)}
+ #stage{grid-column:1;grid-row:1/3}#hud{grid-column:2;grid-row:1}#sheet{grid-column:2;grid-row:2;align-self:end}
+}
+.ph.info{display:block;font-size:11.5px;line-height:1.2;max-height:38px;overflow-y:auto}.ph.info b{font-size:15px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;transition:none!important}}
 </style><style>/* maker logo: back to this game's tab on the landing page */a#maker{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px));z-index:2;line-height:0;border-radius:14px;pointer-events:auto;touch-action:manipulation}a#maker img{display:block;width:64px;height:64px;max-width:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.55))}a#maker:focus-visible{outline:3px solid #fff;outline-offset:2px}</style>
 <style>/* full screen button, Home Screen steps and rev tag */
@@ -1021,10 +1027,10 @@ function renderPanel(force){
       <button class="big" data-act="sell">Sell<small>+${refund(t)}${G.t-t.built<3&&t.lv===1?' · full refund':''}</small></button></div>`}
     else{const has=G.sel>=0,r=has?G.selReason:null;
       const gh=G.ghost&&G.ghost.i===G.sel?G.ghost:null,gl=gh?(gh.d>0?` <b style="color:#ffcf6a">Their walk: +${gh.d} tile${gh.d===1?'':'s'}.</b>`:gh.d===0?' <b style="color:#ffcf6a">Same length, new route.</b>':''):'';
-      const head=has?(r?`<span class="bad">Can't build here: ${r}.</span>`:'Pick a minion for this tile.'+gl):(G.info||'Tap a tile on the board, then pick a minion. Tap a card to read about it.');
-      let cards='';for(const tp of TORDER){const b=TOWERS[tp];if(b.unlock>G.li){cards+=`<div class="tc lock"><img src="${ICON[tp]}" alt="" style="filter:brightness(0)"><b>?</b><span>Lv ${b.unlock+1}</span></div>`;continue}
+      const head=has?(r?`<span class="bad">Can't build here: ${r}.</span>`:(G.info||'Pick a minion for this tile.')+gl):(G.info||'Tap a tile on the board, then pick a minion. Tap a card to read about it.');
+      let cards='';const qd=QDEF();for(const tp of TORDER){const b=TOWERS[tp];if(b.unlock>G.li){const k=qd?qd.levels.findIndex(L=>L.li>=b.unlock):b.unlock;cards+=`<div class="tc lock"><img src="${ICON[tp]}" alt="" style="filter:brightness(0)"><b>?</b><span>${k<0?'&nbsp;':'Lv '+(k+1)}</span></div>`;continue}
         const c=tcost(tp),off=!has||r||G.coin<c;cards+=`<button class="tc ${off?'off':''}" data-act="card" data-t="${tp}"><img src="${ICON[tp]}" alt=""><b>${b.short}</b><span>${COIN}${c}</span></button>`}
-      h=`<div class="ph">${head}${has?'<button class="x" data-act="desel" aria-label="Close">✕</button>':''}</div><div class="cards">${cards}</div>`}
+      h=`<div class="ph${!has&&G.info?" info":""}">${head}${has?'<button class="x" data-act="desel" aria-label="Close">✕</button>':''}</div><div class="cards">${cards}</div>`}
   }else if(tab==='focus'){
     const f=Math.floor(G.focus);
     h=`<div class="ph">Focus <b>${f}</b>/100 · builds over time and with each distraction you remove.</div>
@@ -1037,15 +1043,15 @@ function renderPanel(force){
     <button class="big ${cp?'gold':'off'}" data-act="push">Push the Ritual<small>${G.pushed?'already pushed':cp?'one-way':'not now'}</small></button>
     <button class="big" data-act="pause">Pause<small>${G.fin?'no quitting now':'or abandon'}</small></button></div>`;
   }
-  const p=$('#panel');if(p._h===h)return;if(!force&&panelHold)return;p.innerHTML=h;p._h=h
+  const p=$('#panel');if(p._h===h)return;if(!force&&panelHold)return;const o=p.querySelector('.cards'),sx=o?o.scrollLeft:0;p.innerHTML=h;p._h=h;const n=p.querySelector('.cards');if(n&&sx)n.scrollLeft=sx
 }
 let panelHold=false,holdT=null;
 $('#panel').addEventListener('pointerdown',()=>{panelHold=true;clearTimeout(holdT)});
-addEventListener('pointerup',()=>{clearTimeout(holdT);holdT=setTimeout(()=>panelHold=false,250)});
+for(const t of['pointerup','pointercancel'])addEventListener(t,()=>{clearTimeout(holdT);holdT=setTimeout(()=>panelHold=false,250)});
 $('#panel').addEventListener('click',ev=>{
   const b=ev.target.closest('[data-act]');if(!b||!G)return;ensureAudio();const a=b.dataset.act;
   if(a==='card'){const tp=b.dataset.t,c=tcost(tp);if(G.sel<0||G.tw[G.sel]){G.info=`<b>${TOWERS[tp].name}</b> · ${TOWERS[tp].desc}`;SFX.ui();renderPanel(true);return}
-    if(G.selReason){G.info='';renderPanel(true);return}if(G.coin<c){G.info=`Need ${c-G.coin} more coin.`;G.sel=-1;renderPanel(true);return}build(tp)}
+    if(G.selReason){G.info='';renderPanel(true);return}if(G.coin<c){G.info=`Need ${c-G.coin} more coin.`;renderPanel(true);return}build(tp)}
   else if(a==='desel')select(-1);
   else if(a==='up')upgrade();else if(a==='sell')sell();
   else if(a==='steady')steady();else if(a==='glare')glare();
@@ -1673,7 +1679,7 @@ function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last
   if(G){camUpdate(dt);if(G.over)cam.tyaw+=dt*.35;if(!G.paused&&!screen)updParts(dt);draw();hudT-=dt;if(hudT<=0){hudT=.15;hud()}}
   if(summonAnim)summonAnim(dt);
 }
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&G&&!G.over&&!screen)showPause()});
+document.addEventListener('visibilitychange',()=>{if(AC){if(document.hidden)AC.suspend();else AC.resume()}if(document.hidden&&G&&!G.over&&!screen)showPause()});
 
 /* ================= screens ================= */
 const ov=$('#ov');
@@ -1685,8 +1691,8 @@ ov.addEventListener('click',ev=>{const b=ev.target.closest('[data-act]');if(!b)r
     daily:()=>{enterQuest(false);if(run.inSummon){resolveInterruptedSummon();return}showQuestMap()},dailynew:()=>{enterQuest(true);showQuestMap()},
     newrun:()=>{if(run&&run.next>0&&!confirm('Abandon the current ritual and start a new run?'))return;newRun();showMap()},
     codex:()=>showCodex(-1),how:()=>showHow(),mute:()=>{setMute(!meta.mute);showTitle(true)},
-    map:()=>showMap(),lv:()=>run.quest?showQuestBrief(+v):showBrief(+v),redo:()=>{if(run.chalk<1)return;run.chalk--;saveRun();run.quest?showQuestBrief(+v,true):showBrief(+v,true)},
-    begin:()=>startLevel(+v),threshold:()=>showThreshold(),
+    map:()=>showMap(),lv:()=>run.quest?showQuestBrief(+v):showBrief(+v),redo:()=>{if(run.chalk<1)return;run.quest?showQuestBrief(+v,true):showBrief(+v,true)},
+    begin:()=>{const i=+v;if(run.scores[i]!=null){if(run.chalk<1)return;run.chalk--;saveRun()}startLevel(i)},threshold:()=>showThreshold(),
     resume:()=>{closeScreen();G.paused=false},abandon:()=>{if(G.fin)return;G=null;droneStop();showMap()},
     next:()=>showMap(),
   }[a]||(()=>{}))();
@@ -1710,7 +1716,7 @@ function showTitle(noAnim){
   <button class="btn" data-act="how">How the ritual works</button>
   <button class="btn sm" data-act="mute">Sound: ${meta.mute?'off':'on'}</button>
   <button class="btn sm" data-fs hidden>Full screen</button>
-  <p class="small ctr" style="margin-top:18px">Play with one thumb. <span id="rev">rev 12</span></p><canvas class="bgfx" id="tbg"></canvas>`);
+  <p class="small ctr" style="margin-top:18px">Play with one thumb. <span id="rev">rev 13</span></p><canvas class="bgfx" id="tbg"></canvas>`);
   titleBackdrop();
 }
 function titleBackdrop(){const cv2=$('#tbg');if(!cv2)return;const c=cv2.getContext('2d'),em=[],st=[];let t=0;
@@ -1790,7 +1796,7 @@ function showThreshold(){
   ${g.length?`<div class="card"><p class="kick">Coming back for you</p><p class="p" style="margin:0">${g.join('<br>')}</p></div>`:''}
   <button class="btn red" data-act="lv" data-v="${last}">I'm ready. Begin.</button>${run.chalk?'<button class="btn" data-act="map">Go back and fix something</button>':'<button class="btn sm" data-act="map">Back</button>'}`);
 }
-function showPause(){if(!G)return;G.paused=true;openScreen('pause',`<h2 class="ctr" style="font-size:40px">Paused</h2><p class="p ctr"><i>The wizard holds very still.</i></p>
+function showPause(){if(!G)return;G.paused=true;droneSet(0,0);openScreen('pause',`<h2 class="ctr" style="font-size:40px">Paused</h2><p class="p ctr"><i>The wizard holds very still.</i></p>
   <button class="btn pri" data-act="resume">Resume</button>
   ${G.fin?'<p class="small ctr">There is no stepping out of the Summoning.</p>':`<button class="btn" data-act="abandon">Abandon this try</button><p class="small ctr">${run.scores[G.slot]==null?'This level hasn\'t been scored yet, so you can try again for free.':'Your earlier best still counts. The chalk is spent.'}</p>`}
   <button class="btn sm" data-act="mute2" onclick="setMute(!meta.mute);this.textContent='Sound: '+(meta.mute?'off':'on')">Sound: ${meta.mute?'off':'on'}</button><button class="btn sm" data-fs hidden>Full screen</button>`,'dim')}
