@@ -32,7 +32,7 @@ const VENTS=[[[-6.4,-29.4],[6.3,-21.6],[-1.7,-9.8]],[[-26,-7],[-26,7],[-9.8,-1.7
 const FLOOR=[[[0,-26],[-5,-25],[5,-25],[0,-13]],[[-25,-3],[-25,3],[-22,0],[-13,0]],[[25,-3],[24,3],[22,0],[13,0]],[[0,12],[-2,16],[1.6,17]]];      // where they wander
 const PUMPS=[[28.6,-5],[28.6,0],[28.6,5]],DESK=[0,-25.4],DISH=[0,-29],STAND=[-24.6,0],HELM=[0,24.6];
 const PILE=[[-28.4,-3.6],[-28.4,3.4],[-24.4,-5.6]],FINDAT=[-28.6,0];
-const FINDS=[{id:'arraykey',name:'Array key',line:'You hear about eggstroids three minutes early.'},{id:'sparesocket',name:'Spare socket',line:'A failed filterbox keeps its quarter running for another minute.'},{id:'oldcore',name:'Old core',line:'Power cores on the station wear half as fast.'}];
+const FINDS=[{id:'arraykey',name:'Array key',line:'You hear about eggstroids three minutes early.'},{id:'sparesocket',name:'Spare socket',line:'Only one filterbox can fail at a time.'},{id:'oldcore',name:'Old core',line:'Power cores on the station wear half as fast.'}];
 /* ---------- small helpers ---------- */
 const hyp=Math.hypot,clamp=(v,a,b)=>Math.max(a,Math.min(b,v)),lvl=(L,t)=>Array.isArray(L)?L[clamp(t.danger-1,0,2)]:L,box=(w,h,d)=>new T.BoxGeometry(w,h,d),cyl=(a,b,h,n=14)=>new T.CylinderGeometry(a,b,h,n);
 const put=(b,L)=>{for(const[q,c,x=0,y=0,z=0]of L)b.geo(q.translate(x,y,z),c)};
@@ -57,7 +57,7 @@ function climbOut(K,t,a){const m=t.data,W=[0,1,2,3].filter(i=>!lit(m,i));if(!W.l
   const busy=W.filter(i=>m.crew.some(p=>wingAt(...loc(t,p))===i)),w=busy.length&&t.rng()<.8?busy[t.rng()*busy.length|0]:W[t.rng()*W.length|0],L=[];
   for(const v of VENTS[w]){const[x,z]=t.at(...v);if(lamped(K,x,z,1.5)||m.crew.some(p=>hyp(p.x-x,p.z-z)<3.6))continue;L.push([x,z])}
   if(!L.length)return false;const[x,z]=K.near(...L[t.rng()*L.length|0],2)||L[0];
-  Object.assign(a,{x,z,hidden:false,emerge:.55,w,face:t.rng()*6,hunt:0,look:0,cd:.5,wait:0});return true}
+  Object.assign(a,{x,z,hidden:false,emerge:.55,w,face:t.rng()*6,hunt:0,look:0,cd:.5,wait:0});K.sound('skitter_run',x,z,{rate:.7});return true}
 // one in a wing with nobody in it is nobody's business: no arrow points at it and no gun picks it
 const quiet=(K,t,a,w)=>a.hidden||!K.players.some(p=>upright(p)&&wingAt(...loc(t,p))===w);
 function mind(K,t,a,dt){const m=t.data;if(a.dead)return false;a.nap=quiet(K,t,a,a.w);const Z=K.ALIEN[a.role];
@@ -128,10 +128,10 @@ function step(K,t,dt){const m=t.data;if(!m.host)return;m.crew=K.players.filter(p
   for(const n in ROOMW)if(t.room[n])t.room[n].air=!!m.airOn&&!m.black||ROOMW[n]<0||power(m,ROOMW[n]);
   doors(K,t,dt,C);
   if(run){m.air+=dt;if(m.jams<N.jams.length&&m.air>N.jams[m.jams]){m.jam=(m.jams*2+(t.seed%3))%3;m.jams++;t.say('A pump has jammed. Go and kick it',1)}
-    if(m.air>=lvl(N.pump,t)){m.airOn=1;m.blink=0;lights(K,t);t.pay(N.pay.air);goals(t);t.say('Air in every wing. The Vault door will open now, if it has power',1)}}
+    if(m.air>=lvl(N.pump,t)){m.airOn=1;K.sound('repair_done',...t.at(...PUMPS[1]));m.blink=0;lights(K,t);t.pay(N.pay.air);goals(t);t.say('Air in every wing. The Vault door will open now, if it has power',1)}}
   if(!m.seen&&!t.door.vault.isShut&&m.crew.some(p=>loc(t,p)[0]<-20.4)){m.seen=1;goals(t);t.say(m.sock[VLT]||m.code?'The Vault. A third core, and everything they hid from the taxman':'The Vault',1)}
   // cores carried home are sold, once the dish is done. Before that you will want the light
-  for(const p of m.crew){const[x,z]=loc(t,p),b=mine(K,p);if(b&&inShuttle(t,x,z)){if(m.dish){K.take(b);m.sold++;t.pay(N.pay.core);t.say('Core stowed: '+N.pay.core+' salvage')}else if(once(m,'keep'))K.tell(p,'Keep that core. The dark out there is occupied')}
+  for(const p of m.crew){const[x,z]=loc(t,p),b=mine(K,p);if(b&&inShuttle(t,x,z)){if(m.dish){K.take(b);K.sound('salvage',p.x,p.z);m.sold++;t.pay(N.pay.core);if(!cores(K).length&&!m.sock.some(Boolean))m.deed='cores';t.say('Core stowed: '+N.pay.core+' salvage')}else if(once(m,'keep'))K.tell(p,'Keep that core. The dark out there is occupied')}
     const w=wingAt(x,z);if(w>=0&&!lit(m,w)&&!inLight(K,t,p)&&once(m,'dark'))K.tell(p,'They hate light. A core in your hands keeps them off',1);
     if(!m.airOn&&!m.code&&hyp(x+18,z)<2.6&&once(m,'vault'))K.tell(p,'The Vault won\u2019t open without air. Run the Air works first')}
   if(m.dish&&m.black&&!t.done)t.over('The dish is done. Take what you can carry');
@@ -219,11 +219,20 @@ function view(K,t,dt){const m=t.data;if(!m.sock){t.timer(null);return}const V=m.
   // sockets: full, about to give out, or an empty hole. An empty one lights up only for somebody who can fill it
   const mineC=!!mine(K,K.me);for(let i=0;i<4;i++){const S=V.sock[i],on=!!m.sock[i],wob=m.warn>>i&1,bl=m.blink>>i&1;S.c.visible=on;if(on)S.c.material.color.set(bl?'#6b5a3a':wob&&Math.sin(V.t*38)>0?'#8a7440':'#fff3c4');const ask=!on&&mineC&&!m.black;S.b.visible=on||ask;S.b.material.color.set(on?bl?'#ff5a46':'#5fd0c0':Math.sin(V.t*6)>0?'#ffc15a':'#7a5a24');
     const G=V.tags[i],me=t.loc(K.me.x,K.me.z);G.m.visible=wingAt(...me)<0&&Math.abs(me[1])<7.4;const q=on?G.on:G.off;G.m.material=q.m;G.m.quaternion.copy(K.cam.quaternion);G.m.scale.set(q.r*.8,.8,1)}
-  if(m.fxN&&m.fxN[0]!==V.fxSeen){V.fxSeen=m.fxN[0];const[x,z]=t.at(...SOCK[m.fxN[1]]);for(let i=0;i<22;i++)K.bit(x,1.3,z,K.rnd(-3,3),K.rnd(0,4),K.rnd(-3,3),K.rnd(.3,.7),m.fxN[2]?i%2?'#fff3c4':'#5fd0c0':'#8a7f93',.8)}
+  if(m.fxN&&m.fxN[0]!==V.fxSeen){V.fxSeen=m.fxN[0];const[x,z]=t.at(...SOCK[m.fxN[1]]);K.sound.here(m.fxN[2]?'hit_metal':'salvage',x,z,{rate:.7,key:'sock'});for(let i=0;i<22;i++)K.bit(x,1.3,z,K.rnd(-3,3),K.rnd(0,4),K.rnd(-3,3),K.rnd(.3,.7),m.fxN[2]?i%2?'#fff3c4':'#5fd0c0':'#8a7f93',.8)}
   V.fans.forEach((f,i)=>{const on=(run||m.airOn&&power(m,AIR))&&!(m.blink>>AIR&1);f.v+=((on?14:m.jam===i?0:0)-f.v)*Math.min(1,dt*2);f.m.rotation.y+=f.v*dt;if(m.jam===i&&Math.random()<dt*16)K.bit(f.m.position.x+K.rnd(-.4,.4),1.4,f.m.position.z+K.rnd(-.4,.4),K.rnd(-1.5,1.5),K.rnd(0,2),K.rnd(-1.5,1.5),.4,'#ffd27a',.7)});
   // the dish turns its face up while it is being aimed. A bar over it shows how far it has got
   const part=m.dish?1:K.guest?m.aimP||0:m.aimF?.part||0,on=power(m,ARR);V.dish.rotation.x=.95-.75*part;V.dish.rotation.y+=(on&&!m.dish?.15:0)*dt+(m.dish?0:(part>0&&part<1&&K.players.some(p=>p.fixing)?.5:0)*dt);const beam=m.dish&&t.clock-m.dishAt<3.2;V.beam.visible=!!beam;if(beam){V.beam.scale.set(1+.2*Math.sin(V.t*30),1,1);V.beam.material.opacity=.6*(1-(t.clock-m.dishAt)/3.4)}
+  hear(K,t,V,part,on);
   V.gauge.visible=V.gaugeB.visible=false;guide(K,t,V.G,goal(K,t),dt)}
+// what you hear, worked out on each screen: the pumps, the dish turning, and the buzz before your own lights go
+function hear(K,t,V,part,on){const m=t.data,S=K.sound,me=K.me,[px,pz]=t.at(...PUMPS[1]),[dx,dz]=t.at(...DISH),v=Math.max(...V.fans.map(f=>f.v))/14,w=wingAt(...t.loc(me.x,me.z)),b=mine(K,me),low=b&&(b.juice??1)<N.dare;
+  if(v>.05)S.loop('flyer_engine',px,pz,.5*v,{rate:.4+.25*v,key:'pump',reach:26});
+  if(on&&part>0&&part<1&&K.players.some(p=>p.fixing&&hyp(p.x-t.at(...DESK)[0],p.z-DESK[1])<3))S.loop('flyer_engine',dx,dz,.55,{rate:.7+.5*part,key:'dish',reach:26});
+  if(w>=0&&m.warn>>w&1&&power(m,w))S.loop('weld',undefined,undefined,.3,{rate:1.5,key:'buzz'});
+  if(V.jam!==undefined&&V.jam!==m.jam){if(m.jam>=0)S.here('groan',...t.at(...PUMPS[m.jam]),{rate:1.3,gap:0,reach:40});else S.here('hit_metal',px,pz,{rate:.6,key:'kick'})}V.jam=m.jam;
+  if(V.sent===0&&m.dish)S.here('flyer_launch',dx,dz,{rate:1.35,reach:60});V.sent=m.dish?1:0;if(V.black===0&&m.black)S.here('groan',undefined,undefined,{rate:.7,gap:0});V.black=m.black?1:0;
+  if(low&&!V.low)S.here('power_down',undefined,undefined,{rate:1.6,gain:.5});V.low=low}
 function map(K,t,q){const m=t.data;if(!m.sock)return;for(const n in ROOMW){const s=t.room[n]?.shape,w=ROOMW[n];if(s)q.poly(s,lit(m,w)?'#ffd27a3a':'#0c0818cc',null,1)}
   for(let i=0;i<4;i++)q.dot(...t.at(SOCK[i][0],SOCK[i][1]),q.big?6:4,m.sock[i]?'#5fd0c0':'#4a3d58','#1d1528');for(const b of cores(K))if(!(wingAt(...t.loc(b.x,b.z))===VLT&&!m.seen&&!b.by))q.dot((b.by||b).x,(b.by||b).z,q.big?6:4.5,'#ffe7a3','#1d1528');
   const g=goal(K,t);if(g?.at&&q.blink)q.dot(...t.at(...g.at),q.big?9:6.5,'#ffc15a','#1d1528');
