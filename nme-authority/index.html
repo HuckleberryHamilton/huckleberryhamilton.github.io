@@ -272,7 +272,7 @@ button[data-fs][hidden]{display:none}.actions:has(>[data-fs]:not([hidden]))>[dat
 </header>
 
 <style>
-#map{width:100%;height:100%;display:block;touch-action:manipulation;position:relative;z-index:1}
+#map{width:100%;height:100%;display:block;touch-action:none;position:relative;z-index:1}
 .node{cursor:pointer;transition:transform .16s ease}
 .node:hover .ring-base{filter:brightness(1.22)}
 .pulse{animation:pulse 1.8s ease-in-out infinite}
@@ -304,7 +304,9 @@ button[data-fs][hidden]{display:none}.actions:has(>[data-fs]:not([hidden]))>[dat
   padding:13px 15px;
   display:none;
   box-shadow:var(--shadow);
-  z-index:4
+  z-index:4;
+  max-height:calc(100% - 20px);
+  overflow-y:auto
 }
 .fcard.on{display:block;animation:tin .2s ease-out}
 .fcard .acts2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
@@ -815,8 +817,8 @@ function newWar(silent){
 function mkCore(sq,b,front,cls,xp){return{id:`S${sq}B${b}`,squad:sq,front,cls,xp,callsign:null,quirks:[],trust:50+Math.floor(Math.random()*20),
   state:'active',timer:0,scorched:false,scarred:false,log:[],syncXp:xp,syncCall:null,battles:0,sub:false,custom:null,extra:{P:0,M:0},cmd:null,lastSync:0}}
 let BOOT=true,SV0=null;
-function save(){if(!S||S.silent||BOOT)return;try{const o={...S,D:undefined,op:null,dropped:null,away:[]};localStorage.setItem(SAVEKEY,JSON.stringify(o))}catch(e){}}
-function loadSave(){try{const r=localStorage.getItem(SAVEKEY);if(!r)return null;const o=JSON.parse(r);if(!o||!o.fronts||!o.res)return null;return o}catch(e){return null}}
+function save(){if(!S||S.silent||BOOT)return;try{const o={...S,speed:S.dropped?S.prevSpeed:S.speed,D:undefined,op:null,dropped:null,away:[]};localStorage.setItem(SAVEKEY,JSON.stringify(o))}catch(e){}}
+function loadSave(){try{const r=localStorage.getItem(SAVEKEY);if(!r)return null;const o=JSON.parse(r);if(!o||!o.fronts||!o.fronts.length||!o.res)return null;return o}catch(e){return null}}
 function clearSave(){try{localStorage.removeItem(SAVEKEY)}catch(e){}}
 const has=id=>S.res.done.includes(id);
 const unlocked=x=>!x.req||has(x.req);
@@ -909,7 +911,7 @@ function step(dt){
     if(c.state==='active')syncCore(c,false);
   }
   if(!S.op&&!S.dropped&&S.t>=S.nextOp)spawnOp(null);
-  if(!S.over&&!S.silent){const own=S.fronts.filter(f=>f.owner==='auth').length;
+  if(!S.over&&!S.silent&&!S.dropped){const own=S.fronts.filter(f=>f.owner==='auth').length;
     if(own===6){S.over=true;openModal(`<h2>Theater liberated</h2><p>All six fronts are held. ${S.cores.filter(c=>c.state==='active').length} cores are still running, and they would like that noted.</p><div class="actions"><button class="on full" data-a="close">Keep watching</button></div>`)}
     if(own===0&&S.cores.every(c=>c.state!=='active')){S.over=true;openModal(`<h2>Authority offline</h2><p>Every front is lost and no active cores remain. The Charter has stopped answering.</p><div class="actions"><button class="on full" data-a="close">Close</button></div>`)}}
 }
@@ -940,7 +942,7 @@ function coreTaken(c){const f=F(c.front);S.stats.coresLost++;
 function memorial(c,how){S.memorial.unshift({c:name(c),rank:rank(c),cls:CH[c.cls].name,how,battles:c.battles,last:c.log.slice(-2).join(' · '),t:fmtT(S.t)});
   const wit=S.cores.filter(x=>x.squad===c.squad&&x.state==='active'&&x!==c);wit.forEach(w=>w.xp+=Math.round(c.xp*.25/Math.max(1,wit.length)));
   if(wit.length)bark(pick(wit),'lost')}
-function recover(c){const f=F(c.front),hauler=S.cores.some(x=>x.cls==='hauler'&&x.state==='active');
+function recover(c){if(!c||c.state!=='dropped'){renderAll();return}const f=F(c.front),hauler=S.cores.some(x=>x.cls==='hauler'&&x.state==='active');
   const p=clamp(.3+f.stab/150+(hauler?.2:0),.1,.92);
   if(Math.random()<p){c.state='rebuilding';c.timer=rebuildT(600);log(`Recovery team pulled ${name(c)}'s core out (${Math.round(p*100)}% odds). Rebuilding.`,'b');bark(c,'saved')}
   else{log(`Recovery at ${f.name} failed (${Math.round(p*100)}% odds). N.M.E. is closing in.`,'x');c.timer=Math.min(c.timer,60)}
@@ -1030,7 +1032,7 @@ $('modal').addEventListener('click',e=>{const a=e.target.closest('button')?.data
   if(a==='close'||a==='continue'||a==='fresh')BOOT=false;
   if(a==='close'&&S.silent){closeModal();newWar();return}
   if(a==='close'){closeModal();save();renderAll();return}
-  if(a==='continue'){const o=SV0||loadSave();if(o){S={...o,D:DIFF[o.diff],silent:false,op:null,dropped:null};if(S.theater)ADJ=S.theater.adj;MAP.rebuild();S.nextOp=Math.max(S.nextOp,S.t+600);$('diff').value=S.diff;log('Command link restored from this browser.','b')}closeModal();renderAll();return}
+  if(a==='continue'){const o=SV0||loadSave();if(o){S={...S,...o,diff:DIFF[o.diff]?o.diff:'hard',D:DIFF[o.diff]||DIFF.hard,silent:false,op:null,dropped:null};if(S.theater)ADJ=S.theater.adj;MAP.rebuild();S.nextOp=Math.max(S.nextOp,S.t+600);$('diff').value=S.diff;log('Command link restored from this browser.','b')}closeModal();renderAll();return}
   if(a==='fresh'){clearSave();newWar();closeModal();return}
   if(a==='later'){closeModal();return}
   if(!S.op)return;closeModal();
@@ -1040,7 +1042,7 @@ $('modal').addEventListener('click',e=>{const a=e.target.closest('button')?.data
   if(a==='drop')startDrop();
   save();renderAll()});
 function briefing(sv){
-  openModal(`<a id="maker" href="/#tactics" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a><p class="small" style="margin:0">Authority briefing · <span id="rev">rev 6</span></p><h2>Six fronts. One of you.</h2>
+  openModal(`<a id="maker" href="/#tactics" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a><p class="small" style="margin:0">Authority briefing · <span id="rev">rev 7</span></p><h2>Six fronts. One of you.</h2>
   <p>You are the Authority, the AI coordinating the liberation. The war runs at up to 100x, and fronts drift toward N.M.E. when nobody is watching.</p>
   <ul><li>Each front is an island. Tap one to <b>focus</b> it, plan an operation, or send a squad. Teal ground is yours, red is N.M.E., amber hexes mark the front line.</li>
   <li>The war runs in <b>real time</b>. Operations arrive as an alert bar and the clock keeps running while you read the odds. Nights fall every 24 sim hours.</li>
@@ -1286,9 +1288,9 @@ function los(a,b){return losDetail(a,b).ok}
 function moveU(u,dx,dz,dt,mult=1){const l=Math.hypot(dx,dz);if(l<.01||!u.spd)return;const sp=u.spd*mult*Math.min(1,l)*dt,base=Math.atan2(dz,dx);
   for(const off of[0,.6,-.6,1.2,-1.2,1.75,-1.75]){const a=base+off*u.side,nx=u.x+Math.cos(a)*sp,nz=u.z+Math.sin(a)*sp;
     if(!inBox(nx,nz,u.rad)){u.x=nx;u.z=nz;u.mv=.15;u.walk+=sp*2.4;u.moveA=a;if(off&&Math.random()<.01)u.side*=-1;return}}}
-const rangeOf=u=>RANGEK*(u.w?u.w.range:18)*((u.st&&u.st.rangeMul)||(has('sys_fire')?1.15:1));
+const rangeOf=u=>RANGEK*(u.w?u.w.range:18)*((u.st&&u.st.rangeMul)||(u.team==='a'&&has('sys_fire')?1.15:1));
 function rateOf(u){return 1+((u.st&&u.st.rate)||0)+(u.team==='a'&&G.rally>0?.3:0)+(u.od>0?1:0)}
-function fire(u,ang,isMe){const w=u.w;if(!w)return;const st=u.st||{acc:0,dmg:0};const spread=w.spread/(1+st.acc),rm=(st.rangeMul||(has('sys_fire')?1.15:1));
+function fire(u,ang,isMe){const w=u.w;if(!w)return;const st=u.st||{acc:0,dmg:0};const spread=w.spread/(1+st.acc),rm=(st.rangeMul||(u.team==='a'&&has('sys_fire')?1.15:1));
   const gx=u.x+Math.cos(ang)*(u.dim[2]*.5+.6),gz=u.z+Math.sin(ang)*(u.dim[2]*.5+.6),oc=u.overcharge;u.overcharge=0;
   const spd=w.burn?26:w.splash?34:50,effRange=w.range*rm*RANGEK;
   for(let i=0;i<w.pellets;i++){const a=ang+(Math.random()-.5)*spread*2;G.bullets.push({x:gx,z:gz,vx:Math.cos(a)*spd,vz:Math.sin(a)*spd,team:u.team,me:isMe,dmg:w.dmg*(1+st.dmg)*(oc?3:1),life:effRange/spd,life0:effRange/spd,splash:w.splash||0,chain:w.chain||0,burn:w.burn||0,pierce:oc?9:(w.pierce||0),hit:[],rail:!!(w.pierce||oc)})}
@@ -1936,7 +1938,7 @@ function renderArmory(){
     const wpn=Object.entries(MOD).filter(([,m])=>m.weapon&&fits(m,k)&&unlocked(m)),cur=S.giW[k]||'',s=stats({cls:k,sub:false,xp:0});
     return fold('gi'+k,false,`GI-${c.name.slice(0,3).toUpperCase()} Mk${tier} <span class="small">${c.name} · P${c.P} M${c.M} E${c.E}</span>`,`<p class="flav" style="margin-top:0">${c.role}. ${AB[c.ab].name}: ${AB[c.ab].desc.toLowerCase()}.</p>
     <div class="slots">${['P','M','E'].map(sl=>`<span class="k ${sl}">${sl}</span><span>${t[sl].map(id=>MOD[id].name).join(' · ')||'empty'}</span>`).join('')}</div>
-    ${wpn.length>1?`<div class="row"><select class="wide" data-giw="${k}" aria-label="Standard weapon for ${c.name}"><option value="">Standard weapon: as issued</option>${wpn.map(([id,m])=>`<option value="${id}" ${cur===id?'selected':''}>Standard weapon: ${m.name} (${m.draw} power, ${Math.round(m.weapon.range*s.rangeMul)}m)</option>`).join('')}</select></div>`:''}
+    ${wpn.length>1?`<div class="row"><select class="wide" data-giw="${k}" aria-label="Standard weapon for ${c.name}"><option value="">Standard weapon: as issued</option>${wpn.map(([id,m])=>`<option value="${id}" ${cur===id?'selected':''}>Standard weapon: ${m.name} (${m.draw} power, ${Math.round(m.weapon.range*s.rangeMul*RANGEK)}m)</option>`).join('')}</select></div>`:''}
     ${s.over?`<p class="small" style="color:var(--warn)">Over power budget: ${s.off.join(', ')} unpowered. Refit to Mk${tier+1} or pick a lighter weapon.</p>`:''}
     <div class="row"><button data-gi="${k}" ${!canUp||S.mat<cost?'disabled':''}>${tier>=3?'Max tier':!has(need)?`Mk${tier+1} needs ${RES[need].name}`:`Refit to Mk${tier+1} (${cost})`}</button></div>`)}).join('');
   const sqHtml=squads().map(sq=>{const cls=[...new Set(squadCores(sq,true).filter(c=>!c.sub).map(c=>c.cls))];if(!cls.length)return'';
@@ -1954,7 +1956,7 @@ function renderArmory(){
     <div class="card"><h3><span>${esc(name(c))}</span><span class="tag v">${CH[c.cls].name} · custom</span></h3>
     <div class="slots">${['P','M','E'].flatMap(k=>Array.from({length:sl[k]},(_,i)=>`<span class="k ${k}">${k}${i+1}</span>${field(k,i)}`)).join('')}</div>
     <div class="pw"><i style="width:${pct}%;background:${s.over?'var(--nme)':'var(--warn)'}"></i></div>
-    <p class="small">Power ${s.draw} of ${s.supply}${s.over?` · over budget, unpowered: ${s.off.join(', ')}`:` · surplus +${Math.max(0,s.supply-s.draw)*3}% fire rate`} · HP ${s.hp} · ${wname(s.w)} (${Math.round(s.w.range*s.rangeMul)}m)</p>
+    <p class="small">Power ${s.draw} of ${s.supply}${s.over?` · over budget, unpowered: ${s.off.join(', ')}`:` · surplus +${Math.max(0,s.supply-s.draw)*3}% fire rate`} · HP ${s.hp} · ${wname(s.w)} (${Math.round(s.w.range*s.rangeMul*RANGEK)}m)</p>
     <div class="row"><button data-xslot="P" ${c.extra.P>=1||S.mat<40?'disabled':''}>+1 power slot (40)</button><button data-xslot="M" ${c.extra.M>=1||S.mat<40?'disabled':''}>+1 memory slot (40)</button></div>
     <div class="row"><select class="wide" data-assign="${c.id}" aria-label="Assignment"><option value="">Assignment: in the field (Squad ${c.squad})</option>${S.fronts.map(f=>`<option value="${f.id}" ${c.cmd===f.id?'selected':''}>Assignment: command ${esc(f.name)}</option>`).join('')}</select></div>
     <p class="small">Swapping in a module charges its cost. Commanders leave their squad and cut that front's drift by 25%, or 45% with a Command Suite.</p></div>`}
@@ -2076,14 +2078,15 @@ $('restart').addEventListener('click',()=>{clearSave();newWar()});$('help').addE
 document.addEventListener('visibilitychange',()=>{if(document.hidden)save()});
 
 /* ================= THEATER LOOP ================= */
-let lt=performance.now(),acc=0,saveT=0;
+let lt=performance.now(),acc=0,saveT=0,paneT=0;
 function theater(now){const dt=Math.min(.1,(now-lt)/1000);lt=now;
   if(!S.dropped){
     const hold=$('ov').classList.contains('on')&&!ODDS;
-    if(S.op&&!hold){S.op.decide-=dt;const d=$('dec');if(d){d.textContent=`Auto-resolving in ${Math.max(0,Math.ceil(S.op.decide))} s`;$('cdbar').style.width=Math.max(0,S.op.decide/T.decision*100)+'%'}
+    if(S.op&&!hold){if(!S.paused)S.op.decide-=dt;const d=$('dec');if(d){d.textContent=`Auto-resolving in ${Math.max(0,Math.ceil(S.op.decide))} s`;$('cdbar').style.width=Math.max(0,S.op.decide/T.decision*100)+'%'}
       if(S.op.decide<=0){const p=S.op.p;if(ODDS)closeModal();resolveAuto(p);renderAll()}}
     if(!S.paused&&!hold){acc+=dt*S.speed;const stepS=S.speed>=100?20:S.speed>=10?5:1;
       while(acc>=stepS){step(stepS);acc-=stepS}}
+    paneT+=dt;if(paneT>1&&VIEW!=='map'&&VIEW!=='feed'&&!$('ov').classList.contains('on')&&!busy()){paneT=0;const P=[...document.querySelectorAll('.pane')].map(e=>[e,e.scrollTop]);renderPane(VIEW);for(const[e,t]of P)if(e.scrollTop!==t)e.scrollTop=t}
     saveT+=dt;if(saveT>8){saveT=0;save()}
     if(!busy())renderHead();if(!busy()&&Math.random()<dt*2)renderMap()}
   const mhold=$('ov').classList.contains('on')&&!S.dropped;
