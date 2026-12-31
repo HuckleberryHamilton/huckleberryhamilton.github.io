@@ -1,0 +1,535 @@
+// @ts-check
+// Items, loot, gathering, banking, crafting, home building, boons and perks.
+import { DT, BAG_SLOTS } from '../constants.js?v=6c6e636ff9';
+import { ITEMS, QUALITY, RESOURCES, TIER_CAP, recipeById, recipeAllowed, DECOR, HOME_TIERS, decorRot, warmthBonus, salvageValue, lootable, trophyOf } from '../data/items.js?v=6c6e636ff9';
+import { MONSTERS } from '../data/monsters.js?v=6c6e636ff9';
+import { BOONS, PERKS, AFFINITIES, gatherTime, gatherBoon } from '../data/progression.js?v=6c6e636ff9';
+import { PLOT_W, PLOT_D } from '../world.js?v=6c6e636ff9';
+import { recalc, heal, loadoutOf, spareAbilities } from './combat.js?v=6c6e636ff9';
+import * as quests from './quests.js?v=6c6e636ff9';
+import * as daily from './daily.js?v=6c6e636ff9';
+import { omenIs, OMEN_K } from './omens.js?v=6c6e636ff9';
+import { own, EQUIP_SLOTS, finite } from './guard.js?v=6c6e636ff9';
+
+const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
+
+/** Haven or a hinterland camp: where the stash and workbench are in reach. */
+export const atHome = (p) => p.rel === 0 || !!p.atCamp;
+
+export function makeItem(sim, k, il, q) {
+  return { u: sim.id(), k, il: Math.max(1, Math.round(il)), q };
+}
+
+export const bagCap = (p) => BAG_SLOTS + 4 * (p.house.perks.deep_pockets || 0);
+
+function rollQuality(sim, floor = 0) {
+  const r = sim.rng.next();
+  const q = r < 0.58 ? 0 : r < 0.87 ? 1 : r < 0.975 ? 2 : 3;
+  return Math.max(floor, q);
+}
+
+const tierFor = (lvl) => (lvl <= TIER_CAP[1] ? 1 : lvl <= TIER_CAP[2] ? 2 : 3);
+
+function randomGear(sim, faction, level, qFloor = 0) {
+  const tier = tierFor(level);
+  const pool = Object.entries(ITEMS).filter(([, d]) => lootable(d) && (!d.fac || d.fac === faction) && d.tier <= tier && d.tier >= tier - 1);
+  const [k] = sim.rng.pick(pool);
+  return makeItem(sim, k, level, rollQuality(sim, qFloor));
+}
+
+/** Put an item in the bag; salvage it on the spot if the bag is full. */
+function addToBag(sim, p, it) {
+  if (p.bag.items.length >= bagCap(p)) {
+    const g = salvageValue(it);
+    p.bag.gold += g;
+    sim.toast(p, `Bag full: salvaged ${ITEMS[it.k].name} for ${g} gold`, 'warn');
+    return false;
+  }
+  p.bag.items.push(it);
+  p.invDirty = true;
+  return true;
+}
+
+export function monsterLoot(sim, p, m) {
+  const d = MONSTERS[m.type];
+  const scav = 1 + 0.3 * (p.boons.scavenger || 0);
+  // rev16 omen, Blood Moon: monsters carry more gold
+  const gold = Math.round(sim.rng.int(d.gold[0], d.gold[1]) * (1 + 0.12 * m.level) * scav * (omenIs(sim, 'bloodmoon') ? OMEN_K.bloodGold : 1));
+  p.bag.gold += gold;
+  p.ledger.gold += gold;
+  const got = [];
+  for (const [k, [a, b]] of Object.entries(d.drops)) {
+    const n = Math.round(sim.rng.int(a, b) * scav);
+    if (n > 0) { p.bag.res[k] = (p.bag.res[k] || 0) + n; got.push(`${n} ${RESOURCES[k].name.toLowerCase()}`); }
+  }
+  const items = [];
+  if (m.boss) {
+    items.push(randomGear(sim, p.faction, 25, 2), randomGear(sim, p.faction, 25, 1));
+    const house = p.house;
+    house.stash.decor.mother_eye = (house.stash.decor.mother_eye || 0) + 1;
+    sim.toast(p, "The Mother's Eye is sent to your home", 'good');
+  } else if (m.elite) {
+    if (sim.rng.chance(0.4)) items.push(randomGear(sim, p.faction, m.level, 1));
+  } else if (sim.rng.chance(m.level >= 14 ? 0.08 : 0.06)) {
+    items.push(randomGear(sim, p.faction, m.level));
+  }
+  for (const it of items) {
+    if (addToBag(sim, p, it)) sim.emit({ e: 'loot', to: p.id, item: it });
+  }
+  sim.emit({ e: 'gain', to: p.id, gold, got, x: m.x, z: m.z });
+  p.invDirty = true;
+}
+
+/** A guaranteed piece of gear (lair chests, quest rewards). */
+/** Hand a made item to a player: into the bag (or salvaged if full), with a loot toast. */
+export function giveItem(sim, p, it) {
+  if (addToBag(sim, p, it)) sim.emit({ e: 'loot', to: p.id, item: it });
+  p.invDirty = true;
+  return it;
+}
+
+export function rewardGear(sim, p, level, qFloor = 0) {
+  const it = randomGear(sim, p.faction, Math.max(1, Math.min(25, level)), qFloor);
+  if (addToBag(sim, p, it)) sim.emit({ e: 'loot', to: p.id, item: it });
+  return it;
+}
+
+/**
+ * Now and then a keeper leaves something of itself behind: its trophy, a
+ * trinket you can't craft or find anywhere else. Rare by design.
+ */
+export function keeperTrophy(sim, p, keeper, level, chance) {
+  const k = trophyOf(keeper);
+  if (!k || !sim.rng.chance(chance)) return null;
+  const it = makeItem(sim, k, Math.max(1, Math.min(25, level)), Math.max(1, rollQuality(sim, 1)));
+  if (addToBag(sim, p, it)) sim.emit({ e: 'loot', to: p.id, item: it, trophy: true });
+  return it;
+}
+
+/** Drop what the victim carried as a lootable cache. */
+export function dropCache(sim, p, includeGear) {
+  const loot = { gold: p.bag.gold, res: p.bag.res, items: [...p.bag.items], draughts: p.bag.draughts };
+  if (includeGear) {
+    const keep = p.house.perks.heirloom || 0;
+    // the light pieces (trinket, hat, boots) always fall with the heir
+    for (const sl of ['trinket', 'hat', 'boots']) if (p.equip[sl]) loot.items.push(p.equip[sl]);
+    if (keep < 2 && p.equip.armor) loot.items.push(p.equip.armor);
+    if (keep < 1 && p.equip.weapon) loot.items.push(p.equip.weapon);
+  }
+  p.bag = { gold: 0, res: {}, items: [], draughts: 0 };
+  p.invDirty = true;
+  const empty = !loot.gold && !loot.items.length && !Object.keys(loot.res).length && !loot.draughts;
+  if (empty) return;
+  const c = { id: sim.id(), t: 'cache', x: p.x, z: p.z, ttl: 120, loot, from: p.name };
+  sim.ents.set(c.id, c);
+  sim.caches.add(c);
+}
+
+export function tickCaches(sim) {
+  if (sim.tickN % 4) return;
+  for (const c of sim.caches) {
+    if (!sim.ents.has(c.id)) { sim.caches.delete(c); continue; }
+    c.ttl -= DT * 4;
+    if (c.ttl <= 0) { sim.ents.delete(c.id); sim.caches.delete(c); continue; }
+    for (const p of sim.near(c.x, c.z, 1.6)) {
+      if (p.t !== 'p' || p.dead) continue;
+      const L = c.loot;
+      p.bag.gold += L.gold;
+      p.bag.draughts += L.draughts;
+      for (const [k, n] of Object.entries(L.res)) p.bag.res[k] = (p.bag.res[k] || 0) + n;
+      for (const it of L.items) addToBag(sim, p, it);
+      sim.toast(p, `Looted ${c.from}'s cache`, 'good');
+      sim.emit({ e: 'fx', k: 'loot', x: c.x, z: c.z });
+      p.invDirty = true;
+      sim.ents.delete(c.id);
+      break;
+    }
+  }
+}
+
+// ── gathering ────────────────────────────────────────────────────────
+export function startGather(sim, p, id) {
+  if (!Number.isInteger(id)) return { ok: false };
+  const n = sim.nodes[id];
+  if (!n) return { ok: false };
+  if (!n.ready) return { ok: false, msg: 'Already picked clean' };
+  p.gatherId = id;
+  p.moveTo = null;
+  p.target = null; p.manual = false;
+  return { ok: true };
+}
+
+/** How far an auto-gatherer looks for its next node (metres). */
+const SEEK = 20;
+
+/** The closest ready node an auto-gatherer has not given up on. */
+function nearestNode(sim, p) {
+  const cx = Math.floor(p.x / 8), cz = Math.floor(p.z / 8), reach = Math.ceil(SEEK / 8);
+  let best = null, bd = SEEK;
+  for (let i = -reach; i <= reach; i++) for (let j = -reach; j <= reach; j++) {
+    for (const nd of sim.nodeGrid.get(sim.grid.key(cx + i, cz + j)) || []) {
+      const d = dist(nd, p);
+      if (nd.ready && d < bd && !(p.gatherSkip.get(nd.id) > sim.time)) { best = nd; bd = d; }
+    }
+  }
+  return best;
+}
+
+export function tickGather(sim, p) {
+  let n = p.gatherId != null ? sim.nodes[p.gatherId] : null;
+  // Gather turned on: go and find the next node once your hands are off. It
+  // runs on through idleness, so an heir can be left to work.
+  if (!n && p.gatherOn && p.target == null && !p.moveTo && !p.inst && p.recallT <= 0 && sim.time - p.manualT > 1.2 && sim.tickN % 10 === p.id % 10) {
+    n = nearestNode(sim, p);
+    if (n) p.gatherId = n.id;
+  }
+  // Auto-gather: standing still next to a node with nothing to fight.
+  if (!n && !p.moving && p.target == null && sim.tickN % 10 === p.id % 10) {
+    const cx = Math.floor(p.x / 8), cz = Math.floor(p.z / 8);
+    for (let i = -1; i <= 1 && !n; i++) for (let j = -1; j <= 1 && !n; j++) {
+      for (const nd of sim.nodeGrid.get(sim.grid.key(cx + i, cz + j)) || []) if (nd.ready && dist(nd, p) < 1.8) { n = nd; p.gatherId = nd.id; break; }
+    }
+  }
+  if (!n) { p.gatherT = 0; return; }
+  if (!n.ready) { p.gatherId = null; p.gatherT = 0; return; }
+  const d = dist(n, p);
+  if (d > 1.6) {
+    if (p.target == null && !p.moveTo && Math.hypot(p.input.mx, p.input.mz) < 0.15) p.approach = { x: n.x, z: n.z, stop: 1.2 };
+    // movement happens next tick via approach
+    if (p.approach && p.rootT <= 0 && p.dashT <= 0 && p.recallT <= 0) {
+      const vx = n.x - p.x, vz = n.z - p.z, dd = Math.hypot(vx, vz);
+      const ox = p.x, oz = p.z, step = p.speed * sim.wade(p) * DT;
+      p.x += (vx / dd) * step; p.z += (vz / dd) * step; p.rot = Math.atan2(vx, vz); p.moving = true;
+      sim.clampPlayer(p, ox, oz);
+      // no closer for three seconds (a rock, a ward): leave it for a while
+      const S = p.gatherSeek;
+      if (!S || S.id !== n.id || d < S.best - 0.3 || sim.time - S.seen > 0.5) p.gatherSeek = { id: n.id, best: d, since: sim.time, seen: sim.time };
+      else {
+        S.seen = sim.time;
+        if (p.gatherOn && sim.time - S.since > 3) { p.gatherSkip.set(n.id, sim.time + 60); p.gatherId = null; p.gatherSeek = null; }
+      }
+    }
+    p.gatherT = 0;
+    return;
+  }
+  if (p.moving && Math.hypot(p.input.mx, p.input.mz) > 0.15) { p.gatherT = 0; return; }
+  if (p.target != null) { p.gatherT = 0; return; }
+  p.gatherT += DT;
+  p.rot = Math.atan2(n.x - p.x, n.z - p.z);
+  p.gatherDur = gatherTime(p.boons, n.k);
+  if (p.gatherT >= p.gatherDur) {
+    // harvest() also ends this gather
+    harvest(sim, p, n);
+  }
+}
+
+/** Take a ready node's yield into `p`'s bag (a finished gather, or a Lodestone). */
+export function harvest(sim, p, n) {
+  if (!n.ready) return;
+  let amt = sim.rng.int(2, 4) + (n.k === 'moonshard' ? -1 : 0) + gatherBoon(p.boons, n.k);
+  // rev16 omen, Green Man's Day: a little more from every gather (always at least one more)
+  if (omenIs(sim, 'greenman')) amt = Math.max(amt + 1, Math.round(amt * OMEN_K.green));
+  p.bag.res[n.k] = (p.bag.res[n.k] || 0) + amt;
+  quests.onGather(sim, p, n.k, amt, n);
+  daily.onGather(sim, p, n.k, amt);
+  n.ready = false;
+  n.at = sim.time + 45;
+  sim.nodesDown.add(n);
+  p.invDirty = true;
+  if (p.gatherId === n.id) { p.gatherT = 0; p.gatherId = null; }
+  sim.emit({ e: 'gain', to: p.id, gold: 0, got: [`${amt} ${RESOURCES[n.k].name.toLowerCase()}`], x: n.x, z: n.z });
+  sim.emit({ e: 'node', id: n.id, ready: false, x: n.x, z: n.z });
+  sim.emit({ e: 'fx', k: 'gathered', r: n.k, x: n.x, z: n.z });
+}
+
+export function tickNodes(sim) {
+  if (sim.tickN % 20) return;
+  for (const n of sim.nodesDown) {
+    if (sim.time >= n.at) { n.ready = true; sim.nodesDown.delete(n); sim.emit({ e: 'node', id: n.id, ready: true, x: n.x, z: n.z }); }
+  }
+}
+
+/** Entering your own haven banks everything you carry except draughts. */
+export function bank(sim, p, where = 'home') {
+  const s = p.house.stash;
+  const b = p.bag;
+  const any = b.gold || b.items.length || Object.values(b.res).some((n) => n > 0);
+  if (!any) return;
+  s.gold += b.gold;
+  for (const [k, n] of Object.entries(b.res)) s.res[k] = (s.res[k] || 0) + n;
+  s.items.push(...b.items);
+  p.bag = { gold: 0, res: {}, items: [], draughts: b.draughts };
+  p.invDirty = true;
+  sim.toast(p, where === 'camp' ? 'Safe at camp. Your haul is sent home to the stash.' : 'Home safe. Your haul is banked in the stash.', 'good');
+}
+
+// ── boons ────────────────────────────────────────────────────────────
+/** The affinity a boon belongs to, if any. */
+export const boonAffinity = (k) => BOONS[k]?.aff || null;
+
+export function offerBoons(sim, p) {
+  // a boon for a skill only makes sense if the heir can use that skill now:
+  // slotted in the arc, or known and waiting in the quick button's fan
+  const carried = new Set([...loadoutOf(p), ...spareAbilities(p)].map((a) => a.key));
+  const pool = Object.entries(BOONS)
+    .filter(([k, b]) => (!b.fac || b.fac === p.faction) && (!b.aff || b.aff === p.affinity) && !(b.unique && p.boons[k]) && !(b.max && (p.boons[k] || 0) >= b.max))
+    .filter(([k]) => !(k === 'marksman' && p.kind !== 'ranged'))
+    .filter(([, b]) => !b.skill || b.skill.some((x) => carried.has(x)))
+    .map(([k]) => k);
+  sim.rng.shuffle(pool);
+  p.boonOffer = pool.slice(0, 3);
+  sim.emit({ e: 'boons', to: p.id, offer: p.boonOffer });
+  p.invDirty = true;
+}
+
+export function pickBoon(sim, p, key) {
+  if (!own(BOONS, key)) return { ok: false, msg: 'That boon is not on offer' };
+  if (!p.boonOffer || !p.boonOffer.includes(key)) return { ok: false, msg: 'That boon is not on offer' };
+  p.boons[key] = (p.boons[key] || 0) + 1;
+  p.pendingBoons = Math.max(0, p.pendingBoons - 1);
+  p.boonOffer = null;
+  recalc(sim, p);
+  return { ok: true, msg: `${BOONS[key].name} taken` };
+}
+
+// ── inventory ────────────────────────────────────────────────────────
+function findItem(p, u) {
+  let i = p.bag.items.findIndex((it) => it.u === u);
+  if (i >= 0) return { list: p.bag.items, i };
+  if (atHome(p)) {
+    i = p.house.stash.items.findIndex((it) => it.u === u);
+    if (i >= 0) return { list: p.house.stash.items, i };
+  }
+  return null;
+}
+
+export function equip(sim, p, u) {
+  const f = findItem(p, u);
+  if (!f) return { ok: false, msg: 'Item not found (stash items equip at home)' };
+  const it = f.list[f.i];
+  const d = ITEMS[it.k];
+  if (d.fac && d.fac !== p.faction) return { ok: false, msg: 'Not for your kind' };
+  const old = p.equip[d.slot];
+  p.equip[d.slot] = it;
+  f.list.splice(f.i, 1);
+  if (old) f.list.push(old);
+  recalc(sim, p);
+  return { ok: true, msg: `Equipped ${d.name}` };
+}
+
+export function unequip(sim, p, slot) {
+  // only the real gear slots: p.equip.constructor is a function, not an item
+  if (typeof slot !== 'string' || !EQUIP_SLOTS.includes(slot)) return { ok: false };
+  if (slot === 'weapon') return { ok: false, msg: 'Keep a weapon in hand' };
+  const it = Object.hasOwn(p.equip, slot) ? p.equip[slot] : null;
+  if (!it || typeof it !== 'object' || !own(ITEMS, it.k)) return { ok: false };
+  if (p.bag.items.length >= bagCap(p)) return { ok: false, msg: 'Bag is full' };
+  p.equip[slot] = null;
+  p.bag.items.push(it);
+  recalc(sim, p);
+  return { ok: true };
+}
+
+export function useDraught(sim, p) {
+  if (p.bag.draughts <= 0) return { ok: false, msg: 'No draughts left' };
+  if (p.draughtCd > 0) return { ok: false, msg: 'Still steadying from the last one' };
+  p.bag.draughts--;
+  p.draughtCd = 8;
+  p.hot = { rate: (p.maxHp * 0.42) / 4, t: 4 };
+  heal(sim, p, p.maxHp * 0.08);
+  p.ap = Math.min(p.maxAp, (p.ap || 0) + 25);
+  // a dark healer's or purifier's draught mends the kin around them too
+  if (AFFINITIES[p.affinity]?.role === 'support') for (const m of sim.partyMembers(p)) if (m !== p && !m.dead && Math.hypot(m.x - p.x, m.z - p.z) < 6) m.hot = { rate: (m.maxHp * 0.21) / 4, t: 4 };
+  p.invDirty = true;
+  sim.emit({ e: 'fx', k: 'tonic', id: p.id, x: p.x, z: p.z });
+  return { ok: true };
+}
+
+export function salvage(sim, p, u) {
+  const f = findItem(p, u);
+  if (!f) return { ok: false, msg: 'Item not found' };
+  const it = f.list[f.i];
+  const g = salvageValue(it);
+  f.list.splice(f.i, 1);
+  if (f.list === p.bag.items) p.bag.gold += g; else p.house.stash.gold += g;
+  p.invDirty = true;
+  return { ok: true, msg: `Salvaged for ${g} gold` };
+}
+
+// ── crafting & home ──────────────────────────────────────────────────
+/** Combined stash + bag counts (bag only counts while home). */
+export function have(p, k) {
+  const s = p.house.stash;
+  if (k === 'gold') return s.gold + p.bag.gold;
+  return (s.res[k] || 0) + (p.bag.res[k] || 0);
+}
+
+function canPay(p, cost) {
+  for (const [k, n] of Object.entries(cost || {})) if (have(p, k) < n) return false;
+  return true;
+}
+
+function pay(p, cost) {
+  const s = p.house.stash;
+  for (const [k, n] of Object.entries(cost || {})) {
+    let left = n;
+    if (k === 'gold') {
+      const a = Math.min(s.gold, left); s.gold -= a; left -= a;
+      p.bag.gold -= left;
+    } else {
+      const a = Math.min(s.res[k] || 0, left); s.res[k] = (s.res[k] || 0) - a; left -= a;
+      p.bag.res[k] = (p.bag.res[k] || 0) - left;
+    }
+  }
+}
+
+export function craft(sim, p, id) {
+  const r = own(recipeById, id);
+  if (!r) return { ok: false, msg: 'Unknown recipe' };
+  if (!atHome(p)) return { ok: false, msg: 'Craft in your Haven or at a hinterland camp' };
+  if (!recipeAllowed(r, p.faction)) return { ok: false, msg: 'Not a recipe your kind knows' };
+  if (!canPay(p, r.cost)) return { ok: false, msg: 'Not enough materials' };
+  pay(p, r.cost);
+  const s = p.house.stash;
+  p.ledger.crafted++;
+  p.invDirty = true;
+  sim.emit({ e: 'fx', k: 'craft', id: p.id, x: p.x, z: p.z });
+  if (r.out.draughts) {
+    p.bag.draughts += r.out.draughts;
+    sim.emit({ e: 'made', to: p.id, kind: 'brew', name: 'Healing Draught', n: r.out.draughts, total: p.bag.draughts });
+    return { ok: true };
+  }
+  if (r.out.decor) {
+    s.decor[r.out.decor] = (s.decor[r.out.decor] || 0) + 1;
+    sim.emit({ e: 'made', to: p.id, kind: 'decor', k: r.out.decor, name: DECOR[r.out.decor].name });
+    return { ok: true };
+  }
+  const d = ITEMS[r.out.item];
+  const il = Math.min(p.level, TIER_CAP[d.tier]);
+  const it = makeItem(sim, r.out.item, il, rollQuality(sim));
+  s.items.push(it);
+  sim.emit({ e: 'made', to: p.id, kind: 'gear', item: it });
+  return { ok: true, item: it };
+}
+
+export function upgradeHome(sim, p) {
+  const h = p.house;
+  const next = HOME_TIERS[h.home.tier + 1];
+  if (!next) return { ok: false, msg: 'Your home is as grand as it gets' };
+  if (p.rel !== 0) return { ok: false, msg: 'Build at home' };
+  if (!canPay(p, next.cost)) return { ok: false, msg: 'Not enough materials' };
+  pay(p, next.cost);
+  h.home.tier++;
+  p.invDirty = true;
+  sim.emit({ e: 'fx', k: 'build', x: p.x, z: p.z });
+  sim.emit({ e: 'made', to: p.id, kind: 'home', name: next.name, slots: next.slots });
+  return { ok: true };
+}
+
+/** Cells the house itself occupies on the 6×6 plot (cz 5 = back). */
+export function houseFootprint(tier) {
+  const cells = [];
+  const xs = tier >= 2 ? [1, 2, 3, 4] : [2, 3];
+  const zs = tier >= 3 ? [3, 4, 5] : [4, 5];
+  for (const x of xs) for (const z of zs) cells.push(x + ',' + z);
+  return new Set(cells);
+}
+
+export function recomputeComfort(house) {
+  let c = 0;
+  for (const d of house.home.decor) c += DECOR[d.k]?.comfort || 0;
+  house.comfort = c;
+  house.warmth = warmthBonus(c);
+}
+
+/** A quarter turn, wrapped to [0, 2π). @param {number} r */
+const quarter = (r) => (((Math.round((r || 0) / (Math.PI / 2)) % 4) + 4) % 4) * (Math.PI / 2);
+
+/** Fences that touch the piece at cx,cz settle into a line with it. */
+function settleJoins(h, cx, cz) {
+  for (const o of h.home.decor) {
+    if (!DECOR[o.k]?.join || Math.abs(o.cx - cx) + Math.abs(o.cz - cz) !== 1) continue;
+    o.rot = decorRot(h.home.decor, o.k, o.cx, o.cz, o.rot);
+  }
+}
+
+function canSit(h, cx, cz, skip) {
+  if (!Number.isInteger(cx) || !Number.isInteger(cz) || cx < 0 || cz < 0 || cx >= PLOT_W || cz >= PLOT_D) return { ok: false };
+  if (houseFootprint(h.home.tier).has(cx + ',' + cz)) return { ok: false, msg: 'The house is there' };
+  if (h.home.decor.some((d) => d !== skip && d.cx === cx && d.cz === cz)) return { ok: false, msg: 'Something is already there' };
+  return { ok: true };
+}
+
+/** @param {number} [rot] radians, snapped to quarter turns; 0 faces the road */
+export function placeDecor(sim, p, k, cx, cz, rot = 0) {
+  const h = p.house;
+  rot = finite(rot);
+  if (p.rel !== 0) return { ok: false, msg: 'Decorate at home' };
+  if (!own(DECOR, k)) return { ok: false };
+  if (!(h.stash.decor[k] > 0)) return { ok: false, msg: 'Craft it first' };
+  const sit = canSit(h, cx, cz, null);
+  if (!sit.ok) return sit;
+  if (h.home.decor.length >= HOME_TIERS[h.home.tier].slots) return { ok: false, msg: 'No room. Upgrade your home for more.' };
+  h.stash.decor[k]--;
+  h.home.decor.push({ k, cx, cz, rot: decorRot(h.home.decor, k, cx, cz, quarter(rot)) });
+  settleJoins(h, cx, cz);
+  recomputeComfort(h);
+  p.invDirty = true;
+  return { ok: true };
+}
+
+/** Turn a placed piece a quarter turn. */
+export function rotateDecor(sim, p, i) {
+  const h = p.house;
+  if (p.rel !== 0) return { ok: false, msg: 'Decorate at home' };
+  const d = h.home.decor[i];
+  if (!d) return { ok: false };
+  d.rot = quarter(d.rot + Math.PI / 2);
+  p.invDirty = true;
+  return { ok: true };
+}
+
+/** Move a placed piece to another empty square, keeping its turn. */
+export function moveDecor(sim, p, i, cx, cz) {
+  const h = p.house;
+  if (p.rel !== 0) return { ok: false, msg: 'Decorate at home' };
+  const d = h.home.decor[i];
+  if (!d) return { ok: false };
+  const sit = canSit(h, cx, cz, d);
+  if (!sit.ok) return sit;
+  const ox = d.cx, oz = d.cz;
+  d.cx = cx; d.cz = cz;
+  d.rot = decorRot(h.home.decor, d.k, cx, cz, d.rot);
+  settleJoins(h, ox, oz);
+  settleJoins(h, cx, cz);
+  p.invDirty = true;
+  return { ok: true };
+}
+
+export function removeDecor(sim, p, i) {
+  const h = p.house;
+  if (p.rel !== 0) return { ok: false, msg: 'Decorate at home' };
+  const d = h.home.decor[i];
+  if (!d) return { ok: false };
+  h.home.decor.splice(i, 1);
+  h.stash.decor[d.k] = (h.stash.decor[d.k] || 0) + 1;
+  settleJoins(h, d.cx, d.cz);
+  recomputeComfort(h);
+  p.invDirty = true;
+  return { ok: true };
+}
+
+export function buyPerk(sim, p, key) {
+  const def = own(PERKS, key);
+  if (!def) return { ok: false };
+  const h = p.house;
+  const rank = h.perks[key] || 0;
+  if (rank >= def.max) return { ok: false, msg: 'Already at its peak' };
+  const cost = def.cost(rank + 1);
+  if (h.renown < cost) return { ok: false, msg: `Needs ${cost} renown` };
+  h.renown -= cost;
+  h.perks[key] = rank + 1;
+  recalc(sim, p);
+  sim.emit({ e: 'made', to: p.id, kind: 'perk', name: def.name, rank: rank + 1, desc: def.desc(rank + 1) });
+  return { ok: true };
+}
