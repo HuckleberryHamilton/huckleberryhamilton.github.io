@@ -31,7 +31,7 @@ svg{display:block}button,nav,.scene,#rite,#fight{-webkit-user-select:none;user-s
 <style>/* maker logo: back to this game's tab on the landing page */a#maker{position:absolute;right:12px;top:84px;z-index:1;line-height:0;border-radius:14px;pointer-events:auto;touch-action:manipulation}a#maker img{display:block;width:68px;height:68px;max-width:none;border-radius:14px;box-shadow:0 0 0 2px #8fefe2,0 0 16px rgba(143,239,226,.55)}a#maker:focus-visible{outline:3px solid #fff;outline-offset:2px}</style>
 <style>/* full screen button, Home Screen steps and rev tag */
 :root{--fs-bg:#3f0e1d;--fs-ink:#f7e9dc;--fs-dim:#d3aca6;--fs-btn:#d3182f;--fs-btn-ink:#fff;--fs-soft:#1c050d;--fs-line:#6b2135;--fs-font:"Alegreya Sans";--fs-head:"Grenze Gotisch"}
-[data-fs][hidden]{display:none}#rev{font-size:13px;margin-left:auto;align-self:center;color:var(--dim)}
+[data-fs][hidden]{display:none}#fsTop{margin-left:auto;font-size:15px;padding:6px 12px;min-width:0}#fsTop:not([hidden])~#mute{margin-left:0}#rev{font-size:13px;margin-left:auto;align-self:center;color:var(--dim)}
 </style>
 </head>
 <body>
@@ -198,7 +198,7 @@ main{padding-bottom:78px}nav button{min-height:54px;padding:4px 2px;gap:0;font-s
 .key{display:inline-block;width:12px;height:12px;border-radius:2px;margin:0 3px -1px 8px}
 </style>
 <div id="app">
-<claude-header id="top"><span id="blood"></span><span id="hour"></span><button id="mute" data-a="mute">Sound on</button></claude-header>
+<claude-header id="top"><span id="blood"></span><span id="hour"></span><button id="fsTop" data-fs hidden>Full screen</button><button id="mute" data-a="mute">Sound on</button></claude-header>
 <main id="main"><div class="scene"><h1>Crimson Thralls</h1></div></main>
 <nav id="nav" aria-label="Game"></nav>
 </div>
@@ -550,7 +550,7 @@ castle(){const home=S.q.filter(q=>q.end<=Date.now()).length;
 ${daily()}<h2>Castle</h2><div class="list">${BUILD.map(b=>{const l=S.b[b[0]];return `<div class="item"><span class="med">${ico(b[0],30)}</span><div><h3>${b[1]}</h3><p class="dim">${b[2]}.</p><span class="pips" role="img" aria-label="Level ${l} of ${b[3]}">${Array.from({length:b[3]},(_,k)=>`<i class="${k<l?'on':''}"></i>`).join('')}</span></div>${l<b[3]?`<button class="bone" data-a="build" data-v="${b[0]}">Upgrade<br>${bCost(l)}</button>`:'<b>Complete</b>'}</div>`}).join('')}</div>
 <h2>Your bloodline</h2><p class="dim">Spare essences can be drunk to strengthen your whole team, up to the end of each bar. Or absorb them to give one thrall a star.</p>
 <div class="odds">${[['Blood','lifesteal',.5],['Bone','health',1],['Beast','attack',1],['Shade','dodge',.5]].map(([t,n,k])=>`<div><span class="row" style="gap:6px">${ico(t,18)}${t}</span><span class="tr"><i class="t${t}" style="width:${feedPts(t)*2.5}%"></i></span><span style="white-space:nowrap">+${feedPts(t)*k}%</span></div>`).join('')}</div>
-<div class="row"><button data-fs hidden>Full screen</button><button data-a="reset">Start over</button><span id="rev">rev 10</span></div></div>`},
+<div class="row"><button data-a="reset">Start over</button><span id="rev">rev 11</span></div></div>`},
 summon(){return `<div class="wrap"><h2>Blood ritual</h2><div class="ritual"><svg viewBox="0 0 300 300" aria-hidden="true"><image class="spin" href="img/x-circle.webp" width="300" height="300"/><circle cx="150" cy="150" r="74" fill="#14030a" opacity=".55"/><image class="heart" href="img/x-drop.webp" x="70" y="70" width="160" height="160"/></svg></div>
 <div class="row"><button class="go grow" data-a="pull" data-v="1">Summon 1<br>100</button><button class="bone grow" data-a="pull" data-v="10">Summon 10<br>900</button></div>
 ${S.tix?`<button class="gold" data-a="ticket">Epic ritual: Epic or better, ${S.tix} free</button>`:''}<p>About one summon in eight is a relic instead of a thrall. Epic or better guaranteed within ${30-S.pity} summon${30-S.pity==1?'':'s'}.</p>

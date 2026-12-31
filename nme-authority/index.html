@@ -114,7 +114,7 @@ button:disabled{opacity:.38;cursor:not-allowed;box-shadow:none}
 <style>/* maker logo: back to this game's tab on the landing page */a#maker{float:right;margin:-4px -4px 4px 12px;line-height:0;border-radius:14px;pointer-events:auto;touch-action:manipulation}a#maker img{display:block;width:76px;height:76px;max-width:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.55))}a#maker:focus-visible{outline:3px solid #fff;outline-offset:2px}</style>
 <style>/* full screen button, Home Screen steps and rev tag */
 :root{--fs-bg:#132326;--fs-ink:#dfeeee;--fs-dim:#8fb0b0;--fs-btn:#37c8b4;--fs-btn-ink:#06201d;--fs-soft:#1d3338;--fs-line:#2f5a5a;--fs-font:"IBM Plex Sans";--fs-head:"Chakra Petch"}
-button[data-fs][hidden]{display:none}
+button[data-fs][hidden]{display:none}.actions:has(>[data-fs]:not([hidden]))>[data-a=close]{grid-column:auto}.actions:has(>[data-fs][hidden])>[data-a=fresh]{grid-column:1/-1}
 </style>
 </head>
 <body>
@@ -1040,7 +1040,7 @@ $('modal').addEventListener('click',e=>{const a=e.target.closest('button')?.data
   if(a==='drop')startDrop();
   save();renderAll()});
 function briefing(sv){
-  openModal(`<a id="maker" href="/#tactics" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a><p class="small" style="margin:0">Authority briefing · <span id="rev">rev 5</span></p><h2>Six fronts. One of you.</h2>
+  openModal(`<a id="maker" href="/#tactics" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a><p class="small" style="margin:0">Authority briefing · <span id="rev">rev 6</span></p><h2>Six fronts. One of you.</h2>
   <p>You are the Authority, the AI coordinating the liberation. The war runs at up to 100x, and fronts drift toward N.M.E. when nobody is watching.</p>
   <ul><li>Each front is an island. Tap one to <b>focus</b> it, plan an operation, or send a squad. Teal ground is yours, red is N.M.E., amber hexes mark the front line.</li>
   <li>The war runs in <b>real time</b>. Operations arrive as an alert bar and the clock keeps running while you read the odds. Nights fall every 24 sim hours.</li>
@@ -1050,8 +1050,7 @@ function briefing(sv){
   <li><b>Research</b> unlocks new weapons and chassis. <b>Armory</b> sets standard loadouts and builds subcommander loadouts by hand.</li></ul>
   <p class="small">A drop puts your squad on the island's west beach. Each mission has a <b>primary</b> objective and two <b>secondaries</b> for bonus materials, Charter and XP; N.M.E. bunkers keep pushing out troops until you destroy them or exfil. Once the primary is done you have 25 s to finish the rest, or surface to extract. In a drop: drag anywhere to move. Your drone fires on targets within <b>attack range</b> when <b>line of sight</b> is clear (tall cover and friendly chassis in the firing lane block LoS). Tap the big button for the chassis ability, tap a squad tile to switch bodies. On a keyboard: WASD, mouse to aim manually, Space, G, E, F, Q.</p>
   ${sv?`<p class="small">A war from this browser is saved at ${fmtT(sv.t)} (${sv.diff}). Saves live in this browser only and can be cleared by it.</p>`:''}
-  <button data-fs hidden>Full screen</button>
-  <div class="actions">${sv?`<button class="on full" data-a="continue">Continue the war</button><button data-a="fresh" style="grid-column:1/-1">Start a new war</button>`:'<button class="on full" data-a="close">Take command</button>'}</div>`)}
+  <div class="actions">${sv?`<button class="on full" data-a="continue">Continue the war</button><button data-a="fresh">Start a new war</button>`:'<button class="on full" data-a="close">Take command</button>'}<button data-fs hidden>Full screen</button></div>`)}
 
 /* ================= GREYBOX RENDERER (WebGL, lit boxes) ================= */
 const glc=$('gl'),hud=$('hud'),hx=hud.getContext('2d');let gl=null,R=null;
