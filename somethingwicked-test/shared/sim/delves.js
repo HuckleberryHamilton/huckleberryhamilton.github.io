@@ -7,17 +7,17 @@
 // somewhere else. Each party that walks in gets its own instance: a layout
 // built from a seed, placed in its own slot far east of the valley, where the
 // interest radius keeps it apart from everyone else.
-import { VALLEY } from '../constants.js?v=6c6e636ff9';
-import { DELVE_KINDS, DELVE_KIND_LIST, DELVE_LIFE, DELVE_SLOTS, DTILE, genLayout, walkable, slotOrigin, delveName } from '../delves.js?v=6c6e636ff9';
-import { levelAt } from '../zones.js?v=6c6e636ff9';
-import { regionAt } from '../regions.js?v=6c6e636ff9';
-import { hinterlandAt } from '../shape.js?v=6c6e636ff9';
-import { xpToNext, RELICS } from '../data/progression.js?v=6c6e636ff9';
-import { MONSTERS } from '../data/monsters.js?v=6c6e636ff9';
-import * as eco from './economy.js?v=6c6e636ff9';
-import * as quests from './quests.js?v=6c6e636ff9';
-import * as daily from './daily.js?v=6c6e636ff9';
-import * as talk from './talk.js?v=6c6e636ff9';
+import { VALLEY } from '../constants.js?v=612109df11';
+import { DELVE_KINDS, DELVE_KIND_LIST, DELVE_LIFE, DELVE_SLOTS, DTILE, genLayout, walkable, slotOrigin, delveName } from '../delves.js?v=612109df11';
+import { levelAt } from '../zones.js?v=612109df11';
+import { regionAt } from '../regions.js?v=612109df11';
+import { hinterlandAt } from '../shape.js?v=612109df11';
+import { xpToNext, RELICS } from '../data/progression.js?v=612109df11';
+import { MONSTERS } from '../data/monsters.js?v=612109df11';
+import * as eco from './economy.js?v=612109df11';
+import * as quests from './quests.js?v=612109df11';
+import * as daily from './daily.js?v=612109df11';
+import * as talk from './talk.js?v=612109df11';
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 /** Delves open at once, by band of the valley. */

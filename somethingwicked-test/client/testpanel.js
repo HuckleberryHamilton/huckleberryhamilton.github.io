@@ -1,12 +1,12 @@
 // @ts-check
 // The Test tab of a test page (tools/testpage.js): set the level and calling,
 // call up foes, change clothes, look closer. Never part of the real build.
-import { AFFINITIES } from '../shared/data/progression.js?v=6c6e636ff9';
-import { ITEMS } from '../shared/data/items.js?v=6c6e636ff9';
-import { DYES } from '../shared/data/looks.js?v=6c6e636ff9';
-import { MONSTERS } from '../shared/data/monsters.js?v=6c6e636ff9';
-import { makeItem } from '../shared/sim/economy.js?v=6c6e636ff9';
-import { recalc } from '../shared/sim/combat.js?v=6c6e636ff9';
+import { AFFINITIES } from '../shared/data/progression.js?v=612109df11';
+import { ITEMS } from '../shared/data/items.js?v=612109df11';
+import { DYES } from '../shared/data/looks.js?v=612109df11';
+import { MONSTERS } from '../shared/data/monsters.js?v=612109df11';
+import { makeItem } from '../shared/sim/economy.js?v=612109df11';
+import { recalc } from '../shared/sim/combat.js?v=612109df11';
 
 const app = /** @type {any} */ (window).__wh;
 const LIVE = 'wh.', MINE = 'whtest.';

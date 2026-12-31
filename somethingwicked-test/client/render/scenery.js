@@ -5,8 +5,8 @@
 // lives here is drawing-only: the everyday spread of the smaller scenery,
 // which the "Scenery variety" slider turns up or down, its colour lean, and
 // the dissolve that lets you see through whatever stands in front of you.
-import { hash2 } from '../../shared/rng.js?v=6c6e636ff9';
-import { GIANTS, crownZones, coreOf as giantCore, widthOf, ROAD_CLEAR } from '../../shared/scenery.js?v=6c6e636ff9';
+import { hash2 } from '../../shared/rng.js?v=612109df11';
+import { GIANTS, crownZones, coreOf as giantCore, widthOf, ROAD_CLEAR } from '../../shared/scenery.js?v=612109df11';
 
 export { GIANTS, ROAD_CLEAR };
 

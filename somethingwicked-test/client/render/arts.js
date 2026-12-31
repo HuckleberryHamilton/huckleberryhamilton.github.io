@@ -3,9 +3,9 @@
 // shared/sim/arts.js; here is only what is seen: the flash of a cast
 // (artFx), what it leaves on the ground (artGround, artGroundGlow) and the
 // signs over a sleeper or a frightened thing (artSigns).
-import { trs, mat4 } from './mat.js?v=6c6e636ff9';
-import { hex } from './geo.js?v=6c6e636ff9';
-import { F } from '../../shared/protocol.js?v=6c6e636ff9';
+import { trs, mat4 } from './mat.js?v=612109df11';
+import { hex } from './geo.js?v=612109df11';
+import { F } from '../../shared/protocol.js?v=612109df11';
 
 const VIOLET = hex('#a77dff'), GREEN = hex('#a6d64a'), GOLD = hex('#ffd36a'), EMBER = hex('#ff8a3c'), BLOOD = hex('#d02a3c'),
   WHITE = [1, 1, 1], STEEL = hex('#d5deee'), SMOKE = [0.62, 0.58, 0.55], INK = [0.16, 0.12, 0.2], LEECH = hex('#7dffb0'), ROSE = hex('#ff9ac8'), RED = hex('#ff5548');

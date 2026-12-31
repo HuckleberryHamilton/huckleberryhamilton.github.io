@@ -2,9 +2,9 @@
 // First-run coaching: one small banner at a time, each shown when it becomes
 // relevant and retired the moment the player does the thing. Progress is kept
 // per device, so a returning player never sees it twice. Tap a hint to skip it.
-import { store } from '../store.js?v=6c6e636ff9';
-import { hinterlandAt } from '../../shared/shape.js?v=6c6e636ff9';
-import { AFFINITIES, affinityKeys } from '../../shared/data/progression.js?v=6c6e636ff9';
+import { store } from '../store.js?v=612109df11';
+import { hinterlandAt } from '../../shared/shape.js?v=612109df11';
+import { AFFINITIES, affinityKeys } from '../../shared/data/progression.js?v=612109df11';
 
 /**
  * @typedef {{ id: string, text: string|((t:Tutorial)=>string), min?: number, show: (s:any, inv:any, t:Tutorial)=>boolean, done: (s:any, inv:any, t:Tutorial)=>boolean }} Step

@@ -3,7 +3,7 @@
 // then rocks come down on everything inside it, heirs and monsters alike.
 // Built with the shared groundwork; the pass uses it for its gullies, the
 // caves for weak roofs.
-import { damage } from './combat.js?v=6c6e636ff9';
+import { damage } from './combat.js?v=612109df11';
 
 /**
  * Schedule a rockfall at (x, z), radius r, landing `delay` seconds from now.

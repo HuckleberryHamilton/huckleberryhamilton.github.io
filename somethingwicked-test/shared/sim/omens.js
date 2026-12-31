@@ -10,8 +10,8 @@
 // Switched on with the Sim option `omens: true` (the server and the offline
 // valley do; OMENS=0 turns them off on a server). Off, there is no omen, so
 // tests and tools keep the plain numbers whatever the date.
-import { RNG } from '../rng.js?v=6c6e636ff9';
-import { dayOf } from './well.js?v=6c6e636ff9';
+import { RNG } from '../rng.js?v=612109df11';
+import { dayOf } from './well.js?v=612109df11';
 
 /**
  * The omens. `line` is what the player reads; the numbers are the twist.

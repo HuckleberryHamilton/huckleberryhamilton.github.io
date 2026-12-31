@@ -1,16 +1,16 @@
 // @ts-check
 // Stats, targeting, autobattle, damage, abilities, projectiles and traps.
-import { DT, SIGHT_RANGE } from '../constants.js?v=6c6e636ff9';
-import { gearStats, ITEMS } from '../data/items.js?v=6c6e636ff9';
-import { ABILITY_BY_KEY, AFFINITIES, DODGE, baseStats, MOVE_SPEED, MELEE_RANGE, RANGED_RANGE, effectiveLoadout, cleanLoadout, abilityPool, apCost, AP_MAX, knows, xpToNext } from '../data/progression.js?v=6c6e636ff9';
-import { MONSTERS } from '../data/monsters.js?v=6c6e636ff9';
-import { isWarded } from '../zones.js?v=6c6e636ff9';
-import { own } from './guard.js?v=6c6e636ff9';
-import { harvest } from './economy.js?v=6c6e636ff9';
-import * as fury from './fury.js?v=6c6e636ff9';
-import * as specials from './specials.js?v=6c6e636ff9';
-import * as arts from './arts.js?v=6c6e636ff9';
-import { omenIs, OMEN_K } from './omens.js?v=6c6e636ff9';
+import { DT, SIGHT_RANGE } from '../constants.js?v=612109df11';
+import { gearStats, ITEMS } from '../data/items.js?v=612109df11';
+import { ABILITY_BY_KEY, AFFINITIES, DODGE, baseStats, MOVE_SPEED, MELEE_RANGE, RANGED_RANGE, effectiveLoadout, cleanLoadout, abilityPool, apCost, AP_MAX, knows, xpToNext } from '../data/progression.js?v=612109df11';
+import { MONSTERS } from '../data/monsters.js?v=612109df11';
+import { isWarded } from '../zones.js?v=612109df11';
+import { own } from './guard.js?v=612109df11';
+import { harvest } from './economy.js?v=612109df11';
+import * as fury from './fury.js?v=612109df11';
+import * as specials from './specials.js?v=612109df11';
+import * as arts from './arts.js?v=612109df11';
+import { omenIs, OMEN_K } from './omens.js?v=612109df11';
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 

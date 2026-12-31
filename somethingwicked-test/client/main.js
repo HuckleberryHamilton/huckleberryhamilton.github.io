@@ -2,35 +2,35 @@
 // Client bootstrap and game loop. Picks a transport (shard server if one is
 // reachable, else the in-browser valley), wires input to intent messages,
 // and turns snapshots into pixels.
-import { Scene } from './render/scene.js?v=6c6e636ff9';
-import { easeAngle, selfFacing, SELF_TURN_RATE } from './render/turn.js?v=6c6e636ff9';
-import { Hud } from './ui/hud.js?v=6c6e636ff9';
-import { FuryUI } from './ui/fury.js?v=6c6e636ff9';
-import { Tutorial } from './ui/tutorial.js?v=6c6e636ff9';
-import { Sheets } from './ui/sheets.js?v=6c6e636ff9';
-import { Chat } from './ui/chat.js?v=6c6e636ff9';
-import { FrameMeter } from './ui/meter.js?v=6c6e636ff9';
-import { Input } from './input.js?v=6c6e636ff9';
-import { Steer } from './steer.js?v=6c6e636ff9';
-import { Radial } from './ui/radial.js?v=6c6e636ff9';
-import { LocalTransport } from './net/local.js?v=6c6e636ff9';
-import { SocketTransport } from './net/socket.js?v=6c6e636ff9';
-import { watchForUpdate, reloadForUpdate } from './net/update.js?v=6c6e636ff9';
-import { landing } from './net/landing.js?v=6c6e636ff9';
-import { cleanPlayer, slotName, SLOTS } from '../shared/player.js?v=6c6e636ff9';
-import { buildWorld } from '../shared/world.js?v=6c6e636ff9';
-import { ZONES, RULINGS, FACTION_INFO } from '../shared/constants.js?v=6c6e636ff9';
-import { QUALITY, ITEMS, RESOURCES, DECOR, itemName, gearStats } from '../shared/data/items.js?v=6c6e636ff9';
-import { ABILITIES, ABILITY_BY_KEY, AFFINITIES, RELICS } from '../shared/data/progression.js?v=6c6e636ff9';
-import { gearScore, esc, DECOR_ICON } from './ui/hud.js?v=6c6e636ff9';
-import { deathRuling } from '../shared/zones.js?v=6c6e636ff9';
-import { store, loadSettings } from './store.js?v=6c6e636ff9';
-import { sfx, unlockAudio, setSound, setMusic, ambience } from './audio.js?v=6c6e636ff9';
-import { hinterlandAt } from '../shared/shape.js?v=6c6e636ff9';
-import { flickAction, flickChoices, DASH, OFF } from './flick.js?v=6c6e636ff9';
-import { DashPredict } from './dashpred.js?v=6c6e636ff9';
-import { dodgeDir } from '../shared/sim/combat.js?v=6c6e636ff9';
-import { F } from '../shared/protocol.js?v=6c6e636ff9';
+import { Scene } from './render/scene.js?v=612109df11';
+import { easeAngle, selfFacing, SELF_TURN_RATE } from './render/turn.js?v=612109df11';
+import { Hud } from './ui/hud.js?v=612109df11';
+import { FuryUI } from './ui/fury.js?v=612109df11';
+import { Tutorial } from './ui/tutorial.js?v=612109df11';
+import { Sheets } from './ui/sheets.js?v=612109df11';
+import { Chat } from './ui/chat.js?v=612109df11';
+import { FrameMeter } from './ui/meter.js?v=612109df11';
+import { Input } from './input.js?v=612109df11';
+import { Steer } from './steer.js?v=612109df11';
+import { Radial } from './ui/radial.js?v=612109df11';
+import { LocalTransport } from './net/local.js?v=612109df11';
+import { SocketTransport } from './net/socket.js?v=612109df11';
+import { watchForUpdate, reloadForUpdate } from './net/update.js?v=612109df11';
+import { landing } from './net/landing.js?v=612109df11';
+import { cleanPlayer, slotName, SLOTS } from '../shared/player.js?v=612109df11';
+import { buildWorld } from '../shared/world.js?v=612109df11';
+import { ZONES, RULINGS, FACTION_INFO } from '../shared/constants.js?v=612109df11';
+import { QUALITY, ITEMS, RESOURCES, DECOR, itemName, gearStats } from '../shared/data/items.js?v=612109df11';
+import { ABILITIES, ABILITY_BY_KEY, AFFINITIES, RELICS } from '../shared/data/progression.js?v=612109df11';
+import { gearScore, esc, DECOR_ICON } from './ui/hud.js?v=612109df11';
+import { deathRuling } from '../shared/zones.js?v=612109df11';
+import { store, loadSettings } from './store.js?v=612109df11';
+import { sfx, unlockAudio, setSound, setMusic, ambience } from './audio.js?v=612109df11';
+import { hinterlandAt } from '../shared/shape.js?v=612109df11';
+import { flickAction, flickChoices, DASH, OFF } from './flick.js?v=612109df11';
+import { DashPredict } from './dashpred.js?v=612109df11';
+import { dodgeDir } from '../shared/sim/combat.js?v=612109df11';
+import { F } from '../shared/protocol.js?v=612109df11';
 
 const $ = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
 

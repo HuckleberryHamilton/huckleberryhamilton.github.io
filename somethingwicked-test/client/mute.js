@@ -2,7 +2,7 @@
 // Chat mutes, kept on this device. Muting hides a House's chat for you only;
 // nobody else is told. Keyed by House name, because an heir's name changes
 // when they die and the House goes on.
-import { store } from './store.js?v=6c6e636ff9';
+import { store } from './store.js?v=612109df11';
 
 const KEY = 'muted';
 const MAX = 300;
