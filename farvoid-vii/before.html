@@ -165,7 +165,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 const $=i=>document.getElementById(i), msg=$('msg');
 /* ---------- 0b. SPEED READOUT: add ?perf to the address. Shows frames a second, slow frames and how long loading took ---------- */
 const PERF=/[?&]perf\b/.test(location.search)?(()=>{const o={gaps:new Float32Array(1200),n:0,js:0,jsN:0,enter:0,worst:0,early:0,t:0,net:0,bytes:0,at:0};
-  const el=document.createElement('pre');el.id='perf';el.style.cssText='position:fixed;left:12px;top:46%;margin:0;z-index:9;background:#000b;color:#d9ffe9;font:600 12px/1.45 ui-monospace,Menlo,monospace;padding:7px 10px;border-radius:9px;white-space:pre;touch-action:manipulation';el.title='Tap to start counting again';
+  const el=document.createElement('pre');el.id='perf';el.style.cssText='position:fixed;left:12px;top:46%;margin:0;z-index:3;background:#000b;color:#d9ffe9;font:600 12px/1.45 ui-monospace,Menlo,monospace;padding:7px 10px;border-radius:9px;white-space:pre;touch-action:manipulation';el.title='Tap to start counting again';
   document.body.append(el);const zero=()=>{o.n=0;o.js=o.jsN=0;o.worst=0;o.t=0;o.at=performance.now()};el.onclick=zero;zero();o.el=el;
   // one call a frame: the gap since the last frame, and how long the script part took
   o.frame=(gap,js,info)=>{if(gap<=0||gap>1500)return;o.gaps[o.n++%1200]=gap;o.js+=js;o.jsN++;if(gap>o.worst)o.worst=gap;if(performance.now()-o.enter<1e4&&gap>o.early)o.early=gap;

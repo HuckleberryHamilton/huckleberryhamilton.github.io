@@ -168,7 +168,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 const $=i=>document.getElementById(i), msg=$('msg');
 /* ---------- 0b. SPEED READOUT: add ?perf to the address. Shows frames a second, slow frames and how long loading took ---------- */
 const PERF=/[?&]perf\b/.test(location.search)?(()=>{const o={gaps:new Float32Array(1200),n:0,js:0,jsN:0,enter:0,worst:0,early:0,t:0,net:0,bytes:0,at:0};
-  const el=document.createElement('pre');el.id='perf';el.style.cssText='position:fixed;left:12px;top:46%;margin:0;z-index:9;background:#000b;color:#d9ffe9;font:600 12px/1.45 ui-monospace,Menlo,monospace;padding:7px 10px;border-radius:9px;white-space:pre;touch-action:manipulation';el.title='Tap to start counting again';
+  const el=document.createElement('pre');el.id='perf';el.style.cssText='position:fixed;left:12px;top:46%;margin:0;z-index:3;background:#000b;color:#d9ffe9;font:600 12px/1.45 ui-monospace,Menlo,monospace;padding:7px 10px;border-radius:9px;white-space:pre;touch-action:manipulation';el.title='Tap to start counting again';
   document.body.append(el);const zero=()=>{o.n=0;o.js=o.jsN=0;o.worst=0;o.t=0;o.at=performance.now()};el.onclick=zero;zero();o.el=el;
   // one call a frame: the gap since the last frame, and how long the script part took
   o.frame=(gap,js,info)=>{if(gap<=0||gap>1500)return;o.gaps[o.n++%1200]=gap;o.js+=js;o.jsN++;if(gap>o.worst)o.worst=gap;if(performance.now()-o.enter<1e4&&gap>o.early)o.early=gap;
@@ -2425,7 +2425,7 @@ const NET={repo:'HuckleberryHamilton/rubber-band-war',game:'farvoid',hz:10,inHz:
 const net={ws:null,state:'off',host:false,guest:false,code:'',slot:0,token:'',first:null,ids:new Map,t:0,ti:0,n:0,retry:0,own:false,far:0,mine:null,name:'',pad:false};
 const okCol=v=>typeof v==='string'&&/^#[0-9a-f]{3,8}$/i.test(v);
 const cleanLook=l=>{const o={};if(l&&typeof l==='object')for(const k of['suit','trim','hat','hair','skin','visor'])if(okCol(l[k]))o[k]=l[k];return o};
-const send=m=>{if(net.ws&&net.ws.readyState===1)net.ws.send(JSON.stringify(m))};
+const send=m=>{if(net.ws&&net.ws.readyState===1){const t=JSON.stringify(m);if(net.host)netCount(t.length);net.ws.send(t)}};
 const sayCoop=(t,on)=>{const s=$('coopSay');s.textContent=t||'';s.hidden=!t;$('coopBtns').hidden=!!on;$('coopOn').hidden=!on;$('coopShare').hidden=!net.code;if(on)$('coopForm').hidden=true};
 // someone asks to come aboard: the host lets them in or says no. Each ask is its own card at the top of the screen
 function askShow(m){const box=$('coopAsk'),id=m.id|0;if(box.querySelector('[data-id="'+id+'"]'))return;
@@ -2450,7 +2450,7 @@ async function coopOpen(first){
   let ws;try{ws=new WebSocket(base.replace(/^http/,'ws')+'/coop')}catch(e){net.state='off';sayCoop('Could not reach the co-op server.');return}
   net.ws=ws;
   ws.onopen=()=>{ws.send(JSON.stringify(net.token?{t:'resume',token:net.token}:net.first))};
-  ws.onmessage=e=>{let m;try{m=JSON.parse(e.data)}catch(x){return}if(net.ws===ws)try{coopGot(m)}catch(x){console.error(x)}};
+  ws.onmessage=e=>{let m;if(net.guest)netCount(e.data.length);try{m=JSON.parse(e.data)}catch(x){return}if(net.ws===ws)try{coopGot(m)}catch(x){console.error(x)}};
   ws.onclose=()=>{if(net.ws!==ws)return;net.ws=null;if(net.state!=='off')coopRetry()};
   ws.onerror=()=>{}}
 function coopRetry(){if(++net.retry>15)return coopEnd('Lost the connection to the co-op server.');if(net.state==='on')shout('Connection dropped. Reconnecting…');setTimeout(()=>{if(net.state!=='off'&&!net.ws)coopOpen()},Math.min(4000,500*net.retry))}
@@ -2460,7 +2460,7 @@ function coopEnd(why){const was=net.guest;$('coopAsk').replaceChildren();$('coop
 function coopCount(){const n=players.filter(p=>p.remote).length;sayCoop('Room '+net.code.toUpperCase()+'. Friends join with this code or your invite link. '+(n?n+(n>1?' friends':' friend')+' aboard.':'Nobody has joined yet.'),true)}
 function coopGot(m){
   if(m.t==='room'){net.code=m.code;net.slot=m.slot;net.token=m.token;net.retry=0;const first=net.state!=='on';net.state='on';
-    if(m.slot===0){net.host=true;me.name=net.name;coopCount();if(first)shout('Room '+m.code.toUpperCase()+' is open',1)}
+    if(m.slot===0){net.host=true;lean.key=true;me.name=net.name;coopCount();if(first)shout('Room '+m.code.toUpperCase()+' is open',1)}
     else{if(!net.guest)becomeGuest(m);sayCoop('You are on '+(m.host||'a friend')+"'s station, room "+m.code.toUpperCase()+'.',true)}return}
   if(m.t==='wait'){sayCoop('Asking '+(m.host||'the host')+' to let you in…');$('coopBtns').hidden=true;$('coopForm').hidden=true;$('coopOn').hidden=false;$('coopShare').hidden=true;return}
   if(m.t==='error'){if(['none','full','denied','busy'].includes(m.code)||!net.code)coopEnd(m.error);else shout(m.error);return}
@@ -2472,15 +2472,63 @@ function coopGot(m){
     const p=players.find(q=>q.remote&&q.slot===m.slot);if(!p)return;
     if(m.t==='left'){say(p.name+' left the station');removePlayer(p);coopCount();return}
     if(m.t==='away'){p.away=true;p.input.x=p.input.z=0;p.input.grab=false;shout(p.name+' lost connection. Waiting for them');return}
-    if(m.t==='back'){p.away=false;shout(p.name+' is back');return}
+    if(m.t==='back'){p.away=false;lean.key=true;shout(p.name+' is back');return}
     if(m.t==='in')return hostInput(p,m);
     if(m.t==='cmd')return hostCmd(p,m.c);return}
   if(net.guest){
-    if(m.t==='state')return guestState(m.s);
+    if(m.t==='state')return leanGot(m.s);
     if(m.t==='to'){for(const q of Array.isArray(m.m?.say)?m.m.say:[])shout(String(q[0]).slice(0,160),q[1]);guestChat(m.m?.chat);return}
     if(m.t==='hostAway')return shout('The host lost connection. Waiting for them',1);
     if(m.t==='hostBack')return shout('The host is back')}}
 
+/* ---------- 12a. SMALLER CO-OP MESSAGES: the host sends the whole station now and then, and in between only what changed ----------
+   Lists of things with a number (people, rocks, crates…) are compared line by line. Rocks and pickups that just drift along
+   are not sent at all: both sides work out where they are by now from the host's clock.
+   Guests say which version they speak when they join, so a friend on an older copy of the page still gets the old, full messages. */
+const DV=2,NROWS={pl:1,pe:1,sp:1,rk:1,bx:1,fd:1,pk:1,be:2,fy:2},DRIFT={rk:[[1,4],[2,5],[3,6]],fd:[[1,3],[2,4]],pk:[[1,3],[2,4],[7,0]]};
+const same=(a,b)=>{if(a===b)return true;if(!a||!b||typeof a!=='object'||typeof b!=='object')return false;if(Array.isArray(a)){if(!Array.isArray(b)||a.length!==b.length)return false;for(let i=0;i<a.length;i++)if(!same(a[i],b[i]))return false;return true}
+  let n=0;for(const k in a){n++;if(!same(a[k],b[k]))return false}for(const k in b)n--;return n===0};
+const copyOf=v=>v&&typeof v==='object'?JSON.parse(JSON.stringify(v)):v;
+const DELTA={
+  fresh:()=>({v:{},m:{}}),
+  // a full message becomes the new starting point, on both sides
+  whole(B,s){B.v={};B.m={};for(const k in s){if(k==='fx')continue;if(NROWS[k]){const m=B.m[k]=new Map;(s[k]||[]).forEach((o,i)=>m.set(NROWS[k]===2?i:k==='pl'?o.s:o[0],{o:copyOf(o),c:s.c}))}else B.v[k]=copyOf(s[k])}},
+  // host: what has changed since the last message (and remember it)
+  diff(B,s){const d={};for(const k in s){const v=s[k];if(k==='c')continue;if(k==='fx'){if(v.length)d.fx=v;continue}
+      if(!NROWS[k]){if(!same(B.v[k],v)){if(k==='sk'&&B.v.sk){const q=d.sk={};for(const j in v)if(v[j]!==B.v.sk[j])q[j]=v[j]}else d[k]=v;B.v[k]=copyOf(v)}continue}
+      const m=B.m[k]||=new Map,kind=NROWS[k],drift=DRIFT[k],n=[],u=[],seen=new Set;
+      v.forEach((o,i)=>{const id=kind===2?i:k==='pl'?o.s:o[0],e=m.get(id);seen.add(id);
+        if(!e||k!=='pl'&&e.o.length!==o.length){m.set(id,{o:copyOf(o),c:s.c});n.push(kind===2?[i,o]:o);return}
+        const P=e.o;if(k==='pl'){let ch=null;for(const f in o){if(f==='b'){const b=DELTA.cols(P.b,o.b,0);if(b.length)(ch||={}).b=b}else if(!same(P[f],o[f])){(ch||={})[f]=o[f];P[f]=copyOf(o[f])}}if(ch)u.push([id,ch]);return}
+        let c;if(drift){const t=s.c-e.c;let off=false;for(const[a,w]of drift)if(Math.abs(P[a]+(w?P[w]:-1)*t-o[a])>.08||w&&P[w]!==o[w])off=true;
+          c=[];if(off){for(const[a,w]of drift){c.push(a,o[a]);P[a]=o[a];if(w&&P[w]!==o[w]){c.push(w,o[w]);P[w]=o[w]}}e.c=s.c}
+          for(let j=1;j<o.length;j++)if(!drift.some(q=>q[0]===j||q[1]===j)&&!same(P[j],o[j])){c.push(j,o[j]);P[j]=copyOf(o[j])}}
+        else c=DELTA.cols(P,o,kind===2?0:1);
+        if(c.length){c.unshift(id);u.push(c)}});
+      const x=[];for(const id of m.keys())if(!seen.has(id)){x.push(id);m.delete(id)}
+      if(n.length||u.length||x.length){const r=d[k]={};if(n.length)r.n=n;if(u.length)r.u=u;if(x.length)r.x=x}}
+    return d},
+  cols(P,o,from){const c=[];for(let j=from;j<o.length;j++)if(!same(P[j],o[j])){c.push(j,o[j]);P[j]=copyOf(o[j])}return c},
+  // guest: put the changes in, and hand back the station as if the whole message had come
+  join(B,d,c){for(const k in d){if(k==='fx')continue;const v=d[k];
+      if(!NROWS[k]){if(k==='sk'&&B.v.sk)Object.assign(B.v.sk,v);else B.v[k]=v;continue}
+      const m=B.m[k]||=new Map,kind=NROWS[k],drift=DRIFT[k];for(const id of v.x||[])m.delete(id);
+      for(const q of v.n||[]){const o=kind===2?q[1]:q;m.set(kind===2?q[0]:k==='pl'?o.s:o[0],{o,c})}
+      for(const q of v.u||[]){const e=m.get(q[0]);if(!e)continue;if(k==='pl'){for(const f in q[1])if(f==='b'){const b=q[1].b;for(let i=0;i<b.length;i+=2)e.o.b[b[i]]=b[i+1]}else e.o[f]=q[1][f];continue}
+        for(let i=1;i<q.length;i+=2){e.o[q[i]]=q[i+1];if(drift&&q[i]===1)e.c=c}}}
+    const s={...B.v,c,fx:d.fx||[]};for(const k in B.m){const drift=DRIFT[k];s[k]=[];for(const e of B.m[k].values()){let o=e.o;if(drift){const t=c-e.c;o=o.slice();for(const[a,w]of drift)o[a]+=(w?e.o[w]:-1)*t}else if(k==='pl')o={...o,bf:{...o.bf}};s[k].push(o)}}
+    return s}};
+// host: one message for everyone. The whole station when somebody new needs it and every five seconds, changes otherwise
+const lean={B:null,q:0,at:0,key:true};
+function leanState(){const s=netState(true);if(lean.key||!lean.B||clock-lean.at>5||clock<lean.at){lean.B||=DELTA.fresh();DELTA.whole(lean.B,s);lean.key=false;lean.at=clock;return{v:DV,q:++lean.q,f:s}}
+  return{v:DV,q:++lean.q,c:s.c,d:DELTA.diff(lean.B,s)}}
+// guest: a missed message means waiting for (and asking for) the next whole one
+function leanGot(s){if(!s||s.v!==DV){lean.B=null;return guestState(s)}
+  if(s.f){lean.B=DELTA.fresh();DELTA.whole(lean.B,s.f);lean.q=s.q;return guestState(s.f)}
+  if(!lean.B||s.q!==lean.q+1){lean.B=null;if(performance.now()-lean.at>1000){lean.at=performance.now();send({t:'cmd',c:{do:'key'}})}return}
+  lean.q=s.q;guestState(DELTA.join(lean.B,s.d||{},s.c))}
+// how much the co-op link carries, for the speed readout
+const netCount=n=>{net.bytes=(net.bytes||0)+n;const t=performance.now();if(!net.at0)net.at0=t;if(t-net.at0>1000){net.rate=net.bytes/1024/(t-net.at0)*1000;net.bytes=0;net.at0=t}};
 /* the host's side */
 function takeKit(p,k){if(!k||typeof k!=='object')return;const W=PLAN.weapons.length,K=p.kit,gun=v=>Number.isInteger(v)&&v>=0&&v<W,list=(v,f)=>[...new Set(Array.isArray(v)?v.filter(f):[])];
   const guns=list(k.guns,gun).sort();if(guns.length)K.guns=guns;K.tune={};for(const i of K.guns){const v=Math.min(2,k.tune?.[i]|0);if(v>0)K.tune[i]=v}
@@ -2491,7 +2539,7 @@ function takeKit(p,k){if(!k||typeof k!=='object')return;const W=PLAN.weapons.len
   wear(p,p.suited);setGun(p,false,K.gun);dress(p)}
 function hostJoined(m){const old=players.find(q=>q.slot===m.slot);if(old&&old!==me)removePlayer(old);
   const p=addPlayer(String(m.name||'Friend').slice(0,14),m.slot);if(!p)return;
-  Object.assign(p,{remote:true,inbox:[],chat:[],tx:p.x,tz:p.z,tf:p.face,tgo:0});takeKit(p,m.hello?.kit);
+  Object.assign(p,{remote:true,inbox:[],chat:[],tx:p.x,tz:p.z,tf:p.face,tgo:0,ver:m.hello?.v|0});lean.key=true;takeKit(p,m.hello?.kit);
   say(p.name+' came aboard',1);tell(p,'Welcome aboard Farvoid VII');coopCount()}
 function hostInput(p,m){const n=v=>Number.isFinite(v)?v:0,c=v=>Math.max(-1,Math.min(1,n(v)));p.input.x=c(m.ix);p.input.z=c(m.iz);p.input.grab=!!m.g;
   p.input.fire=!!m.fi;
@@ -2507,7 +2555,7 @@ function remoteStep(p,dt){const i=p.input;p.grab=i.grab&&p.can==='grab';if(p.gra
   let step=Math.min(d,p.speed*(p.armed?PLAN.drawnSpeed:1)*1.4*dt+.03);if(fast)step=Math.min(d,Math.max(step,p.dashV*1.3*dt));
   let moved=0;for(let left=step;left>1e-4;){const s=Math.min(.1,left);left-=s;if(!slide(p,dx/d*s,dz/d*s))break;moved=1}if(moved){p.going=p.tgo||d>.1?1:0;if(!p.aiming)p.face=p.tf}}
 function hostCmd(p,c){if(!c||typeof c!=='object')return;const d=c.do;
-  if(d==='chat')return hostChat(p,c);
+  if(d==='chat')return hostChat(p,c);if(d==='key'){const n=performance.now();if(!(n-p.keyAt<800)){p.keyAt=n;lean.key=true}return}
   if(d==='go'){if(!p.grab&&!p.out&&!p.drift&&!p.fly){p.patching=false;standUp(p)}return}
   if(d==='dash'&&Number.isFinite(c.x)&&Number.isFinite(c.z))return command(p,{do:'dash',x:c.x,z:c.z});
   if(d==='suit'||d==='act')return command(p,{do:d});
@@ -2521,7 +2569,7 @@ function netState(full){const r=r2,id=a=>a?.id||0;
   const body=a=>[a.id,r(a.x),r(a.y),r(a.z),r(a.face),a.pose||'',a.going?1:0,a.aiming?1:0,a.carry?1:0,a.down>0?r(a.down):0,a.hidden?1:0,a.run?1:0];
   return{c:r(clock),
     pl:players.map(p=>({s:p.slot,n:p.name,b:body(p),su:+p.suited,ar:+p.armed,g:p.gun,hp:r(p.hp),air:r(p.air),out:r(p.out),dr:p.drift?1:0,gr:p.grab?1:0,se:p.seated?1:0,ne:p.near?1:0,sw:r(p.swap),
-      fl:p.fly?flyers.indexOf(p.fly):-1,k:p.kit,bf:p.buff,can:p.can||'',us:p.use?spots.indexOf(p.use):-1,tk:p.task?[p.task.k,r(p.task.t)]:0,fx:p.fixing?r(p.fixing.fix):-1,pa:p.patching?1:0,fo:id(p.foe),hi:p.hits,wo:p.woke,sh:p.shop||'',sn:p.shopN||0,dg:id(p.drag),z:p.zone})),
+      fl:p.fly?flyers.indexOf(p.fly):-1,k:p.kit,bf:Object.fromEntries(Object.entries(p.buff).map(([k,v])=>[k,Math.ceil(v)])),can:p.can||'',us:p.use?spots.indexOf(p.use):-1,tk:p.task?[p.task.k,r(p.task.t)]:0,fx:p.fixing?r(p.fixing.fix):-1,pa:p.patching?1:0,fo:id(p.foe),hi:p.hits,wo:p.woke,sh:p.shop||'',sn:p.shopN||0,dg:id(p.drag),z:p.zone})),
     pe:people.filter(a=>!isPlayer(a)).map(a=>{const o=body(a);o.push(a.role,a.role==='raider'||ALIEN[a.role]?r(a.hp):0);if(full)o.push(a.lk||{},a.name||'',a.color||'',a.name?doing(a):'');return o}),
     sp:ships.map(q=>{const R=q.root,j=q.jets.find(j=>j.visible);return[q.id,q.kind,q.col,berths.indexOf(q.b),q.state,q.foe?1:0,q.name,R.visible?1:0,r(R.position.x),r(R.position.y),r(R.position.z),r(R.rotation.y),j?r(j.scale.y):0,full?q.deal||0:null]}),
     be:berths.map(b=>[b.broken?1:0,r(b.fix||0),b.want||0]),
@@ -2536,7 +2584,7 @@ function netState(full){const r=r2,id=a=>a?.id||0;
     so:shots.map(b=>[r(b.x),r(b.z),r(b.vx),r(b.vz)]),bo:bolts.map(b=>[r(b.x),r(b.z),r(b.vx),r(b.vz),b.col,b.len]),
     cr:spots.map((t,i)=>t.crop>0?i:-1).filter(i=>i>=0),sh:r(shake),eg:eggNet(),ki:kioskNet(),fx:FX.take()}}
 function hostSend(dt){if(!net.host||net.state!=='on'||!net.ws||net.ws.readyState!==1||(net.t-=dt)>0)return;net.t=1/NET.hz;if(!players.some(p=>p.remote))return;
-  send({t:'state',s:netState(net.n++%5===0)});for(const p of players)if(p.remote&&(p.inbox.length||p.chat?.length))send({t:'to',slot:p.slot,m:{say:p.inbox.splice(0,8),chat:(p.chat||[]).splice(0,8)}})}
+  const thin=players.every(p=>!p.remote||p.ver>=DV);if(!thin)lean.key=true;send({t:'state',s:thin?leanState():netState(net.n++%5===0)});for(const p of players)if(p.remote&&(p.inbox.length||p.chat?.length))send({t:'to',slot:p.slot,m:{say:p.inbox.splice(0,8),chat:(p.chat||[]).splice(0,8)}})}
 
 /* the guest's side */
 // this screen's player takes the colours of the seat the room gave it
@@ -2717,7 +2765,7 @@ function coopBoot(){
   $('coopHost').onclick=()=>{if(net.state!=='off')return;coopOpen({t:'host',game:NET.game,name:name()})};
   $('coopJoin').onclick=()=>{$('coopForm').hidden=!$('coopForm').hidden;if(!$('coopForm').hidden)$('coopCode').focus()};
   const join=code=>{code=String(code||'').toLowerCase().replace(/[^a-z0-9]/g,'');if(code.length!==6){sayCoop('Room codes have 6 letters and numbers.');return}if(net.state!=='off')return;
-    try{localStorage.setItem(SAVE,JSON.stringify(packed()))}catch(e){}coopOpen({t:'join',game:NET.game,code,name:name(),hello:{kit:me.kit}})};
+    try{localStorage.setItem(SAVE,JSON.stringify(packed()))}catch(e){}coopOpen({t:'join',game:NET.game,code,name:name(),hello:{kit:me.kit,v:DV}})};
   $('coopForm').onsubmit=e=>{e.preventDefault();join($('coopCode').value)};
   $('coopLeave').onclick=()=>{send({t:'leave'});coopEnd('You left the room')};
   $('coopShare').onclick=async()=>{const url=location.origin+location.pathname+'?join='+net.code.toUpperCase(),text='Join me on Farvoid VII. Room '+net.code.toUpperCase();
