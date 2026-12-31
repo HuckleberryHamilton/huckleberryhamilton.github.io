@@ -29,9 +29,9 @@ const once=(m,k)=>m.said[k]?false:m.said[k]=1,loc=(t,p)=>t.loc(p.x,p.z),upright=
 const inShuttle=(t,p)=>{const[x,z]=loc(t,p);return Math.abs(x)<2.6&&z>26.9};
 const alive=(K,m)=>m.pack.filter(a=>!a.dead);
 /* ---------- what lives here ---------- */
-// by the game's own rules, but nothing follows anyone into the shuttle
+// by the game's own rules, but nothing follows anyone into the shuttle, and one far off looks for its way only once a second
 function mind(K,t,a,dt){const m=t.data;if(a.dead)return false;let f=null,d=a.far||22;for(const p of m.crew){if(inShuttle(t,p))continue;const l=hyp(p.x-a.x,p.z-a.z);if(l<d){d=l;f=p}}
-  a.look=1;if(f){a.foe=f;return false}a.foe=null;a.aiming=false;a.charge=0;a.lunging=0;
+  a.look=1;if(f){a.foe=f;if(d>8&&a.path.length){a.re=(a.re||0)-dt;if(a.re>0)a.hunt=Math.max(a.hunt,.1);else if(a.re<-.12)a.re=1.2}return false}a.foe=null;a.aiming=false;a.charge=0;a.lunging=0;
   if(loc(t,a)[1]>18&&m.crew.length){a.speed=K.ALIEN[a.role].speed*.7;if(!a.path.length&&(a.hunt-=dt)<=0){a.hunt=1;K.route(a,...t.at(a.id%5*2-4,8+a.id%3))}return true}return false}
 function spawn(K,t,role,x,z,far,wait=.6){const m=t.data;if(alive(K,m).length>=N.cap)return null;const a=K.foe(role,...(K.near(...t.at(x,z),2)||t.at(x,z)),{emerge:wait,sense:0,post:false,mind:(a,dt)=>mind(K,t,a,dt)});a.far=far||22;if(t.twist==='loud')a.hp*=.5;m.pack.push(a);return a}
 const role=(t,i,r)=>t.danger>1&&i%6===5||t.danger>2&&i%6===3?'grey':i%4===2?'lurcher':'skitter';
@@ -131,8 +131,8 @@ function look(K,t){const add=m=>{t.root.add(m);return m},V={t:0,G:guideKit(K,t),
   const pg=mesh(b=>{b.geo(orb(1.0,14,10).scale(.92,1.6,.34).translate(0,1.45,.12),'#8f2a46');b.geo(orb(.8,12,8).scale(.5,1.5,.3).translate(0,1.5,.3),'#c2405a');b.geo(new T.ConeGeometry(.16,.7,6).translate(0,3,.05),'#e8dfc6')}).geometry,eg=orb(1.05,22,16),base=mesh(b=>{b.geo(cyl(1.9,2.5,.5,22).translate(0,.25,0),'#5a2f42');for(let i=0;i<9;i++)b.geo(cyl(.1,.24,2.4,7).rotateZ(1.32).translate(2.5,.2,0).rotateY(i*.698),'#6a2a40')}).geometry;
   (t.data.C.length>1?[-3.7,3.7]:[0]).forEach(x=>{const g=add(new T.Group),w=t.at(x,CORE[1]+(x?.8:0)),P=[],eye=new T.Mesh(eg,new T.MeshBasicMaterial({color:'#8dff6a'})),b=new T.Mesh(base,skin);b.castShadow=true;eye.position.y=1.65;g.add(eye,b);for(let i=0;i<6;i++){const h=new T.Group,q=new T.Mesh(pg,skin);h.rotation.y=i*1.047;q.position.set(0,.35,.62);q.castShadow=true;h.add(q);g.add(h);P.push(q)}g.position.set(w[0],0,w[1]);if(x)g.scale.setScalar(.78);const halo=add(new T.Mesh(new T.CircleGeometry(3.4,40).rotateX(-Math.PI/2),flat('#8dff6a',.3,1)));halo.position.set(w[0],.05,w[1]);V.C.push({g,eye,P,k:0,s:1,x:w[0],z:w[1],halo})});
   const I=(geo,mat,n)=>{const m=add(new T.InstancedMesh(geo,mat,n));m.frustumCulled=false;m.count=0;m.castShadow=mat===skin;return m};
-  V.podB=I(mesh(b=>{b.geo(orb(.62,14,10).scale(1,1.25,1).translate(0,.66,0),'#5a4a4c');b.geo(orb(.5,12,8).scale(1.5,.4,1.5).translate(0,.12,0),'#5a2f42');for(let i=0;i<5;i++)b.geo(cyl(.05,.12,.8,6).rotateZ(1.2).translate(.75,.1,0).rotateY(i*1.257),'#6a2a40')}).geometry,skin,24);
-  V.podG=I(mesh(b=>{for(let i=0;i<5;i++)b.geo(orb(.13,8,6).translate(Math.cos(i*1.257)*.52,.62+.3*Math.sin(i*2.1),Math.sin(i*1.257)*.52),'#7dff6a');b.geo(orb(.2,10,8).translate(0,1.36,0),'#c6ff7a')},K.mat.glow).geometry,new T.MeshBasicMaterial({color:'#8dff6a'}),24);
+  V.podB=I(mesh(b=>{b.geo(orb(.62,10,7).scale(1,1.25,1).translate(0,.66,0),'#5a4a4c');b.geo(orb(.5,8,5).scale(1.5,.4,1.5).translate(0,.12,0),'#5a2f42');for(let i=0;i<5;i++)b.geo(cyl(.05,.12,.8,6).rotateZ(1.2).translate(.75,.1,0).rotateY(i*1.257),'#6a2a40')}).geometry,skin,24);
+  V.podG=I(mesh(b=>{for(let i=0;i<5;i++)b.geo(orb(.13,6,4).translate(Math.cos(i*1.257)*.52,.62+.3*Math.sin(i*2.1),Math.sin(i*1.257)*.52),'#7dff6a');b.geo(orb(.2,7,5).translate(0,1.36,0),'#c6ff7a')},K.mat.glow).geometry,new T.MeshBasicMaterial({color:'#8dff6a'}),24);
   V.o=new T.Object3D;
   // a vein that clamps: two lips of muscle from the sides, drawn over the game's own shutter
   const lip=mesh(b=>{for(let i=0;i<4;i++)b.geo(orb(.62,12,8).scale(.75,1.2,1.25).translate(0,.5+i*.62,0),i%2?'#a8324c':'#8f2a46');b.geo(cyl(.5,.7,2.4,10).translate(0,1.2,.5),'#6a2a40')}).geometry;for(const n of['gate','lc','lb','rc','rb','ll','rl','mouth']){const D=t.door[n];if(!D)continue;const g=add(new T.Group),L=[-1,1].map(s=>{const q=new T.Mesh(lip,skin);q.rotation.y=s<0?0:Math.PI;q.castShadow=true;g.add(q);return q});g.position.set(D.x,0,D.z);g.rotation.y=-D.a;V.clamps.push({D,g,L,n})}
