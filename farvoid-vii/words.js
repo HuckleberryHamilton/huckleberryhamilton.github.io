@@ -258,7 +258,7 @@ once:[
  {id:'owner',n:"One Careful Owner",t:"Bought a shuttle. Didn't ask about the stains.",k:'shuttle'},
  {id:'rise',n:"Rise and Shine",t:"Woke the whole freighter, and still made it home.",k:'risen'},
  {id:'captain',n:"Acting Captain",t:"Brought the cat home. It's in charge now.",k:'cat'},
- {id:'museum',n:"Museum of Near Misses",t:"All six finds, each on its own plinth.",k:'museum'},
+ {id:'museum',n:"Museum of Near Misses",t:"Every find there is, each on its own plinth.",k:'museum'},
  {id:'room',n:"Room for One More",t:"Somebody you saved moved in. Hide the good mug.",k:'hire'},
  {id:'company',n:"Company",t:"Someone came aboard on purpose.",k:'company'}],
 
@@ -275,6 +275,8 @@ again:[
  {id:'hold',n:"It'll Fit",t:"Docked with the hold full to the roof.",k:'fullhold'},
  {id:'hush',n:"Let Sleeping Things Lie",t:"Dead Weight: four crates out, and nobody woke up.",k:'quiet'},
  {id:'all',n:"Everybody Off",t:"Last Call: every last one of them came home.",k:'everyone'},
+ {id:'battery',n:"Batteries Not Included",t:"Two Cores: signal sent, and every last core walked home in the dark.",k:'cores'},
+ {id:'heart',n:"Change of Heart",t:"The Hive: killed it, and left before it finished dying.",k:'hive'},
  {id:'bad',n:"Bad Idea, Well Done",t:"Flew a danger 3 trip and walked off the shuttle.",k:'danger'}],
 
 /* ---------- not shown until earned. h = the hint in the list ---------- */

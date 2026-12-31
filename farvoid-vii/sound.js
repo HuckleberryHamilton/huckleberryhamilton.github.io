@@ -84,7 +84,7 @@ function look(){const me=G.me;w('guest',G.guest(),forget);
   w('lv',G.salvage()|0,o=>{if(G.salvage()>o&&!G.trip())play('salvage')});
   {const m=new Map;for(const b of G.boxes)m.set(b.id,b.by||null);const o=seen.get('boxes');if(o&&quiet<=0){for(const b of G.boxes){if(!o.has(b.id))continue;const a=o.get(b.id);if(a!==(b.by||null))play('crate',b.x,b.z,{rate:b.by?1.08:.94,gain:(b.by||a)&&mineOf(b.by||a)})}for(const[id,a]of o)if(a&&!m.has(id))play('crate',a.x,a.z,{rate:.94,gain:mineOf(a)})}seen.set('boxes',m)}
   const S=G.spot();if(S!==was){was=S;for(const k of[...seen.keys()])if(k[0]==='d'||k[0]==='L')seen.delete(k)}
-  if(S){S.doors.forEach((D,i)=>w('d'+i,D.st>0,()=>play(D.st>0?'door_close':'door_open',D.x,D.z)));S.lv.forEach((v,i)=>w('L'+i,v>.5,()=>play(v>.5?'power_down':'power_up',undefined,undefined,{gain:.7})));w('Lg',S.gone.length,o=>{if(S.gone.length>o)play('breach',undefined,undefined,{gain:.8,rate:.75})})}
+  if(S){S.doors.forEach((D,i)=>w('d'+i,D.st>0,()=>D.hush||play(D.st>0?'door_close':'door_open',D.x,D.z)));S.lv.forEach((v,i)=>w('L'+i,v>.5,()=>play(v>.5?'power_down':'power_up',undefined,undefined,{gain:.7})));w('Lg',S.gone.length,o=>{if(S.gone.length>o)play('breach',undefined,undefined,{gain:.8,rate:.75})})}
   w('deck',G.deck(),()=>play('power_up'))}
 function frame(dt){now+=dt;if(!A||!on||A.state!=='running'){seen.clear();quiet=.4;return}
   const me=G.me;quiet-=dt;ear=[me.x,me.z];right=[Math.sin(G.az()),-Math.cos(G.az())];

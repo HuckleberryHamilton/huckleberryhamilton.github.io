@@ -1133,7 +1133,7 @@ function dress(p){                                   // boots, mask, belt and ba
       else{cy(b,'#9fd0ff',.31,.31,.07,0,.68,0,20);cy(b,PART.steel,.315,.315,.03,0,.68,0,20);b.geo(new T.CylinderGeometry(.07,.07,.05,16).rotateX(Math.PI/2).translate(0,.68,.3),PART.steel);
         b.geo(new T.CylinderGeometry(.045,.045,.02,16).rotateX(Math.PI/2).translate(0,.68,.33),'#ffffff');for(let i=0;i<6;i++){const u=i/6*6.283+.5;bx(b,'#d8f0ff',.045,.045,.03,Math.sin(u)*.31,.68,Math.cos(u)*.31,u)}}}))}
   if(p.robo)roboPose(p,0,0)}
-const buffTime=k=>PLAN.buffs[k].time*(k==='fed'?1+tech.cook:1+.5*tech.bunk),maxHp=p=>PLAN.health+(p.buff.rested>0?PLAN.buffs.rested.health+2*tech.bunk:0),armourOf=p=>PLAN.outfits[p.suited?p.kit.suit:'jump'].armour,
+const buffTime=k=>PLAN.buffs[k].time*(k==='fed'?1+tech.cook:1+.5*tech.bunk+(AW.has('egglamp')?.5:0)),maxHp=p=>PLAN.health+(AW.has('hiveheart')?1:0)+(p.buff.rested>0?PLAN.buffs.rested.health+2*tech.bunk:0),armourOf=p=>PLAN.outfits[p.suited?p.kit.suit:'jump'].armour,
   speedOf=p=>PLAN.outfits[p.suited?p.kit.suit:'jump'].speed*(PLAN.gear[p.kit.boots]?.speed||1)*(p.buff.fed>0?PLAN.buffs.fed.speed:1)*loadSpeed(p)*(p.creep&&AW.trip?.def.creep?.5:1);
 function wear(p,on){p.suited=on;const k=on?p.kit.suit:'jump';p.fig=p.figs[k];for(const n in p.figs)if(n!==k)p.figs[n].root.visible=false}
 function standUp(p){if(!p.seated)return;const t=p.seated;p.seated=null;p.pose=null;t.taken=null;p.x=t.x;p.z=t.z;p.y=0}
@@ -1855,7 +1855,7 @@ function alienThink(a,dt){if(a.dead||a.emerge>.3)return;const T0=ALIEN[a.role];a
 // the egg's life, once a frame on the host
 function eggs(dt){const A=PLAN.alien;kioskSync();
   for(const a of[...people])if(ALIEN[a.role]&&a.dead&&!(a.down>0)){const i=people.indexOf(a);people.splice(i,1);layer.actors.remove(a.fig.root)}
-  if(!egg){if(eggClock.on&&!AW.on&&!raid.ship&&!raid.due){eggClock.t-=dt;if(eggClock.t<=0){eggClock.due=true;eggClock.wait+=dt;if(storm.phase==='on'||eggClock.wait>A.alone||!storm.on){if(sendEgg()){eggClock.wait=0;eggClock.t=rnd(...A.every)}else eggClock.t=5}}}}
+  if(!egg){if(eggClock.on&&!AW.on&&!raid.ship&&!raid.due){const was=eggClock.t;eggClock.t-=dt;if(AW.has('arraykey')&&was>180&&eggClock.t<=180)say('The array hears an eggstroid, about three minutes out',1);if(eggClock.t<=0){eggClock.due=true;eggClock.wait+=dt;if(storm.phase==='on'||eggClock.wait>A.alone||!storm.on){if(sendEgg()){eggClock.wait=0;eggClock.t=rnd(...A.every)*(AW.has('quietgland')?2:1)}else eggClock.t=5}}}}
   else{const e=egg;e.t+=dt;
     if(e.st==='fly'){e.u=c01(e.t/A.fly);if(Math.random()<dt*30){const[x,z]=P(RO+1.75+70*(1-e.u)**2,e.a);bit(x,1.3+26*(1-e.u)**2,z,rnd(-1,1),rnd(-1,1),rnd(-1,1),.5,'#7dff6a',1.2)}if(e.u>=1)eggLatch(e)}
     else if(e.st==='latch'){if(e.t>=A.latch){e.st='bore';e.t=0;say('The egg is boring through the wall of '+e.room+'! Get ready',1)}}
@@ -1924,7 +1924,7 @@ const shut=b=>b.broken||!!lacks('fuel',b.x,b.z);                       // a bert
 const spotOff=t=>t&&t.room!=='Medbay'?lacks('power',t.x,t.z):null;      // the Medbay has backup power
 const flyerOff=()=>{const h=flyers[0].home;return lacks('fuel',h.x,h.z)||lacks('power',h.x,h.z)};
 const offWhy=p=>{const f=flyerBy(p)&&flyerOff()||spotOff(p.use);return f?(f.bad==='fuel'?'No fuel here. Fix the filterbox in ':'No power here. Fix the filterbox in ')+f.spoke:'Not working right now'};
-const canTrip=()=>filters.filter(f=>f.bad).length<PLAN.filter.most;
+const canTrip=()=>filters.filter(f=>f.bad).length<(AW.has('sparesocket')?1:PLAN.filter.most);
 // a healthy box to go for: in quarter q if given, else any
 const pickBox=q=>{if(!canTrip()||clock<PLAN.filter.calm)return null;const L=filters.filter(f=>!f.bad&&f.rest<=0);return L.find(f=>f.q===q)||pick(L)||null};
 function setBox(f,kind){f.bad=kind;f.broken=!!kind;f.fix=0;f.since=0;f.flick=.9}
@@ -2168,7 +2168,7 @@ function siteDone(s,p){const paid=p&&s.cost&&stock.salvage>=s.cost;      // the 
 const hintAt=q=>sites.some(s=>s.q===q&&!s.found&&s.grow>PLAN.sites.hint);
 const scanReach=()=>PLAN.scan.reach[tech.scan]||PLAN.scan.reach[0];
 function wearStep(dt){const S=PLAN.parts,N=PLAN.sites;if(spares.bait>0)spares.bait=Math.max(0,spares.bait-dt);wearT-=dt;
-  for(const f of filters){const gnaw=sites.some(s=>s.q===f.q&&s.kind==='pest')?N.gnaw:1;for(const k of FKEYS)f.life[k]=Math.max(0,f.life[k]-dt/S.life[k]*gnaw/(tech.press>0?1.25:1));
+  for(const f of filters){const gnaw=sites.some(s=>s.q===f.q&&s.kind==='pest')?N.gnaw:1;for(const k of FKEYS)f.life[k]=Math.max(0,f.life[k]-dt/S.life[k]*gnaw/(tech.press>0?1.25:1)/(k==='power'&&AW.has('oldcore')?2:1));
     if(f.bad||wearT>0||f.rest>0||clock<PLAN.filter.calm||!canTrip())continue;
     for(const k of FKEYS){const v=f.life[k];if(v<S.worn&&Math.random()<dt/S.trip*(1-v/S.worn)){wearT=S.gap;f.life[k]=0;tripBox(f,k,'A worn '+PART_OF[k]+' gave out. ');break}}}
   // trouble turns up, a little sooner while a storm is shaking the hull, and gets worse until someone sees to it
@@ -2713,7 +2713,7 @@ function tick(ms){requestAnimationFrame(tick);if(QL.busy)return;const gap0=ms-la
   const e=calm?1:1-Math.exp(-dt*4.2);
   az+=(rad(45)+turn*Math.PI/2-az)*(calm?1:Math.min(1,dt*7));
   shown+=((overview?overSize():me.fly?flyZoom:zoom)-shown)*(calm?1:1-Math.exp(-dt*3.4));
-  if(pageOf(look.x)!==pageOf(me.x)){look.set(me.x,0,me.z);pan.set(0,0,0)}const O=AW.over||OVER,tx=overview?O.x:me.x,tz=overview?O.z:me.z;look.x+=(tx+pan.x-look.x)*e;look.z+=(tz+pan.z-look.z)*e;look.y+=((me.fly&&!overview?me.fly.y:0)-look.y)*e;
+  if(pageOf(look.x)!==pageOf(me.x)){look.set(me.x,0,me.z);pan.set(0,0,0)}const O=AW.over||OVER,S=AW.on&&AW.trip?.see,sk=S?Math.min(.55,(W>Ht?3.5:6)/(hyp(S[0]-me.x,S[1]-me.z)||1)):0,tx=overview?O.x:S?me.x+(S[0]-me.x)*sk:me.x,tz=overview?O.z:S?me.z+(S[1]-me.z)*sk:me.z;look.x+=(tx+pan.x-look.x)*e;look.z+=(tz+pan.z-look.z)*e;look.y+=((me.fly&&!overview?me.fly.y:0)-look.y)*e;
   placeCam();cut.uP.value.set(me.fly?1e4:me.x,.85,me.z);cut.uD.value.copy(dir);
   if(!calm){const n=(ms/160|0)%lights.length;if(n!==padLamps.lit){padLamps.lit=n;lights.forEach((_,i)=>padLamps.setColorAt(i,rgb(n===i?'#fff3e6':C.coral)));padLamps.instanceColor.needsUpdate=true}}
   if(saveT!==null&&(saveT-=dt)<=0){saveT=5;save()}
@@ -3278,19 +3278,31 @@ PLAN.deck={price:[60,90,150],pour:5,       // what the three stages cost, and ho
   board:[360,480],rest:60,crew:4,pests:3}; // a contact changes every so many seconds; quiet seconds at home after landing; most people who can move in; pests under the hatch
 const DK=PLAN.deck,LIFT=[0,6.7],rate=PLAN.recycle[0]/PLAN.recycle[1];
 // places a contact can offer. A new mission is one line here and one file in missions/
-const CONTACTS=[{id:'deadweight',n:'Dead Weight',line:'A freighter drifts with nobody answering. Dark, quiet, full of crates.',pays:'fuel, power and salvage'},{id:'lastcall',n:'Last Call',line:'A station is coming apart with people still inside.',pays:'salvage for everyone you bring back'}];
+const CONTACTS=[{id:'deadweight',n:'Dead Weight',line:'A freighter drifts with nobody answering. Dark, quiet, full of crates.',pays:'fuel, power and salvage'},{id:'lastcall',n:'Last Call',line:'A station is coming apart with people still inside.',pays:'salvage for everyone you bring back'},
+  {id:'twocores',n:'Two Cores',line:'Four dark wings and two power cores. Whatever moved in does not like the light.',pays:'salvage for every job done, and the vault'},
+  {id:'hive',n:'The Hive',line:'This is where the eggs come from. It has a door. It is a mouth.',pays:'a lot of salvage, if you get out',need:()=>eggN>2&&Object.keys(D.trips).length>2}];      // need: not on the board until then
 // things that stand on the plinths, and what each does from then on
-const FINDS={log:{n:"Captain's log",line:'Contacts now tell you what is wrong before you go.'},cat:{n:"Ship's cat",line:'Prowls the station and catches a pest every few minutes.'},coldbox:{n:'Cold box',line:'The medbay heals twice as fast.'},seedcase:{n:'Seed case',line:'The greenhouse gives half as much again.'},clinickit:{n:'Clinic kit',line:'Hurt crew get back up in half the time.'},trimwheel:{n:'Trim wheel',line:'Breach doors shut in half the time.'}};
+const FINDS={log:{n:"Captain's log",line:'Contacts now tell you what is wrong before you go.'},cat:{n:"Ship's cat",line:'Prowls the station and catches a pest every few minutes.'},coldbox:{n:'Cold box',line:'The medbay heals twice as fast.'},seedcase:{n:'Seed case',line:'The greenhouse gives half as much again.'},clinickit:{n:'Clinic kit',line:'Hurt crew get back up in half the time.'},trimwheel:{n:'Trim wheel',line:'Breach doors shut in half the time.'},
+  arraykey:{n:'Array key',line:'You hear about eggstroids three minutes early.'},sparesocket:{n:'Spare socket',line:'Only one filterbox can fail at a time.'},oldcore:{n:'Old core',line:'Power cores on the station wear half as fast.'},
+  quietgland:{n:'Quiet gland',line:'Eggstroids come half as often.'},egglamp:{n:'Egg lamp',line:'A night light. Being rested lasts half as long again.'},hiveheart:{n:'Heart',line:'You can take one more hit. Don\u2019t ask where it goes.'}};
 const findDraw={log(b){bx(b,'#7a4a2c',.5,.1,.38,0,.05,0);bx(b,'#fff6ea',.46,.06,.34,0,.13,0);bx(b,'#8a5532',.5,.03,.38,0,.175,0);bx(b,C.must,.16,.02,.1,0,.2,0)},
   cat(b,c='#e0913f'){bx(b,c,.2,.2,.46,0,.26,0);b.geo(new T.IcosahedronGeometry(.13,1).translate(0,.42,.27),c);for(const s of[-1,1]){b.geo(new T.ConeGeometry(.05,.1,4).translate(s*.07,.55,.27),c);bx(b,PART.dark,.025,.035,.02,s*.05,.44,.4);for(const z of[-.16,.16])bx(b,shade(c,.85),.06,.18,.06,s*.07,.09,z)}bx(b,shade(c,.85),.05,.3,.05,0,.44,-.24);bx(b,'#fff6ea',.1,.07,.03,0,.38,.385)},
   coldbox(b,g){bx(b,'#dfeaf0',.5,.34,.36,0,.17,0);bx(b,C.teal,.52,.08,.38,0,.37,0);bx(g,'#8fd8ff',.3,.05,.02,0,.2,.185)},seedcase(b,g){bx(b,C.teal,.56,.12,.36,0,.06,0);for(let i=0;i<3;i++){cy(b,'#6b4a34',.07,.06,.1,-.17+i*.17,.17,0,8);b.geo(new T.IcosahedronGeometry(.08,0).translate(-.17+i*.17,.29,0),'#8fcf6a')}},
-  clinickit(b){bx(b,'#f1ecef',.5,.32,.24,0,.16,0);bx(b,'#e2483d',.2,.06,.02,0,.18,.125);bx(b,'#e2483d',.06,.2,.02,0,.18,.125);b.geo(new T.TorusGeometry(.09,.02,5,10,3.14).translate(0,.32,0),PART.dark)},trimwheel(b){b.geo(new T.TorusGeometry(.24,.04,8,20).translate(0,.34,0),'#e2483d');for(let i=0;i<3;i++)b.geo(new T.BoxGeometry(.46,.05,.05).rotateZ(i*1.047).translate(0,.34,0),PART.metal);cy(b,PART.metal,.07,.09,.12,0,.06,0,10)}};
-const PLINTHS=[[7.2,-12],[9.2,-12],[11.2,-12],[13.2,-11],[13.2,-9],[13.2,-7]],FUSE=[3.7,-12.2],FUND=[0,0];      // the fund stands between the lift hall and the empty bay, where the eye goes first
+  clinickit(b){bx(b,'#f1ecef',.5,.32,.24,0,.16,0);bx(b,'#e2483d',.2,.06,.02,0,.18,.125);bx(b,'#e2483d',.06,.2,.02,0,.18,.125);b.geo(new T.TorusGeometry(.09,.02,5,10,3.14).translate(0,.32,0),PART.dark)},trimwheel(b){b.geo(new T.TorusGeometry(.24,.04,8,20).translate(0,.34,0),'#e2483d');for(let i=0;i<3;i++)b.geo(new T.BoxGeometry(.46,.05,.05).rotateZ(i*1.047).translate(0,.34,0),PART.metal);cy(b,PART.metal,.07,.09,.12,0,.06,0,10)},
+  arraykey(b,g){b.geo(new T.CylinderGeometry(.05,.05,.46,8).rotateZ(1.35).translate(.04,.2,0),PART.metal);bx(b,PART.metal,.05,.18,.08,.22,.12,0);bx(b,PART.metal,.05,.12,.08,.13,.13,0);g.geo(new T.TorusGeometry(.13,.045,8,18).translate(-.3,.26,0),'#8ff0dd')},
+  sparesocket(b,g){bx(b,'#5c4a5e',.56,.16,.42,0,.08,0);cy(b,'#f0b84a',.18,.22,.18,0,.25,0);cy(b,PART.dark,.13,.13,.02,0,.35,0);bx(g,'#ff7a5c',.1,.07,.02,.18,.1,.215)},
+  oldcore(b){cy(b,'#6d5b6e',.26,.3,.12,0,.06,0);cy(b,'#b98d6d',.2,.2,.44,0,.33,0);cy(b,'#6d5b6e',.28,.24,.12,0,.6,0);bx(b,'#fff6ea',.2,.12,.03,0,.36,.2)},
+  quietgland(b){ball(b,'#8d7bb8',.24,0,.24,0,.95);ball(b,'#a896d0',.14,.2,.34,.08);b.geo(new T.CylinderGeometry(.03,.05,.3,6).rotateZ(.5).translate(-.18,.44,0),'#5a2f42')},
+  egglamp(b,g){cy(b,'#5c4a5e',.2,.26,.12,0,.06,0);ball(g,'#8dff6a',.2,0,.38,0,1.35);b.geo(new T.TorusGeometry(.2,.03,6,16).rotateX(Math.PI/2).translate(0,.2,0),'#f0b84a')},
+  hiveheart(b){for(const x of[-.1,.1])ball(b,'#c2405a',.19,x,.36,0);ball(b,'#a8324c',.21,0,.24,0,1.2);b.geo(new T.CylinderGeometry(.05,.06,.24,8).rotateZ(-.4).translate(.08,.6,0),'#e58a9c')}};
+// one plinth for every find there is: the back wall, the right wall, beside the door, then the middle. x, z, which way it faces
+const PLINTHS=[...[6.7,7.9,9.1,10.3,11.5,12.7].map(x=>[x,-12.2,0]),...[-10.8,-9.6,-8.4,-7.2,-6].map(z=>[13.3,z,-90]),[7.5,-6.3,180],[6.3,-6.3,180],[8.3,-9.7,0],[9.7,-9.7,0],[11.1,-9.7,0],[8.3,-8.4,0],[9.7,-8.4,0]].slice(0,Object.keys(FINDS).length),
+  FUSE=[3.7,-12.2],FUND=[0,0];      // the fund stands between the lift hall and the empty bay, where the eye goes first
 const deckDef=(lv,finds)=>({id:'deck',title:'Lower deck',pal:'warm',col:'must',air:true,mirror:false,lit:lv>1,start:[0,-8.6],dark:[[-14.4,14.4,-13.4,14.4]],
   rooms:[{n:'Lift hall',b:[-5,5,-13,-5.6],c:'must'},{n:'Hangar',b:[-14,14,-5,14],c:'coral'},{n:'Workbench bay',b:[-14,-5.6,-13,-5.6],c:'teal'},{n:'Finds room',b:[5.6,14,-13,-5.6],c:'rose'},...lv>2?[{n:'Shuttle',b:[-2.2,2.2,4,12],open:1,hold:1,c:'bone',floor:['#d8cbb9','#e2d6c5','#cfc2b0']}]:[]],
   doors:[[0,-5.3,'z',4],[-10,-5.3,'z',3.2],[10,-5.3,'z',3.2],[-5.3,-9,'x',3],[5.3,-9,'x',3]],
   props:[['lift',0,-10.6],['fuse',...FUSE,0,{on:lv>1}],['crates',-12,9,90,{k:1}],['crates',-12,5,90,{k:3}],['fuel',11.8,10,-90],['loader',11,3,-90],['suits',-5.2,-4.45,0,{use:'kit'}],['suits',5.2,-4.45,0,{use:'kit'}],...lv<3?[['bay',0,8],['fund',...FUND]]:[['board',0,-1.6,0,{use:'board'}],['mark',0,-.05],['helm',0,10.6,180],['seat',-1.4,8.6,180],['seat',1.4,8.6,180],['seat',-1.4,6.9,180],['seat',1.4,6.9,180]],
-    ...lv>1?[['workbench',-9.8,-12,0,{use:'works'}],['mark',-9.8,-10.8],['printer',-13,-9,90,{use:'works'}],['lockers',-7,-12.4,0,{n:2,c:'#5fd0c0',use:'kit'}],...PLINTHS.map(([x,z],i)=>['plinth',x,z,i>2?-90:0,{k:finds[i]||''}])]:[['crates',-9,-11.6,20,{k:2}],['crates',9.6,-10,-15,{k:0}]]],
+    ...lv>1?[['workbench',-9.8,-12,0,{use:'works'}],['mark',-9.8,-10.8],['printer',-13,-9,90,{use:'works'}],['lockers',-7,-12.4,0,{n:2,c:'#5fd0c0',use:'kit'}],...PLINTHS.map(([x,z,r],i)=>['plinth',x,z,r,{k:finds[i]||''}])]:[['crates',-9,-11.6,20,{k:2}],['crates',9.6,-10,-15,{k:0}]]],
   extra:{fuse(b,g,o){bx(b,C.hull2,1.3,1.7,.36,0,.95,-.25);bx(b,C.kick,1.1,1.4,.06,0,.98,-.05);for(let i=0;i<3;i++){bx(b,PART.metal,.2,.36,.1,-.34+i*.34,1.2,0);bx(o.on?g:b,o.on?'#8ff0dd':'#3a2a30',.12,.12,.04,-.34+i*.34,.72,0)}bx(b,C.must,1.3,.1,.4,0,1.84,-.25);return{foot:[1.3,.6]}},
     bay(b,g){for(const s of[-1,1]){for(let i=0;i<8;i++)bx(b,i%2?C.must:C.kick,.22,.02,.9,s*2.3,.012,-3.6+i);for(let i=0;i<5;i++)bx(b,i%2?C.kick:C.must,.88,.02,.22,-1.76+i*.88,.012,s*4)}return{}},
     // the shuttle fund: a funnel over a glass tube. The salvage inside it is drawn apart, because it rises (fundFrame)
@@ -3325,7 +3337,7 @@ AW.home=(p,g)=>{if(Q.k==='launch'||Q.k==='land')return null;
   if(g===1){if(dist(p,PAGE,-10.6)<1.25)return{text:'Go up',icon:UP,fn:p=>warp(p,LIFT[0]+rnd(-.4,.4),LIFT[1]-.2,Math.PI)};
     if(D.deck<3&&dist(p,PAGE+FUND[0],FUND[1])<2.6||D.deck===1&&dist(p,PAGE+FUSE[0],FUSE[1]+1)<1.5)return D.deck===1&&pests()?{text:'Clear the pests',icon:'M5 5l14 14M19 5 5 19',fn:p=>tell(p,'Clear the pests first. They eat salvage',1)}:pouring('Pay in',D.deck);
     if(D.deck===3){const h=helmAt(places[1]);if(h&&dist(p,...h)<1.35)return Q.k==='count'?{text:'Wait',icon:'M8 5v14M16 5v14',fn:p=>{Q.k='';say(p.name+' stopped the countdown',0,1)}}:flyOffer()}
-    if(D.deck>1)for(let i=0;i<D.finds.length&&i<PLINTHS.length;i++)if(dist(p,PAGE+PLINTHS[i][0]-(i>2?.9:0),PLINTHS[i][1]+(i>2?0:.9))<.95){const f=FINDS[D.finds[i]];return f&&{text:'Look',icon:ICON.use,fn:p=>tell(p,f.n+'. '+f.line)}}return null}
+    if(D.deck>1){let f=null,l=.95;PLINTHS.forEach(([x,z,r],i)=>{const d=FINDS[D.finds[i]]?dist(p,PAGE+x+Math.sin(rad(r))*.9,z+Math.cos(rad(r))*.9):9;if(d<l){l=d;f=FINDS[D.finds[i]]}});if(f)return{text:'Look',icon:ICON.use,fn:p=>tell(p,f.n+'. '+f.line)}}return null}
   const t=AW.trip,h=t&&helmAt(t.S);if(!h||dist(p,...h)>1.35)return null;return Q.k==='count'?{text:'Wait',icon:'M8 5v14M16 5v14',fn:p=>{Q.k='';t.say(p.name+' stopped the countdown')}}:{text:'Fly home',icon:FLY,fn:p=>{if(players.every(q=>q.kept))return;count('back',p.name+' is taking the shuttle home')}}};
 // why the shuttle cannot leave just now: short for the button, long for the alert
 function whyNot(){if(!D.pick)return['Pick a trip','Pick a contact at the board first'];if(raid.ship||raid.due||raiders().length)return['Raiders here','Deal with the raiders before you leave'];if(alienOn())return['Aliens here','Clear the aliens before you leave'];if(B)return['Hull breach','Patch the hull before you leave'];const f=players.find(p=>p.fly);if(f)return[f.name+' is flying','Wait for '+f.name+' to land'];if(players.some(p=>p.out>0||p.drift))return['Someone is hurt','Wait until everyone is on their feet'];const o=oldFriend();if(o)return[o.name+' must reload',o.name+' has an older page. They need to reload it to come along'];return null}
@@ -3334,7 +3346,7 @@ const flyOffer=()=>{const w=whyNot();return{text:w?w[0]:'Fly',icon:FLY,fn:p=>{co
 const nameOf=id=>CONTACTS.find(c=>c.id===id)?.n||SITES[id]?.title||id;
 function count(to,line){Q.k='count';Q.to=to;Q.end=clock+DK.count;say(line+'. '+DK.count+' seconds',1,1)}
 // ---------- the board: one contact per place. Which twist it has is a number until the mission file says what twists there are
-const CT=()=>CONTACTS.filter(c=>!c.off);function contact(id){const seen=D.trips[id]|0,r=Math.random();return{id,seed:1+Math.random()*999999|0,danger:!seen?1:r<.4?1:r<.75?2:3,tw:Math.random()*1000|0}}
+const CT=()=>CONTACTS.filter(c=>!c.off&&(!c.need||D.trips[c.id]>0||D.pick===c.id||c.need()));function contact(id){const seen=D.trips[id]|0,r=Math.random();return{id,seed:1+Math.random()*999999|0,danger:!seen?1:r<.4?1:r<.75?2:3,tw:Math.random()*1000|0}}
 function roll(all){const L=CT();for(const c of L){const i=D.board.findIndex(q=>q.id===c.id);if(i<0)D.board.push(contact(c.id));else if(all&&D.pick!==c.id)D.board[i]=contact(c.id)}D.board=D.board.filter(q=>L.some(c=>c.id===q.id));boardT=rnd(...DK.board)}
 AW.refresh=()=>{if(D.deck>2){roll(true);say('New contacts on the board')}};
 const twistOf=c=>{const T0=SITES[c.id]?.twists,k=T0&&Object.keys(T0);return k?.length?k[c.tw%k.length]:''},short=()=>[spares.core<DK.pack.core&&'core',spares.filter<DK.pack.filter&&'filter'].filter(Boolean);
@@ -3357,7 +3369,7 @@ function stow(r,st,cap,into){const got=[];let extra=0;for(const k in r.hold){con
   extra=Math.round(extra);if(extra)st.salvage=(st.salvage||0)+extra;r.extra=extra;if(r.found&&!into.finds.includes(r.found))into.finds.push(r.found);else r.found='';for(const c of r.join)if(into.crew.length<DK.crew)into.crew.push(c);into.trips[r.id]=(into.trips[r.id]|0)+1;return r}
 // what everyone aboard did out there. Read before the place is taken down
 function tripDeeds(t,r){if(t.test)return;const m=t.data||{},M=t.M,safe=M?M.folk.filter(f=>f.st==='safe').length:0,none=!Object.values(r.hold).some(n=>n>0)&&!t.got.length&&!safe;for(const p of players){did(p,'trip');did(p,'save',safe);if(none)did(p,'empty');if(M?.folk.some(f=>f.st==='got'))did(p,'liar');if(p.kept)continue;      // out of rescues means carried home, not flown
-    if(t.danger>2)did(p,'danger');if(t.id==='deadweight'){if(m.woke===0&&!m.ph&&(t.loads|0)>=4)did(p,'quiet');if(m.ph>0)did(p,'risen')}if(M&&safe>0&&safe===M.of)did(p,'everyone')}
+    if(t.danger>2)did(p,'danger');if(t.id==='deadweight'){if(m.woke===0&&!m.ph&&(t.loads|0)>=4)did(p,'quiet');if(m.ph>0)did(p,'risen')}if(M&&safe>0&&safe===M.of)did(p,'everyone');if(m.deed)did(p,m.deed)}
   moment(none?'empty':'home')}
 function land(){const t=AW.trip,r=haul(t);tripDeeds(t,r);r.counts=Object.values(t.counts);r.loads=t.loads|0;r.got=t.got.filter(k=>!FINDS[k]).map(k=>stuff(k).name);
   if(!t.test){const n=D.crew.length;stow(r,stock,capOf('fuel'),D);for(const c of D.crew.slice(n)){hire(c);for(const p of players)did(p,'hire');if(people.at(-1).moved)people.at(-1).newHere=true}if(r.found)for(const p of players){if(r.found==='cat')did(p,'cat');if(D.finds.length>=Object.keys(FINDS).length)did(p,'museum')}}
@@ -3366,7 +3378,7 @@ function land(){const t=AW.trip,r=haul(t);tripDeeds(t,r);r.counts=Object.values(
   raid.t=Math.max(raid.t,DK.rest);eggClock.t=Math.max(eggClock.t,DK.rest);r.n=D.rn=(D.rn|0)+1;D.R=r;Q.k='land';Q.opened=true;lean.key=true;save()}
 AW.homeStep=dt=>{if(note&&clock>1.5){say(note,1,1);note=''}const t=AW.trip;
   if(D.deck===1&&!D.clear&&places[1]&&!pests()&&!people.some(a=>ALIEN[a.role]&&pageOf(a.x)===1)){D.clear=true;say('The deck is clear. Start the shuttle fund in the hangar with any salvage you have',1);save()}
-  if(D.deck>2){if((boardT-=dt)<=0){boardT=rnd(...DK.board);const L=D.board.filter(c=>c.id!==D.pick);if(L.length&&!t){const c=pick(L);D.board[D.board.indexOf(c)]=contact(c.id)}}if(D.finds.includes('cat')&&(D.catT=(D.catT??200)-dt)<=0){D.catT=rnd(160,260);const s=sites.find(s=>s.kind==='pest');if(s){dropSite(s);say('The cat caught a pest in '+zones[s.room].name)}}}
+  if(D.deck>2){if(!t&&!Q.k&&!raid.ship&&CT().length>D.board.length){const had=D.board.map(c=>c.id);roll();for(const c of D.board)if(!had.includes(c.id))say('A new contact on the board: '+nameOf(c.id),1)}if((boardT-=dt)<=0){boardT=rnd(...DK.board);const L=D.board.filter(c=>c.id!==D.pick);if(L.length&&!t){const c=pick(L);D.board[D.board.indexOf(c)]=contact(c.id)}}if(D.finds.includes('cat')&&(D.catT=(D.catT??200)-dt)<=0){D.catT=rnd(160,260);const s=sites.find(s=>s.kind==='pest');if(s){dropSite(s);say('The cat caught a pest in '+zones[s.room].name)}}}
   if(Q.k==='count'){if(Q.to==='out'){const w=whyNot();if(w){Q.k='';say('The shuttle waits. '+w[1],1);return}}else if(!t){Q.k='';return}if(clock>=Q.end){if(Q.to==='out')lift();else{Q.k='land';Q.t=0;Q.opened=Q.over=false;D.n++;for(const p of players){standUp(p);p.path=[];p.fixing=null;p.warpT=99}}}}
   else if(Q.k==='launch'){Q.t+=dt;const F=window.SHUTTLE?.launch;if(!Q.opened&&Q.t>=(F?1.5:.6))arrive();if(Q.opened&&(F?Q.over||Q.t>=DK.scene:Q.t>=1.3))there()}
   else if(Q.k==='land'){Q.t+=dt;const F=window.SHUTTLE?.land;if(!Q.opened){if(Q.t>=(F?1.5:.6))land()}else if(F?Q.over||Q.t>=DK.back:Q.t>=1.3){Q.k='';letGoAll()}}
@@ -3538,7 +3550,7 @@ TALE.count=(k,n)=>{if(!/^[a-z]{2,12}$/.test(k)||!Number.isFinite(n)||n<=0)return
 // a save from before any of this existed: what it proves was done counts, once
 function base(d){if(S.b)return;S.b=1;dirty=1;if(!d||d.v!==1)return;const K=me.kit,D=AW.base(),up=(k,n)=>{if(n>0)S.n[k]=Math.max(S.n[k]||0,n)},sum=o=>Object.values(o||{}).reduce((a,b)=>a+(+b||0),0);
   up('gun',K.guns.length-1);up('tune',sum(K.tune));up('suit',K.suits.length-1);up('gear',K.gear.length);up('arms',K.gear.includes('arms')?1:0);up('patchbuy',K.patches);up('allgear',ownsAll(K)?1:0);up('upg',sum(tech));up('egg',eggN);up('raidwin',raid.wins);up('jail',people.filter(a=>a.cell).length);
-  up('hatch',D.deck>0?1:0);up('deck',D.deck>1?1:0);up('shuttle',D.deck>2?1:0);up('trip',sum(D.trips));up('hire',D.crew.length);up('save',D.crew.length);up('cat',D.finds.includes('cat')?1:0);up('museum',D.finds.length>5?1:0)}
+  up('hatch',D.deck>0?1:0);up('deck',D.deck>1?1:0);up('shuttle',D.deck>2?1:0);up('trip',sum(D.trips));up('hire',D.crew.length);up('save',D.crew.length);up('cat',D.finds.includes('cat')?1:0);up('museum',D.finds.length>=Object.keys(AW.finds).length?1:0)}
 const ownsAll=K=>K.guns.length>=PLAN.weapons.length&&K.suits.length>=Object.keys(PLAN.outfits).length-1&&K.gear.length>=Object.keys(PLAN.gear).length;TALE.ownsAll=ownsAll;
 let baseN=0;TALE.start=d=>{const q=read(KEY);if(q&&q.v===1){const nums=(o,f)=>{const r={};for(const k in o&&typeof o==='object'?o:{})if(/^[a-z]{2,12}$/.test(k)&&Number.isFinite(o[k])&&o[k]>0)r[k]=Math.min(1e9,f(o[k]));return r};S={n:nums(q.n,v=>v),t:nums(q.t,Math.floor),b:q.b?1:0}}
   const u=read(SAIDKEY);if(u&&typeof u==='object')for(const k in u)if(Array.isArray(u[k]))used[k]=u[k].filter(Number.isInteger).slice(0,99);const first=!S.b;base(d);baseN=first?1:0;ready()};

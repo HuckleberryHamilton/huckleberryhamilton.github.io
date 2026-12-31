@@ -45,11 +45,12 @@ Everything on `t` takes **layout metres** (as in your data, the kit does the mir
 ## K
 - foes: `foe(role,x,z,{nap,post,patrol:[[x,z]],face,sense,hp,mind(a,dt)})` (skitter lurcher grey raider), `sentry(x,z,o)`, `noise(x,z,r,who)`, `wake(a)`. `a.mind(a,dt)` returning true has decided this step. `t.feud(true)`: raiders and aliens fight each other
 - people: `person(look|null,x,z,{name,speed,face})`, `follow(a,p|null)`, `hurtPerson(a)`, `up(a)`, `gone(a,puff)`
-- things: `crate(kind,n,x,z)`, `special(id,x,z,{name,col,shape:'box'|'core'|'case'|'log',load})`, `take(box)`, `held(p)`. `load:1` = the hold takes it (then it is in `t.got`), else you keep carrying it
+- things: `crate(kind,n,x,z)`, `special(id,x,z,{name,col,shape:'box'|'core'|'case'|'log',load})`, `take(box)`, `held(p)`, `give(box,p)` (into their hands, and the gun goes away if it must). `load:1` = the hold takes it (then it is in `t.got`), else you keep carrying it
 - work: `fix({x,z,r,secs,verb,icon,can(p),done(p),again})` a spot to work at; `fix(p,{seconds,verb,done})` starts that player now. Both give `{left,part,off()}`. `crank(t.door.x,seconds)`
 - `blowOut(p,[dx,dz])` (layout direction) · `open(x,z) sight(x0,z0,x1,z1) room(x,z) route(a,x,z) near(x,z,r) far(a,b) hurt(a,dmg,by) tell(p,text,hot) slide(a,dx,dz) fire(a,foe,shot)`
 - `people players me boxes stock guest calm low grit scan clock rnd pick hyp` · drawing `T C bx cy ball Build mat{floor wall low tall glow person flame holo} FX bit burst shake scene cam gl`
 
+Also: `t.see=[x,z]` in `view` (world metres, null to stop) leans the camera up to 6 m toward something the player must see.
 Also: `K.speak(a,text,seconds)` is a speech bubble over a person, on this screen only (send which line it is through net). Goods of your own are `things:{seeds:{name,col,shape,load:1,draw(b,K)}}` plus `K.special('seeds',x,z,{...})`: they go in the hold like a crate and into `t.got`, never into the stores.
 Also: `K.reach(x0,z0,x1,z1)` is there a way, `K.clearShot`, `t.roomAt(x,z)`, `t.local` (same as `t.loc`), `def.mapReach` (metres the map shows), `def.ownNames:true` (the kit writes no room names on the map and no People lines in the list).
 The shuttle room (`hold:1`) is dressed by `shuttle.js`: engines stick out 1.3 m each side, the racks and seats stand inside along both walls. Keep furniture and spawns out of it.
@@ -60,6 +61,7 @@ Two ring rooms that only touch along a line are not joined: put a door on the jo
 - Find ids the finds room knows: `log cat coldbox` (Dead Weight), `seedcase clinickit trimwheel` (Last Call). Pass exactly those to `t.find(id)`. It returns false when the player has it or one was already found this trip.
 - `t.join({name,look})`: at most two a trip, four in all, move in as crew.
 - Loaded stores are multiplied by the danger factor when the shuttle lands. Do not multiply yourself.
+- `CONTACTS` can carry `need:()=>…`: not on the board until it is true, or until somebody has been there. An achievement: put a line with a `k` in `words.js` and set `t.data.deed='that k'` when it is earned; everyone who flies home with it gets it.
 - Everybody back in the shuttle and out of rescues flies home by itself. Flying home is always possible from the helm.
 
 ## Sound
@@ -68,5 +70,5 @@ Most of it comes by itself, on every screen: guns and hits, footsteps, dashes, s
 - From `view` or `apply` (they run on every screen) use `K.sound.here('rail',x,z)`, or every player would hear it twice. A loop: call `K.sound.loop('weld',x,z,gain)` every frame while it should sound; stop calling and it fades out.
 - Fourth value, all optional: `{gain:1,rate:1}` (rate .6 is bigger and lower, 1.4 smaller), and for `here` also `{reach:metres}`.
 - Your place sounds gritty. For a clean, well kept place put `sound:'clean'` in the data, or set `t.sound='clean'` in `view`. With a helmet on it is always the suit recording.
-- Names: groan door_open door_close breach_door button power_down power_up step step_suit dash hurt suit_on suit_off blaster scatter rail phaser raider_gun flyer_gun hit_metal hit_skitter skitter_run skitter_scream skitter_bite skitter_die breach repair repair_done salvage crate flyer_launch flyer_dock. Loops: hull breach_wind alarm weld suit_breath flyer_engine. A wrong name is silent, never an error.
+- Names: groan door_open door_close breach_door button power_down power_up step step_suit dash hurt suit_on suit_off blaster scatter rail phaser raider_gun flyer_gun hit_metal hit_skitter skitter_run skitter_scream skitter_bite skitter_die breach repair repair_done salvage crate flyer_launch flyer_dock. Loops: hull breach_wind alarm weld suit_breath flyer_engine. A wrong name is silent, never an error. `t.door.x.hush=true` (in `view`) stops a door's own clank, for a door that isn't metal.
 - Lurchers and greys use the skitter sounds at another pitch for now. A new sound is made with the scripts in `/mnt/project-files/farvoid-vii/sound/`, so that it matches the rest.
