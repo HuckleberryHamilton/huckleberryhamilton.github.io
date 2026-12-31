@@ -97,7 +97,9 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 :root{--fs-bg:#251f3a;--fs-ink:#fff;--fs-dim:#b9b2d6;--fs-btn:#ff5a5e;--fs-btn-ink:#fff;--fs-soft:#3a3258;--fs-line:#ff8a3d}
 .ovl button[data-fs][hidden]{display:none}#rev{margin-top:10px;font:600 11px system-ui,sans-serif;opacity:.55}
 /* the start card can be taller than a phone held sideways: let it scroll so its buttons stay in reach */
-#over{overflow-y:auto;justify-content:safe center}#over>[data-fs]{position:absolute;left:14px;top:calc(14px + env(safe-area-inset-top,0px));margin:0;padding:12px 14px;font-size:13px}
+#over{overflow-y:auto;justify-content:safe center}
+/* phone held sideways: the zoom slider used to lie over the menu button, and the cards were cut off */
+@media(max-height:520px){#zoom{display:none}#rside{top:calc(env(safe-area-inset-top) + 66px);bottom:auto}#card{padding:0 4px 2px}#ctx{min-height:46px;margin-bottom:4px}#cgo,#cx,#bUn{height:46px}#cgo{font-size:15px}#acts button{height:44px;gap:0;font-size:17px}#over,#end{justify-content:flex-start;overflow-y:auto;padding-top:14px}#over h1{font-size:28px}#over h1 br{display:none}#over h1 small{margin:0 8px}#over p{max-width:none;margin:4px 0}.gest{grid-template-columns:34px 1fr 34px 1fr;max-width:720px;gap:6px 10px;margin:4px 0}}#over>[data-fs]{position:absolute;left:14px;top:calc(14px + env(safe-area-inset-top,0px));margin:0;padding:12px 14px;font-size:13px}
 </style>
 </head><body>
 <canvas id="c"></canvas>
@@ -130,7 +132,7 @@ canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
 <button id="obtn">Deploy the bots</button><button class="ghost" data-fs hidden>Full screen</button></div>
 <div id="lv" class="ovl" style="display:none"><h2>🗺️ Missions</h2><p id="lvsub" style="margin:0"></p><div id="lvlist"></div>
 <div class="brow" style="margin-top:6px"><button id="lvback" class="ghost" style="display:none">▶ Back to battle</button><button id="lvshop" class="ghost">🔧 Workshop</button><button id="lvhelp" class="ghost">❔ How to play</button></div>
-<div class="brow"><button id="oS" class="ghost sm"></button><button id="oM" class="ghost sm"></button><button id="oF" class="ghost sm"></button><button class="ghost sm" data-fs hidden>Full screen</button></div><div id="rev">rev 4</div></div>
+<div class="brow"><button id="oS" class="ghost sm"></button><button id="oM" class="ghost sm"></button><button id="oF" class="ghost sm"></button><button class="ghost sm" data-fs hidden>Full screen</button></div><div id="rev">rev 5</div></div>
 <div id="gar" class="ovl" style="display:none"><h2>🔧 Workshop</h2><p id="garsub" style="margin:0"></p><div id="garlist"></div><div class="brow"><button id="garback">Done</button></div></div>
 <div id="brief" class="ovl" style="display:none"><h2 id="bt"></h2><p id="bp" style="margin:4px 0"></p><div id="bsq"></div>
 <div class="bbox" id="bgoal"></div><div class="bbox" id="btip"></div>
@@ -582,8 +584,8 @@ function renderCtx(){const cf=$('cf'),h=$('hint'),u=cur;
   if(tg.barrel&&!tg.lob){t=`💥 SHOOT BARREL · ${tg.hc}%`;s='Boom hits: '+(splash(tg.q,tg.r).map(o=>o.emo).join('')||'nobody (yet)')}
   else if(tg.lob){t=`${w.fx==='goo'?'🟢':w.fx} LOB · ${tg.hc}%`;const hs=splash(tg.q,tg.r);s=`${w.dmg[0]}–${w.dmg[1]}${u.crispy?'+3':''} dmg splash · hits ${hs.map(o=>o.emo).join('')||'nothing'}`}
   else{const c=coverAt(tg.u.x,tg.u.y,u.x,u.y);t=`🔥 FIRE · ${tg.hc}%`;s=`${w.dmg[0]}–${w.dmg[1]}${u.crispy?'+3':''} dmg · ${c?CVN[c]+' cover':'FLANKED · '+(u.crit||.3)*100+'% crit'}${tg.u.hunker?' · hunkered':''}${w.push?' · '+shoveNote(u,tg.u):''}`}}
- else if(sel.kind==='abil'){const a=AB[u.ab];b.className='good';t=`✨ ${a.n.toUpperCase()}`;s=a.d+(a.cost?` · ${a.cost} AP`:' · free')}
- else if(sel.kind==='heal'){b.className='good';t=`🩹 TAPE UP ${sel.tg.u.name.toUpperCase()}`;s=`+4 HP (${sel.tg.u.hp}/${sel.tg.u.maxhp}) · 1 AP`}
+ else if(sel.kind==='abil'){const a=AB[u.ab];b.className='good';t=`✨ ${a.n.toUpperCase()}`;s=(u.bass&&u.ab==='bassdrop'?`Stuns and shoves enemies within ${u.bass} hexes. WUB.`:a.d)+(a.cost?` · ${a.cost} AP`:' · free')}
+ else if(sel.kind==='heal'){b.className='good';t=`🩹 TAPE UP ${sel.tg.u.name.toUpperCase()}`;s=`+${u.tape||4} HP (${sel.tg.u.hp}/${sel.tg.u.maxhp}) · 1 AP`}
  else if(sel.kind==='hunker'){b.className='good';t='🛡️ HUNKER DOWN';s='Ends turn · cover ×1.5, or 15% in the open'}
  else if(sel.kind==='guard'){b.className='good';t='👁️ STAND GUARD';s='Ends turn · shoots the first blob that moves in view'}
  else if(sel.kind==='end'){b.className='move';t='⏭️ SKIP THIS TURN';s=`${u.name} still has ${u.ap} AP`}
@@ -654,7 +656,7 @@ cv.addEventListener('pointermove',e=>{if(!ptr.has(e.pointerId)||!g)return;ptr.se
  if(g.type==='pan')panBy(dx,dy);
  g.lx=e.clientX;g.ly=e.clientY});
 const up=e=>{if(!ptr.has(e.pointerId))return;ptr.delete(e.pointerId);clearTimeout(holdT);
- if(g&&ptr.size===0&&(g.type==='tap'||g.type==='panready'))tap(e.clientX,e.clientY);
+ if(e.type!=='pointercancel'&&g&&ptr.size===0&&(g.type==='tap'||g.type==='panready'))tap(e.clientX,e.clientY);
  if(ptr.size===0)g=null;else g={type:'none',sx:0,sy:0,lx:0,ly:0}};
 cv.addEventListener('pointerup',up);cv.addEventListener('pointercancel',up);
 cv.addEventListener('wheel',e=>{e.preventDefault();cam.z=clamp(cam.z*(e.deltaY<0?1.1:.9),ZMIN,ZMAX);setZoomKnob()},{passive:false});
