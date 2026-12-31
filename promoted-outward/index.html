@@ -2,6 +2,13 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/svg+xml" href="/brand/ham-icon.svg">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Promoted">
+<meta name="theme-color" content="#150d22">
 <title>Promoted outward</title>
 <meta name="claude:search" content="A first-person space turret game for phone or desktop. You are a gunner in a glass dome: drag to aim, tap to fire, listen to the scrolling radio, and shoot stroids, bogeys, comets and aliens without hitting friendly traffic or your own station, whose named sections take damage, complain, and weaken you until repaired. Letters from an old friend follow you out, and there is an ending. Other gunners cover their own sectors. Good watches earn promotions to posts further from home and gun upgrades. Low-poly 3D look like painted 1970s science fiction covers. An arcade shooter with roguelite upgrades.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -32,6 +39,10 @@ button:disabled{opacity:.5}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <style>/* maker logo: back to this game's tab on the landing page */a#maker{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));z-index:2;line-height:0;border-radius:14px;pointer-events:auto;touch-action:manipulation}a#maker img{display:block;width:84px;height:84px;max-width:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.55))}a#maker:focus-visible{outline:3px solid #fff;outline-offset:2px}</style>
+<style>/* full screen button, Home Screen steps and rev tag */
+:root{--fs-bg:#f4e6c8;--fs-ink:#20142b;--fs-dim:#6a5670;--fs-btn:#ff6a4a;--fs-btn-ink:#20142b;--fs-soft:#e2cfa6;--fs-line:#20142b33;--fs-font:"Saira Semi Condensed";--fs-head:"Saira Stencil One"}
+#rev{position:absolute;right:max(14px,env(safe-area-inset-right));bottom:max(6px,env(safe-area-inset-bottom));font:500 11px system-ui,sans-serif;opacity:.6}
+</style>
 </head>
 <body>
 <canvas id="view"></canvas><canvas id="glass"></canvas><canvas id="hud"></canvas><div id="hurt"></div><canvas id="frame"></canvas><canvas id="dash"></canvas>
@@ -47,7 +58,7 @@ h1{font:400 clamp(46px,13.5vw,92px)/.92 "Saira Stencil One","Saira Semi Condense
 <main id="title"><a id="maker" href="/#space" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a>
   <div><h1>Promoted outward</h1><p>You are an ensign gunner on the safest station in the core. Do the job well and they will send you where you are needed.</p></div>
   <div><p id="best"></p><p>Drag to aim. Tap to fire, or hold still to keep firing. Tap a target off to the side to ask another gunner for it.</p>
-  <div class="b"><button class="go" id="start">Report for duty</button><button class="plain" id="cont" hidden>Continue</button></div></div>
+  <div class="b"><button class="go" id="start">Report for duty</button><button class="plain" id="cont" hidden>Continue</button><button class="plain" data-fs hidden>Full screen</button></div></div><span id="rev">rev 5</span>
 </main>
 
 <style>
@@ -86,7 +97,7 @@ input[type=checkbox]{width:26px;height:26px;accent-color:#c23a1b}input[type=rang
   <label class="o" for="osens">Aim speed<input type="range" id="osens" min="0.5" max="2" step="0.1" value="1"></label>
   <details id="bag" hidden><summary></summary><div></div></details>
   <p style="border-top:1px solid #20142b33;padding-top:10px">On a keyboard: arrows or WASD aim, space fires, M marks a target for another gunner, P pauses.</p>
-  <div class="acts"><button class="go" id="resume">Back to the gun</button><button class="plain" id="quit">Leave the watch</button></div>
+  <div class="acts"><button class="go" id="resume">Back to the gun</button><button class="plain" id="quit">Leave the watch</button><button class="plain" data-fs hidden>Full screen</button></div>
 </div></section>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
@@ -159,5 +170,6 @@ const NEWGUN=()=>({dmg:10,rate:3.4,speed:270,spread:.14,rounds:1,flak:0,missiles
 <script src="frame.js"></script>
 <script src="station.js"></script>
 <script src="game.js"></script>
+<script src="/brand/fullscreen.js" data-title="A bigger dome, ensign"></script>
 </body>
 </html>

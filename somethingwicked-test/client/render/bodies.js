@@ -3,10 +3,10 @@
 // wide its shadow and target ring are, how far off screen it may stand and
 // still be drawn, and how tall it stands when wading. One table, so a new
 // monster needs one line here instead of special cases through the renderer.
-import { MONSTERS, modelOf, scaleOf } from '../../shared/data/monsters.js?v=6c6e636ff9';
-import { WATER_Y } from '../../shared/world.js?v=6c6e636ff9';
-import { BODIES_PASS } from './models_pass.js?v=6c6e636ff9';
-import { BODIES_ARTS } from './models_arts.js?v=6c6e636ff9';
+import { MONSTERS, modelOf, scaleOf } from '../../shared/data/monsters.js?v=14beb9e432';
+import { WATER_Y } from '../../shared/world.js?v=14beb9e432';
+import { BODIES_PASS } from './models_pass.js?v=14beb9e432';
+import { BODIES_ARTS } from './models_arts.js?v=14beb9e432';
 
 /**
  * Per mesh, at scale 1. top: where the name tag sits; foot: blob shadow

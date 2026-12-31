@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0b1517">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/svg+xml" href="/brand/ham-icon.svg">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="N.M.E.">
 <title>N.M.E. Authority Prototype</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Chakra+Petch:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
@@ -106,6 +112,10 @@ button:disabled{opacity:.38;cursor:not-allowed;box-shadow:none}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 <style>/* maker logo: back to this game's tab on the landing page */a#maker{float:right;margin:-4px -4px 4px 12px;line-height:0;border-radius:14px;pointer-events:auto;touch-action:manipulation}a#maker img{display:block;width:76px;height:76px;max-width:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.55))}a#maker:focus-visible{outline:3px solid #fff;outline-offset:2px}</style>
+<style>/* full screen button, Home Screen steps and rev tag */
+:root{--fs-bg:#132326;--fs-ink:#dfeeee;--fs-dim:#8fb0b0;--fs-btn:#37c8b4;--fs-btn-ink:#06201d;--fs-soft:#1d3338;--fs-line:#2f5a5a;--fs-font:"IBM Plex Sans";--fs-head:"Chakra Petch"}
+button[data-fs][hidden]{display:none}
+</style>
 </head>
 <body>
 <style>
@@ -258,7 +268,7 @@ button:disabled{opacity:.38;cursor:not-allowed;box-shadow:none}
     <span class="chip">Held <b id="held" class="num">1/6</b></span>
   </div>
   <div class="dctl"><select id="diff" aria-label="Difficulty"><option value="normal">Normal</option><option value="hard" selected>Hard</option><option value="nightmare">Nightmare</option><option value="ironcore">Ironcore ★★★★★</option></select>
-    <button id="restart">New war</button><button id="help">Briefing</button></div>
+    <button id="restart">New war</button><button id="help">Briefing</button><button data-fs hidden>Full screen</button></div>
 </header>
 
 <style>
@@ -1030,7 +1040,7 @@ $('modal').addEventListener('click',e=>{const a=e.target.closest('button')?.data
   if(a==='drop')startDrop();
   save();renderAll()});
 function briefing(sv){
-  openModal(`<a id="maker" href="/#tactics" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a><p class="small" style="margin:0">Authority briefing</p><h2>Six fronts. One of you.</h2>
+  openModal(`<a id="maker" href="/#tactics" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a><p class="small" style="margin:0">Authority briefing · <span id="rev">rev 5</span></p><h2>Six fronts. One of you.</h2>
   <p>You are the Authority, the AI coordinating the liberation. The war runs at up to 100x, and fronts drift toward N.M.E. when nobody is watching.</p>
   <ul><li>Each front is an island. Tap one to <b>focus</b> it, plan an operation, or send a squad. Teal ground is yours, red is N.M.E., amber hexes mark the front line.</li>
   <li>The war runs in <b>real time</b>. Operations arrive as an alert bar and the clock keeps running while you read the odds. Nights fall every 24 sim hours.</li>
@@ -1040,6 +1050,7 @@ function briefing(sv){
   <li><b>Research</b> unlocks new weapons and chassis. <b>Armory</b> sets standard loadouts and builds subcommander loadouts by hand.</li></ul>
   <p class="small">A drop puts your squad on the island's west beach. Each mission has a <b>primary</b> objective and two <b>secondaries</b> for bonus materials, Charter and XP; N.M.E. bunkers keep pushing out troops until you destroy them or exfil. Once the primary is done you have 25 s to finish the rest, or surface to extract. In a drop: drag anywhere to move. Your drone fires on targets within <b>attack range</b> when <b>line of sight</b> is clear (tall cover and friendly chassis in the firing lane block LoS). Tap the big button for the chassis ability, tap a squad tile to switch bodies. On a keyboard: WASD, mouse to aim manually, Space, G, E, F, Q.</p>
   ${sv?`<p class="small">A war from this browser is saved at ${fmtT(sv.t)} (${sv.diff}). Saves live in this browser only and can be cleared by it.</p>`:''}
+  <button data-fs hidden>Full screen</button>
   <div class="actions">${sv?`<button class="on full" data-a="continue">Continue the war</button><button data-a="fresh" style="grid-column:1/-1">Start a new war</button>`:'<button class="on full" data-a="close">Take command</button>'}</div>`)}
 
 /* ================= GREYBOX RENDERER (WebGL, lit boxes) ================= */
@@ -1968,7 +1979,9 @@ function renderMore(){$('p-more').innerHTML=`<div class="biglinks"><button data-
   <button data-go="lab">Lab<small>Pacing check and war stats</small></button><button data-go="memorial">Memorial<small>${S.memorial.length} cores lost</small></button><button data-go="fronts">Fronts<small>List view</small></button></div>
   <div class="card" style="margin-top:12px"><h3>War settings</h3><div class="row"><select class="wide" id="diffM" aria-label="Difficulty">${Object.keys(DIFF).map(d=>`<option value="${d}" ${S.diff===d?'selected':''}>Difficulty: ${d==='ironcore'?'Ironcore ★★★★★':d[0].toUpperCase()+d.slice(1)}</option>`).join('')}</select></div>
   <div class="row"><button data-act="new" style="flex:1">New war</button><button data-act="brief" style="flex:1">Briefing</button></div>
-  <p class="small">Progress saves in this browser automatically. Changing difficulty starts a new war.</p></div>`}
+  <div class="row"><button data-fs hidden style="flex:1">Full screen</button></div>
+  <p class="small">Progress saves in this browser automatically. Changing difficulty starts a new war.</p>
+  <p class="small">rev 5</p></div>`}
 let labOut='';
 function renderLab(){const st=S.stats,o=st.ops,tot=o.easy+o.coin+o.hard;
   const bands=(e,c,hd)=>{const t=e+c+hd||1;return`<div class="bands"><i style="width:${e/t*100}%;background:var(--auth)"></i><i style="width:${c/t*100}%;background:var(--warn)"></i><i style="width:${hd/t*100}%;background:var(--nme)"></i></div>`};
@@ -2089,5 +2102,6 @@ function theater(now){const dt=Math.min(.1,(now-lt)/1000);lt=now;
 newWar(true);MAP.init();SV0=loadSave();applyView();renderSpeeds();renderHead();briefing(SV0);requestAnimationFrame(theater);
 }
 </script>
+<script src="/brand/fullscreen.js" data-live data-title="Command the full screen"></script>
 </body>
 </html>

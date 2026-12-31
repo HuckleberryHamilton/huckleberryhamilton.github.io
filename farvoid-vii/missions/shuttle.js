@@ -224,16 +224,18 @@ body.fv-scene>:not(canvas):not(#grain):not(#fvs){visibility:hidden!important}`;d
 const paintBtn=()=>{if(!shade)return;const on=sound();shade.btn.setAttribute('aria-pressed',false);shade.btn.setAttribute('aria-label',on?'Turn the sound off':'Turn the sound on');shade.btn.innerHTML='<svg viewBox="0 0 24 24"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500z"/>'+(on?'<path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/>':'<path d="M16 9.500l5 5M21 9.500l-5 5"/>')+'</svg>'};
 
 /* ---------- 5. SOUND. The game has none of its own, so this is small, made here, and silent until the player has touched the screen ---------- */
-let loud=true;try{loud=localStorage.getItem('farvoid-sound')!=='off'}catch(e){}
-function sound(v){if(v===undefined)return loud;loud=!!v;try{localStorage.setItem('farvoid-sound',loud?'on':'off')}catch(e){}if(!loud)noise.stop(.05);else if(run&&!run.called){noise.start()}paintBtn();return loud}
+let level=.8,loud=true;const vol=()=>Math.pow(level,1.5)*1.4;                  // the game's volume slider. At 80 percent this is as loud as it was made
+try{loud=localStorage.getItem('farvoid-sound')!=='off'}catch(e){}
+function sound(v){if(v===undefined)return loud;loud=!!v;try{localStorage.setItem('farvoid-sound',loud?'on':'off')}catch(e){}if(!loud)noise.stop(.05);else if(run&&!run.called){noise.start()}paintBtn();if(S.onsound&&S.told!==loud){S.told=loud;S.onsound(loud)}return loud}
 const noise=(()=>{let A=null,out,hiss,H=null;
-  const up=()=>{if(!loud||!hot)return false;try{if(!A){const X=window.AudioContext||window.webkitAudioContext;if(!X)return false;A=new X;out=A.createGain();out.gain.value=N.volume;out.connect(A.destination);const n=A.sampleRate;hiss=A.createBuffer(1,n,n);const d=hiss.getChannelData(0);for(let i=0;i<n;i++)d[i]=chance()*2-1}if(A.state==='suspended')A.resume().catch(()=>{});return true}catch(e){A=null;return false}};
+  const up=()=>{if(!loud||!hot)return false;try{if(!A){const X=window.AudioContext||window.webkitAudioContext;if(!X)return false;A=new X;out=A.createGain();out.gain.value=N.volume*vol();out.connect(A.destination);const n=A.sampleRate;hiss=A.createBuffer(1,n,n);const d=hiss.getChannelData(0);for(let i=0;i<n;i++)d[i]=chance()*2-1}if(A.state==='suspended')A.resume().catch(()=>{});return true}catch(e){A=null;return false}};
   const rustle=(f,q,type='lowpass')=>{const s=A.createBufferSource(),b=A.createBiquadFilter();s.buffer=hiss;s.loop=true;b.type=type;b.frequency.value=f;b.Q.value=q;s.connect(b);return[s,b]};
   return{
     start(){if(!up()||H)return;const g=A.createGain(),lp=A.createBiquadFilter(),o=[0,7,-1195].map(c=>{const v=A.createOscillator();v.type='triangle';v.frequency.value=52;v.detune.value=c;v.connect(lp);v.start();return v});lp.type='lowpass';lp.frequency.value=180;g.gain.value=0;lp.connect(g);const[s,b]=rustle(320,.6),r=A.createGain();r.gain.value=.55;b.connect(r);r.connect(g);s.start();g.connect(out);H={g,o,lp,s,b}},
     hum(v,p){if(!H)return;const t=A.currentTime;H.g.gain.setTargetAtTime(v*.5,t,.07);for(const o of H.o)o.frequency.setTargetAtTime(46+58*p,t,.12);H.lp.frequency.setTargetAtTime(160+620*p,t,.1);H.b.frequency.setTargetAtTime(240+1100*p,t,.12)},
     whoosh(){if(!up())return;const t=A.currentTime,[s,b]=rustle(300,.8,'bandpass'),g=A.createGain();b.frequency.setValueAtTime(220,t);b.frequency.exponentialRampToValueAtTime(1500,t+.5);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.5,t+.12);g.gain.exponentialRampToValueAtTime(.0001,t+1.1);b.connect(g);g.connect(out);s.start(t);s.stop(t+1.2)},
     clunk(v){if(!up())return;const t=A.currentTime,o=A.createOscillator(),g=A.createGain(),[s,b]=rustle(900,.7),q=A.createGain();o.type='sine';o.frequency.setValueAtTime(120,t);o.frequency.exponentialRampToValueAtTime(42,t+.16);g.gain.setValueAtTime(.8*v,t);g.gain.exponentialRampToValueAtTime(.001,t+.32);o.connect(g);g.connect(out);o.start(t);o.stop(t+.35);q.gain.setValueAtTime(.35*v,t);q.gain.exponentialRampToValueAtTime(.001,t+.07);b.connect(q);q.connect(out);s.start(t);s.stop(t+.1)},
+    level(){if(out)out.gain.setTargetAtTime(N.volume*vol(),A.currentTime,.03)},
     stop(f=.2){if(!H)return;const h=H,t=A.currentTime;H=null;h.g.gain.cancelScheduledValues(t);h.g.gain.setTargetAtTime(0,t,f/3);for(const n of[...h.o,h.s])n.stop(t+f+.15)},
     rest(){if(A&&A.state==='running'&&!H)A.suspend().catch(()=>{})},get state(){return A?A.state+(H?' humming':''):'none'}}})();
 for(const e of['pointerup','keydown','touchend'])addEventListener(e,()=>{hot=true},{capture:true,passive:true});
@@ -242,6 +244,6 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden){noise.stop
 function init(k){const m=k?.mat||{};k={shipMat:m.ship,flameMat:m.flame,glowMat:m.glow,personMat:m.person,...k};const no=NEEDS.filter(q=>!k?.[q]);if(no.length)throw new Error('SHUTTLE needs '+no.join(', '));K=k;T=K.T;C=K.C;return SHUTTLE}
 // four seats, then the free corners of the floor
 const seats=[[-1.72,.2,Math.PI/2],[1.72,.2,-Math.PI/2],[-1.72,1.15,Math.PI/2],[1.72,1.15,-Math.PI/2],[-1.5,2.12,Math.PI/2],[1.5,2.12,-Math.PI/2],[-1.6,-.44,Math.PI/2],[1.6,-.44,-Math.PI/2]];
-return Object.assign(S,{N,init,seats,dress,stand,fill,frame,sound,skip,launch:(done,o)=>void begin('launch',done,o),land:(done,o)=>void begin('land',done,o),
+return Object.assign(S,{N,init,seats,dress,stand,fill,frame,sound,volume:v=>{level=c01(+v||0);noise.level()},skip,launch:(done,o)=>void begin('launch',done,o),land:(done,o)=>void begin('land',done,o),
   look:()=>({run:run&&{kind:run.kind,st:run.st,t:run.t},live,rig,noise:noise.state})});       // for tests: what it is doing
 })();

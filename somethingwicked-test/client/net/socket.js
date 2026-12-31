@@ -2,10 +2,10 @@
 // WebSocket transport to an authoritative shard server. Reconnects with
 // backoff; the server keeps the heir "lingering" for a few seconds so a
 // dropped phone connection is not a free kill or a free escape.
-import { PROTOCOL } from '../../shared/protocol.js?v=6c6e636ff9';
-import { SnapDecoder, packMove, isMove } from '../../shared/wire.js?v=6c6e636ff9';
-import { SnapClock } from '../render/views.js?v=6c6e636ff9';
-import { store } from '../store.js?v=6c6e636ff9';
+import { PROTOCOL } from '../../shared/protocol.js?v=14beb9e432';
+import { SnapDecoder, packMove, isMove } from '../../shared/wire.js?v=14beb9e432';
+import { SnapClock } from '../render/views.js?v=14beb9e432';
+import { store } from '../store.js?v=14beb9e432';
 
 /** Snapshots come ten a second. This many seconds without one and the line is dead, whatever the socket says. */
 const SILENT_FOR = 6;

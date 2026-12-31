@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/svg+xml" href="/brand/ham-icon.svg">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Oregon Run">
+<meta name="theme-color" content="#0a0518">
 <title>The Oregon Run</title>
 <meta name="claude:search" content="The Oregon Run, an original 3D space shooter crossed with a trail-journey game. Haul settlers from the galactic core to New Oregon over six legs on a branching trail map that changes every run. Each leg is a flight through debris belts, raider lanes with gunships, three kinds of Super Stroid (molten, shattered, ashen) with lava, meteors and lightning, and comet tails with ice caverns. Stops sell fuel, food, repairs, upgrades and crew; trail events ask you to choose. Saved at every stop. Low-poly arcade shooter.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -96,6 +103,10 @@ input[type=range]:focus-visible{outline:2px solid var(--ice);outline-offset:4px;
 @media(max-width:420px){.card{padding:20px 16px 16px;border-radius:18px}h2{font-size:24px}.row button{min-width:100px}}
 </style>
 <style>/* maker logo: back to this game's tab on the landing page */a#maker{position:absolute;top:calc(14px + env(safe-area-inset-top,0px));right:calc(14px + env(safe-area-inset-right,0px));z-index:2;line-height:0;border-radius:14px;pointer-events:auto;touch-action:manipulation}a#maker img{display:block;width:84px;height:84px;max-width:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.55))}a#maker:focus-visible{outline:3px solid #fff;outline-offset:2px}</style>
+<style>/* full screen button, Home Screen steps and rev tag */
+:root{--fs-bg:#22143a;--fs-ink:#f3e9ff;--fs-dim:#b7a6cf;--fs-btn:#ff8a4a;--fs-btn-ink:#241018;--fs-soft:#3a2558;--fs-line:#7a4a8a;--fs-font:Barlow;--fs-head:"Chakra Petch"}
+button[data-fs][hidden]{display:none}
+</style>
 </head>
 <body>
 <canvas id="c" tabindex="0" aria-label="The Oregon Run game view"></canvas>
@@ -748,6 +759,7 @@ function showTitle(keep){
  ${sv?`<button class="pri wide" data-act="continue" data-key="1">Continue at ${sv.map.nodes[sv.at].name} · ${sv.legs} of ${LEGS} legs flown</button><button class="wide" data-act="start" data-key="2">New journey</button>`
   :`<p class="k" style="margin-top:14px">Your crew</p><div>${chips()}</div><button class="pri wide" data-act="start" data-key="1">Start the journey</button>`}
  <button class="wide" data-act="hand" data-key="3">Steering hand: ${hand==='right'?'right, throttle on the left':'left, throttle on the right'}</button>
+ <button class="wide" data-fs hidden>Full screen</button>
  <details class="how"><summary>How to fly</summary>
  <table><tr><th>Action</th><th>Keyboard</th><th>Gamepad</th></tr>
  <tr><td>Turn the nose</td><td><kbd>A</kbd> <kbd>D</kbd> or <kbd>←</kbd> <kbd>→</kbd></td><td>Left stick</td></tr>
@@ -759,7 +771,7 @@ function showTitle(keep){
  <tr><td>Bomb (50 power)</td><td><kbd>F</kbd></td><td>B</td></tr>
  <tr><td>Pause</td><td><kbd>P</kbd> or <kbd>Esc</kbd></td><td>Start</td></tr></table>
  <p class="small">On a touch screen, drag anywhere to steer and swipe quickly sideways to roll. The throttle sits on the side away from your steering hand: slide it up to boost and down to brake, and it stays where you leave it. Firing is automatic. Plays upright or sideways.</p></details>
- <p class="small">Your journey is saved at every stop.${best?` Best score ${best}.`:''}</p></div>`,keep,'hero');
+ <p class="small">Your journey is saved at every stop.${best?` Best score ${best}.`:''} <span id="rev">rev 3</span></p></div>`,keep,'hero');
 }
 function showEvent(ev){
  const rows=evMsg?'':ev.opts.map((o,i)=>`<button class="wide" data-act="ev" data-arg="${i}" data-key="${i+1}" ${o[2]&&!o[2]()?'disabled':''}>${o[0]}</button>`).join('');
@@ -840,7 +852,7 @@ function endRun(won,why){
  <p class="small">Trail seed ${run.seed}</p></div>`);
 }
 function pause(){if(state!=='fly')return;state='paused';for(const k in K)K[k]=false;showPause()}
-function showPause(keep){show(`<div class="card"><p class="k">Paused</p><h2>${zd(zone).name}</h2><p class="dim">Leg ${run.legs+1} of ${LEGS} · ${Math.round(run.dist)} of ${Math.round(ENDL)} ly to ${nodeName(LEG.to)}</p><button class="pri wide" data-act="resume" data-key="1">Resume</button><label class="sl"><span>Steering sensitivity <b id="sv">${sens.toFixed(1)}×</b></span><input id="sens" type="range" min="0.4" max="2" step="0.1" value="${sens}" aria-label="Steering sensitivity"><span class="slx"><i>Gentle</i><i>Sharp</i></span></label><div class="btns" style="margin-top:8px"><button data-act="mute" data-key="2">Sound ${muted?'off':'on'}</button><button data-act="hand" data-key="3">Steering hand: ${hand}</button></div><button class="wide" data-act="restart" data-key="4">Restart the journey</button><p class="small">Quitting now loses this leg. Your journey was saved at ${nodeName(run.at)}.</p></div>`,typeof keep==='string'?keep:keep?'[data-act="mute"]':null)}
+function showPause(keep){show(`<div class="card"><p class="k">Paused</p><h2>${zd(zone).name}</h2><p class="dim">Leg ${run.legs+1} of ${LEGS} · ${Math.round(run.dist)} of ${Math.round(ENDL)} ly to ${nodeName(LEG.to)}</p><button class="pri wide" data-act="resume" data-key="1">Resume</button><label class="sl"><span>Steering sensitivity <b id="sv">${sens.toFixed(1)}×</b></span><input id="sens" type="range" min="0.4" max="2" step="0.1" value="${sens}" aria-label="Steering sensitivity"><span class="slx"><i>Gentle</i><i>Sharp</i></span></label><div class="btns" style="margin-top:8px"><button data-act="mute" data-key="2">Sound ${muted?'off':'on'}</button><button data-act="hand" data-key="3">Steering hand: ${hand}</button></div><button class="wide" data-fs hidden>Full screen</button><button class="wide" data-act="restart" data-key="4">Restart the journey</button><p class="small">Quitting now loses this leg. Your journey was saved at ${nodeName(run.at)}.</p></div>`,typeof keep==='string'?keep:keep?'[data-act="mute"]':null)}
 function resume(){state='fly';hide();last=performance.now()}
 
 /* ---------- gameplay helpers ---------- */
@@ -1825,5 +1837,6 @@ window.ORUN={legTest(prim,lvl,seed,kind){newRun(seed||1);run.started=1;atNode(0)
 newRun();showTitle();requestAnimationFrame(frame);
 }
 </script>
+<script src="/brand/fullscreen.js" data-live data-title="A wider window seat"></script>
 </body>
 </html>

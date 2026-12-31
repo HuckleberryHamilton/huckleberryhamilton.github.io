@@ -7,6 +7,10 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="description" content="A short tower defence about a weak wizard summoning Murb the Destroyer. Or Murb the Moist. Depends how it goes.">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/svg+xml" href="/brand/ham-icon.svg">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-title" content="Summon Murb">
 <title>Summon Murb the Destroyer</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Caveat:wght@700&display=swap" rel="stylesheet">
@@ -232,6 +236,10 @@ body{background:#0d0a12 var(--noise)}
 h2{text-shadow:0 0 18px #b07cff33}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01s!important;transition:none!important}}
 </style><style>/* maker logo: back to this game's tab on the landing page */a#maker{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:calc(10px + env(safe-area-inset-right,0px));z-index:2;line-height:0;border-radius:14px;pointer-events:auto;touch-action:manipulation}a#maker img{display:block;width:64px;height:64px;max-width:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.55))}a#maker:focus-visible{outline:3px solid #fff;outline-offset:2px}</style>
+<style>/* full screen button, Home Screen steps and rev tag */
+:root{--fs-bg:#1c1426;--fs-ink:#efe6d8;--fs-dim:#a596b2;--fs-btn:#e2b45c;--fs-btn-ink:#1a1022;--fs-soft:#3a2c4a;--fs-line:#e2b45c66;--fs-head:"Pirata One"}
+.btn[data-fs][hidden]{display:none}#rev{opacity:.7}
+</style>
 </head>
 <body>
 <div id="app">
@@ -1701,7 +1709,8 @@ function showTitle(noAnim){
   <button class="btn" data-act="codex">The Murb Codex · ${got}/${TIERS.length}</button>
   <button class="btn" data-act="how">How the ritual works</button>
   <button class="btn sm" data-act="mute">Sound: ${meta.mute?'off':'on'}</button>
-  <p class="small ctr" style="margin-top:18px">Play with one thumb. Add it to your home screen for full screen.</p><canvas class="bgfx" id="tbg"></canvas>`);
+  <button class="btn sm" data-fs hidden>Full screen</button>
+  <p class="small ctr" style="margin-top:18px">Play with one thumb. <span id="rev">rev 12</span></p><canvas class="bgfx" id="tbg"></canvas>`);
   titleBackdrop();
 }
 function titleBackdrop(){const cv2=$('#tbg');if(!cv2)return;const c=cv2.getContext('2d'),em=[],st=[];let t=0;
@@ -1784,7 +1793,7 @@ function showThreshold(){
 function showPause(){if(!G)return;G.paused=true;openScreen('pause',`<h2 class="ctr" style="font-size:40px">Paused</h2><p class="p ctr"><i>The wizard holds very still.</i></p>
   <button class="btn pri" data-act="resume">Resume</button>
   ${G.fin?'<p class="small ctr">There is no stepping out of the Summoning.</p>':`<button class="btn" data-act="abandon">Abandon this try</button><p class="small ctr">${run.scores[G.slot]==null?'This level hasn\'t been scored yet, so you can try again for free.':'Your earlier best still counts. The chalk is spent.'}</p>`}
-  <button class="btn sm" data-act="mute2" onclick="setMute(!meta.mute);this.textContent='Sound: '+(meta.mute?'off':'on')">Sound: ${meta.mute?'off':'on'}</button>`,'dim')}
+  <button class="btn sm" data-act="mute2" onclick="setMute(!meta.mute);this.textContent='Sound: '+(meta.mute?'off':'on')">Sound: ${meta.mute?'off':'on'}</button><button class="btn sm" data-fs hidden>Full screen</button>`,'dim')}
 function resolveInterruptedSummon(){const L=run.scores.length-1;run.scores[L]=Math.round(run.l10c);run.latest[L]=run.scores[L];run.inSummon=false;saveRun();if(run.quest)finishQuest(true);else finishRun(true)}
 function showCodex(hl){
   let h=`<h2 style="font-size:38px">The Murb Codex</h2><p class="small">${meta.codex.filter(c=>c).length} of ${TIERS.length} Murbs summoned · ${meta.runs} run${meta.runs===1?'':'s'}</p><div class="codex">`;
@@ -1871,4 +1880,5 @@ makeIcons();
 requestAnimationFrame(frame);
 if(run&&run.inSummon)showTitle();else showTitle();
 </script>
+<script src="/brand/fullscreen.js" data-live data-title="Summon a bigger screen"></script>
 </body></html>
