@@ -1157,7 +1157,7 @@ function lifeSupport(p,dt){if(pageOf(p.x))return AW.life(p,dt);      // the pad 
 const me=addPlayer('You');
 
 /* ---------- 6b. STATION STAFF AND WHAT THEY DO ALL DAY ---------- */
-function randomSpot(ids){for(let t=0;t<40;t++){const c=zones[ids[Math.random()*ids.length|0]].cells,i=(Math.random()*c.length/2|0)*2;if(grid.open(c[i],c[i+1]))return[c[i],c[i+1]]}return null}
+function randomSpot(ids){if(!ids.length)return null;for(let t=0;t<40;t++){const c=zones[ids[Math.random()*ids.length|0]].cells,i=(Math.random()*c.length/2|0)*2;if(grid.open(c[i],c[i+1]))return[c[i],c[i+1]]}return null}
 const INSIDE=zones.filter(z=>['hub','ring','spoke','room'].includes(z.kind)).map(z=>z.id);
 for(const q of PLAN.staff.filter(q=>q.role==='worker')){const hat=C[q.hat],p=randomSpot(uid<2?[0]:INSIDE),w=person('worker',...p,rnd(2.1,2.65),{suit:q.suit,trim:hat,hat,skin:q.skin});Object.assign(w,{wait:rnd(.5,3),trade:q.trade,name:q.name})}
 // using furniture: walk to the spot, climb on if it has a seat, stay a while, get off again
@@ -2622,7 +2622,7 @@ for(const z of zones){const a=z.angle;
   else z.shape=z.name==='Pad airlock'?barPts(rad(PLAN.pad.angle),PLAN.ringOut,PLAN.pad.tunnelEnd,PLAN.dockHalf):barPts(berths.find(b=>b.name===z.name).angle,PLAN.ringOut,PLAN.dockEnd+1,PLAN.dockHalf)}
 const bayShape=b=>b.kind==='ring'?arcPts(PLAN.ringIn,PLAN.ringOut,b.a-b.h,b.a+b.h):barPts(b.a,b.r0,b.r1,PLAN.spokeHalf);
 const zoneOf=a=>zones[grid.zone[grid.at(a.x,a.z)]]||null;
-function drawMap(cv,big){const box=cv.clientWidth;if(!box)return;const G=pageOf(me.x),GX=G*PAGE;REACH=me.fly?FL.edge:G?AW.span:49;const d=Math.min(devicePixelRatio||1,2),px=Math.round(box*d);if(cv.width!==px)cv.width=cv.height=px;const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,box,box);
+function drawMap(cv,big){const box=cv.clientWidth;if(!box)return;const G=pageOf(me.x),GX=G*PAGE;REACH=me.fly?FL.edge:G?AW.span:49;const d=Math.min(devicePixelRatio||1,2),px=Math.round(box*d);if(cv.width!==px||cv.height!==px)cv.width=cv.height=px;const g=cv.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,box,box);
   const k=box/2/REACH,c=Math.cos(az),n=Math.sin(az),at=(x,z)=>[box/2+((x-GX)*n-z*c)*k,box/2+((x-GX)*c+z*n)*k],blink=calm||clock%1<.6,U=big?1:.62;
   const poly=(pts,fillC,line,w=1,g=cv.getContext('2d'))=>{g.beginPath();pts.forEach((q,i)=>{const u=at(...q);i?g.lineTo(...u):g.moveTo(...u)});g.closePath();if(fillC){g.fillStyle=fillC;g.fill()}if(line){g.strokeStyle=line;g.lineWidth=w;g.stroke()}},dot=(x,z,q,col,edge)=>{const u=at(x,z);g.beginPath();g.arc(...u,q*U,0,7);g.fillStyle=col;g.fill();if(edge){g.strokeStyle=edge;g.lineWidth=1.5;g.stroke()}};
   const rooms=g=>{for(const q of zones){if((q.pg|0)!==G||!q.shape)continue;const here=q.id===me.zone&&!me.drift;poly(q.shape,q.kind==='room'?q.color+(here?'':'99'):here?'#a98fb5':q.kind==='pad'?'#6b5a55':'#5b4a69',big?'#1d1528':null,1.5,g)}};
@@ -2895,7 +2895,8 @@ function becomeGuest(m){net.guest=true;try{net.mine=JSON.parse(localStorage.getI
 function applyBody(a,b,own){a.tx=b[1];a.ty=b[2];a.tz=b[3];if(a.x===undefined||a.fresh){a.x=b[1];a.y=b[2];a.z=b[3];a.yaw=b[4];a.fresh=false}
   if(!own){a.face=b[4];a.going=b[6]}else if(b[7])a.face=b[4];
   a.pose=b[5]||null;a.aiming=!!b[7];a.carry=!!b[8];a.down=b[9];a.hidden=!!b[10];a.run=!!b[11];a.nap=b[5]==='nap'||b[5]==='stir'}
-function guestState(s){if(!s||!Array.isArray(s.pl)||AW.apply(s)===false)return;const ids=net.ids;
+function guestState(s){if(!s||!Array.isArray(s.pl))return;if(Number.isFinite(s.c)&&Math.abs(clock-s.c)>.3)clock=s.c;      // countdowns and mission clocks run on the host's time
+  if(AW.apply(s)===false)return;const ids=net.ids;
   // the crew, ship people and raiders
   const seen=new Set;
   for(const o of s.pe||[]){let a=ids.get(o[0]);
@@ -3041,7 +3042,7 @@ function raise(def,seed,g,mirror){const L=flip(def.build||def,mirror),R=rngOf(se
   const faller=(x,z,m=.5)=>{let b=null,bd=m;for(const q of mine)if(q.at){const d=q.sdf(x+ox,z);if(d<bd){bd=d;b=q}}return b};
   const list=[],by={};for(const d of doors){const own=d.o.of?mine.find(z=>z.name===d.o.of&&z.at)||null:faller(d.x,d.z,.9),q=bin(own),z={id:zones.length,name:'',kind:'site',color:C.hull,sdf:(x,y)=>d.sdf(x-ox,y),cells:[],roof:null,fade:1,q:{n:''},pg:g,own};zones.push(z);mine.push(z);order.push(z);const h=d.w/2,c=C[d.o.c]||C[def.col]||C.coral;
     moved({w:q.lo,g:q.gl,f:q.lo,r:q.lo},d.x,d.z,t=>{t.f.bar(d.a,-.75,.75,-h,h,-.3,-.003,C.kick);for(const s of[-1,1])t.w.bar(d.a,-.45,.45,s*(h-.2),s*(h+.06),0,2.3,c);t.w.bar(d.a,-.45,.45,-h-.05,h+.05,2.26,H+.02,c)});
-    const D={n:d.o.n||'',i:list.length,at:[d.x,d.z],x:d.x+ox,z:d.z,a:d.a,w:d.w,own,band:d.band,st:0,u:0,mesh:null};list.push(D);if(D.n)by[D.n]=D;if(d.o.locked)D.st0=2;else if(d.o.shut)D.st0=1}
+    const D={n:d.o.n||'',i:list.length,at:[mirror?-d.x:d.x,d.z],pos:[d.x,d.z],x:d.x+ox,z:d.z,a:d.a,w:d.w,own,band:d.band,st:0,u:0,mesh:null};list.push(D);if(D.n)by[D.n]=D;if(d.o.locked)D.st0=2;else if(d.o.shut)D.st0=1}
   for(const[ty,x,z,dg=0,o={}]of L.props){if(places.ship&&(ty==='helm'||ty==='seat')&&shapes.some(q=>q.hold&&q.sdf(x,z)<0))continue;fit(ty,x,z,dg,o||{})}
   // furniture from the station's own recipes, by x, z and turn
   function fit(ty,x,z,dg,o,recipe){const yaw=rad(dg),cs=Math.cos(yaw),sn=Math.sin(yaw),b=new Build,gg=new Build,f=recipe||def.extra?.[ty]||FURN[ty]||MORE[ty];if(!f)throw new Error('no furniture called '+ty);const q=f(b,gg,o,R,K)||{},w=(u,v)=>[x+u*cs+v*sn,z-u*sn+v*cs],D=bin(faller(x,z));
@@ -3062,7 +3063,7 @@ function raise(def,seed,g,mirror){const L=flip(def.build||def,mirror),R=rngOf(se
   places[g]=S;for(const D of list)doorKit(S,D);for(const D of list)if(D.st0)setDoor(S,D,D.st0,true);delete root.userData.half;return S}
 // ---------- doors: 0 open, 1 shut, 2 locked
 function setDoor(S,D,st,quick){if(D.st===st)return;const was=D.st>0,now=st>0;D.st=st;AW.ver=(AW.ver|0)+1;if(was===now)return;
-  if(!D.mesh){const b=new Build,h=D.w/2,q=6;for(let i=0;i<q;i++)b.bar(D.a,-.16,.16,-h+D.w*i/q,-h+D.w*(i+1)/q,0,2.3,i%2?C.kick:C.coral);b.bar(D.a,-.18,.18,-h,h,1.35,1.6,C.bone);b.bar(D.a,-.2,.2,-h,h,0,.14,C.cap);D.mesh=b.mesh(doorMat);D.mesh.castShadow=true;D.mesh.position.set(D.at[0],0,D.at[1]);(D.own?.at||S.root).add(D.mesh);S.geos.push(D.mesh)}
+  if(!D.mesh){const b=new Build,h=D.w/2,q=6;for(let i=0;i<q;i++)b.bar(D.a,-.16,.16,-h+D.w*i/q,-h+D.w*(i+1)/q,0,2.3,i%2?C.kick:C.coral);b.bar(D.a,-.18,.18,-h,h,1.35,1.6,C.bone);b.bar(D.a,-.2,.2,-h,h,0,.14,C.cap);D.mesh=b.mesh(doorMat);D.mesh.castShadow=true;D.mesh.position.set(D.pos[0],0,D.pos[1]);(D.own?.at||S.root).add(D.mesh);S.geos.push(D.mesh)}
   grid.blockIf(D.band,now?1:-1,S.g);if(quick)D.u=now?1:0;SH.dirty=true;
   if(now&&!net.guest)for(const a of people)if(!a.hidden&&!a.drift&&pageOf(a.x)===S.g&&D.band(a.x,a.z)){const c=grid.nearest(a.x,a.z,3);if(c>=0){[a.x,a.z]=grid.pos(c);if(a.remote)a.warpN=(a.warpN|0)+1}}}
 const doorKit=(S,D)=>{Object.assign(D,{open:()=>setDoor(S,D,0),shut:()=>setDoor(S,D,D.st||1),lock:()=>setDoor(S,D,2),set:v=>setDoor(S,D,v?D.st||1:0)});Object.defineProperties(D,{isShut:{get:()=>D.st>0},locked:{get:()=>D.st===2,set(v){setDoor(S,D,v?2:D.st?1:0)}}})};
@@ -3212,10 +3213,10 @@ AW.arrow=()=>{const el=$('stow'),t=AW.trip,S=places[2];if(!t||pageOf(me.x)!==2||
 AW.map=({big,blink,g,at,poly,dot,U})=>{const G=pageOf(me.x),S=places[G],t=AW.trip;if(!S)return;const text=(s,x,z)=>{const u=at(x,z);g.fillStyle='#fff6ea';g.strokeStyle='#1d1528cc';g.lineWidth=3.5;g.lineJoin='round';g.font='600 13px Saira,sans-serif';g.textAlign='center';g.textBaseline='middle';const L=String(s).split(' ');L.forEach((w,i)=>{const y=u[1]+(i-(L.length-1)/2)*14;g.strokeText(w,u[0],y);g.fillText(w,u[0],y)})};
   const home=zones[S.home];if(G===2&&home?.shape)poly(home.shape,null,blink?'#ffd27a':'#fff6ea',2.4*U);for(const D of S.doors)if(D.st&&!D.own?.lost)dot(D.x,D.z,big?5:3.5,D.st===2?'#ff5a46':'#ffb13d','#1d1528');
   if(big&&!S.def.ownNames)for(const z of S.mine)if(z.name&&z.mid)text(z.name,...z.mid);if(G===2)try{t.def.map?.(K,t,{big,blink,at,poly,dot,text,g,U})}catch(e){if(!t.bad2){t.bad2=1;console.error(e)}}};
-AW.listing=()=>{const L=[],G=pageOf(me.x),S=places[G],t=AW.trip,add=(s,c,tx,x,z,bad)=>L.push({s,c,t:tx,x,z,bad});if(!S)return[{s:'Here',c:'#5fd0c0',t:'All clear'}];
-  if(G===2){for(const q of t.def.list?.(K,t)||[])L.push(q);const F=hostiles(2);if(F.length)add('Needs you','#ff5a46',F.length+(F.length>1?' foes':' foe')+' awake, closest in '+(K.room(F[0].x,F[0].z)||'a doorway'),F[0].x,F[0].z,1);const m=zones[S.home].mid;add('Shuttle','#ffd27a','Back to the shuttle',m[0],m[1]);if(t.done)add('Shuttle','#5fd0c0',t.done)}
+AW.listing=()=>{const L=[],G=pageOf(me.x),S=places[G],t=AW.trip,add=(s,c,tx,x,z,bad)=>L.push({s,c,t:tx,x,z,bad});let own=false;if(!S)return[{s:'Here',c:'#5fd0c0',t:'All clear'}];
+  if(G===2){for(const q of t.def.list?.(K,t)||[])L.push(q);own=!!t.def.ownNames;const F=hostiles(2);if(F.length)add('Needs you','#ff5a46',F.length+(F.length>1?' foes':' foe')+' awake, closest in '+(K.room(F[0].x,F[0].z)||'a doorway'),F[0].x,F[0].z,1);const m=zones[S.home].mid;add('Shuttle','#ffd27a','Back to the shuttle',m[0],m[1]);if(t.done)add('Shuttle','#5fd0c0',t.done)}
   for(const b of boxes)if(!b.by&&pageOf(b.x)===G&&(b.seen||=clearShot(me.x,me.z,b.x,b.z)&&hyp(b.x-me.x,b.z-me.z)<14))add('Crates to haul',stuff(b.kind).col,(STORE[b.kind]?b.n+' '+STORE[b.kind].name.toLowerCase():stuff(b.kind).name)+' in '+(K.room(b.x,b.z)||'a doorway'),b.x,b.z);
-  AW.homeList(L,add,G);for(const p of players)if(p!==me)add('Players',PLAN.players.look[p.slot].trim,p.name+' in '+(zones[p.zone]?.name||'a doorway'),p.x,p.z);for(const a of people)if(a.name&&!isPlayer(a)&&pageOf(a.x)===G)add('People',a.color,a.name+(a.saved?' is on the shuttle':a.lead===me?' is with you':a.down>0?' is hurt in '+K.room(a.x,a.z):' in '+K.room(a.x,a.z)),a.x,a.z);
+  AW.homeList(L,add,G);for(const p of players)if(p!==me)add('Players',PLAN.players.look[p.slot].trim,p.name+' in '+(zones[p.zone]?.name||'a doorway'),p.x,p.z);if(!own)for(const a of people)if(a.name&&!isPlayer(a)&&pageOf(a.x)===G)add('People',a.color,a.name+(a.saved?' is on the shuttle':a.lead===me?' is with you':a.down>0?' is hurt in '+K.room(a.x,a.z):' in '+K.room(a.x,a.z)),a.x,a.z);
   if(!L.length)add('Here','#5fd0c0','All clear');L.sort((p,q)=>(q.s==='Needs you')-(p.s==='Needs you'));return L};
 // ---------- co-op: the trip is its name, its seed and a few numbers. A guest builds the same place from those, then the usual message fills it
 AW.net=()=>{const t=AW.trip;return[AW.homeNet(),t&&AW.on?[t.id,t.seed,t.danger,t.twist,t.crew,r2(t.t0),t.things,t.uses]:0]};
@@ -3223,7 +3224,7 @@ AW.net2=()=>{const t=AW.trip;if(!t||!AW.on)return 0;const W=AW.wind;return[t.S.l
 AW.net3=()=>{const t=AW.trip;if(!t||!AW.on||!t.def.net)return 0;try{return t.def.net(K,t)??0}catch(e){if(!t.bad3){t.bad3=1;console.error(e)}return 0}};
 let want='';AW.apply=s=>{const A=s.aw;if(!Array.isArray(A)){if(AW.trip)AW.leave();return true}AW.homeApply(A[0]);const o=A[1];if(!o){if(AW.trip)AW.leave();return true}
   const t=AW.trip,key=o[0]+'|'+o[1];if(!t||t.id+'|'+t.seed!==key){if(want!==key){want=key;AW.place(String(o[0]).replace(/[^a-z0-9]/g,'')).then(def=>{if(want!==key)return;const n=openTrip(def,o[0],o[1]|0,{danger:o[2]|0,twist:String(o[3]||''),crew:o[4]|0});n.t0=+o[5]||0;Object.assign(n.things,o[6]);AW.on=true;want='';n.fresh=true}).catch(e=>{setTimeout(()=>want='',3000);console.error(e)})}return false}
-  t.crew=o[4]|0;for(const k in o[6])t.things[k]=o[6][k];if(JSON.stringify(t.uses)!==JSON.stringify(o[7])){t.uses=o[7]||[];useSpots(t)}
+  t.crew=o[4]|0;t.t0=+o[5]||0;for(const k in o[6])t.things[k]=o[6][k];if(JSON.stringify(t.uses)!==JSON.stringify(o[7])){t.uses=o[7]||[];useSpots(t)}
   const v=s.av;if(Array.isArray(v)){v[0].forEach((q,i)=>t.S.lv[i]=c01(+q||0));t.hold=v[1]||{};[...String(v[2])].forEach((c,i)=>{const D=t.S.doors[i];if(D)setDoor(t.S,D,+c||0,t.fresh)});for(const n of v[3]||[])if(!t.S.gone.includes(n))dropRoom(t.S,n,t.fresh);t.alarm=!!v[4];const w=v[5];if(!w)AW.wind=null;else if(!AW.wind||AW.wind.name!==w[0]||AW.wind.hole.x!==w[1]){t.breach({name:w[0],hole:t.loc(w[1],w[2]),dir:[w[3]*(t.mirror?-1:1),w[4]],reach:w[6]});AW.wind.state=w[5]}else AW.wind.state=w[5];t.falls=v[6]|0;t.got=v[7]||[];t.done=v[8]||'';t.loads=v[9]|0;t.found=v[10]||null}
   if(s.am!==undefined&&(t.fresh||JSON.stringify(s.am)!==t.amKey)){t.amKey=JSON.stringify(s.am);try{t.def.apply?.(K,t,s.am)}catch(e){console.error(e)}}t.fresh=false;return true};
 AW.after=()=>{const t=AW.trip;if(t&&net.guest&&AW.wind?.state==='open')for(let i=0;i<2;i++)streak(AW.wind)};
@@ -3361,7 +3362,7 @@ let cat=null;AW.homePresent=dt=>{const t=AW.trip;AW.countQ=Q.k==='count'?{text:Q
 function prowlCat(dt,on){if(!cat){const b=new Build;findDraw.cat(b);cat={m:b.mesh(personMat),x:1,z:-3,path:[],wait:2,yaw:0,speed:2.2};cat.m.receiveShadow=true;layer.actors.add(cat.m)}cat.m.visible=on;if(!on)return;const c=cat;if(c.path.length){const q=c.path[0],dx=q[0]-c.x,dz=q[1]-c.z,d=hyp(dx,dz);if(d<.12)c.path.shift();else{const v=Math.min(d,c.speed*dt);c.x+=dx/d*v;c.z+=dz/d*v;c.yaw+=wrap(Math.atan2(dx,dz)-c.yaw)*Math.min(1,dt*8)}}else if((c.wait-=dt)<=0){c.wait=rnd(3,12);const s=pick(zones.slice(0,NZ).filter(z=>z.cells?.length>20)),i=(Math.random()*s.cells.length/2|0)*2,p=grid.open(s.cells[i],s.cells[i+1])&&grid.path(c.x,c.z,s.cells[i],s.cells[i+1]);if(p&&p.length)c.path=p}c.m.position.set(c.x,Math.abs(Math.sin(clock*11))*(c.path.length?.05:0),c.z);c.m.rotation.y=c.yaw}
 // the report card
 AW.drawReport=()=>{const r=D.R;if(!r){setSheet('');return}const key='report'+r.n;if(key===sheetKey)return;sheetKey=key;$('shT').textContent='Back from '+r.title;$('shS').textContent=r.test?'Test trip: nothing was paid':r.danger>1?'Danger '+r.danger+': '+Math.round((DK.worth[r.danger-1]-1)*100)+'% more for what you loaded':'';seen.shS=undefined;
-  const row=(a,b)=>el('div',{className:'rep'},el('span',{textContent:a}),el('b',{textContent:b})),L=[];for(const k of['salvage',...KINDS])if(r.hold[k])L.push(row(STORE[k].name,'+'+r.hold[k]));if(r.extra)L.push(row('Sold what did not fit','+'+r.extra+' salvage'));for(const g of r.got||[])L.push(row('Brought back',g));if(!L.length)L.push(row('Hauled','nothing this time'));for(const[n,l]of r.counts||[])L.push(row(l,String(n)));
+  const row=(a,b)=>el('div',{className:'rep'},el('span',{textContent:a}),el('b',{textContent:b})),L=[];for(const k of['salvage',...KINDS])if(r.hold[k])L.push(row(STORE[k].name,'+'+r.hold[k]));if(r.extra)L.push(row('Sold what did not fit','+'+r.extra+' salvage'));for(const g of r.got||[])L.push(row('Brought back',g));if(!L.length)L.push(row('Hauled','nothing this time'));for(const[n,l]of r.counts||[])L.push(row(l,/\d/.test(l)?'':String(n)));
   if(r.found)L.push(el('p',{className:'repF'},el('b',{textContent:FINDS[r.found].n}),el('span',{textContent:FINDS[r.found].line+' It is in the finds room.'})));for(const c of r.join||[])L.push(el('p',{className:'repF'},el('b',{textContent:c.name}),el('span',{textContent:'Asked to stay, and moved in.'})));
   const H=[el('h3',{textContent:'Meanwhile at home'}),el('p',{textContent:(r.home||[]).map(([n,v])=>n+' '+v+'%').join(', ')+'.'}),...(r.news||[]).map(t=>el('p',{textContent:t}))];
   const go=el('button',{type:'button',id:'go',textContent:'Done',onclick:()=>setSheet('')});$('sheetIn').replaceChildren(el('div',{className:'repL'},...L),el('div',{className:'repH'},...H),el('div',{className:'foot'},go))};

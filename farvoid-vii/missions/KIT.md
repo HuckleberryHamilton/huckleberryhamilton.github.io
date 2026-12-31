@@ -51,7 +51,7 @@ Everything on `t` takes **layout metres** (as in your data, the kit does the mir
 - `people players me boxes stock guest calm low grit scan clock rnd pick hyp` · drawing `T C bx cy ball Build mat{floor wall low tall glow person flame holo} FX bit burst shake scene cam gl`
 
 Also: `K.speak(a,text,seconds)` is a speech bubble over a person, on this screen only (send which line it is through net). Goods of your own are `things:{seeds:{name,col,shape,load:1,draw(b,K)}}` plus `K.special('seeds',x,z,{...})`: they go in the hold like a crate and into `t.got`, never into the stores.
-Also: `K.reach(x0,z0,x1,z1)` is there a way, `K.clearShot`, `t.roomAt(x,z)`, `t.local` (same as `t.loc`), `def.mapReach` (metres the map shows), `def.ownNames:true` (the kit writes no room names on the map).
+Also: `K.reach(x0,z0,x1,z1)` is there a way, `K.clearShot`, `t.roomAt(x,z)`, `t.local` (same as `t.loc`), `def.mapReach` (metres the map shows), `def.ownNames:true` (the kit writes no room names on the map and no People lines in the list).
 The shuttle room (`hold:1`) is dressed by `shuttle.js`: engines stick out 1.3 m each side, the racks and seats stand inside along both walls. Keep furniture and spawns out of it.
 Two ring rooms that only touch along a line are not joined: put a door on the joint.
 
