@@ -1,10 +1,10 @@
 /* Orbital Guardian · content.js
-   Load order 1 of 11. Plain classic scripts share one global scope, so later files can use anything declared here.
+   Load order 1 of 13. Plain classic scripts share one global scope, so later files can use anything declared here.
    Holds: tuning constants, the module/hull/threat/faction tables, localStorage helpers, the seeded RNG + noise used to
    build the world, and the WebAudio sound effects. No three.js scene objects are created here except vectors. */
 /* ================= constants & content ================= */
-const R=10,N=16,LR=[14,18,23,28,34],CAP=[3,3,5,5,8],TIERCAP=[2,3,5,8,12],TIERCOST=[0,250,600,1200,2500];
-const SPAWN_D=60,ROT=.04,IM_SCALE=5,IM_PULL=16,WIN_YEAR=30,TS=.5,YEAR=12,D2R=Math.PI/180,TILT_STEP=15*D2R,COST={alt:25,tilt:12,spd:8},DEFL_F=3,DRONE_RANGE=20;
+const R=10,N=16,LR=[14,18,23,28,34],CAP=[3,3,5,5,8],TIERCAP=[3,4,6,9,12],TIERCOST=[0,250,600,1200,2500];
+const SPAWN_D=60,ROT=.04,IM_SCALE=5,IM_PULL=16,STAND_YEAR=30,WIN_YEAR=50,TS=.5,YEAR=12,D2R=Math.PI/180,TILT_STEP=15*D2R,COST={alt:25,tilt:12,spd:8},DEFL_F=3,DRONE_RANGE=20;
 const $=id=>document.getElementById(id),rnd=(a,b)=>a+Math.random()*(b-a),TAU=Math.PI*2,V=(x,y,z)=>new THREE.Vector3(x,y,z),clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
 const sec=t=>t/TS,yrs=t=>t/YEAR,pick=a=>a[Math.floor(Math.random()*a.length)],hex=n=>'#'+n.toString(16).padStart(6,'0');
 const rndDir=()=>{const u=rnd(-1,1),t=rnd(0,TAU),s=Math.sqrt(1-u*u);return V(s*Math.cos(t),u,s*Math.sin(t))};
@@ -44,10 +44,10 @@ const HULLS={
  bastion:{n:'Bastion',cost:300,slots:3,hp:6,spd:.7,regen:1,def:['rod','split','split'],d:'Heavy fortress, slow to reposition'},
  array:{n:'Detection Array',cost:180,slots:0,hp:3,spd:.8,regen:1,def:[],d:'Unarmed. Reveals every surface threat instantly'}};
 const HORDER=['picket','sentinel','carrier','bastion','array'];
-const KINDS=[['Riot',0xff7850,1,'rod'],['Outbreak',0xc878ff,2,'rod'],['Rogue AI',0x78ffc8,1,'emp'],['Megastorm',0x96b4ff,1,'storm']];
-const LOSSN={impact:'Asteroid impacts',threat:'Surface threats',alien:'Alien attacks',spore:'Outbreak spread',crude:'Scorched by our own rods',crust:'Crust blasted away',policy:'Directive side effects'};
+const KINDS=[['Riot',0xff7850,1,'rod'],['Outbreak',0xc878ff,2,'rod'],['Rogue AI',0x78ffc8,1,'emp'],['Megastorm',0x96b4ff,1,'storm'],['Rift',0xff5a2a,3,'heal']]; /* Rifts (years 31 on) only open beside old scars; see act2.js */
+const LOSSN={impact:'Asteroid impacts',threat:'Surface threats',alien:'Alien attacks',spore:'Outbreak spread',crude:'Scorched by our own rods',crust:'Crust blasted away',policy:'Directive side effects',rift:'Rifts in the crust'};
 const FAC={EC:['Earth Council','#5cb8ff','◍'],OC:['Orbital Command','#ff6b5c','✸'],SD:['Science Directorate','#b48cff','⌬'],CA:['Colonial Authority','#ffb347','♄'],PI:['Preservation Initiative','#6be08f','❦']};
-const MOD0={cd:1,jam:0,frenzy:false,ignoreSmall:false,thr:1,income:1,drain:0,reveal:false,strike:0,heal:1,selfHeal:0,noSpread:false,fuel:1,rocks:1,pkFirst:false,splitCd:1,rebuild:1,rodCd:1,spread:1,strikeSure:false,deepCost:1,fragFree:false};
+const MOD0={cd:1,jam:0,frenzy:false,ignoreSmall:false,thr:1,income:1,drain:0,reveal:false,strike:0,heal:1,selfHeal:0,noSpread:false,fuel:1,rocks:1,pkFirst:false,splitCd:1,rebuild:1,rodCd:1,spread:1,strikeSure:false,deepCost:1,fragFree:false,noRift:false,riftK:1,aiK:1,riotK:1,dome:0,dug:false};
 /* ================= sound ================= */
 let AC=null,muted=store.get('muted',false);const lastSnd={};
 function ac(){if(!AC)try{AC=new(window.AudioContext||window.webkitAudioContext)()}catch(e){}return AC}

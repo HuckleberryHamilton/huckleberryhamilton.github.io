@@ -18,7 +18,7 @@ const cityName=()=>{for(let k=0;k<40;k++){const a=pick(NA),b=pick(NB),n=Math.ran
 /* ---- casualties ----
    hurt(n%, why, category, localDir): 60% of the toll falls on people near localDir (if given), the rest is spread
    world-wide (fallout, famine, panic). Bunkers cut the local share. Returns the % actually lost. */
-function hurt(n,why,cat,ld){if(n<=0||S.popT<=0)return 0;let want=n/100*P0,lost=0;
+function hurt(n,why,cat,ld){if(n<=0||S.popT<=0)return 0;if(S.train)n*=.1;let want=n/100*Math.max(P0,S.popT),lost=0;/* a fuller world has more to lose */
  if(ld){const loc=near(ld,.35).filter(c=>c.pop>0);let tot=0;for(const c of loc)tot+=c.pop;
   if(tot>0){const share=Math.min(want*.6,tot*.85);for(const c of loc){const k=share*c.pop/tot*(1-.6*bunkerAt(c.dir));setPop(c,c.pop-k);lost+=k}want-=share}}
  if(want>0&&S.popT>0){const f=Math.max(0,1-want/S.popT);for(const c of cells)if(c.pop>0){const nv=c.pop*f;lost+=c.pop-nv;S.popT+=nv-c.pop;c.pop=nv}}
@@ -43,8 +43,8 @@ function initWorld(){const L=cells.filter(c=>c.land&&!c.ice);
  pickd.forEach((c,i)=>{const lvl=i<4?4:i<11?3:i<20?2:1;addCity(c,lvl);c.pop=(RURAL[c.bio]+CITYCAP[lvl])*.8});
  let tot=0;for(const c of cells)tot+=c.pop;CAPK=P0/tot/.92;for(const c of cells)c.pop*=P0/tot;S.popT=P0}
 /* growth: logistic toward capacity, faster in cities; empty but healthy land is slowly resettled from its neighbours */
-function growTick(dt){const y=dt/YEAR;for(const c of cells){if(!c.land)continue;if(!live(c)){continue}const cap=capOf(c);if(cap<=0)continue;
- const g=c.city?.05:.025;let p=c.pop;p+=p*g*(1-p/cap)*y+(p<cap*.3?.04*cap*y:0);if(p>cap*1.3)p-=(p-cap)*.3*y;setPop(c,p)}}
+function growTick(dt){const y=dt/YEAR,grow=1-.5*late(S.t/YEAR);for(const c of cells){if(!c.land)continue;if(!live(c)){continue}const cap=capOf(c);if(cap<=0)continue;
+ const g=(c.city?.05:.025)*grow;let p=c.pop;p+=p*g*(1-p/cap)*y+(p<cap*.3?.04*cap*y:0);if(p>cap*1.3)p-=(p-cap)*.3*y;setPop(c,p)}}
 /* once a year: cities that are full and well supported level up; crowded countryside founds new outposts */
 function cityYear(){for(const ct of S.cities){const c=ct.cell;if(ct.lvl>=4||S.t-ct.up<2*YEAR||c.pop<capOf(c)*.85)continue;const sup=near(c.dir,.22).filter(o=>live(o)&&o.land).length;
   if(sup>=3+ct.lvl){ct.lvl++;ct.up=S.t;cityDirty=true;S.yr0&&S.yr0.up.push(ct);if(ct.lvl>=3){flash(`▲ ${ct.name} grew into a ${CLV[ct.lvl]}`,'#ffd27a');chron(`${ct.name} grew into a ${CLV[ct.lvl].toLowerCase()}.`,'ok')}}}
@@ -92,7 +92,8 @@ const BLD={
 const BORDER=['settle','plant','battery','shield','bunker','lab','port','med','weather','uplink'],BASE_PW=6;
 const hexc=s=>parseInt(s.slice(1),16);
 const bldOn=k=>S.blds.filter(b=>b.k===k&&b.on);
-function bunkerAt(ld){return bldOn('bunker').some(b=>b.cell.dir.dot(ld)>Math.cos(BLD.bunker.rad))?1:0}
+function bunkerAt(ld){return S.mod.dug||bldOn('bunker').some(b=>b.cell.dir.dot(ld)>Math.cos(BLD.bunker.rad))?1:0}
+const domeMax=()=>BLD.shield.max+S.mod.dome;
 function canPlace(k,c){if(!c||!c.land||c.ice||!live(c)||c.bld||c.city)return false;if(k==='settle')return!S.cities.some(o=>o.cell.dir.dot(c.dir)>Math.cos(.28));return true}
 const bldCost=k=>BLD[k].cost;
 function mkBld(k,c){const b={id:S.bid++,k,cell:c,on:true,ch:BLD[k].max||0,cd:0,rc:0,obj:null,hit:0};c.bld=b;S.blds.push(b);bldModel(b);calcPower();return b}
@@ -120,7 +121,7 @@ function groundTick(dt){const M=S.mod;gAcc+=dt;pwAcc+=dt;
  /* research */
  if(S.rq.length){const r=S.rq[0];r.t+=dt*resSpeed();if(r.t>=r.T){S.rq.shift();S.unl.add(r.m);flash(`⌬ ${MODS[r.m].n} research complete. Tap a module chip to fit it`,'var(--ac)');log(MODS[r.m].n+' researched.');sfx('buy')}}
  for(const b of S.blds){const B=BLD[b.k];b.hit=Math.max(0,b.hit-dt*2);if(!b.on)continue;b.cd-=dt;
-  if(b.k==='shield'&&b.ch<B.max){b.rc+=dt;if(b.rc>=B.rech){b.rc=0;b.ch=Math.min(B.max,b.ch+1)}}
+  if(b.k==='shield'&&b.ch<domeMax()){b.rc+=dt;if(b.rc>=B.rech){b.rc=0;b.ch=Math.min(domeMax(),b.ch+1)}}
   else if(b.k==='battery'&&b.cd<=0){const wp=wdir(b.cell).multiplyScalar(R*1.04);let tg=null,bs=-1e9;for(const a of S.ast){if(a.k==='mother'||(a.k==='rock'&&a.size>=3)||a.pos.distanceTo(wp)>B.range)continue;const s=tScore(a);if(s!==null&&s>bs){bs=s;tg=a}}
    if(tg){b.cd=B.cd*M.cd;b.aim=tg.pos.clone();tracer(wp.clone().addScaledVector(wp.clone().normalize(),.4),tg.pos,[1,.7,.35]);tracer(wp.clone().addScaledVector(wp.clone().normalize(),.4),tg.pos.clone().add(rndDir().multiplyScalar(.4)),[1,.7,.35]);sfx('pd',60);hitAst(tg,.6,'flak')}}
   else if(b.k==='med'&&b.cd<=0){b.cd=B.cd;const c=near(b.cell.dir,B.rad).find(o=>o.s===3);if(c){c.s=0;updCell(c);burstAt(c,0xff8aa0,10)}}
@@ -128,11 +129,11 @@ function groundTick(dt){const M=S.mod;gAcc+=dt;pwAcc+=dt;
  /* platforms flying over uplinks / spaceports */
  const ups=bldOn('uplink'),ports=bldOn('port');for(const p of S.pl){const pu=ldir(p.pos.clone().normalize()),cs=Math.cos(halfR(p.rf));p.upl=ups.some(b=>b.cell.dir.dot(pu)>cs);p.port=ports.some(b=>b.cell.dir.dot(pu)>cs);if(p.port)p.fuel=Math.min(100,p.fuel+HULLS[p.hull].regen*2*M.fuel*dt)}
  /* year boundary */
- const yi=Math.floor(S.t/YEAR);if(yi>S.yearN){S.yearN=yi;yearEnd()}}
-function yearEnd(){cityYear();const y=S.yr0||{pop:S.popT,born:0,lost:0,up:[]},d=S.popT-y.pop;S.popHist.push(Math.round(S.popT+S.off));if(S.popHist.length>40)S.popHist.shift();
+ const yi=Math.floor(S.t/YEAR);if(yi>S.yearN){S.yearN=yi;if(!S.train)yearEnd()}}
+function yearEnd(){cityYear();const y=S.yr0||{pop:S.popT,born:0,lost:0,up:[]},d=S.popT-y.pop;S.popHist.push(Math.round(S.popT+S.off));if(S.popHist.length>80)S.popHist.shift();
  const bits=[`Year ${S.yearN} · ${d>=0?'+':'−'}${fmtPop(Math.abs(d))}`];if(y.born)bits.push(`${y.born} outpost${y.born>1?'s':''} founded`);if(y.lost)bits.push(`${y.lost} cit${y.lost>1?'ies':'y'} lost`);
  if(S.started&&!S.over)flash(bits.join(' · '),d>=0?'var(--ok)':'var(--warn)');S.yr0={pop:S.popT,born:0,lost:0,up:[]};
- if(typeof saveGame==='function'&&!S.over&&!S.won&&!S.hand)saveGame()}
+ if(typeof saveGame==='function'&&!S.over&&!S.hand)saveGame()}
 /* ---- building models (local frame: +y up out of the ground) ---- */
 const BM={base:new THREE.MeshPhongMaterial({color:0xc9d3e8,shininess:50,specular:0x445566}),dark:new THREE.MeshPhongMaterial({color:0x3a465e,shininess:30})};
 function bldModel(b){const g=new THREE.Group(),B=BLD[b.k],col=hexc(B.col),acc=new THREE.MeshPhongMaterial({color:col,emissive:col&0x3f3f3f,shininess:60}),bm=BM.base,dk=BM.dark;
@@ -158,7 +159,7 @@ function bldModel(b){const g=new THREE.Group(),B=BLD[b.k],col=hexc(B.col),acc=ne
 function bldVisuals(rdt,now){for(const b of S.blds){const B=BLD[b.k];if(b.gl)b.gl.material.opacity=b.on?.45+.15*Math.sin(now*2+b.id):(Math.sin(now*6)>0?.9:.1),b.gl.material.color.setHex(b.on?hexc(B.col):0xff3030);
   if(b.spin&&b.on){b.spin[0].rotation.x+=rdt*2;b.spin[1].rotation.y+=rdt*1.5}if(b.orb)b.orb.scale.setScalar(b.on?1+.15*Math.sin(now*4):.6);
   if(b.turret&&b.aim){const loc=b.obj.worldToLocal(b.aim.clone());b.turret.rotation.y+=((Math.atan2(-loc.x,-loc.z))-b.turret.rotation.y)*Math.min(1,rdt*8)}
-  if(b.dome){const u=b.dome.material.uniforms;u.k.value=b.on?b.ch/B.max:0;u.h.value=b.hit;u.t.value=now;b.dome.visible=b.on}
+  if(b.dome){const u=b.dome.material.uniforms;u.k.value=b.on?Math.min(1,b.ch/B.max):0;u.h.value=b.hit;u.t.value=now;b.dome.visible=b.on}
   if(b.k==='plant'&&b.on&&Math.random()<rdt*3){const w=b.obj.localToWorld(V(Math.random()<.5?-.12:.12,.36,0));puff(w,[.55,.6,.68],.9,1.6,w.clone().normalize().multiplyScalar(.5),.15)}}}
 /* ---- placement overlay: one quad per cell, lit when the cell is a valid spot ---- */
 const ovGeo=new THREE.BufferGeometry(),ovP=new Float32Array(cells.length*18),ovC=new Float32Array(cells.length*18);
