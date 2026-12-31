@@ -145,7 +145,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 <p id="buffs" hidden></p><div id="trip" hidden><span id="tripS"></span><div id="tripT" hidden><b></b><i><u></u></i></div></div><span id="hull" class="bar" hidden><b>Hull</b><i><u></u></i></span><span id="hold" class="bar" hidden><b>Cargo</b><i><u></u></i></span><span id="job" class="bar" hidden><b id="jobT">Repair</b><i><u></u></i></span><span id="hp" class="bar" hidden><b>Health</b><i><u></u></i></span><span id="air" class="bar" hidden><b>Air</b><i><u></u></i></span></header>
 <div id="hurt"></div><div id="home" hidden><svg viewBox="0 0 24 24"><path d="M21 12 5 4l4 8-4 8z"/></svg><span></span></div><div id="fund" hidden><b></b><i><u></u><s></s></i><span></span><svg viewBox="0 0 24 24"><path d="M21 12 5 4l4 8-4 8z"/></svg></div><div id="stow" hidden><svg viewBox="0 0 24 24"><path d="M21 12 5 4l4 8-4 8z"/></svg><span>Supply</span></div><div id="seek" hidden><svg viewBox="0 0 24 24"><path d="M21 12 5 4l4 8-4 8z"/></svg></div>
 <div id="dark"></div>
-<div id="rev">rev 16</div>
+<div id="rev">rev 17</div>
 <div id="chat" aria-live="polite"></div>
 <div id="stick" aria-hidden="true" hidden><div id="knob"></div></div>
 <button id="fire" class="pad" hidden aria-label="Fire the cannon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.500"/><circle cx="12" cy="12" r="1.500"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg><span>Fire</span></button>
@@ -1010,10 +1010,13 @@ const few=(n,m)=>Math.max(m,Math.ceil(n/2)),TLO={BoxGeometry:T.BoxGeometry,ConeG
 const speck=g=>{g.computeBoundingBox();const b=g.boundingBox;return Math.max(b.max.x-b.min.x,b.max.y-b.min.y,b.max.z-b.min.z)<.072};
 const people=[];let uid=0;
 function person(role,x,z,speed,look){const a={role,lk:look,x,z,y:0,yaw:rad(45),face:rad(45),path:[],gang:null,speed,step:Math.random()*6,amt:0,going:0,gait:1,wait:0,ver:0,cool:0,chk:1,cx:x,cz:z,color:look.trim||C.coral,fig:figure(look)};a.id=++uid;people.push(a);return a}
+// is there a wall (or open space) on the straight line between two places?
+function throughWall(x0,z0,x1,z1){const n=Math.ceil(hyp(x1-x0,z1-z0)/.2);for(let i=1;i<=n;i++)if(zoneAt(x0+(x1-x0)*i/n,z0+(z1-z0)*i/n)<0)return true;return false}
 const wrapTo=(a,dt)=>a.yaw+=wrap(a.face-a.yaw)*Math.min(1,dt*12);
 function route(a,x,z){const p=grid.path(a.x,a.z,x,z);if(!p)return false;a.path=p;a.ver=grid.ver;a.chk=1;a.cx=a.x;a.cz=a.z;return true}
 const length=(p,x,z)=>{let l=0;for(const q of p){l+=hyp(q[0]-x,q[1]-z);[x,z]=q}return l};
-function slide(a,dx,dz){if(grid.open(a.x+dx,a.z+dz)){a.x+=dx;a.z+=dz}else if(grid.open(a.x+dx,a.z))a.x+=dx;else if(grid.open(a.x,a.z+dz))a.z+=dz;else return 0;return 1}
+function slide(a,dx,dz){if(isPlayer(a)&&!grid.open(a.x,a.z)){const c=grid.nearest(a.x,a.z,1.5),[x,z]=c<0?[a.x,a.z]:grid.pos(c),d=hyp(x-a.x,z-a.z);if(d>0&&!throughWall(a.x,a.z,x,z)){const k=Math.min(1,hyp(dx,dz)/d);a.x+=(x-a.x)*k;a.z+=(z-a.z)*k;return 1}}
+  if(grid.open(a.x+dx,a.z+dz)){a.x+=dx;a.z+=dz}else if(grid.open(a.x+dx,a.z))a.x+=dx;else if(grid.open(a.x,a.z+dz))a.z+=dz;else return 0;return 1}
 function follow(a,dt){
   a.going=0;
   if(a.gang){                                        // scripted steps through a hatch or down a ramp
@@ -1322,6 +1325,9 @@ function tug(W,h,dir,ramp,dt,pull0,reach){for(const p of players){if(windOf(p)!=
   else if(p.pose==='float'||p.pose==='cling')p.pose=null}}
 // out through the hole and adrift
 function cast(p,x,z,dir){if(pageOf(p.x))AW.fell(p);dropAll(p);p.drift={t:0,vx:dir[0]*3.4,vy:-.5,vz:dir[1]*3.4};p.x=x;p.z=z;p.y=.3;p.pose='tumble';p.grab=false;p.path=[];did(p,p.suited?'scenic':'bare');p.muse='adrift';tell(p,p.suited?'Adrift! Suit beacon on':'Adrift with no suit!',1)}
+// someone adrift bumps off the next piece of hull. hullGap = metres to the nearest hull, less than 0 inside
+const hullGap=(x,z)=>{const g=pageOf(x);let d=1e9;for(const q of g?orderAt[g]:order)d=Math.min(d,q.sdf(x,z));return d};
+function bump(p,d){const s=hullGap(p.x,p.z);if(s>1)return;const e=.05,nx=hullGap(p.x+e,p.z)-s,nz=hullGap(p.x,p.z+e)-s,l=hyp(nx,nz);if(l<1e-4)return;const v=(d.vx*nx+d.vz*nz)/l;if(v<0){d.vx-=nx/l*v*1.35;d.vz-=nz/l*v*1.35}}
 // flying rocks
 const rockGeo=[1,2,3].map(k=>{const g=new T.IcosahedronGeometry(1,1),p=g.attributes.position;for(let i=0;i<p.count;i++){const x=p.getX(i),y=p.getY(i),z=p.getZ(i),n=1+.2*Math.sin(x*4+k)+.16*Math.sin(y*5+k*2)+.12*Math.sin(z*6);p.setXYZ(i,x*n,y*n*.85,z*n)}g.computeVertexNormals();return g});
 const rockMat=[C.hull2,'#8a6f74','#a3897f'].map(c=>grit(new T.MeshStandardMaterial({color:c,roughness:.95,flatShading:true}),'rock','object')),rocks=[];
@@ -1479,7 +1485,7 @@ function storms(dt){
       for(const p of players)if(p.patching){if(!canPatch(p)){p.patching=false;p.pose=null}else{p.pose='work';p.going=0;p.face=b.has(p.x,p.z)?Math.atan2(h.x-p.x,h.z-p.z):nearDoor(b,p).face;B.fix+=dt*1.6*(p.kit.belt==='tool'?2:1);weld(p)}}
       if(B.fix>=7||B.t>75)patched()}}
   for(const a of people)if(a.dash&&!a.gang){a.speed=a.dash;a.dash=0;if(a.faint){a.faint=false;knock(a,PLAN.carry.downTime)}}
-  for(const p of players)if(p.drift){const d=p.drift;d.t+=dt;p.x+=d.vx*dt;p.y+=d.vy*dt;p.z+=d.vz*dt;p.yaw+=dt*.8;p.face=p.yaw;if(d.t>3&&!p.out)blackout(p,p.suited?'pad':'med',pageOf(p.x)?'A drone brought you back to the shuttle':p.suited?'Your beacon worked. A drone towed you to the pad airlock':'A drone reached you just in time. Medbay again')}
+  for(const p of players)if(p.drift){const d=p.drift;d.t+=dt;bump(p,d);p.x+=d.vx*dt;p.y+=d.vy*dt;p.z+=d.vz*dt;p.yaw+=dt*.8;p.face=p.yaw;if(d.t>3&&!p.out)blackout(p,p.suited?'pad':'med',pageOf(p.x)?'A drone brought you back to the shuttle':p.suited?'Your beacon worked. A drone towed you to the pad airlock':'A drone reached you just in time. Medbay again')}
   for(const b of bays){b.shut+=((b.want||0)-b.shut)*Math.min(1,dt*11);for(const d of b.doors){d.m.visible=b.shut>.02;d.m.scale.y=Math.max(.01,b.shut)}}
   for(let i=0;i<2;i++){const u=HOLE0[i];u.w+=(holeTo[i]-u.w)*Math.min(1,dt*(holeTo[i]?22:3))}
   flyStuff(dt);
@@ -2213,7 +2219,7 @@ function hands(dt){
   for(const b of[...boxes]){const a=b.by;b.age+=dt;if(a){b.x=a.x;b.z=a.z}
     if(a?.role!=='raider'&&zoneAt(b.x,b.z)===STORES&&(a||b.age>1)){boxes.splice(boxes.indexOf(b),1);stock[b.kind]=Math.min(capOf(b.kind),stock[b.kind]+b.n);if(a){a.carry=boxesOf(a).length>0;if(isPlayer(a)){did(a,'crate');if(a.carry)did(a,'both');if(KINDS.every(k=>pctOf(k)>=90))did(a,'full');const pay=2*tech.haul;stock.salvage+=pay;tell(a,'Stored '+b.n+' '+STORE[b.kind].name.toLowerCase()+(pay?'. The crane pays '+pay+' salvage':''))}}}}
   for(const p of players){const a=p.drag;if(!a)continue;if(!people.includes(a)||!(a.down>0)){p.drag=null;a.dragged=null;continue}
-    const dx=a.x-p.x,dz=a.z-p.z,d=hyp(dx,dz)||.01,R=PLAN.carry.rope;if(d>R){a.x=p.x+dx/d*R;a.z=p.z+dz/d*R}a.yaw=a.face=Math.atan2(dx,dz);a.y=.2;if(zoneAt(p.x,p.z)===MEDBAY&&zoneAt(a.x,a.z)===MEDBAY)heal(a,p)}
+    const dx=a.x-p.x,dz=a.z-p.z,d=hyp(dx,dz)||.01,R=PLAN.carry.rope;if(d>R){a.x=p.x+dx/d*R;a.z=p.z+dz/d*R}if(zoneAt(p.x,p.z)>=0)for(let k=0;k<12&&throughWall(p.x,p.z,a.x,a.z);k++){a.x+=(p.x-a.x)*.15;a.z+=(p.z-a.z)*.15}a.yaw=a.face=Math.atan2(dx,dz);a.y=.2;if(zoneAt(p.x,p.z)===MEDBAY&&zoneAt(a.x,a.z)===MEDBAY)heal(a,p)}
   // the cargo hand picks up anything left lying around, and others help if it sits too long
   if((haulT-=dt)<=0){haulT=1;for(const b of boxes){if(b.by||b.age<9||hostiles().length||people.some(a=>a.haul===b)||B&&B.bay.has(b.x,b.z))continue;const w=people.filter(a=>a.role==='worker'&&!a.haul&&!a.job&&!a.run&&!a.gang&&!(a.down>0)&&(a.trade==='Cargo bay'||b.age>45))[0];if(w){release(w);w.haul=b;w.wait=0}}}}
 function haul(a,dt){const b=a.haul;if(!boxes.includes(b)||b.by&&b.by!==a||B&&B.bay.has(b.x,b.z)&&b.by!==a){a.haul=null;return}if(a.gang||a.path.length)return;
@@ -2982,7 +2988,7 @@ function partsApply(s){const z=Array.isArray(s.pz)?s.pz:[0,0,0];spares.filter=z[
   for(const o of L.slice(0,8)){const kind=SKINDS[o[1]];if(!kind||!zones[o[8]]||!filters[o[2]]||![3,4,5,6,7].every(i=>Number.isFinite(o[i])))continue;let q=sites.find(q=>q.id===o[0]);if(!q)q=addSite(kind,{q:o[2],x:o[3],y:o[4],z:o[5],sx:o[6],sz:o[7],room:o[8]},{id:o[0]});q.grow=c01(+o[9]||0);q.found=!!o[10]}}
 // a guest's screen: no rules run here. People glide to where the host says, this screen's player walks by itself
 function mirror(dt){clock+=dt;const k=1-Math.exp(-dt*12);
-  for(const a of people){if(a===me&&net.own||a.tx===undefined)continue;const d=hyp(a.tx-a.x,a.tz-a.z);if(d>4){a.x=a.tx;a.z=a.tz;a.y=a.ty}else{a.x+=(a.tx-a.x)*k;a.z+=(a.tz-a.z)*k;a.y+=(a.ty-a.y)*k}}
+  for(const a of people){if(a===me&&net.own||a.tx===undefined)continue;const d=hyp(a.tx-a.x,a.tz-a.z);if(d>4||d>.6&&!a.drift&&zoneAt(a.x,a.z)>=0&&zoneAt(a.tx,a.tz)>=0&&throughWall(a.x,a.z,a.tx,a.tz)){a.x=a.tx;a.z=a.tz;a.y=a.ty}else{a.x+=(a.tx-a.x)*k;a.z+=(a.tz-a.z)*k;a.y+=(a.ty-a.y)*k}}
   if(net.own){stepPlayer(me,dt);if(hyp(me.x-me.hx,me.z-me.hz)>3){if((net.far+=dt)>1.2){me.x=me.hx;me.z=me.hz;me.path=[];net.far=0}}else net.far=0}
   for(const q of ships){const t=q.tp,R=q.root;if(!t)continue;R.position.x+=(t[0]-R.position.x)*k;R.position.y+=(t[1]-R.position.y)*k;R.position.z+=(t[2]-R.position.z)*k;R.rotation.y+=wrap(t[3]-R.rotation.y)*k;
     for(const j of q.jets){j.visible=q.jet>.03;j.scale.set(1,Math.max(.01,q.jet*(.85+Math.random()*.3)),1)}if(q.ramp){const o=q.b.open;q.ramp.visible=o>.03;q.ramp.scale.z=Math.max(.02,o)}}
