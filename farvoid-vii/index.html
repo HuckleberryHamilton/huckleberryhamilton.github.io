@@ -93,6 +93,8 @@ button:focus-visible{outline:2px solid var(--ink);outline-offset:-2px}
 #trip{margin-top:7px;font-size:14px;display:grid;gap:4px}#trip span{display:block}#tripT{display:grid;gap:4px;padding:5px 9px 6px;border-radius:9px;background:#1f1629}#tripT.hot{background:#6b2632}#tripT i{height:6px;border-radius:3px;background:#0006;overflow:hidden}#tripT u{display:block;height:100%;background:var(--on);transform-origin:0 50%}
 #rev{position:fixed;left:calc(8px + env(safe-area-inset-left,0px));bottom:calc(4px + env(safe-area-inset-bottom,0px));font:10px Saira,sans-serif;opacity:.45;pointer-events:none}
 @media(max-height:460px){#creep{right:322px;bottom:26px}}
+@media(max-width:455px){body:has(#creep:not([hidden])) #chat{width:calc(100vw - 228px)}}
+.rep{display:flex;justify-content:space-between;gap:12px;font-size:17px;padding:9px 14px;background:var(--panel);border-radius:12px}.repL,.repH{display:grid;gap:6px}.repL{margin-top:14px}.repF{margin:0;padding:10px 14px;border-radius:12px;background:#4a3a2a;display:grid;gap:2px;font-size:15px}.repF b{font-size:17px;color:#ffd27a}.repH h3{margin:8px 0 0;font-size:16px;font-weight:600}.repH p{margin:0;font-size:15px;color:#d9ccd6}
 #scan{position:fixed;right:12px;top:276px;width:48px;height:48px;padding:0;background:var(--panel);border-radius:12px}#scan[aria-pressed=true]{background:#4fd8ff;color:#0f2530}#scan.need{outline:3px solid #ffb13d;outline-offset:2px}
 @media(max-height:460px){#scan{top:220px}#talk{right:68px;top:12px}header{max-width:calc(100vw - 170px)}}
 #chat{position:fixed;left:12px;bottom:16px;width:min(380px,calc(100vw - 236px));display:flex;flex-direction:column;align-items:flex-start;gap:3px;pointer-events:none;transition:opacity .25s}
@@ -132,6 +134,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
 <p id="buffs" hidden></p><div id="trip" hidden><span id="tripS"></span><div id="tripT" hidden><b></b><i><u></u></i></div></div><span id="hull" class="bar" hidden><b>Hull</b><i><u></u></i></span><span id="hold" class="bar" hidden><b>Cargo</b><i><u></u></i></span><span id="job" class="bar" hidden><b id="jobT">Repair</b><i><u></u></i></span><span id="hp" class="bar" hidden><b>Health</b><i><u></u></i></span><span id="air" class="bar" hidden><b>Air</b><i><u></u></i></span></header>
 <div id="hurt"></div><div id="home" hidden><svg viewBox="0 0 24 24"><path d="M21 12 5 4l4 8-4 8z"/></svg><span></span></div><div id="stow" hidden><svg viewBox="0 0 24 24"><path d="M21 12 5 4l4 8-4 8z"/></svg><span>Supply</span></div><div id="seek" hidden><svg viewBox="0 0 24 24"><path d="M21 12 5 4l4 8-4 8z"/></svg></div>
 <div id="dark"></div>
+<div id="rev">rev 13</div>
 <div id="bubbles" aria-hidden="true"></div><div id="chat" aria-live="polite"></div>
 <div id="stick" aria-hidden="true" hidden><div id="knob"></div></div>
 <button id="fire" class="pad" hidden aria-label="Fire the cannon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="6.500"/><circle cx="12" cy="12" r="1.500"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg><span>Fire</span></button>
@@ -150,6 +153,7 @@ svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2;stroke-l
   <form id="coopForm" class="row" hidden><input id="coopCode" maxlength="6" placeholder="Room code" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Room code"><button>Join</button></form>
   <label class="row"><span>Your name</span><input id="coopName" maxlength="14" autocomplete="nickname" placeholder="Friend"></label>
   <p id="coopSay" hidden></p><div class="set" id="coopOn" hidden><button id="coopShare">Share invite</button><button id="coopLeave">Leave</button></div></div>
+ <div id="sndRow" hidden><h2>Sound</h2><div class="set"><button id="snd" aria-pressed="true">Shuttle sounds</button></div></div>
  <div><h2>Look</h2><div class="set" id="looks"><button data-l="grit" aria-pressed="true">Gritty</button><button data-l="clean" aria-pressed="false">Clean</button></div></div>
  <div><h2>Quality</h2><div class="set" id="quals"><button data-q="auto" aria-pressed="true">Auto</button><button data-q="high" aria-pressed="false">High</button><button data-q="low" aria-pressed="false">Low</button></div></div>
  <div><h2>Roofs</h2><div class="set" id="roofs"><button data-m="near" aria-pressed="true">Fade near</button><button data-m="off" aria-pressed="false">Hide</button><button data-m="on" aria-pressed="false">Show</button></div></div>
@@ -393,7 +397,7 @@ const mark1=v=>{v=Math.round(v*40)|0;if(SH.sig[SH.n]!==v){SH.sig[SH.n]=v;SH.dirt
 function watchShadows(){SH.n=0;SH.wait--;for(const b of berths){for(const l of b.leaves)mark1(l.m.position.x+l.m.position.z*3.7);mark1(b.broken?1:0)}
   for(const b of bays)mark1(b.shut>.02?b.shut+1:0);for(const z of zones)if(z.roof)mark1(z.roof.castShadow&&z.roof.visible?1:0);for(const k of kiosks)mark1(k.root.visible?k.root.scale.y+1:0);
   mark1(plates.length);mark1(plates.length?bays.indexOf(plates[plates.length-1][0]):0);
-  const S=SH.still.children,M=SH.move.children;S.length=M.length=0;mark1(AW.look+AW.leafs);if(AW.root)S.push(AW.root);else S.push(layer.floors,layer.walls,layer.roofs,layer.things);M.push(layer.actors,layer.loose,eggVis.outer);let sum=0;
+  const S=SH.still.children,M=SH.move.children;S.length=M.length=0;mark1(AW.look+AW.leafs);mark1((window.SHUTTLE?.mark||0)%999);if(AW.root)S.push(AW.root);else S.push(layer.floors,layer.walls,layer.roofs,layer.things);M.push(layer.actors,layer.loose,eggVis.outer);let sum=0;
   for(const s of ships){const R=s.root,p=R.position,k=p.x*7.3+p.y*3.1+p.z*11.7+R.rotation.y*5.9+(s.ramp?s.ramp.scale.z*2.3:0);if(Math.abs(k-(s.shK??1e9))<.004)s.shN=(s.shN|0)+1;else{s.shN=0;s.shK=k}if(!R.visible)continue;if(s.shN>3){S.push(R);sum+=s.id*1.37}else M.push(R)}mark1(sum%1e4)}
 
 // walls between the camera and the character are cut away in a circle around them
@@ -1037,7 +1041,7 @@ function pose(a,dt){if(ALIEN[a.role])return alienPose(a,dt);wrapTo(a,dt);const f
    4. simulate(dt) is the game and touches no page elements. present(dt) is this screen.
    5. say() reaches everyone, tell() reaches one player. snapshot() is the state a host would send out. */
 // places away from the station (section 13). Until that part is built, these stand-ins say "nothing there"
-const AW={on:false,trip:null,wind:null,feud:false,look:0,deck:0,look0:0};
+const AW={on:false,has:()=>false,trip:null,wind:null,feud:false,look:0,deck:0,look0:0};
 const players=[],isPlayer=a=>a.role==='player';let combatReady=false;
 function addPlayer(name,want){if(players.length>=PLAN.players.max)return null;const slot=Number.isInteger(want)&&want>=0&&want<PLAN.players.max&&!players.some(p=>p.slot===want)?want:[0,1,2,3].find(k=>!players.some(p=>p.slot===k)),L=PLAN.players.look[slot],p=person('player',...PLAN.players.spawn[slot],6,{trim:L.trim});
   Object.assign(p,{name,slot,zone:0,air:1,hp:PLAN.health,suited:false,swap:0,out:0,drift:null,armed:false,gun:0,cool2:0,look:0,foe:null,hurtT:0,hits:0,woke:0,near:false,can:'',grab:false,patching:false,fixing:null,fly:null,task:null,use:null,buff:{fed:0,rested:0},shieldT:0,kit:{guns:[3],tune:{},suits:['space'],gear:[],gun:3,suit:'space',boots:null,mask:null,belt:null,back:null,gun2:null,patches:0},drag:null,cool3:0,input:{x:0,z:0,grab:false}});
@@ -1411,7 +1415,7 @@ function seal(){const b=B.bay;B.state='sealed';B.t=0;grid.blockIf(b.band,1);b.wa
   for(const a of people){a.hold=false;if(a.pose==='cling'||a.pose==='float')a.pose=null;if(a.hidden||a.seated||a.gang||a.drift)continue;
     if(!isPlayer(a)&&b.has(a.x,a.z)){const o=nearDoor(b,a).out;a.x=o[0];a.z=o[1]}
     else if(b.band(a.x,a.z)){const c=grid.nearest(a.x,a.z,3);if(c>=0)[a.x,a.z]=grid.pos(c)}}
-  for(const p of players)tell(p,b.has(p.x,p.z)&&!p.fly?(p.suited||p.kit.mask==='breather'?'Sealed in. Patch the hull':'Sealed in with no air. Suit up!'):'Breach doors shut: '+b.name,1);
+  if(AW.on)AW.heard('Hull breach in '+b.name,1);else for(const p of players)tell(p,b.has(p.x,p.z)&&!p.fly?(p.suited||p.kit.mask==='breather'?'Sealed in. Patch the hull':'Sealed in with no air. Suit up!'):'Breach doors shut: '+b.name,1);
   const w=people.filter(a=>a.role==='worker').sort((p,q)=>(q.trade==='Workshop')-(p.trade==='Workshop'))[0];if(w){if(!w.job)w.base=w.speed;w.job=B;w.door=null;w.speed=4;release(w)}}
 const nearDoor=(b,a)=>[...b.doors].sort((p,q)=>hyp(p.out[0]-a.x,p.out[1]-a.z)-hyp(q.out[0]-a.x,q.out[1]-a.z))[0];
 function repair(a,dt){if(a.job.ring)return repairRing(a,dt);if(a.job!==B){a.job=null;a.pose=null;a.speed=a.base;a.door=null;return}
@@ -1446,7 +1450,7 @@ function storms(dt){
         if(inB&&B.t>B.open-1.5){a.hold=false;a.pose=null;if(a.goal)release(a);a.dash=a.speed;a.speed=4.4;const o=nearDoor(b,a).out;a.gang=[[o[0],0,o[1]]];a.faint=Math.random()<.45;continue}
         a.hold=true;a.pose='cling';a.going=0;a.face=Math.atan2(-d.x,-d.z)}
       tug(B,h,b.dir,ramp,dt,S.pull,S.reach);
-      if(B.t>=B.open)seal()}
+      if(B.t>=B.open*(AW.has('trimwheel')?.5:1))seal()}
     else if(B.state==='sealed'){
       for(const p of players)if(p.patching){if(!canPatch(p)){p.patching=false;p.pose=null}else{p.pose='work';p.going=0;p.face=b.has(p.x,p.z)?Math.atan2(h.x-p.x,h.z-p.z):nearDoor(b,p).face;B.fix+=dt*1.6*(p.kit.belt==='tool'?2:1);weld(p)}}
       if(B.fix>=7||B.t>75)patched()}}
@@ -1949,7 +1953,7 @@ function rockAt(x,z,vx,vz,size,kind){const q={id:++uid,x,z,vx,vz,size,kind,r:SIZ
 function bigRock(){const a=rnd(0,6.283),R=rnd(...FL.field),v=rnd(.8,2.6)*(Math.random()<.5?-1:1);rockAt(Math.cos(a)*R,Math.sin(a)*R,-Math.sin(a)*v,Math.cos(a)*v,3,weigh(Object.keys(ROCKS),k=>ROCKS[k]))}
 const drop=(x,z,kind,n)=>{if(pickups.length<90)pickups.push({id:++uid,x:x+rnd(-.6,.6),z:z+rnd(-.6,.6),vx:rnd(-3,3),vz:rnd(-3,3),kind,n,left:45})};
 let cometSay=-1;
-function comet(){const a=rnd(0,6.283),R=FL.edge+4,b=rnd(58,84)*(Math.random()<.5?-1:1),dx=-Math.cos(a),dz=-Math.sin(a),v=8.5,q=rockAt(Math.cos(a)*R-dz*b,Math.sin(a)*R+dx*b,dx*v,dz*v,3,'air');Object.assign(q,{comet:true,r:2.3,hp:30,spin:.6});const news=clock>cometSay;if(news)cometSay=clock+300;for(const p of players)if(news||p.fly)tell(p,'A comet is passing. Rich in fuel and life support')}      // pilots always hear of one, everybody else once in five minutes
+function comet(){const a=rnd(0,6.283),R=FL.edge+4,b=rnd(58,84)*(Math.random()<.5?-1:1),dx=-Math.cos(a),dz=-Math.sin(a),v=8.5,q=rockAt(Math.cos(a)*R-dz*b,Math.sin(a)*R+dx*b,dx*v,dz*v,3,'air');Object.assign(q,{comet:true,r:2.3,hp:30,spin:.6});const news=clock>cometSay;if(news)cometSay=clock+300;for(const p of players)if(!AW.on&&(news||p.fly))tell(p,'A comet is passing. Rich in fuel and life support')}      // pilots always hear of one, everybody else once in five minutes
 function crack(q){field.splice(field.indexOf(q),1);burst(q.x,FL.height,q.z,q.comet?40:8+q.size*7,3+q.size*2);FX.impact(5,q.x,FL.height,q.z,q.comet?'#9fe6ee':STORE[q.kind].col,0,0,q.comet?3:Math.min(3,+q.size||1));
   if(q.comet){for(let i=0;i<4;i++){drop(q.x,q.z,'air',Math.round(rnd(2,4)));drop(q.x,q.z,'fuel',Math.round(rnd(2,4)))}drop(q.x,q.z,'salvage',5);return}
   if(q.size>1){const t=rnd(0,6.28);for(let i=0;i<2;i++){const u=t+i*Math.PI+rnd(-.4,.4),v=rnd(2,4.5);rockAt(q.x+Math.cos(u)*q.r*.5,q.z+Math.sin(u)*q.r*.5,q.vx+Math.cos(u)*v,q.vz+Math.sin(u)*v,q.size-1,q.kind)}}
@@ -2037,12 +2041,12 @@ function kioskApply(L){if(!Array.isArray(L))return;kiosks.forEach((k,i)=>{const 
 /* ---------- 6g. WHAT THE ROOMS ARE FOR: shops, food, beds, medbay, crops, comms ---------- */
 let wish=null,hailT=0;
 const USES={'Hub:desk':'comms','Canteen:counter':'eat','Canteen:vend':'eat','Crew quarters:bed':'sleep','Crew quarters:lockers':'kit','Medbay:medbed':'treat','Medbay:lockers':'med','Workshop:workbench':'guns','Workshop:printer':'guns','Cargo bay:rack':'gear','Cargo bay:crates':'gear','Ring 1:suits':'gear','Supply:desk':'recycle','Greenhouse:planter':'harvest','Flyer bay:lockers':'flyers','Observation deck:scope':'scope','Brig:cell':null},
-  VERB={comms:'Call ship',eat:'Eat',sleep:'Sleep',kit:'Lockers',treat:'Heal',med:'Medical',guns:'Workbench',gear:'Outfitter',recycle:'Recycler',harvest:'Harvest',flyers:'Upgrades',scope:'Look out'},SHOPS=['comms','kit','med','weapons','suit','extra','supply','parts','works'];
-Object.assign(USES,{'Workshop:printer':null,'Cargo bay:crates':null,'Ring 1:suits':null,'Flyer bay:lockers':null,'Supply:desk':'supply','Cargo bay:rack':'parts','Workshop:workbench':'works'});Object.assign(VERB,{parts:'Parts rack',works:'Upgrades',swap:'Swap parts',clean:'Clean parts',weapons:'Browse weapons',suit:'Browse suits',extra:'Browse extras',supply:'Supply desk'});
+  VERB={comms:'Call ship',eat:'Eat',sleep:'Sleep',kit:'Lockers',treat:'Heal',med:'Medical',guns:'Workbench',gear:'Outfitter',recycle:'Recycler',harvest:'Harvest',flyers:'Upgrades',scope:'Look out'},SHOPS=['comms','kit','med','weapons','suit','extra','supply','parts','works','board'];
+Object.assign(USES,{'Workshop:printer':null,'Cargo bay:crates':null,'Ring 1:suits':null,'Flyer bay:lockers':null,'Supply:desk':'supply','Cargo bay:rack':'parts','Workshop:workbench':'works'});Object.assign(VERB,{board:'Contacts',parts:'Parts rack',works:'Upgrades',swap:'Swap parts',clean:'Clean parts',weapons:'Browse weapons',suit:'Browse suits',extra:'Browse extras',supply:'Supply desk'});
 for(const t of spots){t.use=USES[t.room+':'+t.type];if(t.use==='treat'&&t.pose!=='lie')t.use=null;t.crop=0}
 {const flat1=new Build;for(const t of spots)if(t.use&&!t.bad){if(t.use!=='harvest'){flat1.geo(new T.RingGeometry(.3,.37,26).rotateX(-Math.PI/2).translate(t.x,.02,t.z),SHOPS.includes(t.use)?C.must:'#5fd0c0');continue}const m=new T.Mesh(new T.RingGeometry(.3,.37,26).rotateX(-Math.PI/2),darkens(new T.MeshBasicMaterial({color:SHOPS.includes(t.use)?C.must:'#5fd0c0'}),.93));m.position.set(t.x,.02,t.z);t.mark=m;layer.overlay.add(m)}layer.overlay.add(flat1.mesh(darkens(new T.MeshBasicMaterial({vertexColors:true}),.93)))}
 const useBy=p=>{let b=null,d=1.15;for(const t of spots){if(!t.use||t.bad)continue;const l=hyp(t.x-p.x,t.z-p.z);if(l>=d||(t.use==='sleep'||t.use==='treat')&&t.taken||t.use==='treat'&&p.hp>=maxHp(p)-.05||t.use==='harvest'&&t.crop>0)continue;d=l;b=t}return b};
-const TASK={eat:2.5,sleep:5,treat:3,harvest:3,scope:3,swap:2.5,clean:7},taskTime=(p,k)=>TASK[k]/(k==='treat'&&tech.doc>0||(k==='swap'||k==='clean')&&p.kit.belt==='tool'?2:1);
+const TASK={eat:2.5,sleep:5,treat:3,harvest:3,scope:3,swap:2.5,clean:7},taskTime=(p,k)=>TASK[k]/(k==='treat'&&tech.doc>0||(k==='swap'||k==='clean')&&p.kit.belt==='tool'?2:1)/(k==='treat'&&AW.has('coldbox')?2:1);
 function useRoom(p){const t=p.use;if(!t)return false;if(SHOPS.includes(t.use)){p.shop=t.use;p.shopN=(p.shopN||0)+1;return true}
   if(t.use==='sleep'||t.use==='treat')dropAll(p);p.path=[];p.task={k:t.use,t:0,at:t,x:t.x,z:t.z};if(t.use==='sleep'||t.use==='treat'){t.taken=p;p.seated=t;[p.x,p.y,p.z]=t.seat;p.pose='lie';p.face=t.face}else{p.pose=t.use==='eat'?'eat':'work';p.face=t.face;p.task.x=p.x;p.task.z=p.z}return true}
 function tasks(p,dt){p.shieldT-=dt;for(const k in p.buff)if(p.buff[k]>0){p.buff[k]-=dt;if(p.buff[k]<=0){p.hp=Math.min(p.hp,maxHp(p));tell(p,PLAN.buffs[k].name+' has worn off')}}
@@ -2052,8 +2056,8 @@ function tasks(p,dt){p.shieldT-=dt;for(const k in p.buff)if(p.buff[k]>0){p.buff[
   if(k.k==='eat'){p.buff.fed=buffTime('fed');tell(p,'Well fed: 12% faster for a while')}
   if(k.k==='sleep'){p.buff.rested=buffTime('rested');p.hp=maxHp(p);tell(p,'Rested: extra health for a while')}
   if(k.k==='treat'){p.hp=maxHp(p);const free=tech.doc>1&&p.kit.patches<1;if(free)p.kit.patches=1;tell(p,'All patched up'+(free?', with a med patch for later':''))}
-  if(k.k==='scope')lookOut(p);
-  if(k.k==='harvest'){k.at.crop=PLAN.harvest.regrow;const n=PLAN.harvest.give*(1+tech.grow);k.at.crop=PLAN.harvest.regrow*(1-.25*tech.grow);stock.air=Math.min(capOf('air'),stock.air+n);tell(p,'Harvested: life support up '+n)}
+  if(k.k==='scope'){lookOut(p);AW.refresh()}
+  if(k.k==='harvest'){k.at.crop=PLAN.harvest.regrow;const n=Math.round(PLAN.harvest.give*(1+tech.grow)*(AW.has('seedcase')?1.5:1));k.at.crop=PLAN.harvest.regrow*(1-.25*tech.grow);stock.air=Math.min(capOf('air'),stock.air+n);tell(p,'Harvested: life support up '+n)}
   if(k.k==='swap'||k.k==='clean')boxDone(p,k.w)}
 // one list of everything for sale, so the shop screen and the rules can never disagree
 function goods(p,shop){const K=p.kit,L=[],W=PLAN.weapons,gi=(w,i)=>'Damage '+(w.shots?w.shots+' x ':'')+(w.dmg*(1+PLAN.tune*(K.tune[i]||0))).toFixed(1).replace('.0','')+', a shot every '+w.wait+' s, reach '+w.range+' m';
@@ -2069,7 +2073,7 @@ function goods(p,shop){const K=p.kit,L=[],W=PLAN.weapons,gi=(w,i)=>'Damage '+(w.
   if(shop==='comms'){for(const k of KINDS)L.push({id:'hail:'+k,name:'Ask for '+STORE[k].name.toLowerCase(),note:'The next trader brings some.',info:STORE[k].name+' is at '+pctOf(k)+'%',cost:PLAN.hail.cost,pay:'power',no:wish?'On its way':hailT>0?'Wait '+Math.ceil(hailT)+' s':''});
     for(const k in KIOSK)L.push({id:'call:'+k,name:'Ask for '+an(KIOSK[k].stall),note:'The next trade ship brings a trader who sets up in the hub.',info:'Traders stay a few minutes',cost:PLAN.hail.cost,pay:'power',no:kioskOpen(k)?'In the hub now':wishK?'On its way':hailT>0?'Wait '+Math.ceil(hailT)+' s':''})}
   return L}
-function buy(p,id){const shop=p.use?.use;if(p.can!=='use'||!shop)return false;const g=goods(p,shop).find(q=>q.id===id),pay=g?.pay||'salvage';if(!g||g.no||stock[pay]<g.cost)return false;stock[pay]-=g.cost;const[t,v]=id.split(':'),K=p.kit;
+function buy(p,id){const shop=p.use?.use;if(p.can!=='use'||!shop)return false;if(shop==='board')return AW.choose(p,id);const g=goods(p,shop).find(q=>q.id===id),pay=g?.pay||'salvage';if(!g||g.no||stock[pay]<g.cost)return false;stock[pay]-=g.cost;const[t,v]=id.split(':'),K=p.kit;
   if(t==='gun'){K.guns.push(+v);K.guns.sort();K.gun=+v;setGun(p,p.armed,+v)}
   if(t==='tune')K.tune[v]=(K.tune[v]||0)+1;
   p.buying=true;if(t==='suit'){K.suits.push(v);equip(p,'suit',v)}
@@ -2173,7 +2177,7 @@ function dropAll(p){letGo(p);undrag(p)}
 const reachFor=p=>{if(heldBy(p)>=slotsOf(p)||p.seated)return null;let r=null,d=1.35;if(!p.drag)for(const a of people)if(a.down>1&&!a.dragged&&!a.beaten&&!isPlayer(a)){const l=Math.min(hyp(a.x-p.x,a.z-p.z),hyp(a.x-Math.sin(a.yaw)*1.3-p.x,a.z-Math.cos(a.yaw)*1.3-p.z));if(l<d){d=l;r=a}}if(r)return r;d=1.1;for(const b of boxes)if(!b.by){const l=hyp(b.x-p.x,b.z-p.z);if(l<d){d=l;r=b}}return r};
 function takeUp(p){const t=reachFor(p);if(!t)return false;if(p.armed&&heldBy(p)+2>slotsOf(p))setGun(p,false,p.kit.gun);
   if(t.role){p.drag=t;t.dragged=p;tell(p,'Drag '+(t.name||'them')+(pageOf(p.x)?' to the shuttle':' to the medbay'))}else{t.by=p;p.carry=true;tell(p,(STORE[t.kind]?t.n+' '+STORE[t.kind].name.toLowerCase():stuff(t.kind).name)+(pageOf(p.x)>1?STORE[t.kind]?'. Carry it to the shuttle':'':'. Follow the arrow to Supply'))}return true}
-function knock(a,t){if(a.goal)release(a);a.path=[];letGo(a);a.haul=null;a.chore=null;a.run=false;a.pose='lie';a.y=.27;a.down=t;say(who(a)+' is hurt in '+(zones[zoneAt(a.x,a.z)]?.name||'the airlock'),1)}
+function knock(a,t){if(a.goal)release(a);a.path=[];letGo(a);a.haul=null;a.chore=null;a.run=false;a.pose='lie';a.y=.27;a.down=t*(AW.has('clinickit')?.5:1);say(who(a)+' is hurt in '+(zones[zoneAt(a.x,a.z)]?.name||'the airlock'),1)}
 function heal(a,p){undrag(p);a.down=0;a.pose=null;a.y=0;a.hurts=0;if(a.role==='guard')a.hp=PLAN.guard.hp;stock.salvage+=PLAN.carry.reward;say(who(a)+' is back on their feet. Thanks: '+PLAN.carry.reward+' salvage')}
 let haulT=0;
 function hands(dt){
@@ -2219,7 +2223,7 @@ function pickRoofs(){
   const G=pageOf(me.x),d=zones.filter(z=>z.roof&&(z.pg|0)===G).map(z=>{let m=z.id===me.zone?-1:1e9;if(m>0)for(let i=0;i<z.cells.length;i+=2)m=Math.min(m,(z.cells[i]-me.x)**2+(z.cells[i+1]-me.z)**2);if(faded.has(z.id)&&m>0)m-=.6;return[m,z.id]}).sort((a,b)=>a[0]-b[0]);
   faded=new Set(d.slice(0,PLAN.roofNear+1).map(q=>q[1]))}
 function fadeRoofs(dt){for(const z of zones)if(z.roof){
-  const t=roofMode==='on'||me.fly&&roofMode==='near'?1:roofMode==='off'?0:faded.has(z.id)?.1:1;
+  const t=window.SHUTTLE?.on||roofMode==='on'||me.fly&&roofMode==='near'?1:roofMode==='off'?0:faded.has(z.id)?.1:1;
   z.fade+=(t-z.fade)*(calm?1:Math.min(1,dt*9));if(Math.abs(t-z.fade)<.01)z.fade=t;
   const m=z.roof.material,see=z.fade<.995;if(m.transparent!==see){m.transparent=see;m.depthWrite=!see;m.blending=see?T.NormalBlending:T.NoBlending}
   m.opacity=z.fade;z.roof.visible=z.fade>.01;z.roof.castShadow=z.fade>.6}}
@@ -2447,7 +2451,7 @@ function present(dt){gritFrame(dt);FX.frame(dt);drawFilters(dt);drawSites(dt);
   once('fly',!!me.fly,v=>{$('suit').hidden=$('gun').hidden=v;$('home').hidden=true});show('hull',me.fly);show('hold',me.fly);if(me.fly){fill('hull',Math.max(0,me.fly.hp)/hullMax());fill('hold',me.fly.load/holdMax())}
   once('salv',Math.round(stock.salvage),v=>{$('s-salvage').querySelector('b').textContent=v;$('s-salvage').setAttribute('aria-label','Salvage '+v)});
   const wk=me.can==='swap'||me.can==='clean'?boxWork(boxNear(me)):null,fixB=me.can==='ring'?brokenBy(me):null,offB=me.can==='off'?flyerBy(me)&&flyerOff()||spotOff(me.use):null;once('act',me.can+'|'+(me.la||'')+(me.li||'')+(me.can==='use'?me.use.use:'')+(fixB?.bad||'')+(fixB?.site?fixB.kind:'')+(offB?.bad||'')+(wk?workLabel(wk):''),()=>{const v=me.can;$('act').hidden=!v;if(v)$('act').querySelector('path').setAttribute('d',v==='ask'||v==='hold'?ICON[me.li]||me.li||ICON.use:ICON[v]);$('act').className=v==='off'?'off':['fly','dock','use','pick','down','swap','clean','ask','hold'].includes(v)?'calm':'';$('actT').textContent={ask:me.la,hold:me.la,eggfix:'Patch hole',patch:'Patch hull',swap:workLabel(wk),clean:workLabel(wk),ring:fixB?.site?SITE[fixB.kind].fix:fixB?.filter?FSYS[fixB.bad].fix:fixB?.home?'Fix flyer':'Fix ring',off:offB?.bad==='fuel'?'No fuel':'No power',fly:'Fly',dock:'Dock',use:VERB[me.use?.use],pick:'Pick up',drag:'Drag',down:'Put down'}[v]||'Grab hold';if(v){$('tip')?.remove();if(v==='grab'){setMap(false);setSheet('')}}});once('held',me.grab||me.can==='hold'&&me.input.grab,v=>$('act').classList.toggle('held',v));
-  once('dark',me.out>0||me.warpT>0,v=>$('dark').style.opacity=v?1:0);once('woke',me.woke,v=>{if(v)look.set(me.x,0,me.z)});
+  once('dark',me.out>0||me.warpT>0&&!AW.scene,v=>$('dark').style.opacity=v?1:0);once('woke',me.woke,v=>{if(v)look.set(me.x,0,me.z)});
   once('hits',me.hits,v=>{if(!v)return;setMap(false);setSheet('');shake=Math.max(shake,.12);$('hurt').style.opacity=.8;setTimeout(()=>$('hurt').style.opacity=0,110)});
   show('air',me.air<1);fill('air',me.air);show('hp',me.hp<maxHp(me)-.01||hostiles(pageOf(me.x)).length);fill('hp',Math.min(1,me.hp/maxHp(me)));
   const job=me.task?me.task.t/taskTime(me,me.task.k):me.fixing?me.fixing.fix/needs(me.fixing):me.patching&&B?B.fix/7:me.pose==='work'&&egg?.st==='hole'&&canEggFix(me)?egg.fix/PLAN.alien.fix:0;show('job',job>0);once('jobT',me.task?VERB[me.task.k]:me.fixing&&me.la||'Repair',v=>$('jobT').textContent=v);fill('job',Math.min(1,job));
@@ -2485,7 +2489,7 @@ function makeDoll(){const cv=el('canvas',{id:'doll'});cv.setAttribute('aria-labe
     sc.add(new T.HemisphereLight('#fff3e2','#8d5f78',2.1));const k=new T.DirectionalLight('#ffe9cf',2.4);k.position.set(-2,4,4);sc.add(k);const d={figs:outfits(L,figure({trim:L.trim})),kit:me.kit};for(const n in d.figs)sc.add(d.figs[n].root);d.guns=Object.values(d.figs).map(f=>holdGun(f,0));cm.position.set(0,1.35,5);cm.lookAt(0,.86,0);return{cv,g,sc,cm,d}}catch(e){return{cv}}}
 function drawDoll(hid){if(!doll?.g||!hid&&!doll.cv.isConnected)return;const{cv,g,sc,cm,d}=doll,w=hid?8:cv.clientWidth,h=hid?8:cv.clientHeight;if(!w)return;if(doll.w!==w||doll.h!==h){doll.w=w;doll.h=h;g.setSize(w,h,false);cm.aspect=w/h;cm.updateProjectionMatrix()}
   const on=doll.on||'jump';for(const n in d.figs){const f=d.figs[n];f.root.visible=n===on;f.root.rotation.y=calm?.4:Math.sin(clock*.7)*.75+.15;f.ra.rotation.x=-1.25;f.la.rotation.z=-.2;f.la.rotation.x=.05;f.ll.rotation.x=f.rl.rotation.x=0}if(d.robo)roboPose(d,0,clock);for(const q of d.guns){q.h.visible=true;q.q.visible=false;q.h.geometry=gunGeo[PLAN.weapons[d.kit.gun].geo??d.kit.gun]}g.render(sc,cm)}
-const SHOPT={weapons:'Weapons trader',suit:'Suits and armour',extra:'Extras trader',supply:'Supply desk',parts:'Parts rack',works:'Station upgrades',med:'Medical locker',comms:'Trade radio'};
+const SHOPT={board:'Contact board',weapons:'Weapons trader',suit:'Suits and armour',extra:'Extras trader',supply:'Supply desk',parts:'Parts rack',works:'Station upgrades',med:'Medical locker',comms:'Trade radio'};
 const SLOTS=[['gun','Weapon','M3 7h17v4h-8l-1.500 3H8.500L7 19H3.500L5 11H3z'],['gun2','Second','M3 7h17v4h-8l-1.500 3H8.500L7 19H3.500L5 11H3zM18 15v5M15.500 17.500h5'],['suit','Suit','M4 13a8 8 0 0 1 16 0v3a4 4 0 0 1-4 4H8a4 4 0 0 1-4-4zM8 10h8a2 2 0 0 1 2 2v2H6v-2a2 2 0 0 1 2-2z'],['boots','Boots','M7 3v11l-2 3v4h14v-3l-6-3V3zM7 17h10'],['mask','Mask','M5 8h14v5a7 7 0 0 1-14 0zM9 12h.1M12 12h.1M15 12h.1M12 20v2'],['belt','Belt','M2 9h20v6H2zM9 8h6v8H9z'],['back','Back','M8 8h8v11H8zM8 11 4 8l2-5M16 11l4-3-2-5'],['patches','Patches','M9 3h6v6h6v6h-6v6H9v-6H3V9h6z']];
 const itemName=(K,id)=>{const[t,v]=id.split(':');return t==='gun'?PLAN.weapons[v].name+(K.tune[v]?' '+(K.tune[v]+1):''):t==='suit'?PLAN.outfits[v].name:t==='gear'?PLAN.gear[v].name:'Nothing'};
 // what the kit would be with this item on, without changing anything
@@ -2493,7 +2497,7 @@ function tryOn(K,id){const n=structuredClone(K),[t,v]=(id||'').split(':');if(t==
 const statsOf=(K,o)=>{const w=PLAN.weapons[K.gun],O=PLAN.outfits[o];return[['Speed',O.speed*(PLAN.gear[K.boots]?.speed||1),8,v=>v.toFixed(1)],['Armour',100-O.armour*100,100,v=>Math.round(v)+'%'],['Damage',[K.gun,...K.back==='arms'&&K.gun2!=null?[K.gun2]:[]].reduce((n,i)=>{const q=PLAN.weapons[i];return n+q.dmg*(q.shots||1)*(1+PLAN.tune*(K.tune[i]||0))/q.wait},0),16,v=>v.toFixed(1)],['Reach',w.range,14,v=>v+'m']]};
 let pickSlot='gun',pickId='';
 const outfitFor=id=>{const[t,v]=(id||'').split(':');return t==='suit'?v:id==='gear:breather'?'jump':me.suited?me.kit.suit:'jump'};
-function choices(){const K=me.kit;if(sheet!=='kit')return goods(me,sheet).map(q=>({id:q.id,name:q.name,side:q.no||q.cost+(q.pay==='power'?' power':''),note:q.note+' '+(q.id.startsWith('gun')||q.id.startsWith('tune')||q.id.startsWith('suit')?'':q.info+'.'),go:q.no||(stock[q.pay||'salvage']<q.cost?'Need '+Math.ceil(q.cost-stock[q.pay||'salvage'])+' more '+(q.pay||'salvage'):'Buy for '+q.cost+' '+(q.pay||'salvage')),off:!!q.no||stock[q.pay||'salvage']<q.cost,run:()=>command(me,{do:'buy',id:q.id})}));
+function choices(){if(sheet==='board')return AW.choices();const K=me.kit;if(sheet!=='kit')return goods(me,sheet).map(q=>({id:q.id,name:q.name,side:q.no||q.cost+(q.pay==='power'?' power':''),note:q.note+' '+(q.id.startsWith('gun')||q.id.startsWith('tune')||q.id.startsWith('suit')?'':q.info+'.'),go:q.no||(stock[q.pay||'salvage']<q.cost?'Need '+Math.ceil(q.cost-stock[q.pay||'salvage'])+' more '+(q.pay||'salvage'):'Buy for '+q.cost+' '+(q.pay||'salvage')),off:!!q.no||stock[q.pay||'salvage']<q.cost,run:()=>command(me,{do:'buy',id:q.id})}));
   if(pickSlot==='gun')return K.guns.map(i=>{const on=K.gun===i,ok=atLocker(me);return{id:'gun:'+i,name:itemName(K,'gun:'+i),side:on?'Carrying':'In locker',note:on?(K.back==='arms'?'Your main weapon.':'You carry one weapon. Weapons traders in the hub sell more.'):'Stored. Swap at the crew quarters lockers.',go:on?'Carrying':ok?'Carry this':'Swap at the crew lockers',off:on||!ok,on,run:()=>command(me,{do:'equip',slot:'gun',id:i})}});
   if(pickSlot==='gun2'&&K.back!=='arms')pickSlot='gun';
   if(pickSlot==='gun2'){const ok=atLocker(me),go=t=>ok?t:'Change at the crew lockers',L=K.guns.filter(i=>i!==K.gun).map(i=>{const on=K.gun2===i;return{id:'gun2:'+i,name:itemName(K,'gun:'+i),side:on?'Carrying':'In locker',note:'Your robo arms fire this when they are free.',go:go('Give it to the arms'),off:!ok,on,run:()=>command(me,{do:'equip',slot:'gun2',id:i})}});return[...L,{id:'none:gun2',name:'Nothing',side:K.gun2==null?'Now':'',note:L.length?'Leave the arms free.':'Buy another gun from a weapons trader first.',go:go('Put it back'),off:!ok,on:K.gun2==null,run:()=>command(me,{do:'equip',slot:'gun2',id:null})}]}
@@ -2507,14 +2511,14 @@ function sheetView(L,cur){const kit=sheet==='kit',wear=kit||['weapons','suit','e
     const now=statsOf(me.kit,outfitFor('')),nxt=statsOf(tryOn(me.kit,cur?.id),outfitFor(cur?.id));out.push(el('div',{},...now.map(([n,v,max,f],i)=>{const w=nxt[i][1],d=w-v,c=Math.abs(d)<.01?'':d>0?'up':'dn',bar=el('i',{},el('u',{className:c,style:'width:'+Math.min(100,Math.max(v,w)/max*100)+'%'}),el('u',{style:'width:'+Math.min(100,Math.min(v,w)/max*100)+'%'}));return el('div',{className:'stat'},el('span',{textContent:n}),bar,el('b',{className:c,textContent:c?f(v)+' → '+f(w):f(v)}))})))}
   out.push(el('div',{className:'pick'},...L.map(q=>{const b=el('button',{type:'button',onclick:()=>pickId=q.id},el('span',{textContent:q.name}),el('span',{textContent:q.side}));b.setAttribute('aria-pressed',q===cur);return b})));
   const foot=el('div',{className:'foot'},el('p',{id:'say',textContent:cur?cur.note:'You own everything sold here.'}));if(cur&&!cur.on)foot.append(el('button',{type:'button',id:'go',textContent:cur.go,disabled:!!cur.off,onclick:cur.run}));out.push(foot);return out}
-function sheets(){if(me.shopN&&me.shopN!==shopSeen){shopSeen=me.shopN;pickId='';setSheet(me.shop)}if(!sheet)return;if(sheet!=='kit'&&(me.can!=='use'||me.use?.use!==sheet)){setSheet('');return}
+function sheets(){if(me.shopN&&me.shopN!==shopSeen){shopSeen=me.shopN;pickId='';setSheet(me.shop)}if(!sheet)return;if(sheet==='report')return AW.drawReport();if(sheet!=='kit'&&(me.can!=='use'||me.use?.use!==sheet)){setSheet('');return}
   doll??=makeDoll();const L=choices(),cur=L.find(q=>q.id===pickId)||L.find(q=>q.on)||L[0],key=sheet+pickSlot+(cur?.id||'')+me.suited+JSON.stringify([me.kit,L]);
   if(key!==sheetKey){sheetKey=key;const at=document.activeElement?.textContent;$('shT').textContent=sheet==='kit'?'Equipment':SHOPT[sheet];if(doll.d){doll.d.kit=tryOn(me.kit,cur?.id);doll.on=outfitFor(cur?.id);dress(doll.d)}$('sheetIn').replaceChildren(...sheetView(L,cur));for(const b of $('sheetIn').querySelectorAll('button'))if(at&&b.textContent===at)b.focus({preventScroll:true})}
   once('shS',sheet==='comms'?'Power '+Math.floor(stock.power):'Salvage '+Math.floor(stock.salvage),v=>$('shS').textContent=v);drawDoll()}
 // ---------- progress is kept in this browser only
 const SAVE='station-save-1';let saveT=5,opened=false;
-const packed=()=>net.guest?{...(net.mine||{}),v:1,kit:me.kit,tech:net.mine?.tech||{},stock:net.mine?.stock||{},raids:net.mine?.raids||0}:({v:1,kit:me.kit,buff:{fed:Math.ceil(me.buff.fed),rested:Math.ceil(me.buff.rested)},tech:{...tech},parts:{...spares,bait:Math.round(spares.bait)},life:filters.map(f=>FKEYS.map(k=>r2(f.life[k]))),sites:sites.map(s=>[s.kind,s.q,s.x,s.z,r2(s.grow),s.found?1:0]),stock:{...stock},raids:raid.wins,eggs:eggN,jail:people.filter(a=>a.cell).length,filters:filters.map(f=>f.bad?[f.bad,r2(f.fix)]:0)});
-function unpack(d){if(!d||d.v!==1)return;Object.assign(me.kit,d.kit);for(const k in tech)tech[k]=Math.max(0,Math.min(PLAN.tech[k].max,d.tech?.[k]|0));for(const k in stock)if(Number.isFinite(d.stock?.[k]))stock[k]=k==='salvage'?Math.max(0,d.stock[k]):Math.min(capOf(k),Math.max(35,d.stock[k]));partsFrom(d);raid.wins=d.raids||0;eggN=Math.max(0,d.eggs|0);for(const k in PLAN.buffs)me.buff[k]=Math.max(0,Math.min(buffTime(k),+d.buff?.[k]||0));me.hp=maxHp(me);wear(me,me.suited);setGun(me,false,me.kit.gun);dress(me);for(const f of flyers)f.hp=hullMax();jailFrom(d.jail);boxesFrom(d.filters,true)}
+const packed=()=>net.guest?{...(net.mine||{}),v:1,kit:me.kit,tech:net.mine?.tech||{},stock:net.mine?.stock||{},raids:net.mine?.raids||0}:({v:1,kit:me.kit,buff:{fed:Math.ceil(me.buff.fed),rested:Math.ceil(me.buff.rested)},tech:{...tech},parts:{...spares,bait:Math.round(spares.bait)},life:filters.map(f=>FKEYS.map(k=>r2(f.life[k]))),sites:sites.map(s=>[s.kind,s.q,s.x,s.z,r2(s.grow),s.found?1:0]),...AW.saved(),stock:{...stock},raids:raid.wins,eggs:eggN,jail:people.filter(a=>a.cell).length,filters:filters.map(f=>f.bad?[f.bad,r2(f.fix)]:0)});
+function unpack(d){if(!d||d.v!==1)return;Object.assign(me.kit,d.kit);for(const k in tech)tech[k]=Math.max(0,Math.min(PLAN.tech[k].max,d.tech?.[k]|0));for(const k in stock)if(Number.isFinite(d.stock?.[k]))stock[k]=k==='salvage'?Math.max(0,d.stock[k]):Math.min(capOf(k),Math.max(35,d.stock[k]));partsFrom(d);raid.wins=d.raids||0;eggN=Math.max(0,d.eggs|0);for(const k in PLAN.buffs)me.buff[k]=Math.max(0,Math.min(buffTime(k),+d.buff?.[k]||0));me.hp=maxHp(me);wear(me,me.suited);setGun(me,false,me.kit.gun);dress(me);for(const f of flyers)f.hp=hullMax();jailFrom(d.jail);boxesFrom(d.filters,true);AW.unsave(d)}
 // parts, spares and hidden trouble from a save. A save from before they existed keeps the fair start it was given
 function partsFrom(d){const n=(v,a,b)=>Math.max(a,Math.min(b,+v||0));if(d.parts&&typeof d.parts==='object')for(const k in spares)spares[k]=k==='bait'?n(d.parts[k],0,PLAN.bait.time):Math.round(n(d.parts[k],0,PLAN.parts.most));
   if(Array.isArray(d.life))filters.forEach((f,i)=>FKEYS.forEach((k,j)=>{const v=d.life[i]?.[j];if(Number.isFinite(v))f.life[k]=n(v,0,1)}));
@@ -2524,7 +2528,7 @@ function boxesFrom(L,saved){if(!Array.isArray(L))L=[];let n=0;filters.forEach((f
 const save=()=>{try{localStorage.setItem(SAVE,JSON.stringify(packed()))}catch(e){}};
 addEventListener('pagehide',()=>{if(opened&&saveT!==null)save()});
 {let sure=0;$('reset').onclick=()=>{if(!sure){sure=1;$('reset').textContent='Tap again to erase everything';setTimeout(()=>{sure=0;$('reset').textContent='Start over'},4000);return}saveT=null;try{localStorage.removeItem(SAVE)}catch(e){}
-  Object.assign(me.kit,{guns:[3],tune:{},suits:['space'],gear:[],gun:3,suit:'space',boots:null,mask:null,belt:null,back:null,gun2:null,patches:0});for(const k in tech)tech[k]=0;stock.salvage=0;raid.wins=raid.lostRow=0;eggN=0;me.buff.fed=me.buff.rested=0;me.hp=Math.min(me.hp,maxHp(me));for(const k of KINDS)stock[k]=Math.min(stock[k],capOf(k));freshParts();boxesFrom(null,true);wear(me,me.suited);setGun(me,false,3);dress(me);saveT=5;sure=0;$('reset').textContent='Done. Starting fresh'}}
+  Object.assign(me.kit,{guns:[3],tune:{},suits:['space'],gear:[],gun:3,suit:'space',boots:null,mask:null,belt:null,back:null,gun2:null,patches:0});for(const k in tech)tech[k]=0;stock.salvage=0;raid.wins=raid.lostRow=0;eggN=0;me.buff.fed=me.buff.rested=0;me.hp=Math.min(me.hp,maxHp(me));for(const k of KINDS)stock[k]=Math.min(stock[k],capOf(k));freshParts();boxesFrom(null,true);AW.reset();wear(me,me.suited);setGun(me,false,3);dress(me);saveT=5;sure=0;$('reset').textContent='Done. Starting fresh'}}
 $('reset').addEventListener('click',()=>{if($('reset').textContent==='Done. Starting fresh')for(const a of people.filter(a=>a.cell))unjail(a)});     // Start over empties the brig too
 // drawing the flyers, rocks, cargo and shots. One mesh per thing, made when it first shows up in the state
 const flyLook=flyers.map((f,i)=>{const b=new Build,c=[C.coral,C.teal][i];b.geo(new T.CapsuleGeometry(.52,1.1,5,14).rotateX(Math.PI/2),C.bone);b.geo(new T.SphereGeometry(.44,16,10).scale(1,.85,1.35).translate(0,.34,.25),C.glass);b.geo(new T.BoxGeometry(2,.12,.75).translate(0,-.05,-.3),C.bone2);b.geo(new T.BoxGeometry(1.1,.14,.3).translate(0,.02,.62),c);
@@ -2666,6 +2670,7 @@ function listing(){if(pageOf(me.x))return AW.listing();const L=[],at=(p,x,z)=>({
   L.push({s:'Small jobs',c:'#5fd0c0',t:'Spares: '+sparesText()});
   for(const b of boxes)if(!b.by)L.push(at({s:'Crates to haul',c:STORE[b.kind].col,t:b.n+' '+STORE[b.kind].name.toLowerCase()+' in '+(zones[zoneAt(b.x,b.z)]?.name||'the airlock')},b.x,b.z));
   for(const f of flyers)L.push(at({s:f.broken?'Needs you':'Flyers',c:f.broken?'#ff5a46':'#9fd0ff',bad:+f.broken,t:f.name+(f.broken?' is wrecked':f.pilot?' out with '+(f.pilot===me?'you':f.pilot.name):' ready to fly')},f.gang[0][0],f.gang[0][2]));L.sort((p,q)=>(q.s==='Needs you')-(p.s==='Needs you'));
+  AW.homeList(L,null,0);
   for(const p of players)if(p!==me)L.push(at({s:'Players',c:PLAN.players.look[p.slot].trim,t:p.name+(p.fly?' flying '+p.fly.name:' in '+zones[p.zone].name)},p.x,p.z));
   for(const a of people)if(a.name&&!isPlayer(a))L.push(at({s:'Crew',c:a.role==='guard'?'#7fb2ff':a.color,t:a.name+': '+doing(a)},a.x,a.z));
   return L}
@@ -2748,7 +2753,7 @@ async function coopOpen(first){
 function coopRetry(){if(++net.retry>15)return coopEnd('Lost the connection to the co-op server.');if(net.state==='on')shout('Connection dropped. Reconnecting…');setTimeout(()=>{if(net.state!=='off'&&!net.ws)coopOpen()},Math.min(4000,500*net.retry))}
 function coopEnd(why){const was=net.guest;$('coopAsk').replaceChildren();$('coopAsk').hidden=true;$('coopShare').hidden=false;net.state='off';const ws=net.ws;net.ws=null;try{ws?.close()}catch(e){}net.token='';net.code='';
   if(net.host){net.host=false;for(const p of[...players])if(p.remote)removePlayer(p)}
-  sayCoop(why||'');if(was){shout((why||'Left the game')+'. Back to your own station',1);save();saveT=null;setTimeout(()=>location.replace(location.pathname),2200)}}
+  sayCoop(why||'');if(was){AW.lost();shout((why||'Left the game')+'. Back to your own station',1);save();saveT=null;setTimeout(()=>location.replace(location.pathname),2200)}}
 function coopCount(){const n=players.filter(p=>p.remote).length;sayCoop('Room '+net.code.toUpperCase()+'. Friends join with this code or your invite link. '+(n?n+(n>1?' friends':' friend')+' aboard.':'Nobody has joined yet.'),true)}
 function coopGot(m){
   if(m.t==='room'){net.code=m.code;net.slot=m.slot;net.token=m.token;net.retry=0;const first=net.state!=='on';net.state='on';
@@ -2883,7 +2888,7 @@ function hostSend(dt){if(!net.host||net.state!=='on'||!net.ws||net.ws.readyState
 function reskin(p,slot){for(const g of Object.values(p.figs))layer.actors.remove(g.root);const L=PLAN.players.look[slot];p.slot=slot;p.color=L.trim;p.fig=figure({trim:L.trim});p.figs=outfits(L,p.fig);wear(p,p.suited);giveGuns(p)}
 function becomeGuest(m){net.guest=true;try{net.mine=JSON.parse(localStorage.getItem(SAVE))}catch(e){net.mine=null}
   for(const a of[...people])if(a!==me){if(isPlayer(a))removePlayer(a);else{people.splice(people.indexOf(a),1);layer.actors.remove(a.fig.root)}}
-  AW.leave();for(const s of[...ships])gone(s);boxes.length=field.length=pickups.length=shots.length=bolts.length=bits.length=0;FX.clear();for(const k of rocks)scene.remove(k.m);rocks.length=0;
+  AW.leave();AW.isGuest();for(const s of[...ships])gone(s);boxes.length=field.length=pickups.length=shots.length=bolts.length=bits.length=0;FX.clear();for(const k of rocks)scene.remove(k.m);rocks.length=0;
   if(B&&B.state==='sealed')grid.blockIf(B.bay.band,-1);B=null;for(const b of bays)b.want=0;holeTo[0]=holeTo[1]=0;for(const f of flyers)f.pilot=null;
   boxesFrom(null,true);standUp(me);me.fly=null;me.hidden=false;Object.assign(me,{path:[],task:null,fixing:null,patching:false,drag:null,seated:null,out:0,drift:null,swap:0});me.name=net.name;[me.x,me.z]=PLAN.players.spawn[m.slot]||[me.x,me.z];me.zone=0;look.set(me.x,0,me.z);reskin(me,m.slot);
   for(const id of['storms','raidsOn','eggsOn','reset'])$(id).parentElement.parentElement.hidden=true;setPanel(false);shout('Joined '+(m.host||'a friend')+"'s station",1)}
@@ -2994,7 +2999,7 @@ function build(...q){const z=zones.length,n=spots.length;try{return raise(...q)}
 function raise(def,seed,g,mirror){const L=flip(def.build||def,mirror),R=rngOf(seed),ox=g*PAGE,root=new T.Group,mine=[],obs=[],geos=[],bins=new Map,order=orderAt[g];order.length=0;root.position.x=ox;root.userData.half=1;scene.add(root);
   const bin=k=>{let q=bins.get(k);if(!q)bins.set(k,q={lo:new Build,hi:new Build,gl:new Build,at:root});return q},falls=new Set(L.falls);
   const J=(a,b)=>a+R()*(b-a),pal=PAL[def.pal||'metal'],col=C[def.col||'coral']||def.col;
-  const shapes=L.rooms.map(q=>{const o={...q};
+  const shapes=L.rooms.map(q=>{const o={...q};if(q.hold&&places.ship)o.open=o.bare=1;
     if(q.k==='tun'){const[ax,az,bx2,bz]=q.p,l=hyp(bx2-ax,bz-az),a=Math.atan2(bz-az,bx2-ax),h=q.w/2;o.a=a;o.L=l;o.sdf=(x,z)=>{const[u,v]=along(x-ax,z-az,a);return Math.max(Math.abs(v)-h,-u,u-l)};o.mid=[(ax+bx2)/2,(az+bz)/2]}
     else if(q.k==='disc'){o.sdf=(x,z)=>hyp(x-q.x,z-q.z)-q.r;o.mid=[q.x,q.z]}
     else if(q.k==='arc'){const m=rad((q.a0+q.a1)/2),h=rad((q.a1-q.a0)/2);o.sdf=(x,z)=>{const r=hyp(x,z),d=Math.abs(wrap(Math.atan2(z,x)-m))-h;return Math.max(q.r0-r,r-q.r1,r*Math.sin(Math.max(-1.5,Math.min(1.5,d))))};o.mid=P((q.r0+q.r1)/2,m)}
@@ -3008,7 +3013,7 @@ function raise(def,seed,g,mirror){const L=flip(def.build||def,mirror),R=rngOf(se
   const rocky=(B1,put,len,meat)=>{const n=Math.max(1,Math.round(len/1.1));for(let i=0;i<n;i++){const h=J(1.3,2.7),d=J(.5,1.3),c=['#5a4a4c','#64524f','#4f4146','#6e5b56'][R()*4|0];put(B1,i/n,(i+1)/n,d,h,meat?tint(c,'#7a2f4c',.55):c)}};
   for(const q of shapes){const z={id:zones.length,name:q.n,kind:q.kind||'site',color:C[q.c]||q.c||col,sdf:(x,y)=>q.sdf(x-ox,y),f:new Build,w:new Build,g:new Build,r:new Build,cells:[],roof:null,fade:1,q,air:!!(q.air||def.air===true),hold:!!q.hold,mid:[q.mid[0]+ox,q.mid[1]],pg:g};zones.push(z);mine.push(z);q.hold?order.unshift(z):order.push(z);
     const st=q.st||def.st||'metal',meat=st==='flesh',pa=PAL[q.pal]||pal,fl=q.floor||pa.floor,G=gapsOn(q),wall=(a,r0,r1,h,s)=>{if(r1-r0<.05)return;if(st==='glass')glassSide(z,a,r0,r1,h,s);else if(st==='rock'||meat)rocky(z.w,(B1,u,v,d,hh,c)=>{B1.out=[-Math.sin(a),Math.cos(a)];B1.bar(a,r0+(r1-r0)*u-.05,r0+(r1-r0)*v+.05,s*h,s*(h+d),0,hh,c);B1.out=[0,0]},r1-r0,meat);else wallSide(z,a,r0,r1,h,s)};
-    if(q.b){const[x0,x1,z0,z1]=q.b,cz=(z0+z1)/2;z.f.bar(0,x0-WT,x1+WT,z0-WT,z1+WT,-1.2,-.06,pa.hull,C.base);z.f.bar(0,x0+.8,x1-.8,z0+.8,z1-.8,-1.9,-1.2,C.hull2);
+    if(q.b&&q.bare){const[x0,x1,z0,z1]=q.b;z.shape=[[x0,z0],[x1,z0],[x1,z1],[x0,z1]]}else if(q.b){const[x0,x1,z0,z1]=q.b,cz=(z0+z1)/2;z.f.bar(0,x0-WT,x1+WT,z0-WT,z1+WT,-1.2,-.06,pa.hull,C.base);z.f.bar(0,x0+.8,x1-.8,z0+.8,z1-.8,-1.9,-1.2,C.hull2);
       const nu=Math.max(1,Math.round((x1-x0)/1.7)),nv=Math.max(1,Math.round((z1-z0)/1.7)),du=(x1-x0)/nu,dv=(z1-z0)/nv,up=q.open?.02:0;for(let i=0;i<nu;i++)for(let j=0;j<nv;j++)z.f.bar(0,x0+i*du+.02,x0+i*du+du-.02,z0+j*dv+.02,z0+j*dv+dv-.02,-.06,up,fl[(i+j*2)%3]);
       if(!q.open){for(const[a,b]of runs(x0-WT,x1+WT,G.filter(d=>Math.abs(d[1]-z1)<.6).map(d=>[d[0]-d[2],d[0]+d[2]])))wall(0,a,b,z1,1);for(const[a,b]of runs(x0-WT,x1+WT,G.filter(d=>Math.abs(d[1]-z0)<.6).map(d=>[d[0]-d[2],d[0]+d[2]])))wall(0,a,b,-z0,-1);
         for(const[a,b]of runs(z0,z1,G.filter(d=>Math.abs(d[0]-x1)<.6).map(d=>[d[1]-d[2],d[1]+d[2]])))wall(Math.PI/2,a,b,x1,-1);for(const[a,b]of runs(z0,z1,G.filter(d=>Math.abs(d[0]-x0)<.6).map(d=>[d[1]-d[2],d[1]+d[2]])))wall(Math.PI/2,a,b,-x0,1)}
@@ -3043,7 +3048,7 @@ function raise(def,seed,g,mirror){const L=flip(def.build||def,mirror),R=rngOf(se
     const into=(s,d)=>{for(let i=0;i<s.p.length;i+=3){const c=w(s.p[i],s.p[i+2]);d.p.push(c[0],s.p[i+1],c[1]);d.n.push(s.n[i]*cs+s.n[i+2]*sn,s.n[i+1],-s.n[i]*sn+s.n[i+2]*cs);d.o.push(0,0)}for(const c of s.c)d.c.push(c)};into(b,q.tall?D.hi:D.lo);if(gg.p.length)into(gg,D.gl);
     const box=(hw,hd,u,v)=>{const c=w(u,v);obs.push({x:c[0]+ox,z:c[1],hw,hd,cs,sn})};if(q.foot)box(q.foot[0]/2,q.foot[1]/2,0,q.foot[2]||0);for(const k of q.feet||[])box(k[0]/2,k[1]/2,k[2],k[3]);if(q.round)obs.push({x:x+ox,z,r:q.round});
     for(const t of q.spots||[]){const c=w(...t.at),e=t.seat&&w(t.seat[0],t.seat[2]);spots.push({room:def.id,type:ty,zone:-1,x:c[0]+ox,z:c[1],seat:e?[e[0]+ox,t.seat[1],e[1]]:null,face:wrap(yaw+t.look),pose:t.pose,taken:null,use:o.use||null,crop:0,pg:g})}}
-  if(places.ship)for(const q of shapes)if(q.hold)fit('ship',q.mid[0],q.mid[1],0,{def:def.id},places.ship);
+  if(places.ship)for(const q of shapes)if(q.hold){fit('ship',q.mid[0],q.mid[1],0,{len:q.b[3]-q.b[2],docked:!shapes.some(r=>r!==q&&r.sdf(...q.mid)<0)},places.ship);SHUTTLE.stand(root,q.mid[0],q.mid[1],0,q.b[3]-q.b[2])};
   const add=(b,mat,name,to)=>{if(!b.p.length)return null;const m=b.mesh(mat);m.name=name;m.castShadow=m.receiveShadow=mat!==glowMat;to.add(m);geos.push(m);return m};
   for(const z of mine){if(!z.f)continue;const to=z.at||root;add(z.f,floorMat,'floor',to);add(z.w,wallMat,'wall',to);add(z.g,glowMat,'glow',to);z.roof=add(z.r,grit(holed(std({blending:T.NoBlending})),'hull'),'roof',to);z.f=z.w=z.g=z.r=null}
   for(const q of bins.values()){add(q.lo,lowMat,'low',q.at);add(q.hi,tallMat,'tall',q.at);add(q.gl,glowMat,'glow',q.at)}
@@ -3052,7 +3057,7 @@ function raise(def,seed,g,mirror){const L=flip(def.build||def,mirror),R=rngOf(se
   for(let k=0;k<n*n;k++){const c=o+k,[x,z]=grid.pos(c);let d=9,id=-1;for(const q of order){const v=q.sdf(x,z);if(v<d){d=v;if(v<0&&id<0)id=q.id}}if(d>=0)continue;far=Math.max(far,Math.abs(x-ox),Math.abs(z));grid.zone[c]=id;zones[id].cells.push(x,z);for(const b of obs)d=Math.max(d,-blockDist(b,x,z));if(d<-.42){grid.walk[c]=1;grid.cost[c]=d>-.95?1.6:1}}
   const seen=new Uint8Array(grid.walk.length),s0=grid.nearest(L.start[0]+ox,L.start[1],2),todo=[s0];if(s0<0)throw new Error(def.id+': nowhere to stand at the start');seen[s0]=1;while(todo.length){const c=todo.pop();for(const q of[c-1,c+1,c-n,c+n])if(grid.walk[q]&&!seen[q]){seen[q]=1;todo.push(q)}}for(let k=0;k<n*n;k++)if(!seen[o+k])grid.walk[o+k]=0;grid.ver++;
   for(const t of spots)if(t.pg===g&&!grid.open(t.x,t.z)){const c=grid.nearest(t.x,t.z,1.2);t.bad=c<0;if(c>=0)[t.x,t.z]=grid.pos(c)}
-  const S={def,L,seed,g,ox,mirror,root,mine,geos,doors:list,door:by,span:far+3,over:{x:ox,z:0,h:far*.72,w:far*1.02},box:L.dark.map(b=>new T.Vector4((b[0]+b[1])/2+ox,(b[2]+b[3])/2,(b[1]-b[0])/2,(b[3]-b[2])/2)),lv:L.dark.map(()=>def.lit?0:1),dk:new T.Vector4,start:[L.start[0]+ox,L.start[1]],gone:[],falling:[],n:++uid};
+  const S={def,L,seed,g,ox,mirror,root,mine,geos,doors:list,door:by,span:def.mapReach||far+3,over:{x:ox,z:0,h:far*.72,w:far*1.02},box:L.dark.map(b=>new T.Vector4((b[0]+b[1])/2+ox,(b[2]+b[3])/2,(b[1]-b[0])/2,(b[3]-b[2])/2)),lv:L.dark.map(()=>def.lit?0:1),dk:new T.Vector4,start:[L.start[0]+ox,L.start[1]],gone:[],falling:[],n:++uid};
   while(S.box.length<4)S.box.push(new T.Vector4(0,0,-1,-1));S.lv.forEach((v,i)=>S.dk['xyzw'[i]]=v);
   places[g]=S;for(const D of list)doorKit(S,D);for(const D of list)if(D.st0)setDoor(S,D,D.st0,true);delete root.userData.half;return S}
 // ---------- doors: 0 open, 1 shut, 2 locked
@@ -3085,7 +3090,7 @@ const cloth=()=>({suit:pick(['#8a6a4a','#5f7f94','#7a6b9a','#5a7f4e','#93705f','
 const fixes=[];
 const K={T,C,PART,THREE:T,scene,cam,gl,rnd,pick,hyp,rad,P,wrap,ease,c01,Build,bx,cy,ball,shade,tint,stand,seat,FURN,people,players,boxes,grid,zones,stock,PLAN,STORE,ALIEN,FX,bit,burst,isPlayer,isFoe,free,cloth,gone,hurt,
   mat:{floor:floorMat,wall:wallMat,low:lowMat,tall:tallMat,glow:glowMat,person:personMat,door:doorMat,ship:shipMat,flame:flameMat,holo:kioskGlow},get me(){return me},get clock(){return clock},get guest(){return net.guest},get calm(){return calm},get low(){return QL.lv===2},get grit(){return GFX.on},get scan(){return me.scan?scanReach():0},shake:v=>{shake=Math.max(shake,v)},
-  open:(x,z)=>grid.open(x,z),sight:(a,b,c,d)=>clearShot(a,b,c,d),room:(x,z)=>zones[zoneAt(x,z)]?.name||'',route,near:(x,z,r)=>{const c=grid.nearest(x,z,r||4);return c<0?null:grid.pos(c)},far:(a,b)=>hyp(a.x-b.x,a.z-b.z),
+  open:(x,z)=>grid.open(x,z),sight:(a,b,c,d)=>clearShot(a,b,c,d),room:(x,z)=>zones[zoneAt(x,z)]?.name||'',route,near:(x,z,r)=>{const c=grid.nearest(x,z,r||4);return c<0?null:grid.pos(c)},far:(a,b)=>hyp(a.x-b.x,a.z-b.z),clearShot,reach:(a,b,c,d)=>!!grid.path(a,b,c,d),
   tell:(p,t,hot)=>tell(p,t,hot),slide:(a,dx,dz)=>slide(a,dx,dz),fire:(a,foe,w)=>fire(a,foe,w),
   // a foe. o: nap, post (stays there), patrol [[x,z]...], face, sense (metres), hp, mind(a,dt) returns true when it has decided for this frame
   foe(role,x,z,o={}){let a;const t=AW.trip,hard=1+.15*((t?.danger||1)-1);if(role==='raider'){a=person('raider',x,z,PLAN.raid.speed*rnd(.92,1.08),RAIDER_LOOK);Object.assign(a,{hp:PLAN.raid.hp*hard,look:rnd(0,.2),foe:null,shoot:.6,side:0,sv:0,angry:0,hunt:0,alert:0});holdGun(a.fig,3).q.visible=false}
@@ -3103,6 +3108,8 @@ const K={T,C,PART,THREE:T,scene,cam,gl,rnd,pick,hyp,rad,P,wrap,ease,c01,Build,bx
   special(name,x,z,look={}){const t=AW.trip;t.things[name]={name:look.name||name,col:okCol(look.col)?look.col:'#ffd27a',shape:look.shape||'box',load:look.load?1:0};const b=makeBox(name,1,x,z);b.sp=true;return b},
   take(b){const i=boxes.indexOf(b);if(i>=0)boxes.splice(i,1);if(b.by){const a=b.by;b.by=null;a.carry=boxesOf(a).length>0}return b},
   held:p=>boxesOf(p),
+  // a speech bubble on this screen only: send which line it is in net() and call this in apply() and on the host
+  speak(a,text,secs=4){if(a)a.saying={t:String(text),left:secs}},
   // hold still and work. K.fix({x,z,r,secs,verb,can(p),done(p)}) is a place to stand; K.fix(p,{seconds,verb,done}) starts that player at once
   fix(at,o,verb,done){if(isPlayer(at)){const f={away:true,broken:true,name:o.verb,verb:o.verb,x:at.x+Math.sin(at.face),z:at.z+Math.cos(at.face),need:(o.seconds||o.secs)*2,fix:0,done:o.done,once:true};fixes.push(f);begin(at,f);return handle(f)}
     if(Array.isArray(at)||typeof o==='number')at={x:at[0]??at.x,z:at[1]??at.z,secs:o,verb,done};const f={away:true,broken:true,name:at.verb,verb:at.verb,x:at.x,z:at.z,r:at.r||1.6,need:(at.secs||at.seconds)*2,fix:0,can:at.can,done:at.done,icon:at.icon,again:at.again};fixes.push(f);return handle(f)},
@@ -3114,7 +3121,7 @@ function napMind(a,dt){if(!a.nap){a.mind=null;return false}a.path=[];let stir=fa
   a.stir=Math.max(0,(a.stir||0)+(stir?dt:-dt*.7));a.pose=a.stir>.05?'stir':'nap';if(a.stir>.8)K.wake(a);return true}
 AW.noise=(x,z,r,who)=>{const t=AW.trip;if(!t||pageOf(x)!==2)return;if(t.def.noise)t.def.noise(K,t,x,z,r,who);else for(const a of people)if(a.nap&&hyp(a.x-x,a.z-z)<r)K.wake(a);for(const a of people)if(a.trip&&a.role==='raider'&&!(a.down>0)&&a!==who&&hyp(a.x-x,a.z-z)<r&&!(a.foe)){a.alert=Math.max(a.alert||0,5);a.last=[x,z]}};
 AW.inside=a=>{const S=places[pageOf(a.x)];if(!S)return INSIDE;const L=S.mine.filter(z=>z.name&&z.cells.length>8&&!z.hold);if(a.post){const N=L.filter(z=>hyp(z.mid[0]-a.x,z.mid[1]-a.z)<16);if(N.length)return N.map(z=>z.id)}return L.map(z=>z.id)};
-AW.pay=(by,n)=>{if(AW.trip&&isPlayer(by||{}))AW.trip.pay(n)};
+AW.pay=(by,n)=>{if(!isPlayer(by||{}))return;if(pageOf(by.x)===2)AW.trip?.pay(n);else stock.salvage+=n};
 // people and raiders out there. Aliens use the station's own rules
 AW.think=(a,dt)=>{if(a.role==='raider')return prowl(a,dt);if(a.role!=='crew')return;const p=a.lead;if(!p)return;if(!players.includes(p)||p.out||p.drift){a.path=[];if(!players.includes(p))a.lead=null;return}
   const d=hyp(p.x-a.x,p.z-a.z);a.wait-=dt;a.speed=Math.min(a.quick||5.4,Math.max(3,(p.speed||4)*(d>4?1.15:1.02)));
@@ -3132,17 +3139,17 @@ function prowl(a,dt){if(a.beaten){if(a.down<=0)gone(a,true);return}if(a.gang)ret
 AW.can=p=>{p.offer=null;const f=p.fixing;if(f?.away){p.la=f.verb;p.li='';return false}p.la=p.li='';if(!free(p))return false;let o=null;const g=pageOf(p.x),t=g===2?AW.trip:null;
   if(t){if(t.asks.length){const q=t.asks.find(q=>q.p===p);if(q)o=q}if(!o&&t.def.can){const q=t.def.can(K,t,p);if(q)o={...q,fn:(p,dt)=>t.def.act?.(K,t,p,q.id,dt)}}
     if(!o)for(const f of fixes)if(!f.once&&f.broken&&hyp(f.x-p.x,f.z-p.z)<f.r&&(!f.can||f.can(p))){o={text:f.verb,icon:f.icon||WRENCH,fn:()=>begin(p,f)};break}}
-  o||=AW.home?.(p,g);if(!o)return false;p.offer=o;p.la=o.text;p.li=o.icon||'';return true};
+  o||=AW.home(p,g);if(!o)return false;p.offer=o;p.la=o.text;p.li=o.icon||'';return true};
 AW.press=p=>{const o=p.offer;if(!o||o.hold||!o.fn)return false;o.fn(p,0);return true};
 // ---------- one trip: what the mission file works with
-function openTrip(def,id,seed,o={}){if(AW.trip)closeTrip();AW.ready?.();const r=rngOf(seed^0x5bd1e995),mirror=def.mirror===false?false:r()<.5,S=build(def,seed,2,mirror),ox=S.ox,fx=mirror?-1:1,hold=S.mine.find(z=>z.hold);S.home=(hold||S.mine[0]).id;
+function openTrip(def,id,seed,o={}){if(AW.trip)closeTrip();const r=rngOf(seed^0x5bd1e995),mirror=def.mirror===false?false:r()<.5,S=build(def,seed,2,mirror),ox=S.ox,fx=mirror?-1:1,hold=S.mine.find(z=>z.hold);S.home=(hold||S.mine[0]).id;
   const t={id,def,seed,mirror,test:!!o.test,danger:o.danger||1,twist:o.twist||'',crew:Math.max(1,o.crew||players.length),S,g:2,root:new T.Group,t0:clock,data:{},asks:[],things:{},hold:{},got:[],pays:0,falls:0,fell:0,found:null,counts:{},joiners:[],alarm:false,done:'',uses:[],timerQ:null,
-    at:(x,z)=>[ox+x*fx,z],loc:(x,z)=>[(x-ox)*fx,z],turn:a=>mirror?-a:a,door:S.door,room:{},mark:{},rng:r,get clock(){return clock-t.t0},
+    at:(x,z)=>[ox+x*fx,z],local:(x,z)=>[(x-ox)*fx,z],roomAt:(x,z)=>{const[a,b]=t.at(x,z);return K.room(a,b)},loc:(x,z)=>[(x-ox)*fx,z],turn:a=>mirror?-a:a,door:S.door,room:{},mark:{},rng:r,get clock(){return clock-t.t0},
     // how much bigger loads and packs are with more people
     get crates(){return[1,1.5,1.9,2.2][Math.min(4,t.crew)-1]},get foes(){return[1,1.35,1.7,2][Math.min(4,t.crew)-1]},get worth(){return[1,1.35,1.7][t.danger-1]||1},
     dark(i,v){S.lv[i]=c01(v)},light:i=>1-S.lv[i],red(v){t.alarm=!!v},say(s,hot){if(net.guest)return;for(const p of players)tell(p,s,hot)},pay(n){t.hold.salvage=(t.hold.salvage||0)+n;t.dirty=true},find(f){if(!t.found&&!AW.has?.(f)){t.found=f;return true}return false},owned:f=>!!AW.has?.(f),
     ask(p,text,fn,q={}){t.asks.push({p,text,fn:fn||(()=>def.act?.(K,t,p,text)),icon:q.icon,hold:q.hold,id:q.id})},count(k,n,label){t.counts[k]=[n,label||k]},join(q){t.joiners.push(q)},over(s){t.done=s||'Nothing left out there'},timer(q){t.timerQ=q||null},use(type,on=true){const i=t.uses.indexOf(type);if(on&&i<0)t.uses.push(type);if(!on&&i>=0)t.uses.splice(i,1);useSpots(t)},
-    aboard:a=>zoneAt(a.x,a.z)===S.home,save(a){K.follow(a,null);if(a.down>0)K.up(a);a.saved=true;const n=people.filter(q=>q.saved&&q!==a).length,p=[S.L.rooms.find(q=>q.hold)].map(q=>[q.b[n%2?0:1]+(n%2?.75:-.75),q.b[2]+1.6+(n>>1)*1.1])[0];a.path=[];a.x=ox+p[0];a.z=p[1];a.face=n%2?Math.PI/2:-Math.PI/2;a.pose='sit'},
+    aboard:a=>zoneAt(a.x,a.z)===S.home,save(a){K.follow(a,null);if(a.down>0)K.up(a);a.saved=true;const n=people.filter(q=>q.saved&&q!==a).length,q=S.L.rooms.find(q=>q.hold).b,c=window.SHUTTLE?.seats?.[n%8]||[n%2?-1.45:1.45,(n>>1)*1.1-2.4,n%2?Math.PI/2:-Math.PI/2];a.path=[];a.x=ox+(q[0]+q[1])/2+c[0];a.z=(q[2]+q[3])/2+c[1]*(q[3]-q[2])/8;a.face=c[2];a.pose='sit'},
     drop(names,q){for(const n of[].concat(names))dropRoom(S,n,q?.quick)},
     breach(q){const h=t.at(...q.hole),d=[q.dir[0]*fx,q.dir[1]],l=hyp(...d)||1,W={name:q.name||'',state:q.lead?'in':'open',t:0,lead:q.lead||0,open:q.open||12,hole:{x:h[0],y:1.25,z:h[1]},dir:[d[0]/l,d[1]/l],reach:q.reach||PLAN.storm.reach,force:q.pull||PLAN.storm.pull,after:q.onSealed,has:q.has?(x,z)=>q.has(...t.loc(x,z)):null,pull(x,z){if(W.has&&!W.has(x,z))return null;const dx=W.hole.x-x,dz=W.hole.z-z,d=hyp(dx,dz)||.01;return d>W.reach?null:{d,x:dx/d,z:dz/d}}};AW.wind=W;return W},windOff(){AW.wind=null},feud(v){AW.feud=!!v},get wind(){return AW.wind}};
   S.root.add(t.root);t.root.position.x=-ox;S.mesh=t.root;for(const z of S.mine)if(z.name)t.room[z.name]=z;for(const k in S.L.marks)t.mark[k]=[S.L.marks[k][0]+ox,S.L.marks[k][1]];Object.assign(t.things,Object.fromEntries(Object.entries(def.things||{}).map(([k,v])=>[k,{name:v.name||k,col:v.col||'#ffd27a',shape:v.shape||'box',load:v.load?1:0}])));
@@ -3158,7 +3165,7 @@ const sheds={};AW.shape=k=>sheds[k]??=(()=>{const q=stuff(k),b=new Build,c=q.col
 // ---------- each step of the game, on the host
 AW.step=dt=>{const t=AW.trip;for(const p of players){if(p.warpT>0){p.warpT-=dt;if(p.warpT<=.35&&p.warpTo){const w=p.warpTo;p.warpTo=null;move(p,...w)}}if(p.px!==undefined&&dt>0){const v=Math.min(12,hyp(p.x-p.px,p.z-p.pz)/dt);p.pace=(p.pace||0)+(v-(p.pace||0))*Math.min(1,dt*9)}p.px=p.x;p.pz=p.z;
     const o=p.offer;if(p.can==='hold'&&o?.hold&&p.input.grab&&free(p)){p.path=[];o.fn?.(p,dt)}}
-  AW.homeStep?.(dt);if(!t)return;
+  AW.homeStep(dt);if(!AW.trip||AW.trip!==t||Q.k==='launch'||Q.k==='land')return;
   for(let i=fixes.length;i--;){const f=fixes[i],p=players.find(p=>p.fixing===f);if(f.fix>=f.need){if(f.again)f.fix=0;else{f.broken=false;fixes.splice(i,1)}if(p){p.fixing=null;p.pose=null}f.done?.(p||players[0])}else if(f.once&&!p)fixes.splice(i,1)}
   t.asks.length=0;t.crew=Math.max(t.crew,players.length);
   const W=AW.wind;if(W){W.t+=dt;if(W.state==='in'){if(W.t>=W.lead){W.state='open';W.t=0}}else{for(let i=0;i<2;i++)streak(W);tug(W,W.hole,W.dir,Math.min(1,W.t/1.1),dt,W.force,W.reach);if(W.t>=W.open){AW.wind=null;W.after?.()}}}
@@ -3175,17 +3182,17 @@ AW.arrive=p=>{const t=AW.trip;if(!t||!AW.on)return;move(p,...startAt(t.S,p.slot)
 AW.life=(p,dt)=>{const g=pageOf(p.x),t=g===2?AW.trip:null;if(p.swap>0){p.swap-=dt;if(!p.grab)p.face+=dt*15;if(p.swap<=.4&&!p.swapped){p.swapped=true;wear(p,!p.suited);tell(p,p.suited?'Spacesuit on':'Jumpsuit on: faster, no air of its own')}}p.outside=p.thin=false;
   const air=!t||zones[p.zone]?.air;if(!p.out)p.air=c01(p.air+(air?dt/4:p.suited||p.kit.mask==='breather'&&!p.drift?-dt/((t.def.tank||300)*(t.tank||1)):-dt/PLAN.breath));
   if(t&&!p.out&&!air){if(p.air<.25&&!p.gasp){p.gasp=true;tell(p,'Your air is running low. Back to the shuttle!',1)}}if(p.air>.5)p.gasp=false;if(p.air<=0&&!p.out&&!p.drift)AW.down(p,'Your air ran out. A drone brought you back');
-  if(p.out>0){const b=p.out;p.out-=dt;if(b>.9&&p.out<=.9){p.drift=null;p.pose=null;p.y=0;for(const q of Object.values(p.figs))q.body.rotation.x=0;const S=places[g];if(S)move(p,...startAt(S,p.slot));p.air=1;p.hp=maxHp(p);p.woke++;p.hurtT=0;tell(p,p.why);if(t){const n=AW.left(t);tell(p,p.kept?'No more rescues. Stay on the shuttle':n===1?'One rescue left':n+' rescues left',n<=1)}}if(p.out<=0)p.out=0}
+  if(p.out>0){const b=p.out;p.out-=dt;if(b>.9&&p.out<=.9){p.drift=null;p.pose=null;p.y=0;for(const q of Object.values(p.figs))q.body.rotation.x=0;const S=places[g];if(S)move(p,...startAt(S,p.slot));p.air=1;p.hp=maxHp(p);p.woke++;p.hurtT=0;tell(p,p.why);if(t){const n=AW.left(t);tell(p,p.kept?'No more rescues. Stay on the shuttle':!n?'That was the last rescue. After the next one you stay aboard':n===1?'One rescue left':n+' rescues left',n<=1)}}if(p.out<=0)p.out=0}
   if(p.kept&&t&&!p.out&&zoneAt(p.x,p.z)!==t.S.home){const c=grid.nearest(p.x,p.z,1);move(p,...startAt(t.S,p.slot));tell(p,'No more rescues. Stay on the shuttle')}};
 AW.fell=p=>{const t=AW.trip;if(!t||p.fellT)return;p.fellT=true;try{t.def.fell?.(K,t,p)}catch(e){console.error(e)}};
 AW.left=t=>Math.max(0,AW.rescues(t)-t.falls);AW.rescues=t=>3+t.crew-1;
-AW.down=(p,why)=>{const t=AW.trip,drifted=!!p.drift;AW.fell(p);p.fellT=false;dropAll(p);p.out=drifted?1.6:5.5;p.to='ship';p.why=/^(Raiders|The aliens) knocked/.test(why)?why.replace(/ knocked.*/,' knocked you out. A drone brought you back to the shuttle'):why;p.path=[];p.patching=false;p.fixing=null;p.task=null;if(t){t.falls++;if(t.falls>AW.rescues(t))p.kept=true}};
+AW.down=(p,why)=>{if(p.warpT>1)return;const t=AW.trip,drifted=!!p.drift;AW.fell(p);p.fellT=false;dropAll(p);p.out=drifted?1.6:5.5;p.to='ship';p.why=/^(Raiders|The aliens) knocked/.test(why)?why.replace(/ knocked.*/,' knocked you out. A drone brought you back to the shuttle'):why;if(pageOf(p.x)<2){p.why='The pests knocked you out. You came round by the lift'}p.path=[];p.patching=false;p.fixing=null;p.task=null;if(t&&pageOf(p.x)===2){t.falls++;if(t.falls>AW.rescues(t))p.kept=true}};
 K.blowOut=(p,dir,why)=>{const t=AW.trip,d=[dir[0]*(t?.mirror?-1:1),dir[1]],l=hyp(...d)||1;cast(p,p.x,p.z,[d[0]/l,d[1]/l]);p.why2=why};
 AW.heard=(s,hi)=>{const t=AW.trip;if(!t)return;(t.news||=[]).push([s,hi?1:0]);if(t.news.length>40)t.news.shift()};
 AW.red=()=>!!AW.trip?.alarm||!!AW.wind;
 // ---------- what is drawn: only the place you are in, and the sun with its still shadows moves along
 const SUN=sun.position.clone(),NONE=[new T.Vector4,new T.Vector4],HOLES2=[new T.Vector4,new T.Vector4],NIL=new T.Vector4;scene.add(sun.target);AW.leafs=0;AW.root=null;AW.look=0;let lit=0;Object.defineProperties(AW,{over:{get:()=>places[pageOf(me.x)]?.over||null},span:{get:()=>places[pageOf(me.x)]?.span||49}});
-AW.see=dt=>{const g=pageOf(me.x),S=places[g],k=S?S.n:0;AW.root=S?S.root:null;
+AW.see=dt=>{const Q=window.SHUTTLE;Q?.frame?.(dt,me,roofMode,overview);const g=Q?.on?0:pageOf(me.x),S=places[g],k=S?S.n:0;AW.root=S?S.root:null;
   for(let i=1;i<3;i++){const Q=places[i];if(!Q)continue;Q.root.visible=Q===S;if(Q.falling.length)fallStep(Q,dt);Q.lv.forEach((v,j)=>{const a='xyzw'[j];Q.dk[a]+=(v-Q.dk[a])*Math.min(1,dt*3.5);if(Math.abs(v-Q.dk[a])<.004)Q.dk[a]=v});if(Q!==S)continue;let m=0;for(const D of Q.doors){if(!D.mesh)continue;const w=D.st?1:0;D.u+=(w-D.u)*Math.min(1,dt*11);if(Math.abs(w-D.u)<.01)D.u=w;D.mesh.visible=D.u>.02;D.mesh.scale.y=Math.max(.01,D.u);m+=D.u*(D.i+3)}AW.leafs=m}
   if(!S)AW.leafs=0;const W=g===2?AW.wind:null;if(g===2){const h=HOLES2[0],on=W&&W.state==='open';if(on){h.x=W.hole.x;h.y=W.hole.y;h.z=W.hole.z}h.w+=((on?1.15:0)-h.w)*Math.min(1,dt*(on?22:3))}
   if(lit===k&&AW.look===k)return;lit=AW.look=k;for(const q of['floors','walls','roofs','things'])layer[q].visible=!S;HOLES2[0].set(0,0,0,0);
@@ -3194,40 +3201,174 @@ AW.see=dt=>{const g=pageOf(me.x),S=places[g],k=S?S.n:0;AW.root=S?S.root:null;
 // ---------- this screen: the line under the bars, the way back, the map
 $('creep').onclick=()=>{const on=!me.creep;if(command(me,{do:'creep',on})||net.guest)me.creep=on};addEventListener('keydown',e=>{if(e.repeat||e.ctrlKey||e.metaKey||typing())return;if(e.key.toLowerCase()==='c'&&!$('creep').hidden)$('creep').click()});
 const goodsIn=h=>Object.keys(h).filter(k=>h[k]>=.5).map(k=>Math.round(h[k])+' '+STORE[k].name.toLowerCase()).join(', ');AW.goodsIn=goodsIn;
-AW.present=dt=>{const t=AW.trip,on=!!t&&pageOf(me.x)===2;if(on)try{t.def.view?.(K,t,dt)}catch(e){if(!t.bad){t.bad=1;console.error(e)}}
+AW.present=dt=>{AW.homePresent(dt);const t=AW.trip,on=!!t&&pageOf(me.x)===2;if(on)try{t.def.view?.(K,t,dt)}catch(e){if(!t.bad){t.bad=1;console.error(e)}}
   once('creep',on&&!!t.def.creep,v=>{$('creep').hidden=!v;if(!v)me.creep=false});once('creepOn',!!me.creep,v=>$('creep').setAttribute('aria-pressed',v));once('mapName',on?t.def.title:pageOf(me.x)?'Lower deck':'Farvoid VII',v=>$('mapTop').firstChild.textContent=v);
   const s=on?'In the hold: '+(goodsIn(t.hold)||'nothing yet')+(t.got.length?', '+t.got.map(k=>stuff(k).name.toLowerCase()).join(', '):'')+'. Rescues left: '+AW.left(t):'',q=on?t.timerQ||AW.countQ:AW.countQ;
   once('trip',s+(q?'|'+q.text+'|'+(q.hot?1:0)+(q.left!==undefined?Math.ceil(q.left):''):''),()=>{$('trip').hidden=!s&&!q;$('tripS').textContent=s;$('tripT').hidden=!q;if(q){$('tripT').className=q.hot?'hot':'';$('tripT').firstChild.textContent=q.text+(q.left!==undefined?' '+(q.left>=60?Math.floor(Math.ceil(q.left)/60)+':'+String(Math.ceil(q.left)%60).padStart(2,'0'):Math.ceil(q.left)+' s'):'')}});
-  if(q)once('tripBar',q.of?Math.round(q.left/q.of*100):-1,v=>{$('tripT').lastChild.style.display=v<0?'none':'';$('tripT').lastChild.firstChild.style.width=Math.max(0,v)+'%'});AW.homePresent?.(dt)};
+  if(q)once('tripBar',q.of?Math.round(q.left/q.of*100):-1,v=>{$('tripT').lastChild.style.display=v<0?'none':'';$('tripT').lastChild.firstChild.style.width=Math.max(0,v)+'%'})};
 // hands full: the arrow points to the shuttle. Empty hands and little air: the same
 AW.arrow=()=>{const el=$('stow'),t=AW.trip,S=places[2];if(!t||pageOf(me.x)!==2||me.out>0||mapOpen||sheet||zoneAt(me.x,me.z)===S.home||!(boxesOf(me).some(b=>STORE[b.kind]||stuff(b.kind).load)||me.drag||me.air<.3||AW.back||people.some(a=>a.lead===me))){el.hidden=true;return}
   const m=zones[S.home].mid;seekV.set(m[0],1.5,m[1]).project(cam);const x=(seekV.x+1)/2*W,y=(1-seekV.y)/2*Ht,mg=40,top=190,bot=150,in_=seekV.z<1&&x>mg&&x<W-mg&&y>top&&y<Ht-bot,Y=Math.max(top,Math.min(Ht-bot,y)),X=dodge(Math.max(mg,Math.min(W-mg,x)),in_?Y-34:Y,42,30,28);el.hidden=false;el.style.transform=`translate(${X}px,${in_?Y-34:Y}px)`;el.firstChild.style.transform=`rotate(${in_?90:Math.atan2(y-Y,x-X)*57.3}deg)`;el.lastChild.textContent='Shuttle '+Math.round(hyp(me.x-m[0],me.z-m[1]))+' m'};
 AW.map=({big,blink,g,at,poly,dot,U})=>{const G=pageOf(me.x),S=places[G],t=AW.trip;if(!S)return;const text=(s,x,z)=>{const u=at(x,z);g.fillStyle='#fff6ea';g.strokeStyle='#1d1528cc';g.lineWidth=3.5;g.lineJoin='round';g.font='600 13px Saira,sans-serif';g.textAlign='center';g.textBaseline='middle';const L=String(s).split(' ');L.forEach((w,i)=>{const y=u[1]+(i-(L.length-1)/2)*14;g.strokeText(w,u[0],y);g.fillText(w,u[0],y)})};
   const home=zones[S.home];if(G===2&&home?.shape)poly(home.shape,null,blink?'#ffd27a':'#fff6ea',2.4*U);for(const D of S.doors)if(D.st&&!D.own?.lost)dot(D.x,D.z,big?5:3.5,D.st===2?'#ff5a46':'#ffb13d','#1d1528');
-  if(big)for(const z of S.mine)if(z.name&&z.mid&&!(z.shape&&S.def.quietMap?.includes(z.name)))text(z.name,...z.mid);if(G===2)try{t.def.map?.(K,t,{big,blink,at,poly,dot,text,g,U})}catch(e){if(!t.bad2){t.bad2=1;console.error(e)}}};
+  if(big&&!S.def.ownNames)for(const z of S.mine)if(z.name&&z.mid)text(z.name,...z.mid);if(G===2)try{t.def.map?.(K,t,{big,blink,at,poly,dot,text,g,U})}catch(e){if(!t.bad2){t.bad2=1;console.error(e)}}};
 AW.listing=()=>{const L=[],G=pageOf(me.x),S=places[G],t=AW.trip,add=(s,c,tx,x,z,bad)=>L.push({s,c,t:tx,x,z,bad});if(!S)return[{s:'Here',c:'#5fd0c0',t:'All clear'}];
   if(G===2){for(const q of t.def.list?.(K,t)||[])L.push(q);const F=hostiles(2);if(F.length)add('Needs you','#ff5a46',F.length+(F.length>1?' foes':' foe')+' awake, closest in '+(K.room(F[0].x,F[0].z)||'a doorway'),F[0].x,F[0].z,1);const m=zones[S.home].mid;add('Shuttle','#ffd27a','Back to the shuttle',m[0],m[1]);if(t.done)add('Shuttle','#5fd0c0',t.done)}
   for(const b of boxes)if(!b.by&&pageOf(b.x)===G&&(b.seen||=clearShot(me.x,me.z,b.x,b.z)&&hyp(b.x-me.x,b.z-me.z)<14))add('Crates to haul',stuff(b.kind).col,(STORE[b.kind]?b.n+' '+STORE[b.kind].name.toLowerCase():stuff(b.kind).name)+' in '+(K.room(b.x,b.z)||'a doorway'),b.x,b.z);
-  AW.homeList?.(L,add,G);for(const p of players)if(p!==me)add('Players',PLAN.players.look[p.slot].trim,p.name+' in '+(zones[p.zone]?.name||'a doorway'),p.x,p.z);for(const a of people)if(a.name&&!isPlayer(a)&&pageOf(a.x)===G)add('People',a.color,a.name+(a.saved?' is on the shuttle':a.lead===me?' is with you':a.down>0?' is hurt in '+K.room(a.x,a.z):' in '+K.room(a.x,a.z)),a.x,a.z);
+  AW.homeList(L,add,G);for(const p of players)if(p!==me)add('Players',PLAN.players.look[p.slot].trim,p.name+' in '+(zones[p.zone]?.name||'a doorway'),p.x,p.z);for(const a of people)if(a.name&&!isPlayer(a)&&pageOf(a.x)===G)add('People',a.color,a.name+(a.saved?' is on the shuttle':a.lead===me?' is with you':a.down>0?' is hurt in '+K.room(a.x,a.z):' in '+K.room(a.x,a.z)),a.x,a.z);
   if(!L.length)add('Here','#5fd0c0','All clear');L.sort((p,q)=>(q.s==='Needs you')-(p.s==='Needs you'));return L};
 // ---------- co-op: the trip is its name, its seed and a few numbers. A guest builds the same place from those, then the usual message fills it
-AW.net=()=>{const t=AW.trip;return[AW.homeNet?.()||0,t&&AW.on?[t.id,t.seed,t.danger,t.twist,t.crew,r2(t.t0),t.things,t.uses]:0]};
-AW.net2=()=>{const t=AW.trip;if(!t||!AW.on)return 0;const W=AW.wind;return[t.S.lv.map(r2),t.hold,t.S.doors.map(D=>D.st).join(''),t.S.gone,t.alarm?1:0,W?[W.name,r2(W.hole.x),r2(W.hole.z),r2(W.dir[0]),r2(W.dir[1]),W.state,W.reach]:0,t.falls,t.got,t.done,AW.countNet?.()||0]};
+AW.net=()=>{const t=AW.trip;return[AW.homeNet(),t&&AW.on?[t.id,t.seed,t.danger,t.twist,t.crew,r2(t.t0),t.things,t.uses]:0]};
+AW.net2=()=>{const t=AW.trip;if(!t||!AW.on)return 0;const W=AW.wind;return[t.S.lv.map(r2),t.hold,t.S.doors.map(D=>D.st).join(''),t.S.gone,t.alarm?1:0,W?[W.name,r2(W.hole.x),r2(W.hole.z),r2(W.dir[0]),r2(W.dir[1]),W.state,W.reach]:0,t.falls,t.got,t.done,t.loads|0,t.found||'']};
 AW.net3=()=>{const t=AW.trip;if(!t||!AW.on||!t.def.net)return 0;try{return t.def.net(K,t)??0}catch(e){if(!t.bad3){t.bad3=1;console.error(e)}return 0}};
-let want='';AW.apply=s=>{const A=s.aw;if(!Array.isArray(A)){if(AW.trip)AW.leave();return true}AW.homeApply?.(A[0]);const o=A[1];if(!o){if(AW.trip)AW.leave();return true}
-  const t=AW.trip,key=o[0]+'|'+o[1];if(!t||t.id+'|'+t.seed!==key){if(want!==key){want=key;AW.load(String(o[0]).replace(/[^a-z0-9]/g,'')).then(def=>{if(want!==key)return;const n=openTrip(def,o[0],o[1]|0,{danger:o[2]|0,twist:String(o[3]||''),crew:o[4]|0});n.t0=+o[5]||0;Object.assign(n.things,o[6]);AW.on=true;want='';n.fresh=true}).catch(e=>{setTimeout(()=>want='',3000);console.error(e)})}return false}
+let want='';AW.apply=s=>{const A=s.aw;if(!Array.isArray(A)){if(AW.trip)AW.leave();return true}AW.homeApply(A[0]);const o=A[1];if(!o){if(AW.trip)AW.leave();return true}
+  const t=AW.trip,key=o[0]+'|'+o[1];if(!t||t.id+'|'+t.seed!==key){if(want!==key){want=key;AW.place(String(o[0]).replace(/[^a-z0-9]/g,'')).then(def=>{if(want!==key)return;const n=openTrip(def,o[0],o[1]|0,{danger:o[2]|0,twist:String(o[3]||''),crew:o[4]|0});n.t0=+o[5]||0;Object.assign(n.things,o[6]);AW.on=true;want='';n.fresh=true}).catch(e=>{setTimeout(()=>want='',3000);console.error(e)})}return false}
   t.crew=o[4]|0;for(const k in o[6])t.things[k]=o[6][k];if(JSON.stringify(t.uses)!==JSON.stringify(o[7])){t.uses=o[7]||[];useSpots(t)}
-  const v=s.av;if(Array.isArray(v)){v[0].forEach((q,i)=>t.S.lv[i]=c01(+q||0));t.hold=v[1]||{};[...String(v[2])].forEach((c,i)=>{const D=t.S.doors[i];if(D)setDoor(t.S,D,+c||0,t.fresh)});for(const n of v[3]||[])if(!t.S.gone.includes(n))dropRoom(t.S,n,t.fresh);t.alarm=!!v[4];const w=v[5];if(!w)AW.wind=null;else if(!AW.wind||AW.wind.name!==w[0]||AW.wind.hole.x!==w[1]){t.breach({name:w[0],hole:t.loc(w[1],w[2]),dir:[w[3]*(t.mirror?-1:1),w[4]],reach:w[6]});AW.wind.state=w[5]}else AW.wind.state=w[5];t.falls=v[6]|0;t.got=v[7]||[];t.done=v[8]||'';AW.countApply?.(v[9])}
+  const v=s.av;if(Array.isArray(v)){v[0].forEach((q,i)=>t.S.lv[i]=c01(+q||0));t.hold=v[1]||{};[...String(v[2])].forEach((c,i)=>{const D=t.S.doors[i];if(D)setDoor(t.S,D,+c||0,t.fresh)});for(const n of v[3]||[])if(!t.S.gone.includes(n))dropRoom(t.S,n,t.fresh);t.alarm=!!v[4];const w=v[5];if(!w)AW.wind=null;else if(!AW.wind||AW.wind.name!==w[0]||AW.wind.hole.x!==w[1]){t.breach({name:w[0],hole:t.loc(w[1],w[2]),dir:[w[3]*(t.mirror?-1:1),w[4]],reach:w[6]});AW.wind.state=w[5]}else AW.wind.state=w[5];t.falls=v[6]|0;t.got=v[7]||[];t.done=v[8]||'';t.loads=v[9]|0;t.found=v[10]||null}
   if(s.am!==undefined&&(t.fresh||JSON.stringify(s.am)!==t.amKey)){t.amKey=JSON.stringify(s.am);try{t.def.apply?.(K,t,s.am)}catch(e){console.error(e)}}t.fresh=false;return true};
 AW.after=()=>{const t=AW.trip;if(t&&net.guest&&AW.wind?.state==='open')for(let i=0;i<2;i++)streak(AW.wind)};
 // back to the station's own page, whatever was going on
-AW.leave=()=>{want='';for(const p of players)if(pageOf(p.x)===2){p.kept=false;p.out=0;if(!net.guest)move(p,...PLAN.players.spawn[p.slot]);else{[p.x,p.z]=PLAN.players.spawn[p.slot];p.zone=0;if(p===me)look.set(p.x,0,p.z)}}closeTrip();AW.on=false};
+AW.leave=()=>{want='';if(!net.guest)Q.k='';for(const p of players)if(pageOf(p.x)===2){p.kept=false;p.out=0;if(!net.guest)move(p,...PLAN.players.spawn[p.slot]);else{[p.x,p.z]=PLAN.players.spawn[p.slot];p.zone=0;if(p===me)look.set(p.x,0,p.z)}}closeTrip();AW.on=false};
 // ---------- mission files are fetched the first time they are needed
 const MV=1,loads={};       // raise MV with every release that changes a mission file
-AW.load=id=>loads[id]??=new Promise((ok,no)=>{const at=()=>SITES[id]||(id==='shuttle'?window.SHUTTLE:null);if(at())return ok(at());const e=document.createElement('script');e.src='missions/'+id+'.js?v='+MV;e.onload=()=>at()?ok(at()):no(new Error('nothing called '+id+' in its file'));e.onerror=()=>{delete loads[id];no(new Error('could not load '+id))};document.head.append(e)});
+AW.load=id=>loads[id]??=new Promise((ok,no)=>{const at=()=>SITES[id]||(id==='shuttle'?window.SHUTTLE:null);if(at())return ok(at());const e=document.createElement('script');e.src='missions/'+id+'.js?v='+MV;e.onload=()=>at()?ok(at()):no(new Error('nothing called '+id+' in its file'));e.onerror=()=>{delete loads[id];no(new Error('could not load '+id))};setTimeout(()=>{if(!at())e.onerror()},12000);document.head.append(e)});
 // open a place at once, with no launch: for mission builders (?trip=<id>&seed=<n>&danger=<1..3>&twist=<id>) and for tests
-AW.go=async(id,seed=1,o={})=>{const def=await AW.load(id),t=openTrip(def,id,seed|0,o);AW.on=true;for(const p of players){dropAll(p);standUp(p);AW.arrive(p);if(def.air!==true)wear(p,true);p.kept=false}if(net.host)lean.key=true;def.begin?.(K,t);return t};
-AW.places=places;AW.openTrip=openTrip;AW.closeTrip=closeTrip;AW.build=build;AW.clear=clear;AW.setDoor=setDoor;AW.fixes=fixes;AW.startAt=startAt})();
+AW.go=async(id,seed=1,o={})=>{const def=await AW.place(id),t=openTrip(def,id,seed|0,o);AW.on=true;for(const p of players){dropAll(p);standUp(p);AW.arrive(p);if(def.air!==true)wear(p,true);p.kept=false}if(net.host)lean.key=true;def.begin?.(K,t);return t};
+AW.places=places;AW.openTrip=openTrip;AW.closeTrip=closeTrip;AW.build=build;AW.clear=clear;AW.setDoor=setDoor;AW.fixes=fixes;AW.startAt=startAt
+/* ---------- 14. THE LOWER DECK AND THE TRIPS ----------
+   The deck opens in three stages paid in salvage. From stage 3 a trip goes: contact board, helm, 10 second countdown, the place, helm again, report card.
+   Everything that is a taste call sits in PLAN.deck, CONTACTS and FINDS. */
+PLAN.deck={price:[60,90,150],pour:5,       // what the three stages cost, and how fast salvage pours in while the button is held
+  pack:{fuel:10,core:1,filter:1},thin:.6,  // what a trip takes along. Without the spares, suits hold only this much air
+  count:10,scene:6,back:4,                 // seconds: countdown, and the longest the flight out and the flight home may hold everyone up
+  worth:[1,1.35,1.7],over:.5,              // pay by danger. What the tanks cannot hold turns into salvage at this part of its value
+  keepHold:true,keepFloor:false,           // what comes home when a trip ends badly: what was loaded, and what was still lying on the floor
+  board:[360,480],rest:60,crew:4,pests:3}; // a contact changes every so many seconds; quiet seconds at home after landing; most people who can move in; pests under the hatch
+const DK=PLAN.deck,LIFT=[0,6.7],rate=PLAN.recycle[0]/PLAN.recycle[1];
+// places a contact can offer. A new mission is one line here and one file in missions/
+const CONTACTS=[{id:'deadweight',n:'Dead Weight',line:'A freighter drifts with nobody answering. Dark, quiet, full of crates.',pays:'fuel, power and salvage'},{id:'lastcall',n:'Last Call',line:'A station is coming apart with people still inside.',pays:'salvage for everyone you bring back'}];
+// things that stand on the plinths, and what each does from then on
+const FINDS={log:{n:"Captain's log",line:'Contacts now tell you what is wrong before you go.'},cat:{n:"Ship's cat",line:'Prowls the station and catches a pest every few minutes.'},coldbox:{n:'Cold box',line:'The medbay heals twice as fast.'},seedcase:{n:'Seed case',line:'The greenhouse gives half as much again.'},clinickit:{n:'Clinic kit',line:'Hurt crew get back up in half the time.'},trimwheel:{n:'Trim wheel',line:'Breach doors shut in half the time.'}};
+const findDraw={log(b){bx(b,'#7a4a2c',.5,.1,.38,0,.05,0);bx(b,'#fff6ea',.46,.06,.34,0,.13,0);bx(b,'#8a5532',.5,.03,.38,0,.175,0);bx(b,C.must,.16,.02,.1,0,.2,0)},
+  cat(b,c='#e0913f'){bx(b,c,.2,.2,.46,0,.26,0);b.geo(new T.IcosahedronGeometry(.13,1).translate(0,.42,.27),c);for(const s of[-1,1]){b.geo(new T.ConeGeometry(.05,.1,4).translate(s*.07,.55,.27),c);bx(b,PART.dark,.025,.035,.02,s*.05,.44,.4);for(const z of[-.16,.16])bx(b,shade(c,.85),.06,.18,.06,s*.07,.09,z)}bx(b,shade(c,.85),.05,.3,.05,0,.44,-.24);bx(b,'#fff6ea',.1,.07,.03,0,.38,.385)},
+  coldbox(b,g){bx(b,'#dfeaf0',.5,.34,.36,0,.17,0);bx(b,C.teal,.52,.08,.38,0,.37,0);bx(g,'#8fd8ff',.3,.05,.02,0,.2,.185)},seedcase(b,g){bx(b,C.teal,.56,.12,.36,0,.06,0);for(let i=0;i<3;i++){cy(b,'#6b4a34',.07,.06,.1,-.17+i*.17,.17,0,8);b.geo(new T.IcosahedronGeometry(.08,0).translate(-.17+i*.17,.29,0),'#8fcf6a')}},
+  clinickit(b){bx(b,'#f1ecef',.5,.32,.24,0,.16,0);bx(b,'#e2483d',.2,.06,.02,0,.18,.125);bx(b,'#e2483d',.06,.2,.02,0,.18,.125);b.geo(new T.TorusGeometry(.09,.02,5,10,3.14).translate(0,.32,0),PART.dark)},trimwheel(b){b.geo(new T.TorusGeometry(.24,.04,8,20).translate(0,.34,0),'#e2483d');for(let i=0;i<3;i++)b.geo(new T.BoxGeometry(.46,.05,.05).rotateZ(i*1.047).translate(0,.34,0),PART.metal);cy(b,PART.metal,.07,.09,.12,0,.06,0,10)}};
+const PLINTHS=[[7.2,-12],[9.2,-12],[11.2,-12],[13.2,-11],[13.2,-9],[13.2,-7]],FUSE=[3.7,-12.2],PADAT=[0,1.9];
+const deckDef=(lv,finds)=>({id:'deck',title:'Lower deck',pal:'warm',col:'must',air:true,mirror:false,lit:lv>1,start:[0,-8.6],dark:[[-14.4,14.4,-13.4,14.4]],
+  rooms:[{n:'Lift hall',b:[-5,5,-13,-5.6],c:'must'},{n:'Hangar',b:[-14,14,-5,14],c:'coral'},{n:'Workbench bay',b:[-14,-5.6,-13,-5.6],c:'teal'},{n:'Finds room',b:[5.6,14,-13,-5.6],c:'rose'},...lv>2?[{n:'Shuttle',b:[-2.2,2.2,4,12],open:1,hold:1,c:'bone',floor:['#d8cbb9','#e2d6c5','#cfc2b0']}]:[]],
+  doors:[[0,-5.3,'z',4],[-10,-5.3,'z',3.2],[10,-5.3,'z',3.2],[-5.3,-9,'x',3],[5.3,-9,'x',3]],
+  props:[['lift',0,-10.6],['fuse',...FUSE,0,{on:lv>1}],['crates',-12,9,90,{k:1}],['crates',-12,5,90,{k:3}],['fuel',11.8,10,-90],['loader',11,3,-90],['suits',-9.5,-3.9],['suits',9.5,-3.9],...lv<3?[['bay',0,8]]:[['board',0,-1.6,0,{use:'board'}],['mark',0,-.05],['helm',0,10.6,180],['seat',-1.4,8.6,180],['seat',1.4,8.6,180],['seat',-1.4,6.9,180],['seat',1.4,6.9,180]],
+    ...lv>1?[['workbench',-9.8,-12,0,{use:'works'}],['mark',-9.8,-10.8],['printer',-13,-9,90],['lockers',-7,-12.4,0,{n:2,c:'#5fd0c0'}],...PLINTHS.map(([x,z],i)=>['plinth',x,z,i>2?-90:0,{k:finds[i]||''}])]:[['crates',-9,-11.6,20,{k:2}],['crates',9.6,-10,-15,{k:0}]]],
+  extra:{fuse(b,g,o){bx(b,C.hull2,1.3,1.7,.36,0,.95,-.25);bx(b,C.kick,1.1,1.4,.06,0,.98,-.05);for(let i=0;i<3;i++){bx(b,PART.metal,.2,.36,.1,-.34+i*.34,1.2,0);bx(o.on?g:b,o.on?'#8ff0dd':'#3a2a30',.12,.12,.04,-.34+i*.34,.72,0)}bx(b,C.must,1.3,.1,.4,0,1.84,-.25);return{foot:[1.3,.6]}},
+    bay(b,g){for(const s of[-1,1]){for(let i=0;i<8;i++)bx(b,i%2?C.must:C.kick,.22,.02,.9,s*2.3,.012,-3.6+i);for(let i=0;i<5;i++)bx(b,i%2?C.kick:C.must,.88,.02,.22,-1.76+i*.88,.012,s*4)}bx(b,C.kick,1,.9,.5,0,.45,-5.3);bx(g,'#ffcf9e',.8,.4,.03,0,.7,-5.03);return{foot:[1,.5,-5.3]}},
+    mark(b,g){g.geo(new T.RingGeometry(.3,.37,26).rotateX(-Math.PI/2).translate(0,.02,0),C.must);return{}},
+    plinth(b,g,o){cy(b,C.hull2,.42,.5,.7,0,.35,0,16);cy(b,C.cap,.46,.46,.05,0,.72,0,16);if(!o.k){cy(b,C.kick,.2,.2,.03,0,.76,0,12);return{round:.5}}g.geo(new T.TorusGeometry(.47,.025,6,30).rotateX(Math.PI/2).translate(0,.72,0),'#ffd27a');const q=new Build,h=new Build;findDraw[o.k]?.(q,o.k==='cat'?undefined:h);for(const[s,d]of[[q,b],[h,g]]){for(let i=0;i<s.p.length;i+=3){d.p.push(s.p[i],s.p[i+1]+.75,s.p[i+2]);d.n.push(s.n[i],s.n[i+1],s.n[i+2]);d.o.push(0,0)}for(const c of s.c)d.c.push(c)}return{round:.5}}}});
+// ---------- what the host knows about the deck. A guest gets a copy
+const fresh=()=>({deck:0,pour:0,clear:false,finds:[],crew:[],trips:{},board:[],pick:'',R:null,n:0});let D=fresh(),away=null,note='',boardT=0,seenR=null,seenN=0,wasIn='',lastSay=0,built='';
+const Q={k:'',to:'',t:0,end:0,opened:false,busy:false};
+AW.base=()=>D;AW.Q=Q;AW.has=id=>D.finds.includes(id);AW.contacts=CONTACTS;AW.finds=FINDS;
+const ship=()=>AW.load('shuttle').then(SH1=>{if(places.up)return;SH1.init?.({...K,std,grit,holed,size:()=>[W,Ht]});places.ship=SH1.dress||null;places.up=1;$('sndRow').hidden=!SH1.sound;if(SH1.sound)$('snd').setAttribute('aria-pressed',SH1.sound())}).catch(e=>console.error(e));AW.ship=ship;
+{const one=AW.load;AW.place=id=>Promise.all([one(id),ship()]).then(r=>r[0])}
+// (re)build the deck when its stage, the finds on show or the shuttle's own look changed. Never while a trip is open: places close in the order they opened
+function deckSync(){const key=D.deck?[D.deck,D.finds.join(),D.deck>2&&!!places.ship].join('|'):'';if(AW.trip)return;if(key===built)return park();if(places[1])clear(1);built=key;hatch();if(!D.deck)return;
+  const S=build(deckDef(D.deck,D.finds),1,1,false);S.home=S.mine[0].id;for(const p of players)if(pageOf(p.x)===1){if(!grid.open(p.x,p.z)){const c=grid.nearest(p.x,p.z,5);if(c>=0)[p.x,p.z]=grid.pos(c)}p.zone=Math.max(0,zoneAt(p.x,p.z))}
+  if(!net.guest&&D.deck===1&&!D.clear)for(const[x,z]of[[-9,3],[8,6],[-10,-9.5]].slice(0,DK.pests))K.foe('skitter',PAGE+x,z,{sense:9,post:false});if(D.deck>1&&!places.up)ship().then(()=>deckSync())}
+AW.deckSync=deckSync;$('snd').onclick=()=>{const S=window.SHUTTLE;if(S?.sound)$('snd').setAttribute('aria-pressed',S.sound(!S.sound()))};
+// the hatch, later the lift, in the hub floor
+let hatchM=null;function hatch(){if(hatchM){layer.things.remove(hatchM);hatchM.traverse(o=>o.geometry?.dispose())}const b=new Build,g=new Build;if(D.deck){cy(b,C.kick,1.42,1.5,.05,0,.025,0,32);cy(b,C.cap,1.3,1.3,.03,0,.06,0,32);for(let i=0;i<4;i++){const u=i*1.571+.785;bx(b,C.must,.5,.012,.16,Math.cos(u)*1,.082,Math.sin(u)*1,-u)}g.geo(new T.TorusGeometry(1.38,.03,6,40).rotateX(Math.PI/2).translate(0,.07,0),"#ffd27a")}else{cy(b,C.kick,1.42,1.5,.05,0,.025,0,32);cy(b,C.cap,1.3,1.3,.03,0,.06,0,32);for(let i=0;i<5;i++)bx(b,i%2?C.kick:C.must,.34,.012,2.1-Math.abs(i-2)*.36,(i-2)*.42,.08,0);bx(b,PART.metal,.7,.06,.12,0,.12,0)}
+  hatchM=new T.Group;hatchM.position.set(LIFT[0],0,LIFT[1]);for(const[q,m]of[[b,lowMat],[g,glowMat]])if(q.p.length){const o=q.mesh(m);o.receiveShadow=true;hatchM.add(o)}layer.things.add(hatchM);SH.dirty=true}
+// ---------- offers on the big button, at the lift, the fuse box, the bay and the helm
+const dist=(p,x,z)=>hyp(p.x-x,p.z-z),oldFriend=()=>players.find(p=>p.remote&&!p.far),DOWN='M12 4v14M6 12l6 6 6-6',UP='M12 20V6M6 12l6-6 6 6',FLY='M12 3c3 3 4 7 4 11l3 4h-5l-2 3-2-3H5l3-4c0-4 1-8 4-11z',COIN='M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v10M9 9.500h4.500a1.800 1.800 0 0 1 0 3.500h-3a1.800 1.800 0 0 0 0 3.500H15';
+const pouring=(verb,i)=>stock.salvage<1&&D.pour<DK.price[i]?{text:'Needs '+Math.ceil(DK.price[i]-D.pour)+' salvage',icon:COIN,fn:p=>tell(p,'No salvage left. Haul crates, trade, or shoot rocks from a flyer',1)}:{text:verb+' '+Math.floor(D.pour)+'/'+DK.price[i],icon:COIN,hold:true,fn:(p,dt)=>{const n=Math.min(DK.pour*dt,stock.salvage,DK.price[i]-D.pour);stock.salvage-=n;D.pour+=n;if(D.pour>=DK.price[i]-1e-6)stageUp()}};
+function stageUp(){D.pour=0;D.deck++;const s=D.deck;if(s===1)D.clear=false;if(s===3){roll(true);ship()}deckSync();say(['','The hatch is open. Something is moving down there','The lower deck has power. The bay is ready for a shuttle','The shuttle is yours. The contact board is on'][s],1);const g=s===1?0:PAGE;burst(g+(s===1?LIFT[0]:0),1,s===1?LIFT[1]:s===2?-9:6,24,5);shake=Math.max(shake,.4);save()}
+const helmAt=S=>{const q=S.L.rooms.find(q=>q.hold),l=q&&q.b[3]-q.b[2];return q&&[S.ox+(q.b[0]+q.b[1])/2,q.b[2]+l*.756]};
+// the parts of the shuttle that move stand in one place at a time: back to the hangar when the crew is home
+const park=()=>{const S=places[1],q=S?.L.rooms.find(q=>q.hold);if(q&&places.ship&&!AW.trip)window.SHUTTLE.stand?.(S.root,(q.b[0]+q.b[1])/2,(q.b[2]+q.b[3])/2,0,q.b[3]-q.b[2])};
+const pests=()=>people.filter(a=>ALIEN[a.role]&&!a.dead&&pageOf(a.x)===1).length;
+AW.home=(p,g)=>{if(Q.k==='launch'||Q.k==='land')return null;
+  if(g===0){if(dist(p,...LIFT)>1.25)return null;if(!D.deck)return pouring('Open hatch',0);return{text:'Go down',icon:DOWN,fn:p=>{const o=oldFriend();if(p.remote&&!p.far)return tell(p,'Reload the page first. Yours is too old for the lower deck',1);warp(p,PAGE+rnd(-.5,.5),-10.4,0)}}}
+  if(g===1){if(dist(p,PAGE,-10.6)<1.25)return{text:'Go up',icon:UP,fn:p=>warp(p,LIFT[0]+rnd(-.4,.4),LIFT[1]-.2,Math.PI)};
+    if(D.deck===1&&dist(p,PAGE+FUSE[0],FUSE[1]+1)<1.5)return pests()?{text:'Clear the pests',icon:'M5 5l14 14M19 5 5 19',fn:p=>tell(p,'Clear the pests before you open the fuse box',1)}:pouring('Power it',1);
+    if(D.deck===2&&dist(p,PAGE+PADAT[0],PADAT[1])<1.6)return pouring('Buy shuttle',2);
+    if(D.deck===3){const h=helmAt(places[1]);if(h&&dist(p,...h)<1.35)return Q.k==='count'?{text:'Wait',icon:'M8 5v14M16 5v14',fn:p=>{Q.k='';say(p.name+' stopped the countdown',0,1)}}:flyOffer()}
+    if(D.deck>1)for(let i=0;i<D.finds.length&&i<PLINTHS.length;i++)if(dist(p,PAGE+PLINTHS[i][0]-(i>2?.9:0),PLINTHS[i][1]+(i>2?0:.9))<.95){const f=FINDS[D.finds[i]];return f&&{text:'Look',icon:ICON.use,fn:p=>tell(p,f.n+'. '+f.line)}}return null}
+  const t=AW.trip,h=t&&helmAt(t.S);if(!h||dist(p,...h)>1.35)return null;return Q.k==='count'?{text:'Wait',icon:'M8 5v14M16 5v14',fn:p=>{Q.k='';t.say(p.name+' stopped the countdown')}}:{text:'Fly home',icon:FLY,fn:p=>{if(players.every(q=>q.kept))return;count('back',p.name+' is taking the shuttle home')}}};
+// why the shuttle cannot leave just now: short for the button, long for the alert
+function whyNot(){if(!D.pick)return['Pick a trip','Pick a contact at the board first'];if(raid.ship||raid.due||raiders().length)return['Raiders here','Deal with the raiders before you leave'];if(alienOn())return['Aliens here','Clear the aliens before you leave'];if(B)return['Hull breach','Patch the hull before you leave'];const f=players.find(p=>p.fly);if(f)return[f.name+' is flying','Wait for '+f.name+' to land'];if(players.some(p=>p.out>0||p.drift))return['Someone is hurt','Wait until everyone is on their feet'];const o=oldFriend();if(o)return[o.name+' must reload',o.name+' has an older page. They need to reload it to come along'];return null}
+AW.whyNot=whyNot;
+const flyOffer=()=>{const w=whyNot();return{text:w?w[0]:'Fly',icon:FLY,fn:p=>{const w=whyNot();if(w)return tell(p,w[1],1);const c=D.board.find(c=>c.id===D.pick);if(Q.busy)return;Q.busy=true;AW.place(c.id).then(()=>{Q.busy=false;if(!Q.k&&!whyNot())count('out',p.name+' is starting the shuttle for '+nameOf(c.id))}).catch(e=>{Q.busy=false;console.error(e);say('Could not reach '+nameOf(c.id)+'. Check your connection and try again',1,1)})}}};
+const nameOf=id=>CONTACTS.find(c=>c.id===id)?.n||SITES[id]?.title||id;
+function count(to,line){Q.k='count';Q.to=to;Q.end=clock+DK.count;say(line+'. '+DK.count+' seconds',1,1)}
+// ---------- the board: one contact per place. Which twist it has is a number until the mission file says what twists there are
+const CT=()=>CONTACTS.filter(c=>!c.off);function contact(id){const seen=D.trips[id]|0,r=Math.random();return{id,seed:1+Math.random()*999999|0,danger:!seen?1:r<.4?1:r<.75?2:3,tw:Math.random()*1000|0}}
+function roll(all){const L=CT();for(const c of L){const i=D.board.findIndex(q=>q.id===c.id);if(i<0)D.board.push(contact(c.id));else if(all&&D.pick!==c.id)D.board[i]=contact(c.id)}D.board=D.board.filter(q=>L.some(c=>c.id===q.id));boardT=rnd(...DK.board)}
+AW.refresh=()=>{if(D.deck>2){roll(true);say('New contacts on the board')}};
+const twistOf=c=>{const T0=SITES[c.id]?.twists,k=T0&&Object.keys(T0);return k?.length?k[c.tw%k.length]:''},short=()=>[spares.core<DK.pack.core&&'core',spares.filter<DK.pack.filter&&'filter'].filter(Boolean);
+AW.choose=(p,id)=>{const c=D.board.find(c=>'go:'+c.id===id);if(!c||Q.k)return false;D.pick=D.pick===c.id?'':c.id;if(D.pick)say(nameOf(c.id)+' is picked. Board the shuttle and press Fly');return true};
+AW.choices=()=>{for(const c of D.board)if(!SITES[c.id]&&!c.asked){c.asked=1;AW.place(c.id).then(()=>sheetKey='',()=>{c.fail=1;sheetKey=''})}
+  return D.board.map(c=>{const q=CONTACTS.find(q=>q.id===c.id)||{},on=D.pick===c.id,tw=SITES[c.id]?.twists?.[twistOf(c)],s=short();return{id:'go:'+c.id,name:q.n,side:(on?'Picked, danger ':'Danger ')+c.danger,on,note:q.line+' Pays '+q.pays+(c.danger>1?', '+Math.round((DK.worth[c.danger-1]-1)*100)+'% more for the danger':'')+'. '+(tw?AW.has('log')?tw.n+': '+tw.line+' ':'Something is odd about it. ':'')+'Takes '+DK.pack.fuel+' fuel, a core and a filter.'+(s.length?' No spare '+s.join(' or ')+' aboard: suits will hold '+DK.thin*100+'% air.':'')+(c.fail&&!SITES[c.id]?' No signal right now, so it cannot be reached.':'')+(on?' Board the shuttle and press Fly.':''),go:'Pick this trip',off:on,run:()=>command(me,{do:'buy',id:'go:'+c.id})}})};
+// ---------- the trip from countdown to landing, on the host
+function lift(){const c=D.board.find(c=>c.id===D.pick),lack=short();if(!c||!SITES[c.id]){Q.k='';return}stock.fuel=Math.max(0,stock.fuel-DK.pack.fuel);if(!lack.includes('core'))spares.core-=DK.pack.core;if(!lack.includes('filter'))spares.filter-=DK.pack.filter;
+  for(const p of players){dropAll(p);standUp(p);p.task=null;p.path=[];p.fixing=null;p.patching=false;p.warpT=99}
+  Q.c=c;Q.thin=lack.length>0;Q.k='launch';Q.t=0;Q.opened=Q.over=false;D.n++}
+// the place opens while the screen is black, and its clock starts when the crew can move
+function arrive(){const c=Q.c;if(Q.opened||Q.k!=='launch')return;Q.opened=true;const t=openTrip(SITES[c.id],c.id,c.seed,{danger:c.danger,twist:twistOf(c),crew:players.length});t.tank=Q.thin?DK.thin:1;AW.on=true;lean.key=true;for(const p of players){AW.arrive(p);p.kept=false;p.out=0;p.hp=Math.max(p.hp,maxHp(p)*.6)}}
+const letGoAll=()=>{for(const p of players)p.warpT=window.SHUTTLE?.launch?0:.3};
+function there(){const t=AW.trip;Q.k='';t.t0=clock;letGoAll();try{t.def.begin?.(K,t)}catch(e){console.error(e)}D.board=D.board.map(c=>c.id===t.id?contact(c.id):c);D.pick='';lean.key=true}
+// what a trip came to. Loaded goods are worth more with danger
+function haul(t){const m=DK.worth[t.danger-1]||1,h={};if(DK.keepHold||!t.lostAll)for(const k in t.hold)h[k]=Math.round(t.hold[k]*m);if(DK.keepFloor)for(const b of boxes)if(pageOf(b.x)===2&&STORE[b.kind])h[b.kind]=(h[b.kind]||0)+Math.round(b.n*m);
+  return{key:t.id+'|'+t.seed,id:t.id,title:t.def.title||nameOf(t.id),danger:t.danger,hold:h,found:t.found&&FINDS[t.found]?t.found:'',join:t.joiners.slice(0,2).map(q=>({name:String(q.name||'New hand').slice(0,20),look:q.look||{}})),test:t.test?1:0}}
+// put a haul into a station's stores: stock, tank size, and where to note finds and people
+function stow(r,st,cap,into){const got=[];let extra=0;for(const k in r.hold){const n=r.hold[k];if(k==='salvage'){st.salvage=(st.salvage||0)+n;continue}if(!STORE[k])continue;const cur=Number.isFinite(st[k])?st[k]:65,a=Math.max(0,Math.min(cap-cur,n));st[k]=cur+a;if(n-a>=1){extra+=(n-a)*rate*DK.over;got.push(k)}}
+  extra=Math.round(extra);if(extra)st.salvage=(st.salvage||0)+extra;r.extra=extra;if(r.found&&!into.finds.includes(r.found))into.finds.push(r.found);else r.found='';for(const c of r.join)if(into.crew.length<DK.crew)into.crew.push(c);into.trips[r.id]=(into.trips[r.id]|0)+1;return r}
+function land(){const t=AW.trip,r=haul(t);r.counts=Object.values(t.counts);r.loads=t.loads|0;r.got=t.got.filter(k=>!FINDS[k]).map(k=>stuff(k).name);
+  if(!t.test){const n=D.crew.length;stow(r,stock,capOf('fuel'),D);for(const c of D.crew.slice(n))hire(c)}
+  r.home=KINDS.map(k=>[STORE[k].name,pctOf(k)]);r.news=[...new Set((t.news||[]).filter(q=>q[1]).map(q=>q[0]))].slice(-4);
+  const back=!!D.deck;closeTrip();AW.on=false;AW.wind=null;away=null;for(const p of players){p.kept=false;p.out=0;p.drift=null;p.pose=null;p.hp=Math.max(p.hp,maxHp(p)*.5)}deckSync();for(const p of players)move(p,...back?[PAGE+(p.slot%2?1:-1)*.8,3.2-(p.slot>>1)*1.1]:PLAN.players.spawn[p.slot],Math.PI);
+  raid.t=Math.max(raid.t,DK.rest);eggClock.t=Math.max(eggClock.t,DK.rest);r.n=D.rn=(D.rn|0)+1;D.R=r;Q.k='land';Q.opened=true;lean.key=true;save()}
+AW.homeStep=dt=>{if(note&&clock>1.5){say(note,1,1);note=''}const t=AW.trip;
+  if(D.deck===1&&!D.clear&&places[1]&&!pests()&&!people.some(a=>ALIEN[a.role]&&pageOf(a.x)===1)){D.clear=true;say('The deck is clear. The fuse box by the lift needs '+DK.price[1]+' salvage',1);save()}
+  if(D.deck>2){if((boardT-=dt)<=0){boardT=rnd(...DK.board);const L=D.board.filter(c=>c.id!==D.pick);if(L.length&&!t){const c=pick(L);D.board[D.board.indexOf(c)]=contact(c.id)}}if(D.finds.includes('cat')&&(D.catT=(D.catT??200)-dt)<=0){D.catT=rnd(160,260);const s=sites.find(s=>s.kind==='pest');if(s){dropSite(s);say('The cat caught a pest in '+zones[s.room].name)}}}
+  if(Q.k==='count'){if(Q.to==='out'){const w=whyNot();if(w){Q.k='';say('The shuttle waits. '+w[1],1);return}}else if(!t){Q.k='';return}if(clock>=Q.end){if(Q.to==='out')lift();else{Q.k='land';Q.t=0;Q.opened=Q.over=false;D.n++;for(const p of players){standUp(p);p.path=[];p.fixing=null;p.warpT=99}}}}
+  else if(Q.k==='launch'){Q.t+=dt;const F=window.SHUTTLE?.launch;if(!Q.opened&&Q.t>=(F?1.5:.6))arrive();if(Q.opened&&(F?Q.over||Q.t>=DK.scene:Q.t>=1.3))there()}
+  else if(Q.k==='land'){Q.t+=dt;const F=window.SHUTTLE?.land;if(!Q.opened){if(Q.t>=(F?1.5:.6))land()}else if(F?Q.over||Q.t>=DK.back:Q.t>=1.3){Q.k='';letGoAll()}}
+  else if(t&&AW.on&&players.length&&players.every(p=>p.kept&&!(p.out>0)))count('back','Out of rescues. The shuttle is flying home');
+  if(t&&AW.on&&t.dirty){t.dirty=false;if(!t.test){away=haul(t);save()}}};
+// people who moved in: they work like the rest of the crew
+function hire(c){const s=places[1]&&opened?null:randomSpot(INSIDE),p=s||randomSpot([0]);if(!p)return;const l=cleanLook(c.look),w=person('worker',...p,rnd(2.1,2.65),{suit:'#8a6a4a',trim:C.teal,hat:C.teal,skin:'#c98f6b',...l,hat:l.hat||l.trim||C.teal});Object.assign(w,{wait:rnd(.5,3),trade:'hand',name:c.name,moved:true})}
+// ---------- saving. The deck also has a key of its own, because an older copy of the page drops fields it does not know
+const DKEY='farvoid-deck',keepOf=q=>({deck:q.deck|0,pour:r2(+q.pour||0),clear:!!q.clear,finds:q.finds||[],crew:q.crew||[],trips:q.trips||{}});
+AW.saved=()=>{const o={...keepOf(D),hold:away||0};try{localStorage.setItem(DKEY,JSON.stringify(keepOf(D)))}catch(e){}return o};
+const clean=q=>{q=q&&typeof q==='object'?q:{};const o=keepOf(q);o.deck=Math.max(0,Math.min(3,o.deck));o.pour=Math.max(0,Math.min(o.deck<3?DK.price[o.deck]-.1:0,o.pour));o.finds=[...new Set((Array.isArray(o.finds)?o.finds:[]).filter(k=>Object.hasOwn(FINDS,k)))];o.crew=(Array.isArray(o.crew)?o.crew:[]).filter(c=>c&&typeof c.name==='string').slice(0,DK.crew).map(c=>({name:c.name.slice(0,20),look:cleanLook(c.look)}));const tr={};for(const c of CONTACTS)if(o.trips?.[c.id]>0)tr[c.id]=o.trips[c.id]|0;o.trips=tr;return o};
+const both=(a,b)=>{const x=clean(a),y=clean(b),hi=y.deck>x.deck||y.deck===x.deck&&y.pour>x.pour?y:x;return{...hi,clear:hi.clear||hi.deck>1,finds:[...new Set([...x.finds,...y.finds])],crew:x.crew.length>=y.crew.length?x.crew:y.crew,trips:{...y.trips,...x.trips}}};
+AW.unsave=d=>{let own=null;try{own=JSON.parse(localStorage.getItem(DKEY))}catch(e){}Object.assign(D,both(d,own));const h=d.hold;if(h&&typeof h==='object'&&h.hold&&typeof h.hold==='object'){const r={...h,hold:{},join:clean({crew:h.join}).crew,found:Object.hasOwn(FINDS,h.found)?h.found:'',id:String(h.id||'')};for(const k of[...KINDS,'salvage'])if(h.hold[k]>0)r.hold[k]=Math.min(2000,Math.round(h.hold[k]));if(CONTACTS.some(c=>c.id===r.id)){stow(r,stock,capOf('fuel'),D);const s=goodsIn(r.hold);note='The shuttle came home without you'+(s?' and unloaded '+s:'')+(r.found?'. Aboard: '+FINDS[r.found].n:'')}}
+  for(const c of D.crew)hire(c);if(D.deck>2){roll();ship()}deckSync()};
+AW.reset=()=>{if(AW.trip)AW.leave();Q.k='';for(const a of[...people])if(a.moved)gone(a);for(const p of players)if(pageOf(p.x)===1)move(p,...PLAN.players.spawn[p.slot]);D=fresh();away=null;try{localStorage.removeItem(DKEY)}catch(e){}deckSync()};
+// a guest's own station gets the same haul: into the save it goes back to
+function payMine(r){if(r.test)return;const m=net.mine||={v:1};m.stock||={};const o=both(m,null);stow({...r,hold:{...r.hold}},m.stock,100+30*(m.tech?.tank|0),o);Object.assign(m,o);try{const own=both(o,JSON.parse(localStorage.getItem(DKEY)));localStorage.setItem(DKEY,JSON.stringify(keepOf(own)))}catch(e){}save()}
+AW.lost=()=>{const t=AW.trip;if(t&&!t.test)payMine(haul(t));wasIn=''};      // the host is gone mid-trip: everyone keeps what was loaded
+// ---------- co-op
+AW.homeNet=()=>[D.deck,D.clear?1:0,D.finds,D.board.map(c=>[c.id,c.seed,c.danger,c.tw]),D.pick,Q.k,Q.to,r2(Q.end),D.n,D.R,D.crew.length];
+AW.homeApply=a=>{if(!Array.isArray(a))return;const first=seenR===null;D.deck=Math.max(0,Math.min(3,a[0]|0));D.clear=!!a[1];D.finds=(a[2]||[]).filter(k=>Object.hasOwn(FINDS,k));D.board=(a[3]||[]).map(c=>{const o=D.board.find(q=>q.id===c[0]&&q.seed===c[1]);return o||{id:String(c[0]),seed:c[1]|0,danger:Math.max(1,Math.min(3,c[2]|0)),tw:c[3]|0}});D.pick=String(a[4]||'');Q.k=a[5]||'';Q.to=a[6]||'';Q.end=+a[7]||0;D.n=a[8]|0;D.R=a[9]||null;if(first){seenR=D.R?D.R.n:0;seenN=D.n}if(!(AW.trip&&!Array.isArray(a)))deckSync();if(AW.trip)wasIn=AW.trip.id+'|'+AW.trip.seed};
+AW.isGuest=()=>{D=fresh();away=null;Q.k='';seenR=null;wasIn='';deckSync()};
+// ---------- on this screen
+let cat=null;AW.homePresent=dt=>{const t=AW.trip;AW.countQ=Q.k==='count'?{text:Q.to==='out'?'Leaving in':'Flying home in',left:Math.max(0,Q.end-clock),of:DK.count,hot:Q.to!=='out'}:null;
+  if((Q.k==='launch'||Q.k==='land')&&seenN<D.n&&!AW.scene){seenN=D.n;const f=window.SHUTTLE?.[Q.k],k=Q.k,n=D.n;if(f){AW.scene=k;AW.sceneT=0;try{f(()=>{if(AW.scene===k)AW.scene='';if(!net.guest&&D.n===n){Q.over=true;if(!Q.opened&&Q.k===k)k==='launch'?arrive():land()}},{title:k==='launch'?nameOf(D.pick||Q.c?.id):'',build:()=>{if(!net.guest&&Q.k===k&&D.n===n&&!Q.opened)k==='launch'?arrive():land()}})}catch(e){console.error(e);AW.scene=''}}}
+  if(AW.scene&&((AW.sceneT+=dt)>6))AW.scene='';if(D.R&&seenR!==null&&D.R.n>seenR&&!Q.k){seenR=D.R.n;if(net.guest&&wasIn===D.R.key)payMine(D.R);wasIn='';setSheet('report')}if(!net.guest&&seenR===null)seenR=0;
+  if(t&&window.SHUTTLE?.fill)once('fill',t.S.n+JSON.stringify(t.hold),()=>{try{window.SHUTTLE.fill(t.hold)}catch(e){}});else if(!t&&places.ship)once('fill','',()=>window.SHUTTLE.fill?.(0));
+  if(!D.deck&&!net.guest&&stock.salvage>=DK.price[0]&&clock>40&&!AW.on)hintOnce('hatch','You can afford to open the hatch in the hub floor. Something is under it');
+  const on=AW.has('cat')&&!pageOf(me.x);if(on||cat)prowlCat(dt,on)};
+function prowlCat(dt,on){if(!cat){const b=new Build;findDraw.cat(b);cat={m:b.mesh(personMat),x:1,z:-3,path:[],wait:2,yaw:0,speed:2.2};cat.m.receiveShadow=true;layer.actors.add(cat.m)}cat.m.visible=on;if(!on)return;const c=cat;if(c.path.length){const q=c.path[0],dx=q[0]-c.x,dz=q[1]-c.z,d=hyp(dx,dz);if(d<.12)c.path.shift();else{const v=Math.min(d,c.speed*dt);c.x+=dx/d*v;c.z+=dz/d*v;c.yaw+=wrap(Math.atan2(dx,dz)-c.yaw)*Math.min(1,dt*8)}}else if((c.wait-=dt)<=0){c.wait=rnd(3,12);const s=pick(zones.slice(0,NZ).filter(z=>z.cells?.length>20)),i=(Math.random()*s.cells.length/2|0)*2,p=grid.open(s.cells[i],s.cells[i+1])&&grid.path(c.x,c.z,s.cells[i],s.cells[i+1]);if(p&&p.length)c.path=p}c.m.position.set(c.x,Math.abs(Math.sin(clock*11))*(c.path.length?.05:0),c.z);c.m.rotation.y=c.yaw}
+// the report card
+AW.drawReport=()=>{const r=D.R;if(!r){setSheet('');return}const key='report'+r.n;if(key===sheetKey)return;sheetKey=key;$('shT').textContent='Back from '+r.title;$('shS').textContent=r.test?'Test trip: nothing was paid':r.danger>1?'Danger '+r.danger+': '+Math.round((DK.worth[r.danger-1]-1)*100)+'% more for what you loaded':'';seen.shS=undefined;
+  const row=(a,b)=>el('div',{className:'rep'},el('span',{textContent:a}),el('b',{textContent:b})),L=[];for(const k of['salvage',...KINDS])if(r.hold[k])L.push(row(STORE[k].name,'+'+r.hold[k]));if(r.extra)L.push(row('Sold what did not fit','+'+r.extra+' salvage'));for(const g of r.got||[])L.push(row('Brought back',g));if(!L.length)L.push(row('Hauled','nothing this time'));for(const[n,l]of r.counts||[])L.push(row(l,String(n)));
+  if(r.found)L.push(el('p',{className:'repF'},el('b',{textContent:FINDS[r.found].n}),el('span',{textContent:FINDS[r.found].line+' It is in the finds room.'})));for(const c of r.join||[])L.push(el('p',{className:'repF'},el('b',{textContent:c.name}),el('span',{textContent:'Asked to stay, and moved in.'})));
+  const H=[el('h3',{textContent:'Meanwhile at home'}),el('p',{textContent:(r.home||[]).map(([n,v])=>n+' '+v+'%').join(', ')+'.'}),...(r.news||[]).map(t=>el('p',{textContent:t}))];
+  const go=el('button',{type:'button',id:'go',textContent:'Done',onclick:()=>setSheet('')});$('sheetIn').replaceChildren(el('div',{className:'repL'},...L),el('div',{className:'repH'},...H),el('div',{className:'foot'},go))};
+AW.homeList=(L,add,G)=>{if(G===1){if(D.deck===1){const n=pests();n?add('Next step','#ff5a46',n+(n>1?' pests':' pest')+' to clear'):add('Next step','#ffd27a','Power the deck at the fuse box: '+Math.ceil(DK.price[1]-D.pour)+' salvage',PAGE+FUSE[0],FUSE[1]+1)}else if(D.deck===2)add('Next step','#ffd27a','Buy the shuttle in the hangar: '+Math.ceil(DK.price[2]-D.pour)+' salvage',PAGE+PADAT[0],PADAT[1]);else{const h=helmAt(places[1]);D.pick?add('Next step','#ffd27a',nameOf(D.pick)+' is picked. Fly from the helm',...h):add('Next step','#ffd27a','Pick a contact at the board',PAGE,0)}add('Here','#5fd0c0','Lift to the hub',PAGE,-10.4)}
+  else if(G===0){const u=D.deck;L.push({s:'Lower deck',c:'#ffd27a',t:!u?'Hatch in the hub floor: '+Math.ceil(DK.price[0]-D.pour)+' salvage to open':u===1?'No power down there yet':u===2?'Ready for a shuttle':D.pick?nameOf(D.pick)+' is picked':'Shuttle ready, contacts on the board',x:LIFT[0],z:LIFT[1]})}};
+const warp=AW.warp;hatch();
+})();
 /* ---------- 12b. CHAT: a keyboard drawn by the game, so the phone's own keyboard never opens and full screen stays put ----------
    The last few lines sit in the bottom-left corner and fade out, and each line floats over the speaker for a moment.
    A guest's line goes to the host, which checks it and passes it on to everyone else. Text only ever goes on screen as plain text.
@@ -3308,12 +3449,12 @@ function chatFrame(dt){if(chat.open&&(mapOpen||sheet))chatShow(false);
   // the joystick shows wherever the thumb lands, often right here: the lines dim under it rather than move
   if((chat.dimT-=dt)<=0){chat.dimT=.15;let dim=false;if(!$('stick').hidden&&!chat.open&&box.children.length){const r=box.getBoundingClientRect(),m=72;dim=stick.cx>r.left-m&&stick.cx<r.right+m&&stick.cy>r.top-m&&stick.cy<r.bottom+m}box.classList.toggle('dim',dim)}
   const bb=$('bubbles'),placed=[];
-  for(const p of players){const s=p.saying;let el=bubbleEls.get(p);if(s)s.left-=dt;
+  for(const p of AW.trip?people:players){const s=p.saying;let el=bubbleEls.get(p);if(s)s.left-=dt;
     if(!s||s.left<=0||p.hidden||mapOpen||sheet){if(s&&s.left<=0)p.saying=null;if(el){el.remove();bubbleEls.delete(p)}continue}
     if(!el){el=document.createElement('div');bb.append(el);bubbleEls.set(p,el)}if(el._t!==s.t){el._t=s.t;el.textContent=s.t.length>60?s.t.slice(0,58)+'…':s.t}
     const f=p.fly;seekV.set(f?f.x:p.x,f?(f.y||0)+2.4:(p.y||0)+2.35,f?f.z:p.z).project(cam);const x=(seekV.x+1)/2*W;let y=(1-seekV.y)/2*Ht;for(let k=0;k<4&&placed.some(q=>Math.abs(q[0]-x)<120&&Math.abs(q[1]-y)<30);k++)y-=32;const on=seekV.z<1&&x>-60&&x<W+60&&y>20&&y<Ht+20;
     el.hidden=!on;if(on){placed.push([x,y]);el.style.transform=`translate(${Math.round(x)}px,${Math.round(y)}px) translate(-50%,-100%)`;const o=Math.round(Math.min(1,s.left/.4)*20)/20;if(el._o!==o){el._o=o;el.style.opacity=o}}}
-  for(const[p,el]of bubbleEls)if(!players.includes(p)){el.remove();bubbleEls.delete(p)}}
+  for(const[p,el]of bubbleEls)if(!people.includes(p)){el.remove();bubbleEls.delete(p)}}
 function coopFrame(dt){if(net.host)hostSend(dt);else if(net.guest){guestSend(dt);
   // the host's phone may be locked or on another page: still connected, but its game stands still
   if(net.state==='on'&&net.heard&&!net.quiet&&performance.now()-net.heard>5000){net.quiet=true;shout("The host's game is paused. Waiting for them",1)}}}
