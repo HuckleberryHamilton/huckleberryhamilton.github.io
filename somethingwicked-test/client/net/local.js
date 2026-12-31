@@ -2,12 +2,12 @@
 // Offline / single-device transport: runs the authoritative Sim in the page,
 // with bot Houses filling the valley. Speaks the same protocol as the
 // WebSocket transport, so the client cannot tell the difference.
-import { Sim } from '../../shared/sim/sim.js?v=612109df11';
-import { DT, TICK_HZ } from '../../shared/constants.js?v=612109df11';
-import { buildSnapshot, newSession, townData, answerQuery, slotSummary, S } from '../../shared/protocol.js?v=612109df11';
-import { store } from '../store.js?v=612109df11';
-import { playerKey } from '../../shared/player.js?v=612109df11';
-import { dailyState, restoreDaily } from '../../shared/sim/daily.js?v=612109df11';
+import { Sim } from '../../shared/sim/sim.js?v=14beb9e432';
+import { DT, TICK_HZ } from '../../shared/constants.js?v=14beb9e432';
+import { buildSnapshot, newSession, townData, answerQuery, slotSummary, S } from '../../shared/protocol.js?v=14beb9e432';
+import { store } from '../store.js?v=14beb9e432';
+import { playerKey } from '../../shared/player.js?v=14beb9e432';
+import { dailyState, restoreDaily } from '../../shared/sim/daily.js?v=14beb9e432';
 
 /** Before player names there was one save per device, under this key. */
 const OLD_KEY = 'local.v1';

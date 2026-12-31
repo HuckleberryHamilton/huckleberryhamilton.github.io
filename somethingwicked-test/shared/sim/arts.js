@@ -4,9 +4,9 @@
 // kind it does not know to castArt(); the pieces that act over time or answer
 // a blow (a poppet, a Sin-Eater's debt, sleep, Cold Iron) are here too, so
 // each ability can be read in one place.
-import { DT } from '../constants.js?v=612109df11';
-import { MONSTERS } from '../data/monsters.js?v=612109df11';
-import { hostile, outgoing, damage, heal, beguile, foesIn, addBleed, slow, face, summon } from './combat.js?v=612109df11';
+import { DT } from '../constants.js?v=14beb9e432';
+import { MONSTERS } from '../data/monsters.js?v=14beb9e432';
+import { hostile, outgoing, damage, heal, beguile, foesIn, addBleed, slow, face, summon } from './combat.js?v=14beb9e432';
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 /** The great ones: a boss, or a keeper in its own hall. They are not thrown about, sung to or scared. */

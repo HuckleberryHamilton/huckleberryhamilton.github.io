@@ -1,25 +1,25 @@
 // @ts-check
 // Bottom tabs open half-height sheets with sub-tabs, so the world stays
 // visible behind them and every control stays in thumb reach.
-import { pic } from './pics.js?v=612109df11';
-import { ITEMS, QUALITY, RESOURCES, RECIPES, recipeAllowed, DECOR, HOME_TIERS, decorLinks, TIER_CAP, gearStats, salvageValue, warmthBonus, itemName } from '../../shared/data/items.js?v=612109df11';
-import { LAIR_KINDS } from '../../shared/data/lairs.js?v=612109df11';
-import { MONSTERS } from '../../shared/data/monsters.js?v=612109df11';
-import { shareCard } from './card.js?v=612109df11';
-import { BOONS, PERKS, ABILITIES, AFFINITIES, ABILITY_BY_KEY, apCost, affinityKeys, RELICS, knows, ROLE_WORD } from '../../shared/data/progression.js?v=612109df11';
-import { BAG_SLOTS } from '../../shared/constants.js?v=612109df11';
-import { FACTION_INFO, ZONES, enemyOf } from '../../shared/constants.js?v=612109df11';
-import { epitaph, monsterKills } from '../../shared/sim/lineage.js?v=612109df11';
-import { houseFootprint } from '../../shared/sim/economy.js?v=612109df11';
-import { BUCKETS } from '../../shared/sim/well.js?v=612109df11';
-import { GIVEN, HOUSES } from '../../shared/data/names.js?v=612109df11';
-import { LOOKS, DYES, dyeOf } from '../../shared/data/looks.js?v=612109df11';
-import { portraitSVG } from './portrait.js?v=612109df11';
-import { heirCard, slotCard, ribbonChip, ribbonWords } from './roster.js?v=612109df11';
-import { cleanPlayer, PLAYER_MAX, SLOTS, slotName, PASS_MIN, PASS_MAX } from '../../shared/player.js?v=612109df11';
-import { LocalTransport } from '../net/local.js?v=612109df11';
-import { esc, fmtTime, fmtLong, gearScore, DECOR_ICON, DAILY_ICON, ordinal } from './hud.js?v=612109df11';
-import { sfx } from '../audio.js?v=612109df11';
+import { pic } from './pics.js?v=14beb9e432';
+import { ITEMS, QUALITY, RESOURCES, RECIPES, recipeAllowed, DECOR, HOME_TIERS, decorLinks, TIER_CAP, gearStats, salvageValue, warmthBonus, itemName } from '../../shared/data/items.js?v=14beb9e432';
+import { LAIR_KINDS } from '../../shared/data/lairs.js?v=14beb9e432';
+import { MONSTERS } from '../../shared/data/monsters.js?v=14beb9e432';
+import { shareCard } from './card.js?v=14beb9e432';
+import { BOONS, PERKS, ABILITIES, AFFINITIES, ABILITY_BY_KEY, apCost, affinityKeys, RELICS, knows, ROLE_WORD } from '../../shared/data/progression.js?v=14beb9e432';
+import { BAG_SLOTS } from '../../shared/constants.js?v=14beb9e432';
+import { FACTION_INFO, ZONES, enemyOf } from '../../shared/constants.js?v=14beb9e432';
+import { epitaph, monsterKills } from '../../shared/sim/lineage.js?v=14beb9e432';
+import { houseFootprint } from '../../shared/sim/economy.js?v=14beb9e432';
+import { BUCKETS } from '../../shared/sim/well.js?v=14beb9e432';
+import { GIVEN, HOUSES } from '../../shared/data/names.js?v=14beb9e432';
+import { LOOKS, DYES, dyeOf } from '../../shared/data/looks.js?v=14beb9e432';
+import { portraitSVG } from './portrait.js?v=14beb9e432';
+import { heirCard, slotCard, ribbonChip, ribbonWords } from './roster.js?v=14beb9e432';
+import { cleanPlayer, PLAYER_MAX, SLOTS, slotName, PASS_MIN, PASS_MAX } from '../../shared/player.js?v=14beb9e432';
+import { LocalTransport } from '../net/local.js?v=14beb9e432';
+import { esc, fmtTime, fmtLong, gearScore, DECOR_ICON, DAILY_ICON, ordinal } from './hud.js?v=14beb9e432';
+import { sfx } from '../audio.js?v=14beb9e432';
 
 const $ = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
 const icon = (name) => `<svg><use href="#i-${name}"/></svg>`;
