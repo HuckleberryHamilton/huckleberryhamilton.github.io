@@ -45,7 +45,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--hv);outline-off
 .shoes{display:flex;gap:2px;color:#ffd166;min-height:22px;align-items:center}
 .shoes svg{width:20px;height:20px}
 .shoes em{font-style:normal;font-size:13px;opacity:.8}
-@media(min-width:760px){.hud{position:sticky;top:0}}
+@media(min-width:760px) and (min-height:600px){.hud{position:sticky;top:0}}
 .wrap{max-width:1240px;margin:0 auto;padding:22px max(16px,3vw) 40px}
 .main{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
 @media(max-width:900px){.main{grid-template-columns:minmax(0,1fr)}}
@@ -279,7 +279,7 @@ h2{font:400 22px/1.1 "Architects Daughter",cursive;margin:0 0 10px}
 .bw .fc{margin-bottom:12px}
 @media(max-width:560px){.bw .fc div{font-size:12px;padding:5px 6px;gap:5px}.bw .fc svg{width:26px;height:26px}.hud .in{gap:6px 14px;padding:8px 12px}.brand span{display:none}.st{min-width:0}.st b{font-size:18px}.st small{font-size:12px}.shoest{display:none}.wrap.bw{padding-left:10px;padding-right:10px}}
 .tabs.big{margin:0 0 10px;position:sticky;top:0;z-index:4;background:var(--bg)}
-@media(min-width:760px){.tabs.big{top:64px}}
+@media(min-width:760px) and (min-height:600px){.tabs.big{top:64px}}
 .tabs.big button{font-size:16px}
 .calnav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
 .calnav div{text-align:center;line-height:1.2}.calnav small{display:block;color:var(--mute);font-size:13px}
@@ -619,7 +619,7 @@ const C={
   ['Use it. It is close enough.','Garage doors are light, right?',{q:-3,risk:['Undersized garage header',.5,3200,2,'rough']}],
   ['Wait for the right beam','It ships in two days.',{d:2}],
   ['Pay for a hot-shot delivery','Here by lunch.',{$:700}]]},
- gus:{st:['frame','roof','dry','paint'],ic:'hat',cond:()=>!S.fl.gus,h:'A guy named Gus wandered onto the site',b:'He says he can frame, roof, hang board and paint. He wants $90 a day, cash. He has his own hammer, probably.',o:[
+ gus:{st:['frame','roof','dry','paint'],ic:'hat',cond:()=>!S.fl.gus,h:'A guy named Gus wandered onto the site',b:'He says he can frame, roof, hang board and paint. He wants $450 a day, cash. He has his own hammer, probably.',o:[
   ['Hire Gus on the spot','Cheap and quick. Nobody has heard of him.',{hire:'gus',r:-1}],
   ['Take his number','He goes on your crew list if you want him later.',{fl:'gus'}],
   ['Tell him to move along','Your crew relaxes a little.',{}]]},
@@ -851,7 +851,7 @@ const C={
   ['Ignore it','They would never leave. Probably.',{m:-5}],
   ['Promise bonuses at the end','About $200 a head.',{$:600,m:6}],
   ['Take them all to lunch and talk','A slow day, a loyal crew.',{$:120,slow:.8,m:6,r:1}]]},
- neighbor:{st:['*'],ic:'co',h:'The neighbor is complaining about the 7 a.m. noise',b:'He came over in a bathrobe. He was holding a coffee and a grudge.',o:[
+ neighbor2:{st:['*'],ic:'co',h:'The neighbor is complaining about the 7 a.m. noise',b:'He came over in a bathrobe. He was holding a coffee and a grudge.',o:[
   ['Ignore him','It is a construction site.',{r:-4}],
   ['Start an hour later','Everyone sleeps in. Nobody minds.',{slow:.9,m:3}],
   ['Bring over a fruit basket','$45 and a handshake.',{$:45,r:2}]]},
@@ -871,7 +871,7 @@ const C={
   ['Skip it','It rarely gets that cold. Right?',{risk:['Ice dams leaking into the walls',.4,2200,2,'final']}],
   ['Do just the north side','Half the cost, half the protection.',{$:300,risk:['Ice dams leaking into the walls',.15,2200,2,'final']}],
   ['Tear back and do every eave','Slow, but done right.',{$:650,slow:.8,q:3}]]},
- vent:{st:['plumb'],ic:'plumb',h:'The vent stack runs right into a joist',b:'The plumber is holding a saw and looking at you.',o:[
+ vent2:{st:['plumb'],ic:'plumb',h:'The vent stack runs right into a joist',b:'The plumber is holding a saw and looking at you.',o:[
   ['Notch the joist','A little notch. Or a big one.',{s:-2,risk:['Sagging notched joist',.4,1600,1,'rough']}],
   ['Use an air admittance valve','Legal here, but the inspector hates them.',{$:120,insp:-1}],
   ['Reroute the vent','Slow, ugly, correct.',{slow:.75,q:2}]]},
@@ -883,11 +883,11 @@ const C={
   ['Say there is no budget','They pout.',{r:-3}],
   ['Talk them into eight','A compromise and a little extra work on your dime.',{$:350,u:{elec:1},r:1}],
   ['Add all twenty for free','Your money, their smile.',{$:1100,u:{elec:2},r:4}]]},
- furnace:{st:['hvac'],ic:'hvac',h:'The furnace they delivered is undersized',b:'The label says 60,000 BTU. The plans say 80.',o:[
+ furnace2:{st:['hvac'],ic:'hvac',h:'The furnace they delivered is undersized',b:'The label says 60,000 BTU. The plans say 80.',o:[
   ['Install it anyway','It will run flat out all winter.',{risk:['Undersized furnace',.45,2400,2,'final']}],
   ['Swap for the next size up','Pay the difference today.',{$:900}],
   ['Run a proper load calculation first','A day of math, then the right unit.',{d:1,$:600,q:3}]]},
- returnair:{st:['hvac'],ic:'hvac',h:'The bedrooms have no return air',b:'Close a door and the room turns into a balloon.',o:[
+ returnair2:{st:['hvac'],ic:'hvac',h:'The bedrooms have no return air',b:'Close a door and the room turns into a balloon.',o:[
   ['Undercut the doors','An inch of gap and a prayer.',{q:-2}],
   ['Add jumper ducts','Half a day in the attic.',{slow:.75,q:2}],
   ['Run a return to every room','Every room breathes.',{$:700,slow:.85,q:4}]]},
@@ -990,7 +990,7 @@ const C={
   ['Jump it off the crew’s truck','It caught fire a little.',{bet:[.6,{},{$:1200},'It started. Nothing caught fire.','Something caught fire. $1,200.']}]]}
 };
 const CO=['co1','co2','co3','co4','co5','co6','co7','co8','co9','smart','co10','co11','co12','co13','co14','co15'];
-for(const id in C)C[id].o.forEach(o=>{const e=o[2];if(!e.fee||e.fee<=0)return;const u=e.u?Object.values(e.u).reduce((a,b)=>a+b,0):0;
+for(const id of CO)C[id].o.forEach(o=>{const e=o[2];if(!e.fee||e.fee<=0)return;const u=e.u?Object.values(e.u).reduce((a,b)=>a+b,0):0;
  if(e.dl){e.fee=(e.$||0)+400;e.dl=Math.max(1,Math.ceil(u/5));e.r=Math.min(e.r||0,2)}else e.fee=(e.$||0)+1500});
 const ON=id=>S.today&&['on','talking'].includes(S.today.st[id]);
 const LUCK=[
@@ -999,7 +999,7 @@ const LUCK=[
  ['Lucky break: the lumber yard gave you a contractor discount. $500 back.',()=>{S.spent-=500}],
  ['Lucky break: the inspector’s nephew swept the whole site for free.',()=>{S.s=clamp(S.s+2,0,100)}],
  ['Lucky break: the supplier over-shipped and said keep it. $600 back.',()=>{S.spent-=600}],
- ['Lucky break: the forecast cleared up for the next two days.',()=>{S.fc[0]={t:'clear',tp:52};S.fc[1]={t:'clear',tp:50}}],
+ ['Lucky break: the forecast cleared up for the next two days.',()=>{S.fc[1]={t:'clear',tp:52};S.fc[2]={t:'clear',tp:50}}],
  ['Lucky break: a neighbor brought breakfast burritos. Everyone works faster today.',()=>{S.today.mult*=1.25;S.rep=clamp(S.rep+1,0,100)}],
  ['Lucky break: you found a box of spare fittings in the truck. $400 saved.',()=>{S.spent-=400}],
  ['Lucky break: you found a horseshoe in the dirt.',()=>{S.horse++}],
@@ -1022,7 +1022,7 @@ const BAD=[
  ['Bad break: Carl parked in the neighbor’s driveway and got towed.',()=>{S.today.st.carl='towed';S.spent+=220},()=>S.today.st.carl==='on'],
  ['Bad break: lumber prices jumped overnight. $1,200 more on the next delivery.',()=>{S.spent+=1200},()=>S.stage<=1],
  ['Bad break: you dropped your phone in the mud. $300 and a morning of missed calls.',()=>{S.spent+=300;S.today.mult*=.9}],
- ['Bad break: the forecast turned ugly for the next two days.',()=>{S.fc[0]={t:'rain',tp:41};S.fc[1]={t:'cold',tp:31}}],
+ ['Bad break: the forecast turned ugly for the next two days.',()=>{S.fc[1]={t:'rain',tp:41};S.fc[2]={t:'cold',tp:31}}],
  ['Bad break: a nail went through your boot. Tetanus shot, $180, and a limp.',()=>{S.spent+=180;S.today.mult*=.9}],
  ['Bad break: the dog next door stole a tape measure and buried it somewhere.',()=>{S.spent+=30}]];
 const INSP=[['Strict Stan','He reads the building code for fun.',()=>-2],['Easygoing Elena','She has a dog in the truck and mostly checks the big stuff.',()=>2],['Rookie Bo','First month on the job. Could go either way.',()=>Math.floor(R()*7)-3],['Old-school Walt','He has seen everything twice.',()=>0]];
@@ -2359,7 +2359,7 @@ function callH(c){const V=callView(c),out=['rush','early','blame'].includes(c.ki
  <div class="opts">${V.O.map((o,i)=>`<button class="opt ${{m:'m',t:'t',f:'s'}[o[0]]}" data-a="call" data-i="${i}"><span class="oh">${OI[{m:0,t:1,f:2}[o[0]]]}${{m:'Money',t:'Time',f:'Favors'}[o[0]]}</span><span class="ob"><strong>${o[1]}</strong><small>${o[2]}</small><span class="fx">${o[3].map(x=>`<span class="${x[1]}">${x[0]}</span>`).join('')||'<span>No cost</span>'}</span></span></button>`).join('')}</div></div></div>`}
 function needTxt(r){return r.k==='inj'?`Gets hurt on ${r.need-1} or less${r.mod?` (${sgn(r.mod)} from ${r.modTxt})`:''}.`:r.k==='morning'?'A natural 1 on the morning roll. Anything else and it was a false alarm.':`Works out on ${r.need} or more.`}
 function modal(){
- if(S.resume)return`<div class="ov"><div class="card" role="dialog" aria-modal="true" aria-labelledby="rs"><div class="chead"><div class="cico">${ico('co')}</div><div><div class="tag">Saved in this browser</div><h3 id="rs">Welcome back to Lot 14</h3></div></div><p>${PLANS[S.plan].n}, day ${S.day}. ${S.phase==='build'?`${STAGES[S.stage].n} is underway.`:'The forms are still going down.'}</p><div class="resume"><button class="btn go" data-a="resume">Back to work</button><button class="btn" data-a="newgame">Start a new job</button><button class="btn" data-fs hidden>Full screen</button></div><p id="rev">rev 4</p></div></div>`;
+ if(S.resume)return`<div class="ov"><div class="card" role="dialog" aria-modal="true" aria-labelledby="rs"><div class="chead"><div class="cico">${ico('co')}</div><div><div class="tag">Saved in this browser</div><h3 id="rs">Welcome back to Lot 14</h3></div></div><p>${PLANS[S.plan].n}, day ${S.day}. ${S.phase==='build'?`${STAGES[S.stage].n} is underway.`:'The forms are still going down.'}</p><div class="resume"><button class="btn go" data-a="resume">Back to work</button><button class="btn" data-a="newgame">Start a new job</button><button class="btn" data-fs hidden>Full screen</button></div><p id="rev">rev 5</p></div></div>`;
  if(S.intro)return`<div class="ov"><div class="card wide" role="dialog" aria-modal="true" aria-labelledby="it"><div class="introart">${scene('intro')}</div><a id="maker" href="/#odd" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a><h3 id="it" style="font-family:'Saira Stencil One',Impact;font-size:clamp(26px,4vw,38px)">This house is not a home</h3>
  <p>You're the construction manager on Lot 14. Pick a floorplan, pour the slab, then get the house built before the deadline without going broke.</p>
  <ul class="legend"><li>${ico2('co')}<span><b>Skill:</b> lay out the slab, order the concrete, then book every trade on a calendar. Book them too early and you pay people to stand around. Too late and the job runs long. Choose Money, Time or Scruples on every problem, and pass safety tests to earn certs.</span></li>
@@ -2484,7 +2484,7 @@ function render(){
  if(S.phase!==render.ph){const was=render.ph;render.ph=S.phase;if(was!==undefined)try{window.scrollTo(0,0);const h=app.querySelector('.hud');h&&h.scrollIntoView&&h.scrollIntoView({block:'start'})}catch(e){}}
  const ph=app.querySelector('.scene>svg[data-keep]');if(ph){if(old&&!old.hasAttribute('data-keep'))ph.replaceWith(old);else{SCN.sig='';return render()}}
  const g=document.getElementById('grid');if(g)bindGrid(g);
- const y=document.getElementById('yd');if(y)y.onchange=()=>{S.yards=Math.max(0,Math.round((parseFloat(y.value)||0)*2)/2);render()};
+ const y=document.getElementById('yd');if(y){y.oninput=()=>{S.yards=Math.max(0,Math.round((parseFloat(y.value)||0)*2)/2);const p=app.querySelector('[data-a=pour]');if(p)p.disabled=!S.yards;save()};y.onchange=()=>{y.oninput();y.value=S.yards}};
  const b=app.querySelector('.ov button');if(b)b.focus({preventScroll:true});
  if(S.roll)S.roll.anim=0;if(S.insp)S.insp.anim=0;if(S.lastRoll)S.lastRoll.spin=0;
  save();
@@ -2530,7 +2530,7 @@ function dragEnd(e){if(!drag)return;const g=drag;drag=null;clearTimeout(g.tm);
  if(g.on){dragJust=performance.now();const el=document.elementFromPoint(e.clientX,e.clientY),c=el&&el.closest&&el.closest('#cal .cc[data-d]');const b=B(g.bid);
   if(c&&b){const dd=+c.dataset.d-g.d;if(dd){const nb=splitAt(b,FROM())||b;moveBlock(nb,nb.a+dd)}}render();return}
  const dx=e.clientX-g.x,dy=e.clientY-g.y;if(Math.abs(dx)>60&&Math.abs(dy)<45){dragJust=performance.now();S.wk=Math.max(0,S.wk+(dx<0?1:-1));S.wkAuto=0;render()}}
-window.addEventListener('pointerup',dragEnd);window.addEventListener('pointercancel',()=>{if(drag)clearTimeout(drag.tm);drag=null;render()});
+window.addEventListener('pointerup',dragEnd);window.addEventListener('pointercancel',()=>{if(!drag)return;clearTimeout(drag.tm);drag=null;render()});
 app.addEventListener('click',e=>{
  const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a;
  if(performance.now()-dragJust<350&&(a==='blk'||b.closest('#cal')))return;
@@ -2602,7 +2602,7 @@ app.addEventListener('click',e=>{
   else if(a==='mgs'){const i=+b.dataset.i;if(i===g.ans)g.ok++;g.r++;if(g.r>=3)mgEnd(g.ok/3);else mkSwatch(g)}
   render()}
 });
-function start(d){const sv=d&&d.v===7?null:loadSave();S=d&&d.v===7?d:sv?Object.assign(sv,{resume:['found','build'].includes(sv.phase)?1:0}):fresh();S.ppl=S.ppl||{};S.offT=S.offT||{};S.certs=S.certs||{};S.hid=S.hid||{};regNC();setPlan(S.plan);settle();render()}
+function start(d){const sv=d&&d.v===7?null:loadSave();S=d&&d.v===7?d:sv?Object.assign(fresh(),sv,{resume:['found','build'].includes(sv.phase)?1:0}):fresh();S.ppl=S.ppl||{};S.offT=S.offT||{};S.certs=S.certs||{};S.hid=S.hid||{};regNC();if(S.mg&&S.mg.t==='bays'&&!S.mg.done)S.mg.go=0;setPlan(S.plan);settle();render()}
 window.claude?.hot?.snapshot?.(()=>S);
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
