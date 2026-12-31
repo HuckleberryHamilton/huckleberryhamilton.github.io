@@ -58,6 +58,18 @@ Two ring rooms that only touch along a line are not joined: put a door on the jo
 ## Finds, twists and the contact board
 - Contacts are listed in `CONTACTS` in `index.html` (title, one line, what it pays). `twists={id:{n:'Still warm',line:'One sentence.'}}`: every contact has one; its line only shows on the board once the player owns the Captain's log.
 - Find ids the finds room knows: `log cat coldbox` (Dead Weight), `seedcase clinickit trimwheel` (Last Call). Pass exactly those to `t.find(id)`. It returns false when the player has it or one was already found this trip.
+  Also `turret icecore drillhead` (Cold Harbor) and `flag transponder repeater` (Finders Keepers). A new find is one line in `FINDS` and a small shape in `findDraw`; the finds room makes space by itself, up to 18.
+- An achievement of the mission's own: a line in `words.js` with a key, and `(t.deeds||=[]).push('key')` in the rules. Everyone who flies home gets it. People brought home count by themselves from `t.data.saved`.
+- `K.stolen` is how many crates raiders have made off with at home. `t.back=n` takes n of them back when the shuttle lands, `t.calm=seconds` keeps raids away for that long. `a.nap=true` on a raider: he does nothing by himself and is no target, so the mission's `mind` can walk him about.
 - `t.join({name,look})`: at most two a trip, four in all, move in as crew.
 - Loaded stores are multiplied by the danger factor when the shuttle lands. Do not multiply yourself.
 - Everybody back in the shuttle and out of rescues flies home by itself. Flying home is always possible from the helm.
+
+## Sound
+Most of it comes by itself, on every screen: guns and hits, footsteps, dashes, suits, aliens, crates, the kit's doors (`t.door.x`), `t.dark` going up or down, `t.breach`, `t.red(true)` (alarm), `t.drop`, and work started with `K.fix`.
+- One line for anything else: `K.sound('rail',x,z)` from the rules (`step`, `act`, `begin`, a `done`). World metres. The host plays it and every guest hears it. Leave out x and z and it is in everybody's ears.
+- From `view` or `apply` (they run on every screen) use `K.sound.here('rail',x,z)`, or every player would hear it twice. A loop: call `K.sound.loop('weld',x,z,gain)` every frame while it should sound; stop calling and it fades out.
+- Fourth value, all optional: `{gain:1,rate:1}` (rate .6 is bigger and lower, 1.4 smaller), and for `here` also `{reach:metres}`.
+- Your place sounds gritty. For a clean, well kept place put `sound:'clean'` in the data, or set `t.sound='clean'` in `view`. With a helmet on it is always the suit recording.
+- Names: groan door_open door_close breach_door button power_down power_up step step_suit dash hurt suit_on suit_off blaster scatter rail phaser raider_gun flyer_gun hit_metal hit_skitter skitter_run skitter_scream skitter_bite skitter_die breach repair repair_done salvage crate flyer_launch flyer_dock. Loops: hull breach_wind alarm weld suit_breath flyer_engine. A wrong name is silent, never an error.
+- Lurchers and greys use the skitter sounds at another pitch for now. A new sound is made with the scripts in `/mnt/project-files/farvoid-vii/sound/`, so that it matches the rest.

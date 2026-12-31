@@ -79,7 +79,7 @@ function watch(K,t,a,dt){const m=t.data;let best=0,who=null;const near=m.crew.so
   for(const p of m.crew){if(inShip(t,p))continue;const d=K.far(p,a),turn=Math.abs(wrap(Math.atan2(p.x-a.x,p.z-a.z)-a.yaw)),soft=p.creep||(p.pace||0)<3.5;
     if(d<N.eye.far&&turn<N.eye.half+(d<2?.5:0)&&a.fair>N.eye.fair&&eye(K,t,a.x,a.z,p.x,p.z)>=1){const v=1/lvl(N.eye.time,t)*(d<N.eye.close?2:1)/(soft?N.eye.creep:1);if(v>best){best=v;who=p}}
     else if(a.st==='calm'){const r=p.dashT>0||p.remote&&p.dashT>-.3?N.hear.dash:(p.pace||0)<.3?.6:soft?N.hear.creep:N.hear.walk;if(d<r&&a.fair>N.eye.fair&&eye(K,t,a.x,a.z,p.x,p.z)>=1){a.ear=(a.ear||0)+dt;if(a.ear>.35){a.ear=0;settle(a,'look');a.at=[p.x,p.z];say(K,t,a,'noise')}}else a.ear=Math.max(0,(a.ear||0)-dt*.5)}}
-  if(who){a.meter=Math.min(1,a.meter+best*dt);a.at=[who.x,who.z];if(a.meter>.4&&a.st!=='look'){settle(a,'look');say(K,t,a,'huh')}else if(a.st==='look')a.t0=Math.min(a.t0,1);if(a.meter>=1)spotted(K,t,a,who)}
+  if(who){a.meter=Math.min(1,a.meter+best*dt);a.at=[who.x,who.z];if(a.meter>.4&&a.st!=='look'){settle(a,'look');say(K,t,a,'huh');K.sound('button',a.x,a.z,{rate:.7,gain:1.1})}else if(a.st==='look')a.t0=Math.min(a.t0,1);if(a.meter>=1)spotted(K,t,a,who)}
   else a.meter=Math.max(0,a.meter-dt/N.eye.settle);
   // a friend tied up on the floor is worth a look
   if(a.st==='calm'&&!(a.blind>t.clock)&&(a.mateT=(a.mateT||0)-dt)<=0){a.mateT=.5;const q=m.all.find(q=>q.st==='tied'&&K.far(q,a)<6&&Math.abs(wrap(Math.atan2(q.x-a.x,q.z-a.z)-a.yaw))<N.eye.half+.2&&!m.all.some(o=>o.mate===q)&&eye(K,t,a.x,a.z,q.x,q.z)>=1);if(q){settle(a,'free');a.mate=q;a.work=0;say(K,t,a,'huh')}}}
@@ -91,7 +91,7 @@ function runFor(t,a,i,at){settle(a,'bell');a.y=0;a.bell=i;a.nap=false;a.work=0;a
 function alarmed(K,t,a,at){if(a.st==='tied'||a.st==='held'||a.st==='aboard'||a.st==='led')return;settle(a,'fight');a.y=0;a.nap=false;a.quiet=0;a.meter=0;a.look=0;a.alert=8;a.sinceT=0;if(at)a.last=[...at]}
 function toBell(K,t,a,dt){const m=t.data,b=t.at(...BELLS[a.bell]);if(m.cut[a.bell]||m.alarm){const L=bells(m);if(m.alarm||!L.length){t.say(m.alarm?'':'No bell left to ring');alarmed(K,t,a,a.last);return true}a.bell=L[0];a.path=[];return true}
   a.speed=N.run;if(hyp(b[0]-a.x,b[1]-a.z)>1.5){go(K,a,...b,dt);if(a.lostWay>3)alarmed(K,t,a,a.last);return true}a.path=[];a.pose='work';a.face=Math.atan2(b[0]-a.x,b[1]-a.z);if((a.work+=dt)>N.ring){ring(K,t);alarmed(K,t,a,a.last)}return true}
-function ring(K,t){const m=t.data;if(m.alarm)return;m.alarm=t.clock;m.helpAt=t.clock+N.alarm.first;m.clearAt=t.clock+N.alarm.clear;t.red(true);t.say('The bell! The whole rock knows you are here',1);const p=m.crew[0];for(const a of m.all)if(seeing(a)||a.st==='nap')alarmed(K,t,a,p?[p.x,p.z]:null)}
+function ring(K,t){const m=t.data;if(m.alarm)return;m.alarm=t.clock;m.helpAt=t.clock+N.alarm.first;m.clearAt=t.clock+N.alarm.clear;t.red(true);for(const b of BELLS)K.sound('hit_metal',...t.at(...b),{rate:.5,gain:1.4});t.say('The bell! The whole rock knows you are here',1);const p=m.crew[0];for(const a of m.all)if(seeing(a)||a.st==='nap')alarmed(K,t,a,p?[p.x,p.z]:null)}
 // a fight is the game's own raider mind, with two rules on top: the shuttle is out of bounds, and without an alarm they calm down again
 function fight(K,t,a,dt){const m=t.data;a.nap=false;if(a.foe&&K.isPlayer(a.foe)&&inShip(t,a.foe))a.foe=null;const out=m.crew.filter(p=>!inShip(t,p));
   if(!a.foe&&a.last&&inShip(t,{x:a.last[0],z:a.last[1]}))a.last=t.at(K.rnd(-2,2),K.rnd(4,8));
@@ -100,7 +100,7 @@ function fight(K,t,a,dt){const m=t.data;a.nap=false;if(a.foe&&K.isPlayer(a.foe)&
   a.sinceT=a.foe?0:(a.sinceT||0)+dt;if(!m.alarm&&a.sinceT>(a.quiet?3:N.search)){a.alert=0;a.aiming=false;a.meter=0;say(K,t,a,'lost');settle(a,'calm');a.nap=true;a.wary=1;a.angry=0;return true}return false}
 /* ---------- cuffs ---------- */
 const cuffable=(K,t,p)=>t.data.all.filter(a=>(seeing(a)||a.st==='nap')&&a.meter<.9&&!(a.down>0)&&K.far(a,p)<1.5&&(a.st==='nap'||Math.abs(wrap(Math.atan2(p.x-a.x,p.z-a.z)-a.yaw))>1.45)).sort((u,v)=>K.far(u,p)-K.far(v,p))[0];
-function cuff(K,t,p,a){const m=t.data;settle(a,'held');a.y=0;a.nap=true;a.hold=true;p.path=[];p.face=Math.atan2(a.x-p.x,a.z-p.z);const j={a,p,h:K.fix(p,{seconds:N.cuff,verb:'Cuffing',done:()=>{j.ok=1;tie(K,t,a);if(once(m,'tied'))K.tell(p,'Cuffed. Leave him there, or bring him along for the bounty')}})};m.jobs.push(j)}
+function cuff(K,t,p,a){const m=t.data;settle(a,'held');a.y=0;a.nap=true;a.hold=true;p.path=[];p.face=Math.atan2(a.x-p.x,a.z-p.z);const j={a,p,h:K.fix(p,{seconds:N.cuff,verb:'Cuffing',done:()=>{j.ok=1;tie(K,t,a);K.sound('door_close',a.x,a.z,{rate:1.6,gain:.6});if(once(m,'tied'))K.tell(p,'Cuffed. Leave him there, or bring him along for the bounty')}})};m.jobs.push(j)}
 function tie(K,t,a){const m=t.data;settle(a,'tied');a.hold=true;a.nap=true;a.pose='sit';a.y=-.34;a.meter=0;a.hp=a.hpMax=1e6;a.aiming=false;m.tied++;say(K,t,a,'mmph');t.count('cuffed',m.tied,'Raiders cuffed')}
 function loose(a){settle(a,'calm');a.hold=false;a.y=0;a.led=null;a.hp=a.hpMax=a.full;a.wait=1.5;a.meter=0}
 function walkAlong(K,t,a,dt){const m=t.data,p=a.led;if(!p||!K.players.includes(p)||!up(p)){a.led=null;settle(a,'tied');a.hold=true;a.pose='sit';a.y=-.34;return true}
@@ -146,17 +146,17 @@ const inHoard=(t,b)=>{const[x,z]=t.loc(b.x,b.z);return hyp(x,z+24.5)<6.6};
   for(const s of N.side)put(...s);const F=FINDS.filter(f=>!t.owned(f.id));if(F.length){m.find=F[t.rng()*F.length|0];K.special(m.find.id,...(K.near(...t.at(...PRIZE),2)||t.at(...PRIZE)),this.things[m.find.id])}
   // the people they are holding
   const names=K.people.filter(a=>a.moved).map(a=>a.name),free=FOLK.filter(f=>!names.includes(f.name));CAGES.forEach((c,j)=>{const f=free[j]||FOLK[j],u=rad(c[2]),seat=t.at(c[0]-Math.sin(u)*.5,c[1]-Math.cos(u)*.5),a=K.person(f.look,...seat,{name:f.name});a.hold=true;a.pose='sit';a.y=-.02;a.face=a.yaw=t.turn(u);m.folk.push({a,j,st:'in',look:f.look});
-    const x=t.at(c[0]+Math.sin(u)*1.7,c[1]+Math.cos(u)*1.7);K.fix({x:x[0],z:x[1],r:1.5,secs:N.cage,verb:'Open cage',can:()=>!m.cages[j],done:p=>{m.cages[j]=1;const q=K.near(...x,2)||x;a.hold=false;a.pose=null;a.y=0;a.x=q[0];a.z=q[1];K.follow(a,p);say(K,t,a,'thanks');t.say(f.name+' is following '+(t.crew>1?p.name:'you')+'. Walk them to the shuttle')}})});
+    const x=t.at(c[0]+Math.sin(u)*1.7,c[1]+Math.cos(u)*1.7);K.fix({x:x[0],z:x[1],r:1.5,secs:N.cage,verb:'Open cage',can:()=>!m.cages[j],done:p=>{m.cages[j]=1;K.sound('door_open',...x,{rate:1.4,gain:.8});const q=K.near(...x,2)||x;a.hold=false;a.pose=null;a.y=0;a.x=q[0];a.z=q[1];K.follow(a,p);say(K,t,a,'thanks');t.say(f.name+' is following '+(t.crew>1?p.name:'you')+'. Walk them to the shuttle')}})});
   if(t.twist==='hostage'){const q=K.near(...t.at(...CHAIR),2),a=K.person(TRADER.look,...q,{name:TRADER.name});a.hold=true;a.pose='sit';a.y=-.3;const f={a,j:9,st:'in',look:TRADER.look};m.folk.push(f);K.fix({x:q[0],z:q[1],r:1.6,secs:N.cage,verb:'Untie Marla',can:()=>!m.marla,done:p=>{m.marla=1;a.hold=false;a.pose=null;a.y=0;K.follow(a,p);say(K,t,a,'marla')}})}
   if(t.twist==='tunnels'){t.feud(true);for(const[x,z]of[[-18.2,3.4],[-17.4,5.2],[17.8,-6.4],[17.2,-4.6],[-9.4,-6.6],[-8.2,-7.4]].slice(0,4+t.danger-1))m.bugs.push(K.foe('skitter',...(K.near(...t.at(x,z),2)||t.at(x,z)),{nap:true}))}
   // things to work at
   const spot=(q,o)=>{const[x,z]=t.at(...q);return K.fix({x,z,...o})};
-  BELLS.forEach((b,j)=>spot(b,{r:1.7,secs:N.cut,verb:'Cut the bell',can:()=>!m.cut[j]&&!m.alarm,done:()=>{m.cut[j]=1;const n=bells(m).length;t.say(n?'One bell fewer. '+n+' left':'No bells left. Nobody can call for help',1)}}));
-  spot(DESK,{r:1.9,secs:N.code,verb:'Read the code',can:()=>!m.code&&!vaultOpen(t),done:()=>{m.code=1;t.say('The code is 1 2 3 4 5. The vault is just past the Den',1)}});
+  BELLS.forEach((b,j)=>spot(b,{r:1.7,secs:N.cut,verb:'Cut the bell',can:()=>!m.cut[j]&&!m.alarm,done:()=>{m.cut[j]=1;K.sound('hit_metal',...t.at(...b),{rate:.8,gain:.5});const n=bells(m).length;t.say(n?'One bell fewer. '+n+' left':'No bells left. Nobody can call for help',1)}}));
+  spot(DESK,{r:1.9,secs:N.code,verb:'Read the code',can:()=>!m.code&&!vaultOpen(t),done:()=>{m.code=1;K.sound('button',...t.at(...DESK));t.say('The code is 1 2 3 4 5. The vault is just past the Den',1)}});
   const openV=()=>{t.door.vault.open();t.say(m.own?'The vault is open. Some of this is yours. All of it is now':'The vault is open. Help yourself',1)};
   spot(VAULT,{r:2.1,secs:N.open,verb:'Open vault',can:p=>t.door.vault.isShut&&(m.code||inHoard(t,p)||t.loc(p.x,p.z)[1]<VAULT[1]),done:openV});spot(VAULT,{r:2.1,secs:N.weld,verb:'Cut the vault',can:p=>t.door.vault.isShut&&!m.code&&t.loc(p.x,p.z)[1]>VAULT[1],done:openV});
   spot(GRATE,{r:2.1,secs:N.grate,verb:'Cut the grate',can:()=>t.door.grate.isShut,done:()=>{t.door.grate.open();t.say('The back way into the hoard is open',1)}});
-  spot([SHIPAT[0]-2.9,SHIPAT[1]+.2],{r:1.7,secs:N.ship,verb:'Break their ship',can:()=>!m.ship,done:()=>{m.ship=1;m.helpAt=0;t.calm=N.calm;t.say('Their ship is going nowhere. No raids at home for a good while',1);t.count('ship',1,'Raider ship broken')}});
+  spot([SHIPAT[0]-2.9,SHIPAT[1]+.2],{r:1.7,secs:N.ship,verb:'Break their ship',can:()=>!m.ship,done:()=>{m.ship=1;K.sound('power_down',...t.at(...SHIPAT.slice(0,2)));m.helpAt=0;t.calm=N.calm;t.say('Their ship is going nowhere. No raids at home for a good while',1);t.count('ship',1,'Raider ship broken')}});
   t.say('Keep out of the light they shine on the floor. The vault code is in the Den')},
 
  step(K,t,dt){const m=t.data;m.crew=K.players.filter(up);
@@ -174,7 +174,7 @@ const inHoard=(t,b)=>{const[x,z]=t.loc(b.x,b.z);return hyp(x,z+24.5)<6.6};
   for(const f of m.folk){if(f.st!=='in')continue;const a=f.a;if(a.hold)continue;if(!a.lead&&!(a.down>0)){const p=m.crew.find(p=>K.far(p,a)<1.7);if(p)K.follow(a,p)}if(t.aboard(a)||a.dragged&&t.aboard(a.dragged)){f.st='safe';const n=f.j===9?N.hostage:N.prisoner;t.pay(n);t.save(a);m.saved=(m.saved||0)+1;t.count('saved',m.saved,'Prisoners freed');const stay=f.j!==9&&once(m,'stay');if(stay)t.join({name:a.name,look:f.look});t.say(a.name+' is aboard'+(f.j===9?'. She says the next one is on the house. She means '+n+' salvage':', and grateful: '+n+' salvage'),1);if(stay)say(K,t,a,'stay')}}
   // first time close behind one of them
   if(!m.said.back)for(const p of m.crew)if(m.all.some(a=>seeing(a)&&K.far(a,p)<4.5&&Math.abs(wrap(Math.atan2(p.x-a.x,p.z-a.z)-a.yaw))>1.9)){m.said.back=1;K.tell(p,'Behind him. Creep up close and press Cuff')}
-  if(vaultOpen(t)&&!goods(K).some(b=>inHoard(t,b)||b.by&&m.mine.includes(b)||m.mine.includes(b))&&once(m,'over')){if(!m.alarm)t.say('Not a sound. They will think it was each other',1);t.over('The hoard is empty. Fly home')}},
+  if(vaultOpen(t)&&!goods(K).some(b=>inHoard(t,b)||b.by&&m.mine.includes(b)||m.mine.includes(b))&&once(m,'over')){if(!m.alarm&&m.got>=m.mine.length)(t.deeds||=[]).push('weepers');if(!m.alarm)t.say('Not a sound. They will think it was each other',1);t.over('The hoard is empty. Fly home')}},
 
  can(K,t,p){const m=t.data;if(!m.all||!up(p))return null;const a=K.held(p).length?null:cuffable(K,t,p);if(a)return{id:'cuff:'+a.id,text:'Cuff',icon:'M7 9a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM17 9a4 4 0 1 0 0 8 4 4 0 0 0 0-8zM10.500 12h3M7 9V6M17 9V6'};
   const q=m.all.find(q=>q.st==='tied'&&K.far(q,p)<1.4);if(q&&m.all.filter(a=>a.led===p).length<3&&!goods(K).some(b=>!b.by&&K.far(b,p)<1.1))return{id:'lead:'+q.id,text:'Bring along',icon:'M5 12h13M12 6l6 6-6 6'};return null},

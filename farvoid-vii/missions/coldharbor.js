@@ -38,18 +38,18 @@ const fuelBox=(K,p)=>K.held(p).find(b=>b.kind==='fuel');
 const drillAt=t=>t.at(...DRILL);
 
 /* ---------- the drill ---------- */
-function start(K,t){const m=t.data;if(m.on||m.fuel<=0||m.hp<=0||m.dug>=seam(t))return;m.on=1;m.end=t.clock+m.fuel;m.next=t.clock+m.left;m.quiet=0;m.leaving=false;
+function start(K,t){const m=t.data;if(m.on||m.fuel<=0||m.hp<=0||m.dug>=seam(t))return;m.on=1;m.end=t.clock+m.fuel;m.next=t.clock+m.left;m.quiet=0;m.leaving=false;K.sound('power_up',...drillAt(t));
   if(!m.began){m.began=1;m.waveAt=t.clock+N.wave.first;t.say('The drill is running. So is the noise',1)}else m.waveAt=Math.max(m.waveAt||0,t.clock+9)}
-function stop(t,why){const m=t.data;if(!m.on)return;m.fuel=Math.max(0,m.end-t.clock);m.left=Math.max(1,m.next-t.clock);m.on=0;m.quiet=0;if(why)t.say(why,1)}
+function stop(K,t,why){const m=t.data;if(!m.on)return;K.sound('power_down',...drillAt(t));m.fuel=Math.max(0,m.end-t.clock);m.left=Math.max(1,m.next-t.clock);m.on=0;m.quiet=0;if(why)t.say(why,1)}
 function feed(K,t,p){const m=t.data,b=fuelBox(K,p);if(!b)return;K.take(b);const f=Math.min(N.fuel.most,burn(m,t)+N.fuel.burn);m.fuel=f;if(m.on)m.end=t.clock+f;else if(m.hp>0)start(K,t);else t.say('Fuelled. Now patch it');const[x,z]=drillAt(t);K.burst(x,1.4,z,12,3)}
-function strike(K,t,n){const m=t.data;if(m.hp<=0)return;m.hp=Math.max(0,m.hp-n);m.hitT=t.clock;if(m.hp<=0){stop(t);t.say('They broke the drill. Patch it to go on',1);const[x,z]=drillAt(t);K.burst(x,1.5,z,26,5);K.shake(.4)}else if(m.hp<N.drill.hp*.45&&once(m,'low'))t.say('The drill is taking a beating. Stand by it to patch it',1)}
+function strike(K,t,n){const m=t.data;if(m.hp<=0)return;m.hp=Math.max(0,m.hp-n);m.hitT=t.clock;{const[x,z]=drillAt(t);if(!(m.clang>t.clock)){m.clang=t.clock+.35;K.sound('hit_metal',x,z,{rate:.7})}}if(m.hp<=0){stop(K,t);t.say('They broke the drill. Patch it to go on',1);const[x,z]=drillAt(t);K.burst(x,1.5,z,26,5);K.shake(.4)}else if(m.hp<N.drill.hp*.45&&once(m,'low'))t.say('The drill is taking a beating. Stand by it to patch it',1)}
 // one crate comes up: it flies out on every screen, and is really there when it lands
 function dig(K,t){const m=t.data;m.dug++;const i=m.dug-1,s=t.crates,k=i/s,o=OUT[i%OUT.length],[x,z]=t.at(DRILL[0]+o[0]*1.75,DRILL[1]+1.4+o[1]*1.5);
   m.pop=[m.dug,x,z,t.clock+.7];m.land.push({at:t.clock+.7,x,z,kind:N.kinds[Math.floor(k)%N.kinds.length],n:Math.round(N.pay[0]+N.pay[1]*k)});
   if(m.dug===Math.round(N.find*s)&&m.find)m.land.push({at:t.clock+.7,x:x+(o[0]>0?1:-1)*1.3,z:z+.7,find:m.find});
   t.count('dug',m.dug,'Crates dug');
   if(m.dug===Math.round(4*s))t.say('A decent haul already. The next ones are heavier, and so is the company');
-  if(m.dug>=seam(t)){stop(t);t.say('That was the last of the seam. Load up and go',1)}else m.next=t.clock+every(t)}
+  K.sound('salvage',x,z,{rate:.8});if(m.dug>=seam(t)){stop(K,t);if(!t.deeds?.includes('seam'))(t.deeds||=[]).push('seam');t.say('That was the last of the seam. Load up and go',1)}else m.next=t.clock+every(t)}
 /* ---------- what comes out of the ground ---------- */
 const open=m=>m.holes.map((s,i)=>s?-1:i).filter(i=>i>=0);
 const holeAt=(t,i)=>t.at(...(i<HOLES.length?HOLES[i]:NEW[m_new(t)])),m_new=t=>t.data.hole6|0;
@@ -58,7 +58,7 @@ function plan(K,t){const m=t.data,n=m.wave+1,L=open(m);if(!L.length)return;let p
   const want=Math.min(L.length,n<3?1:n<6?2:3),pick=[];while(pick.length<want){const c=L.filter(i=>!pick.includes(i)&&(L.length<=want||i!==m.lastHole||pick.length));pick.push(c[t.rng()*c.length|0])}m.lastHole=pick[0];
   const out=[];let g=n>=N.grey?1+(n>8):0,l=n>=N.lurcher?1+((n-N.lurcher)/2|0):0;if(n===N.grey-1&&t.danger>2)g=1;
   while(g-->0&&pts>=6){out.push('grey');pts-=5}while(l-->0&&pts>=4){out.push('lurcher');pts-=3}for(let i=Math.round(pts);i>0;i--)out.push('skitter');
-  m.wave=n;m.warn=pick;m.warnAt=t.clock+N.wave.warn;m.coming=out}
+  for(const i of pick){const[x,z]=holeAt(t,i);K.sound('groan',x,z,{rate:.7,gain:.9})}m.wave=n;m.warn=pick;m.warnAt=t.clock+N.wave.warn;m.coming=out}
 function pour(K,t){const m=t.data;m.coming.forEach((role,i)=>m.queue.push({role,i:m.warn[i%m.warn.length],at:t.clock+i*.28}));m.coming=[];m.warn=[];m.waveAt=t.clock+lvl(N.wave.every,t)-N.wave.warn}
 const alive=(K,m)=>K.people.reduce((n,a)=>n+(a.trip&&K.ALIEN[a.role]&&!a.dead?1:0),0);
 function climb(K,t,role,i){const p=mouth(K,t,i),a=K.foe(role,p[0]+K.rnd(-.4,.4),p[1]+K.rnd(-.4,.4),{emerge:.7,sense:0,post:false});if(!K.open(a.x,a.z))[a.x,a.z]=p;a.pace0=K.ALIEN[role].speed*K.rnd(.9,1.08);a.hole=i;a.mind=(b,dt)=>mind(K,t,b,dt);return a}
@@ -77,13 +77,13 @@ function mind(K,t,a,dt){const m=t.data;if(a.dead||a.emerge>.3)return false;a.spe
   if(a.role==='grey'){a.aiming=a.cd<.9;if(a.cd<=0){a.cd=2.8;strike(K,t,2);K.FX.muzzle(0,a.x+Math.sin(a.face)*.7,1.05,a.z+Math.cos(a.face)*.7,Math.sin(a.face),Math.cos(a.face),'#7dffb0',7)}return true}
   if(a.cd<=0){const claw=a.role==='lurcher';a.cd=claw?1.5:.8;a[claw?'swipe':'bite']=claw?.3:.25;strike(K,t,claw?N.drill.claw:lvl(N.drill.bite,t));K.FX.impact(1,a.x+Math.sin(a.face)*.7,.8,a.z+Math.cos(a.face)*.7,'#ffd27a',-Math.sin(a.face),-Math.cos(a.face))}return true}
 // shut all five and something digs a door of its own
-function bigOne(K,t){const m=t.data;let b=0,bd=-1;NEW.forEach((q,i)=>{const[x,z]=t.at(...q),d=Math.min(40,...m.crew.map(p=>hyp(p.x-x,p.z-z)));if(d>bd){bd=d;b=i}});m.hole6=b;m.holes.push(0);const a=climb(K,t,'lurcher',5);a.hp=a.hpMax=lvl(N.big.hp,t)*Math.sqrt(t.foes);a.pace0*=.8;m.big=a.id;m.bigA=a;K.shake(.6);K.burst(a.x,.6,a.z,40,7);t.say('It dug its own way in, and it is not small',1)}
+function bigOne(K,t){const m=t.data;let b=0,bd=-1;NEW.forEach((q,i)=>{const[x,z]=t.at(...q),d=Math.min(40,...m.crew.map(p=>hyp(p.x-x,p.z-z)));if(d>bd){bd=d;b=i}});m.hole6=b;m.holes.push(0);const a=climb(K,t,'lurcher',5);a.hp=a.hpMax=lvl(N.big.hp,t)*Math.sqrt(t.foes);a.pace0*=.8;m.big=a.id;m.bigA=a;K.shake(.6);K.sound('breach',a.x,a.z,{rate:.7});K.sound('skitter_scream',a.x,a.z,{rate:.45,gain:1.4});K.burst(a.x,.6,a.z,40,7);t.say('It dug its own way in, and it is not small',1)}
 /* ---------- turrets: they work wherever they stand ---------- */
 function turrets(K,t,dt){const m=t.data,G=N.turret;for(const q of m.tur){const b=q.b;if(b.by||b.age<.5){q.foe=null;continue}q.cd-=dt;if((q.look-=dt)<=0){q.look=.2;q.foe=null;let d=G.range;for(const a of K.people)if(a.trip&&K.ALIEN[a.role]&&!a.dead&&!(a.emerge>.2)){const l=hyp(a.x-b.x,a.z-b.z);if(l<d&&K.clearShot(b.x,b.z,a.x,a.z)){d=l;q.foe=a}}}
     if(q.foe&&q.cd<=0&&!q.foe.dead){q.cd=G.wait;K.fire({x:b.x,z:b.z,role:'turret',trip:true},q.foe,G)}}}
 /* ---------- Meteor shower ---------- */
 function rocks(K,t,dt){const m=t.data;if((m.rockT-=dt)<=0&&m.crew.length){m.rockT=K.rnd(...N.rocks.every)/Math.sqrt(t.crew);const p=m.crew[t.rng()*m.crew.length|0],near=t.rng()<.6;let x,z,g=0;do{if(near&&g<4){x=p.x+K.rnd(-4.5,4.5);z=p.z+K.rnd(-4.5,4.5)}else[x,z]=t.at(K.rnd(-20,20),K.rnd(-20,14))}while((!K.open(x,z)||inShip(t,{x,z})||K.room(x,z)!=='Crater floor')&&++g<12);if(g<12)m.rocks.push([++m.rockN,Math.round(x*10)/10,Math.round(z*10)/10,Math.round((t.clock+N.rocks.lead)*100)/100])}
-  for(let i=m.rocks.length;i--;){const r=m.rocks[i];if(t.clock<r[3])continue;m.rocks.splice(i,1);for(const a of[...K.people]){if(!a.trip&&!K.isPlayer(a)||a.dead||hyp(a.x-r[1],a.z-r[2])>N.rocks.r)continue;if(K.isPlayer(a)){if(!up(a)||a.dodgeT>0)continue;K.hurt(a,N.rocks.dmg,null);if(a.out)a.why='A falling rock knocked you out. A drone brought you back to the shuttle'}else K.hurt(a,N.rocks.alien,null)}
+  for(let i=m.rocks.length;i--;){const r=m.rocks[i];if(t.clock<r[3])continue;m.rocks.splice(i,1);K.sound('hit_metal',r[1],r[2],{rate:.45,gain:1.3});for(const a of[...K.people]){if(!a.trip&&!K.isPlayer(a)||a.dead||hyp(a.x-r[1],a.z-r[2])>N.rocks.r)continue;if(K.isPlayer(a)){if(!up(a)||a.dodgeT>0)continue;K.hurt(a,N.rocks.dmg,null);if(a.out)a.why='A falling rock knocked you out. A drone brought you back to the shuttle'}else K.hurt(a,N.rocks.alien,null)}
     const D=drillAt(t);if(hyp(D[0]-r[1],D[1]-r[2])<DR+1)strike(K,t,3)}}
 
 (window.FV_SITES??={}).coldharbor={id:'coldharbor',title:'Cold Harbor',line:'Keep the drill running. Every minute pays more, and every minute more of them come.',pal:'moon',col:'teal',air:false,tank:360,lit:true,pays:'crates, more for each one you wait for',start:[0,24.2],mapReach:36,N,HOLES,DRILL,
@@ -114,14 +114,14 @@ function rocks(K,t,dt){const m=t.data;if((m.rockT-=dt)<=0&&m.crew.length){m.rock
   for(const q of TURRETS)m.tur.push({b:K.special('turret',...t.at(...q),this.things.turret),cd:.5,look:0,foe:null});
   const n=Math.round(N.fuel.dump*Math.sqrt(t.crates));for(let i=0;i<n;i++){const q=FUEL[i%FUEL.length];K.crate('fuel',8,...t.at(q[0]+(i>2?.4:0),q[1]-(i>2?1.4:0)))}
   const F=FINDS.filter(f=>!t.owned(f.id));m.find=F.length?F[t.rng()*F.length|0].id:'';
-  HOLES.forEach((h,i)=>{const[x,z]=t.at(...h);K.fix({x,z,r:2.7,secs:N.weld,verb:'Weld shut',can:()=>!m.holes[i]&&!m.warn.includes(i)&&!m.queue.some(q=>q.i===i)&&open(m).length>0,done:()=>{m.holes[i]=1;K.burst(x,.5,z,16,3);const L=open(m);t.say(L.length?'Welded. '+L.length+(L.length>1?' burrows':' burrow')+' left':'All five are shut. That should be the end of it',1);if(!L.length)m.bigT=t.clock+N.big.after}})});
+  HOLES.forEach((h,i)=>{const[x,z]=t.at(...h);K.fix({x,z,r:2.7,secs:N.weld,verb:'Weld shut',can:()=>!m.holes[i]&&!m.warn.includes(i)&&!m.queue.some(q=>q.i===i)&&open(m).length>0,done:()=>{m.holes[i]=1;K.burst(x,.5,z,16,3);K.sound('door_close',x,z,{rate:.8});const L=open(m);t.say(L.length?'Welded. '+L.length+(L.length>1?' burrows':' burrow')+' left':'All five are shut. That should be the end of it',1);if(!L.length)m.bigT=t.clock+N.big.after}})});
   t.use('medbed');if(t.twist==='night')t.dark(0,.93);
   t.say('Cold Harbor. Carry fuel to the drill to start it')},
 
  step(K,t,dt){const m=t.data;m.crew=K.players.filter(up);
   for(const p of K.players){if(p.dashT>0){if(!p.lowG){p.lowG=1;p.dashT*=N.dash}}else p.lowG=0}
   if(t.twist&&t.clock>7&&once(m,'twist'))t.say(this.twists[t.twist].line);
-  if(m.on){if(t.clock>=m.end){m.fuel=0;m.end=t.clock;stop(t,goods(K).some(b=>b.kind==='fuel')?'The drill is out of fuel. Bring it another crate':'The drill has burned the last of the fuel')}
+  if(m.on){if(t.clock>=m.end){m.fuel=0;m.end=t.clock;stop(K,t,goods(K).some(b=>b.kind==='fuel')?'The drill is out of fuel. Bring it another crate':'The drill has burned the last of the fuel')}
     else{if(m.end-t.clock<20&&m.told!==m.end){m.told=m.end;if(m.dug<seam(t)-1)t.say('The drill has 20 seconds of fuel left',1)}
       if(t.clock>=m.next)dig(K,t);if(m.on&&!m.warn.length&&t.clock>=m.waveAt)plan(K,t)}}
   else if(m.began){m.quiet+=dt;if(m.quiet>N.quiet&&!m.leaving){m.leaving=true;if(alive(K,m)&&once(m,'home'))t.say('No noise, no interest. They are going home')}}
@@ -149,6 +149,7 @@ function rocks(K,t,dt){const m=t.data;if((m.rockT-=dt)<=0&&m.crew.length){m.rock
  view(K,t,dt){const m=t.data;if(!m.holes)return;const V=m.V||=look(K,t),me=K.me;V.t+=dt;
   if(!m.box0){m.box0=K.PLAN.carry.box;K.PLAN.carry.box=[1,1]}                       // low gravity: a crate weighs next to nothing. done() puts it back
   if(!m.host){if(me.dashT>0){if(!me.lowG){me.lowG=1;me.dashT*=N.dash}}else me.lowG=0}
+  if(m.on&&K.sound){const[x,z]=drillAt(t);K.sound.loop('flyer_engine',x,z,.55,{key:'drill',rate:.62})}      // you hear how far off the money is
   draw(K,t,m,V,dt,me)}};
 
 /* ---------- drawing ---------- */
