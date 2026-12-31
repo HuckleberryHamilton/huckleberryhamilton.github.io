@@ -2,6 +2,10 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Unwitnessed">
+<meta name="theme-color" content="#0b1018">
 <title>Unwitnessed: a MageBound contract</title>
 <meta name="claude:search" content="A playable isometric stealth and deduction game set in a rainy medieval village at night. You are Lira, a bounty hunter hiding that she is an elf, whose eyes glow in the rain when her hood is down. Listen through walls, study suspects, search homes, work out who the hidden mage is, fight them, and leave with no witnesses. Has a painted, moving portrait. Plays with touch or keyboard and mouse.">
 <meta name="description" content="A stealth and deduction game set in the world of MageBound. You are Lira Dell, a mage-hunter hiding that she is an elf. Find the mage, choose whether they die, and leave no witnesses.">
@@ -81,6 +85,10 @@ button:focus-visible{outline:2px solid var(--elf);outline-offset:2px}
 a#maker{position:absolute;z-index:3;top:calc(12px + var(--t));right:calc(12px + var(--r));line-height:0;border-radius:14px}a#maker img{display:block;width:76px;height:76px;filter:drop-shadow(0 3px 8px #0009)}a#maker:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media(max-width:420px){a#maker img{width:60px;height:60px}}
 </style>
+<style>/* full screen button, Home Screen steps and rev tag */
+:root{--fs-bg:#e6dcc4;--fs-ink:#2a1d12;--fs-dim:#6b5540;--fs-btn:#8a3324;--fs-btn-ink:#fff;--fs-soft:#d2c4a2;--fs-line:#6b554066;--fs-font:"Alegreya Sans";--fs-head:"IM Fell English"}
+#title #rev{margin:12px 0 0;font-size:12px;opacity:.6}
+</style>
 </head>
 <body>
 <canvas id="cv"></canvas>
@@ -102,9 +110,9 @@ a#maker{position:absolute;z-index:3;top:calc(12px + var(--t));right:calc(12px + 
   <div id="stick" hidden><i></i></div>
 </div>
 <div id="sheet" class="sheet" hidden><div class="paper" id="paper"></div></div>
-<div id="title"><div id="tface"></div><a id="maker" href="/#tyrillia" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo"></a><div class="w"><h1>Unwitnessed</h1><p>One of these villagers is a mage with a bounty on them. You’re Lira Dell, and you’re here to collect. Your guild takes only humans, and you are not one. In the rain, your eyes will tell anyone who looks.</p><div id="tb"></div><button class="go alt" data-fs hidden>Full screen</button></div></div>
+<div id="title"><div id="tface"></div><a id="maker" href="/#tyrillia" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo"></a><div class="w"><h1>Unwitnessed</h1><p>One of these villagers is a mage with a bounty on them. You’re Lira Dell, and you’re here to collect. Your guild takes only humans, and you are not one. In the rain, your eyes will tell anyone who looks.</p><div id="tb"></div><button class="go alt" data-fs hidden>Full screen</button><p id="rev">rev 5</p></div></div>
 <script src="art.js"></script>
 <script src="game.js"></script>
-<script src="/brand/fullscreen.js"></script>
+<script src="/brand/fullscreen.js" data-title="See more of the dark"></script>
 </body>
 </html>
