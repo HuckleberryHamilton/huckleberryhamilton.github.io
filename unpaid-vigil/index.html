@@ -130,7 +130,7 @@ body:not(.playing) #fsplay{display:none}
 <div id="toast" aria-live="polite"></div>
 <div class="screen" id="screen"><div class="wrap" id="wrap"></div></div>
 <a id="maker" href="/#fantasy" aria-label="Made by HAM. Back to all games" hidden><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a>
-<div id="rev">rev 10</div>
+<div id="rev">rev 11</div>
 <dialog id="fsnote" aria-labelledby="fsnh"><h2 id="fsnh">Full screen is blocked here</h2><p>This window does not allow full screen. Open the game in Chrome or Safari to play it full screen.</p><button id="fsnok">Got it</button></dialog>
 <div id="keep"><button data-fs hidden id="fsb">Full screen</button></div>
 
@@ -250,9 +250,9 @@ colossus:{n:'The Complaints Department',hp:2600,sp:30,dmg:24,r:28,xp:60,boss:1,n
 lich:{n:'The Regional Manager',hp:5500,sp:36,dmg:24,r:28,xp:0,boss:1,note:'Wants to discuss your attitude.'}};
 
 const BOONS=[
-{id:'bolt',n:'Holy Bolt',i:'✦',max:6,d:l=>l%2?'Faster, harder bolts.':'One more bolt per volley.'},
+{id:'bolt',n:'Holy Bolt',i:'✦',max:6,d:(l,n=1)=>l?(Math.floor((l+n)/2)>Math.floor(l/2)?'One more bolt per volley.'+(n>1?' Faster, harder bolts too.':''):'Faster, harder bolts.'):n>1?'Fling two holy bolts at the nearest undead.':'Fling holy bolts at the nearest undead.'},
 {id:'censer',n:'Swinging Censer',i:'⚱',max:5,d:l=>l?'Another censer, more smoke.':'A censer circles you, concussing the dead.'},
-{id:'water',n:'Discount Holy Water',i:'♒',max:5,d:l=>l?'Bigger, longer, angrier puddles.':'Lob vials that leave burning puddles.'},
+{id:'water',n:'Discount Holy Water',i:'♒',max:5,d:(l,n=1)=>l?l<4&&l+n>=4?'Throw a second vial. Bigger, angrier puddles.':'Bigger, longer, angrier puddles.':'Lob vials that leave burning puddles.'},
 {id:'smite',n:'Petty Smiting',i:'ϟ',max:5,d:l=>l?'Smites more of them, more often.':'Lightning picks on random undead.'},
 {id:'nova',n:'Muttered Psalm',i:'◎',max:5,d:l=>l?'Wider and louder muttering.':'A ring of light shoves everything back.'},
 {id:'hammer',n:'Returned Hammer',i:'⚒',max:5,d:l=>l?'More hammers, more damage.':'A hammer flies out and comes back, piercing.'},
@@ -263,7 +263,7 @@ const BOONS=[
 {id:'regen',n:'Brief Sit-Down',i:'☘',max:4,d:()=>'Recover 0.5 health per second.'},
 {id:'magnet',n:'Collection Plate',i:'◉',max:4,d:()=>'Your pickup ring grows 25%. Shards inside it fly to you.'},
 {id:'crit',n:'Aim for the Skull',i:'☠',max:5,d:()=>'+7% chance to deal triple damage.'},
-{id:'whip',n:'Rosary Lash',max:5,d:l=>l?(l===2?'Lashes behind you as well.':'Longer, harder lashes.'):'Lash the dead in front of you with a heavy rosary.'},
+{id:'whip',n:'Rosary Lash',max:5,d:l=>l?(l===1?'Lashes behind you as well.':'Longer, harder lashes.'):'Lash the dead in front of you with a heavy rosary.'},
 {id:'ground',n:'Consecrated Ground',max:5,d:l=>l?'Wider holy ground, more damage.':'Holy ground follows you, burning and slowing the dead.'},
 {id:'bell',n:'Bell of Dismissal',max:5,d:l=>l?'Louder tolls, longer stuns.':'A bell tolls now and then, stunning everything nearby.'},
 {id:'area',n:'Broad Gestures',max:4,d:()=>'+12% area for every weapon and your Sigh.'},
@@ -1260,7 +1260,7 @@ function promoHint(b,n){
 function levelUp(list){
   state='level';list=list||offers();snd(523,.3,'triangle',.08,500);
   screen(`<h2>A boon, reluctantly</h2><p class="sub">Level ${R.lv}. Heaven has approved one item.</p>
-  ${list.map((o,i)=>{const b=o.b,l=B(b.id);return card(b.promo?'promo':b.curse?'cursed':o.n>1?'blessed':'',b.id,b.n,b.d(l)+promoHint(b,o.n),b.promo?'Promotion':b.curse?'Cursed':o.n>1?'Blessed<br>+2 levels':b.id==='snack'?'':l?'Level '+(l+1):WEAPONS.includes(b.id)?'New weapon':'New',`id="o${i}" disabled`)}).join('')}
+  ${list.map((o,i)=>{const b=o.b,l=B(b.id);return card(b.promo?'promo':b.curse?'cursed':o.n>1?'blessed':'',b.id,b.n,b.d(l,o.n)+promoHint(b,o.n),b.promo?'Promotion':b.curse?'Cursed':o.n>1?'Blessed<br>+2 levels':b.id==='snack'?'':l?'Level '+(l+1):WEAPONS.includes(b.id)?'New weapon':'New',`id="o${i}" disabled`)}).join('')}
   ${R.rerolls?`<button id="rr">Reroll (${R.rerolls} left)</button>`:''}`);
   setTimeout(()=>list.forEach((_,i)=>{const e=$('o'+i);if(e)e.disabled=false}),350); /* guard against a thumb mid-drag */
   list.forEach((o,i)=>on('o'+i,()=>take(o)));
