@@ -195,7 +195,7 @@ function guide(K,t,G,g,dt){G.t+=dt;const me=K.me,sc=Math.max(1,Math.min(K.cam.to
   const w=g.at&&t.at(...g.at),key=w?w[0].toFixed(1)+w[1].toFixed(1):'';
   if(!w){G.arrows.visible=G.pin.visible=false;G.path=null;G.key='';return}
   if(key!==G.key||(G.re-=dt)<=0){G.re=.45;G.key=key;G.path=way(K,t,me.x,me.z,w)}
-  const P=G.pin,q=pin(g.sign||'Here'),d=hyp(w[0]-me.x,w[1]-me.z);P.visible=true;P.material=q.m;P.position.set(w[0],2.5+(K.calm?0:.1*Math.sin(G.t*3)),w[1]);P.quaternion.copy(K.cam.quaternion);P.scale.set(q.r*.95*sc,.95*sc,1);
+  const P=G.pin,q=pin(g.sign||'Here'),d=hyp(w[0]-me.x,w[1]-me.z);P.visible=true;P.material=q.m;const pw=g.pin?t.at(...g.pin):w;P.position.set(pw[0],2.5+(K.calm?0:.1*Math.sin(G.t*3)),pw[1]);P.quaternion.copy(K.cam.quaternion);P.scale.set(q.r*.95*sc,.95*sc,1);
   // arrows every 1.5 m, moving away from you. Close to the spot the word does it
   const L=G.path;let n=0;if(L&&d>(g.reach||1.6)){let x=me.x,z=me.z,left=1.1+(K.calm?0:(G.t*1.6)%1.5),go=0;for(const[a,b]of L){let l=hyp(a-x,b-z);while(l>left&&n<16){const k=left/l;x+=(a-x)*k;z+=(b-z)*k;l-=left;go+=left;left=1.5;G.o.position.set(x,.07,z);G.o.rotation.set(0,Math.atan2(a-x,b-z),0);G.o.scale.setScalar(Math.min(1,.45+n*.3,(17-n)*.25));G.o.updateMatrix();G.arrows.setMatrixAt(n++,G.o.matrix)}left-=l;x=a;z=b;if(n>=16)break}}
   G.arrows.count=n;G.arrows.visible=n>0;G.arrows.instanceMatrix.needsUpdate=true}
