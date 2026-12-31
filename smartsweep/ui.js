@@ -59,7 +59,7 @@ function finish(win){
   const held=G.w-1,paid=G.paid||0;let c=Math.round(G.score/700)+held*2,extra='';SV.runs+=win||!G.won?1:0;SV.hi=G.day?SV.hi:Math.max(SV.hi,G.score);const rec=!G.day&&G.score>=SV.hi&&SV.runs>1;
   if(G.day){const d=G.day,first=SV.days[d]===undefined;if(first){SV.days[d]=0;const s=streak(),b=20+Math.min(7,s)*10;SV.pts+=b;extra=` and +${b} for a ${s} day streak`}if(G.score>SV.days[d]||first){SV.days[d]=Math.round(G.score);postScore(d,SV.days[d],held)}chore('daily');chore('streak',streak())}else if(win)chore('won');
   const dm=Object.entries(G.dm).sort((a,b)=>b[1]-a[1]).slice(0,5),mx=dm[0]?.[1]||1,tot=Object.values(G.dm).reduce((a,b)=>a+b,0)||1;$('dmg').innerHTML=dm.map(([k,v])=>`<div><span>${k}</span><u style="width:${Math.max(4,v/mx*100)}%"></u><b>${Math.round(v/tot*100)}%</b></div>`).join('');
-  SV.pts+=Math.max(0,c-paid);G.paid=c;save();
+  SV.pts+=Math.max(0,c-paid);G.paid=c;save();if(win&&saved){saved.paid=c;try{localStorage.setItem(RK,JSON.stringify(saved))}catch(e){}}
   $('oh').textContent=win?'Update uninstalled':'Homebreach';$('op').textContent=win?(G.day?'Today\'s sweep is done. The house stands.':'The house is still yours. The neighborhood is not so lucky.'):'They got in. Your thermostat is now in charge.';
   $('os').innerHTML=[[fmt(G.score),'score'],[held,'waves held'],[fmt(G.kills),'appliances']].map(([a,b])=>`<div><span class="big">${a}</span>${b}</div>`).join('');$('oc').textContent=(rec?'New best score! ':'')+`+${fmt(Math.max(0,c-paid))} coupons${extra}`;$('more').hidden=!win;$('again').textContent=G.day?'Try the daily again':'Sweep again';show()}
 $('more').onclick=()=>{G.party=0;mode='boon';store();boonUI();show()};
@@ -67,7 +67,7 @@ function begin(run,day){demo=false;wake();if(run){reset(run.day);const s=run.sta
 $('play').onclick=()=>begin();$('again').onclick=()=>begin(null,G.day&&today());$('cont').onclick=()=>begin(saved);$('dgo').onclick=()=>begin(null,today());$('toDaily').onclick=dailyUI;$('toGarage').onclick=()=>{garageUI();show()};
 $('start').onclick=()=>{wake();store();startWave()};
 function pauseIt(){if(mode!=='play')return;mode='paused';$('have').textContent=[...Object.keys(G.f).map(k=>FUSE[k].n),...Object.keys(G.b).map(k=>BOONS[k].n+(lv(k)>1?' '+lv(k):''))].join(', ')||'No boons yet.';show()}
-$('pause').onclick=pauseIt;$('res').onclick=()=>{wake();mode='play';show()};$('quit').onclick=()=>finish(false);
+$('pause').onclick=pauseIt;$('res').onclick=()=>{wake();mode='play';show()};$('quit').onclick=()=>{finish(false);$('oh').textContent='Run ended';$('op').textContent='You left the house to it.'};
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pauseIt()});
 
 /* Input: drag to move, quick tap for Big Sweep */
@@ -94,7 +94,7 @@ function frame(t){requestAnimationFrame(frame);const raw=t-last,dt=Math.min(.05,
   shake=Math.max(0,shake-dt*32);if(sayT>0&&(sayT-=dt)<=0)$('say').classList.remove('on');if(noteT>0&&(noteT-=dt)<=0)$('note').classList.remove('on');render(dt);hud();music();const cu=$('cut'),c1=cutT>0&&cutT<2.900&&mode==='play';if(c1!==cu.classList.contains('on')){cu.classList.toggle('on',c1);$('grease').hidden=c1||mode!=='play';if(c1){cu.children[0].textContent=FOES[bossCut].boss;cu.children[1].textContent=BOSSLINE[bossCut]}}
   const bs=mode==='play'&&cutT<=0&&foes.find(f=>f.f.boss);$('boss').hidden=!bs;if(bs){$('boss').firstElementChild.textContent!==bs.f.boss&&($('boss').firstElementChild.textContent=bs.f.boss);$('boss').querySelector('i').style.width=bs.hp/bs.max*100+'%'}
   if(raw<200){slow+=raw;if(++fr>=90){const a=slow/fr;slow=fr=0;if(a>23&&SV.gfx==='auto'){if(quality>1.600)quality=Math.max(1.500,quality-.5),size();else if(gfx.ink){gfx.ink=false;outlines.forEach(o=>o.visible=false)}else if(sun.castShadow)sun.castShadow=false;else if(gfx.grass){gfx.grass=false;sceneG.userData.grass.visible=false}else if(quality>1)quality=1,size()}}}}
-try{saved=JSON.parse(localStorage.getItem(RK))}catch(e){}
+try{saved=JSON.parse(localStorage.getItem(RK));if(!(saved?.w>0))saved=null}catch(e){}
 view3=init3();reset();
 if(!view3){size();$('toGuide').disabled=true;$('play').textContent='This browser can\'t show 3D';$('toDaily').disabled=$('toGarage').disabled=true}
 else{size();applyGfx();addEventListener('resize',size);const boot=d=>{if(d?.v===2)saved=d;$('play').disabled=false;home();requestAnimationFrame(frame);connect(()=>{if(mode==='title')home()})};const hot=window.claude?.hot;try{hot?.snapshot?.(()=>saved||{})}catch(e){}hot?.ready?hot.ready(boot):boot(hot?.data)}

@@ -14,7 +14,7 @@ function clearField(){cutT=0;slowmo=0;foes=[];shots=[];bits=[];pops=[];arcs=[];r
 const stage=()=>G.day?DAILY[(G.w-1)%10]+(G.w>10?10:0):G.w,lastWave=()=>G.day?10:LAST;
 const price=c=>Math.max(1,Math.round(c*(1-lv('tag')*.15)*(md('cost')||1)));
 
-const snap=()=>({v:2,seed:G.seed,dm:G.dm,day:G.day,wpn:G.wpn,w:G.w,scrap:G.scrap,tier:G.tier,bmax:G.bmax,rein:G.rein,b:G.b,f:G.f,boards:G.boards,plots:G.plots,kills:G.kills,score:G.score,won:G.won,grease:G.grease,rolls:G.rolls,rolled:G.rolled||0,stage:mode==='boon'?'boon':'prep'});
+const snap=()=>({v:2,seed:G.seed,dm:G.dm,day:G.day,wpn:G.wpn,w:G.w,scrap:G.scrap,tier:G.tier,bmax:G.bmax,rein:G.rein,b:G.b,f:G.f,boards:G.boards,plots:G.plots,kills:G.kills,score:G.score,won:G.won,grease:G.grease,rolls:G.rolls,rolled:G.rolled||0,paid:G.paid||0,stage:mode==='boon'?'boon':'prep'});
 let saved=null;const RK='smartsweep_run2';
 function store(clear){if(demo||bot)return;saved=clear?null:snap();try{clear?localStorage.removeItem(RK):localStorage.setItem(RK,JSON.stringify(saved))}catch(e){}}
 
