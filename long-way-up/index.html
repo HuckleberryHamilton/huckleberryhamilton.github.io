@@ -4,6 +4,12 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#0b0805">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/svg+xml" href="/brand/ham-icon.svg">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Long Way Up">
 <title>Long Way Up</title>
 <meta name="claude:search" content="Long Way Up: a portrait, isometric, one-thumb maze climber with tap-to-zap and flick-to-dash. A little green alien in a fedora, left behind when the last ship left, climbs twenty procedural floors of a pyramid its people commissioned and the humans built wrong: ledges, ramps and ziggurat rooms, shaft climbs with rolling boulders, walls that move while you play, traps, everscarabs, mummies, bonewardens, giant beetles and the Night Foreman, relics that combine, employee benefits to pick, pushable blocks, drainable pools, wall crushers, a daily pyramid, on the way to signal for rescue from the golden capstone.">
 <style>
@@ -13,14 +19,20 @@ html,body{margin:0;height:100%;background:#000;overflow:hidden;overscroll-behavi
 </style>
 <style>/* maker logo: back to this game's tab on the landing page */a#maker{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));z-index:2;line-height:0;border-radius:14px;pointer-events:auto;touch-action:manipulation}a#maker img{display:block;width:84px;height:84px;max-width:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.55))}a#maker:focus-visible{outline:3px solid #fff;outline-offset:2px}</style>
 <style>a#maker[hidden]{display:none}</style>
+<style>/* full screen button, Home Screen steps and rev tag */
+:root{--fs-bg:#2a1f14;--fs-ink:#ffe9b8;--fs-dim:#c8b898;--fs-btn:#f0c04a;--fs-btn-ink:#2a1a06;--fs-soft:#4a3826;--fs-line:#dc963866}
+#fsb{position:absolute;left:-9999px;top:0}
+</style>
 </head>
 <body>
-<div id="app"><canvas id="cv" aria-label="Long Way Up game"></canvas><a id="maker" href="/#odd" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a></div>
+<div id="app"><canvas id="cv" aria-label="Long Way Up game"></canvas><a id="maker" href="/#odd" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a><button data-fs hidden id="fsb" tabindex="-1">Full screen</button></div>
 <script>
 'use strict';
 /* LONG WAY UP — a stranded greenie climbs a pyramid the humans built wrong.
    One canvas. Everything (world, HUD, menus) is drawn on it so it can be tested headless. */
-const REV='rev 12';
+const REV='rev 13';
+/* the shared /brand/fullscreen.js shows this hidden button when full screen (or its iPhone steps) can work here; the canvas draws its own and presses it */
+const fsb=document.getElementById('fsb'),fsOn=()=>fsb&&!fsb.hidden;
 const HERO="Yn'Dhíaana Ø'Qhønnël", NICK="Yn'Dhí";
 const TAU=Math.PI*2, clamp=(v,a,b)=>v<a?a:v>b?b:v, lerp=(a,b,t)=>a+(b-a)*t;
 function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
@@ -422,6 +434,7 @@ function onUI(id){
  else if(id==='back'){mode='title';confirmNew=0}
  else if(id==='resume'){mode='play'}
  else if(id==='map'){menuFrom='pause';mode='map'}
+ else if(id==='fs'){fsb.click()}
  else if(id==='mus'){S.mus=S.mus?0:1;writeSave()}
  else if(id==='bag'){mode='bag'}
  else if(id==='bagback'){mode='pause'}
@@ -1417,8 +1430,8 @@ const buzz=n=>{try{S&&S.snd&&navigator.vibrate&&navigator.vibrate(n)}catch(e){}}
 
 /* ---------- title and menus ---------- */
 function drawTitle(){
- const t=Date.now()/1000,hasCont=S&&(S.f>0||S.intro)&&!S.won,btot=hasCont?212:158,btnTop=H-22-btot,by=btnTop-58,px=W/2,tB=H*.13+92,PW=Math.max(30,Math.min(W*.8,H*.46,by-tB));
- const s=spr('title'+W+'x'+H+hasCont,W,H,0,0,c=>{let g=c.createLinearGradient(0,0,0,by);g.addColorStop(0,'#04061c');g.addColorStop(.45,'#1a1748');g.addColorStop(.75,'#5a2f5c');g.addColorStop(.93,'#c0683f');g.addColorStop(1,'#eda654');c.fillStyle=g;c.fillRect(0,0,W,H);
+ const t=Date.now()/1000,hasCont=S&&(S.f>0||S.intro)&&!S.won,sh=H<620,btot=(hasCont?212:158)+(fsOn()&&!sh?52:0),btnTop=H-22-btot,by=btnTop-58,px=W/2,tB=H*.13+92,PW=Math.max(30,Math.min(W*.8,H*.46,by-tB));
+ const s=spr('title'+W+'x'+H+hasCont+btot,W,H,0,0,c=>{let g=c.createLinearGradient(0,0,0,by);g.addColorStop(0,'#04061c');g.addColorStop(.45,'#1a1748');g.addColorStop(.75,'#5a2f5c');g.addColorStop(.93,'#c0683f');g.addColorStop(1,'#eda654');c.fillStyle=g;c.fillRect(0,0,W,H);
   c.save();c.translate(W*.45,H*.2);c.rotate(-.55);for(let i=0;i<420;i++){const a=hash(i,31)%1000/1000,b=hash(i,32)%1000/1000+hash(i,33)%1000/1000-1;c.fillStyle='rgba(205,212,255,'+(.05+hash(i,34)%100/480)+')';c.fillRect((a-.5)*W*2.2,b*80,1.3,1.3)}c.restore();
   const dune=(y,a,col1,col2,p)=>{const q=c.createLinearGradient(0,y-a,0,y+a*3);q.addColorStop(0,col1);q.addColorStop(1,col2);c.fillStyle=q;c.beginPath();c.moveTo(0,H);for(let x=0;x<=W+8;x+=8)c.lineTo(x,y+Math.sin(x/90+p)*a+Math.sin(x/37+p*2)*a*.3);c.lineTo(W,H);c.fill()};dune(by-16,9,'#a45a44','#6a3440',1);
   for(const [qx,q] of [[W*.1,.2],[W*.93,.26]]){c.fillStyle='#8a4c40';c.beginPath();c.moveTo(qx-PW*q,by-6);c.lineTo(qx,by-6-PW*q);c.lineTo(qx+PW*q,by-6);c.fill();c.fillStyle='#4c2836';c.beginPath();c.moveTo(qx,by-6-PW*q);c.lineTo(qx+PW*q,by-6);c.lineTo(qx+PW*q*.15,by-6);c.fill()}
@@ -1437,10 +1450,10 @@ function drawTitle(){
  {const oP=P,oG=G,oT=TS;P={face:Math.sin(t*.35)>0?1:-1,fx:.7,fy:.7,moving:0,walk:0,fireCd:0,iT:0,fallT:0,dead:0,kick:0,dashT:0};G=null;TS=52;const oS=S;S=S||{intro:0};try{drawPlayer(gx,gy)}finally{P=oP;G=oG;TS=oT;S=oS}}
  const ts=Math.min(48,W*.12);ctx.save();ctx.shadowColor='rgba(255,180,80,.75)';ctx.shadowBlur=22;text('LONG WAY UP',W/2,H*.13+18,ts,'#ffe9b8','center',SERIF,true);ctx.restore();text('LONG WAY UP',W/2,H*.13+18,ts,lg(0,H*.13-6,0,H*.13+40,'#fffbe8','#ffdf96','#dc9638'),'center',SERIF,true);
  text('A stranded greenie. A pyramid built wrong.',W/2,H*.13+54,14,'#f0e2cc','center');text('starring '+HERO,W/2,H*.13+76,13,'#a8ff96','center');
- ui=[];const bw=Math.min(300,W-60),bx=(W-bw)/2;let y=btnTop;
+ ui=[];const fsd=fsOn()&&sh,bw=Math.min(fsd?400:300,W-60),bx=(W-bw)/2;let y=btnTop;
  if(hasCont){button('cont','Continue: '+floorLabel(S.f),bx,y,bw,50,'go');y+=60;button('new',confirmNew?'Tap again to start over':'New climb',bx,y,bw,46);y+=56}
  else{button('new',S&&S.won?'Climb again (new pyramid)':'Start the climb',bx,y,bw,52,'go');y+=62}
- const dt=META.daily[today()];button('daily','Daily pyramid'+(dt&&dt.best?' · '+dt.best:''),bx,y,bw,44);y+=52;const h2=(bw-8)/2;button('book','Scrapbook',bx,y,h2,44);button('help','How to play',bx+h2+8,y,h2,44);text(REV,W-8,H-10,10,'rgba(255,255,255,.45)','right')}
+ const dt=META.daily[today()];button('daily','Daily pyramid'+(dt&&dt.best?' · '+dt.best:''),bx,y,fsd?(bw-8)/2:bw,44);if(fsd)button('fs',fsb.textContent,bx+(bw+8)/2,y,(bw-8)/2,44);y+=52;const h2=(bw-8)/2;button('book','Scrapbook',bx,y,h2,44);button('help','How to play',bx+h2+8,y,h2,44);if(fsOn()&&!sh)button('fs',fsb.textContent,bx,y+52,bw,44);text(REV,W-8,H-10,10,'rgba(255,255,255,.45)','right')}
 let helpPg=0;
 const HELP=[[['Walk','Drag anywhere on the lower screen. The stick appears under your thumb.'],['Tap to zap','Tap anywhere. It aims for what you face first, then whatever is closest. It uses charge, which refills. Walking? Tap with another finger.'],['Flick to dash','A quick swipe hops you that way. You can\'t be hurt mid-dash. You can hop over a small pit, or up onto a ledge.'],['Ledges','Ramps lead up, and you can drop off any edge. Zaps from above hit harder. Chests like high places.'],['Climb','Find the stairs up on every floor. Some are sealed: find the eye key.'],['Shards','Spend them at checkpoints. If you fall, you go back to the last checkpoint and lose the shards you hadn\'t banked. Relics stay with you for the whole climb.']],
  [['Traps','Spikes poke up in rhythm. Darts fire across halls. Plates roll boulders. Cracked floors give way. Vents breathe fire.'],['Use the traps','Monsters get hurt by them too, and you earn extra shards when a trap gets them.'],['Walls that move','On some floors the night shift is still building. There is always a way through. Yellow plates run a crusher: stand on one and let them follow you.'],['Blocks and valves','Golden blocks slide when you push. Hop on one to reach a taller ledge. Red wheels drain the water.'],['Botched walls','Cracked walls can be zapped open. Golden plaques are hieroglyphs: walk up to one for a (bad) translation.'],['Everscarabs','Zapped ones get back up. Step on the shell to finish them.'],['Old tech','Security drones don\'t recognise you any more. Find a console and walk into it to rewire them.']]];
@@ -1461,7 +1474,7 @@ function drawCamp(){
   const b2=Math.min(40,bh-7);button('up:'+u.k,max?'Max':cost+' shards',W-116,y+(bh-b2)/2,92,b2,can?'n':'dim');y+=rowH}
  button('climb','Climb on: '+floorLabel(S.f),24,Math.min(H-60,y+6),W-48,compact?46:52,'go')}
 function drawPause(){panelBg();ui=[];const sh=H<620,T0=sh?32:H*.13;text('Paused',W/2,T0,sh?24:30,'#ffe9b8','center',SERIF);text(floorLabel(G.f)+' · '+(G.title||G.SD.name),W/2,T0+30,14,'#e2d4ba','center');text(S.daily?'Daily pyramid: floor '+(S.daily.i+1)+' of 9':S.mods.length?'Twists: '+S.mods.map(k=>MODS.find(m=>m.k===k).name).join(', '):'Scrapbook pages: '+(META.notes.length+META.memos.length)+' of '+(NOTES.length+MEMOS.length),W/2,T0+52,13,'#c8b898','center');text('Pyramid seed '+(S.seed%100000).toString(36).toUpperCase()+' · falls '+S.deaths,W/2,T0+72,12,'#a89878','center');
- const bw=Math.min(280,W-60),bx=(W-bw)/2,gp=sh?48:56,bh=sh?41:46;let y=sh?T0+90:H*.13+104;button('resume','Resume',bx,y,bw,bh+4,'go');y+=gp+6;button('map','Map',bx,y,bw,bh);y+=gp;const h2=(bw-8)/2;button('bag','Relics: '+S.relics.length+'/'+RELICS.length,bx,y,h2,bh);button('book','Scrapbook',bx+h2+8,y,h2,bh);y+=gp;button('snd','Sound: '+(S.snd?'on':'off'),bx,y,h2,bh);button('mus','Music: '+(S.mus?'on':'off'),bx+h2+8,y,h2,bh);y+=gp;button('quit','Save and quit to title',bx,y,bw,bh);if(!sh)text('Your climb saves at the start of every floor.',W/2,y+74,12,'#a89878','center');text(REV,W-8,H-10,10,'rgba(255,255,255,.45)','right')}
+ const bw=Math.min(280,W-60),bx=(W-bw)/2,gp=sh?48:56,bh=sh?41:46;let y=sh?T0+90:H*.13+104;button('resume','Resume',bx,y,bw,bh+4,'go');y+=gp+6;button('map','Map',bx,y,bw,bh);y+=gp;const h2=(bw-8)/2;button('bag','Relics: '+S.relics.length+'/'+RELICS.length,bx,y,h2,bh);button('book','Scrapbook',bx+h2+8,y,h2,bh);y+=gp;button('snd','Sound: '+(S.snd?'on':'off'),bx,y,h2,bh);button('mus','Music: '+(S.mus?'on':'off'),bx+h2+8,y,h2,bh);y+=gp;const fo=fsOn();if(fo)button('fs',fsb.textContent,bx,y,h2,bh);button('quit',fo?'Save and quit':'Save and quit to title',fo?bx+h2+8:bx,y,fo?h2:bw,bh);if(!sh)text('Your climb saves at the start of every floor.',W/2,y+74,12,'#a89878','center');text(REV,W-8,H-10,10,'rgba(255,255,255,.45)','right')}
 function drawBag(){panelBg();ctx.fillStyle='rgba(8,6,4,.6)';ctx.fillRect(0,0,W,H);ui=[];text('Relics',W/2,44,26,'#ffe9b8','center',SERIF);const rh=Math.min(76,(H-150)/RELICS.length);let y=76;for(const r of RELICS){const h=has(r.k),i=Math.min(17,rh*.36);ctx.globalAlpha=h?1:.35;if(h)relicIcon(r.k,40,y+rh/2-4,i);else{ctx.strokeStyle='#a89878';ctx.lineWidth=1.3;rr(40-i,y+rh/2-4-i,i*2,i*2,8);ctx.stroke();text('?',40,y+rh/2-4,16,'#a89878','center',null,true)}
   const fs=rh<62?11.5:13;text(h?r.name:'Not found yet',68,y+rh*.2,fs+2,h?r.col:'#b8a888','left',null,true);if(h)wrap(r.desc,W-88,fs).slice(0,3).forEach((l,j)=>text(l,68,y+rh*.2+fs+5+j*(fs+2.5),fs,'#e2d4ba'));ctx.globalAlpha=1;y+=rh}{const b=(W-60)/2;button('bag2','Benefits: '+S.boons.length,24,H-60,b,44);button('bagback','Back',W-24-b,H-60,b,44,'go')}}
 function drawDialog(){const l=D.lines[D.i],pad=18,w=W-28,x=14,ic=l.relic?50:0,lines=wrap(l.txt,w-pad*2-ic,16),h=Math.max(ic?100:0,lines.length*22+(l.who?36:22)+30),k=ease((Date.now()-D.t0+(D.i?0:500))/180),y=H-h-24+(1-k)*14;ctx.fillStyle='rgba(0,0,0,.38)';ctx.fillRect(0,0,W,H);ctx.globalAlpha=.4+.6*k;
@@ -1658,5 +1671,6 @@ function boot(){S=loadSave()||null;if(!S){S=freshSave();S.hp=5;S.f=0}loadMeta();
 boot();
 
 </script>
+<script src="/brand/fullscreen.js" data-title="Bigger pyramid, please"></script>
 </body>
 </html>
