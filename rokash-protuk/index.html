@@ -3,6 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Rokash Protuk">
+<meta name="theme-color" content="#1d1420">
 <title>Rokash Protuk</title>
 <meta name="claude:search" content="A playable top-down action defence game set in goblin caves under a frozen mountain. You are a huge orc-sized goblin royal guard with an axe holding tunnels through twelve nights of siege and an endless mode against torch-carrying invaders, sappers, hounds and two bosses, guarding a queen who cannot die but gains permanent scars on her painted, moving portrait. Rob the fallen, carry the loot to a shrine, pay to dig new halls, hire goblin warriors, set traps, raid the surface camp, travel through cracks in the walls, snuff torches and drop rockfalls. Plays with touch, keyboard or gamepad. Similar to wave survival and tower defence brawlers.">
 <link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
@@ -22,6 +26,10 @@ button.go{background:var(--or);color:#241018;font-size:20px;padding:10px 26px}
 button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 [hidden]{display:none!important}
+</style>
+<style>/* full screen button, Home Screen steps and rev tag */
+:root{--fs-bg:#2a1c2e;--fs-ink:#f0e0d0;--fs-dim:#b59fae;--fs-btn:#f0802a;--fs-btn-ink:#241018;--fs-soft:#4a3248;--fs-line:#c9974a55;--fs-font:Grenze;--fs-head:"Grenze Gotisch"}
+button[data-fs][hidden]{display:none}#title #rev{font-size:13px;color:var(--dim);margin:14px 0 0}
 </style>
 </head>
 <body>
@@ -110,7 +118,7 @@ button.go{box-shadow:0 6px 18px #f0762b44,inset 0 1px 0 #ffd2a8;animation:glow 2
 <section class="ov" id="title"><canvas id="poster"></canvas><canvas id="embers" aria-hidden="true"></canvas><a id="maker" href="/#tyrillia" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a><div class="in"><div class="tx">
   <h1>Rokash Protuk</h1><div class="orn" aria-hidden="true"><i></i></div>
   <p>Daykin have found the way into Shatterspire. You are Ka’lrak, honor guard to Rokashka Ja’guri. She will not die tonight, but whatever reaches her will leave its mark.</p>
-  <div class="row" style="margin-bottom:14px"><button class="go" id="bK" hidden>Continue</button><button class="go" id="bG">Hold the mountain</button></div>
+  <div class="row" style="margin-bottom:14px"><button class="go" id="bK" hidden>Continue</button><button class="go" id="bG">Hold the mountain</button><button data-fs hidden>Full screen</button></div>
   <ul>
     <li><b>Night after night.</b> Twelve nights of siege. Ja’guri’s scars, your upgrades, your gorbs and the debt all carry over. Between nights, pay Tyrillia to dig out new halls, muster gorb warriors and set traps.</li>
     <li><b>Guard her.</b> Each daykin who gets hold of Ja’guri leaves a scar, and every scar raises the offering Ka’lrak believes he owes.</li>
@@ -118,7 +126,7 @@ button.go{box-shadow:0 6px 18px #f0762b44,inset 0 1px 0 #ffd2a8;animation:glow 2
     <li><b>Hunt in the dark.</b> Daykin outside torchlight take double. Roar to snuff torches and helmet lamps.</li>
     <li><b>Use the mountain.</b> Slip through wall cracks, strike the timber props, knock them into spikes. Leap clears rubble. Crushed and spiked bodies can’t be robbed.</li>
     <li id="keys"><b>Keys:</b> WASD move, J or click strike, Space leap, K roar, E crack. <b>Pad:</b> X, A, B, Y.</li>
-  </ul></div></div></section>
+  </ul><p id="rev">rev 17</p></div></div></section>
 <section class="ov" id="pause" hidden style="background:#1d1420d8"><div style="margin:auto;text-align:center;padding:20px"><h2>Paused</h2><div class="vol"><label>Effects<input type="range" id="vF" min="0" max="100"></label><label>Music<input type="range" id="vM" min="0" max="100"></label><button id="vX" aria-pressed="false">Sound on</button></div><div class="row"><button class="go" id="bR">Resume</button><button id="bX">Restart the night</button><button id="bQ">Back to title</button><button data-fs hidden>Full screen</button></div></div></section>
 <section class="ov" id="shop" hidden style="background:#1d1420e6"><div class="shop"><h2>The bowl</h2><p id="sI"></p><div id="sL"></div><button class="go" id="sX">Back to the shrine</button></div></section>
 <section class="ov" id="dawn" hidden style="background:#1d1420f2"><div class="shop dawn"><h2 id="dT"></h2><p id="dI"></p><div id="dD" class="ul"></div>
@@ -1048,6 +1056,6 @@ if(/[?&]rptest/.test(location.search))window.RP={g:()=>G,mode:()=>mode,newRun,st
 size();titleBtns();setTimeout(()=>{if(!painted)paintMap()},120);if(touch)$('keys').innerHTML='<b>Touch, one thumb:</b> tap to strike, drag anywhere to move, flick to leap. Leap and Roar also sit on the right, Crack appears beside a wall crack, and after the shaman heals her, tap the shrine between waves to spend from the bowl.';requestAnimationFrame(loop);
 }
 </script>
-<script src="/brand/fullscreen.js"></script>
+<script src="/brand/fullscreen.js" data-title="Hold the whole mountain"></script>
 </body>
 </html>

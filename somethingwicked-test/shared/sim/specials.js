@@ -15,11 +15,11 @@
 //   botBrain(sim, p, B) → true when it took over this bot's think
 //   command(sim, p, cmd) → a result for the 'area' command, or null if not its own
 //   wakeAt(sim, p)     → {x, z, name} where a heir knocked down here (fallen) wakes, or null for the hearth
-import { MONSTERS } from '../data/monsters.js?v=612109df11';
-import * as pass from './pass.js?v=612109df11';
-import * as caves from './caves.js?v=612109df11';
-import * as fires from './fires.js?v=612109df11';
-import * as hazards from './hazards.js?v=612109df11';
+import { MONSTERS } from '../data/monsters.js?v=14beb9e432';
+import * as pass from './pass.js?v=14beb9e432';
+import * as caves from './caves.js?v=14beb9e432';
+import * as fires from './fires.js?v=14beb9e432';
+import * as hazards from './hazards.js?v=14beb9e432';
 
 const HALVES = [pass, caves];
 

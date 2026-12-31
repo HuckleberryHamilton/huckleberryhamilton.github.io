@@ -1,5 +1,10 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8">
+<link rel="apple-touch-icon" href="/brand/emai-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Moonshadow">
+<meta name="theme-color" content="#1c0610">
 <title>Moonshadow vs Hell</title>
 <meta name="claude:search" content="A 2D parallax action platformer that plays in portrait or landscape. You play Moonshadow, a silver-haired warrior maiden who fights up through nine chambers of hell with swords, moon spells and boons. Virtual stick on the left; sword, jump, slide and spell buttons in a corner arc on the right. Roguelite side-scroller with rising lava climbs, three bosses and permanent upgrades. Crimson hell, pale moonlight.">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
@@ -46,11 +51,14 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0}dt{font-wei
 .land #title{gap:8px;padding-block:10px}#stage.land #title h1{font-size:min(15.5vmin,60px)}
 .land #tagline{font-size:min(4.4vmin,17px)}.land #title .sp{min-height:0!important}.land a#maker img{width:min(18vmin,76px);height:min(18vmin,76px)}
 .land .play{flex-direction:row;gap:10px}.land .play>*{flex:1}.land #title button{font-size:17px;padding-inline:6px;text-wrap:balance}.land #title #bCont{font-size:16px}.land #title .go{font-size:19px}}</style>
+<style>/* full screen button, Home Screen steps and rev tag */
+#title #rev{position:absolute;left:8px;bottom:5px;font:500 11px system-ui,sans-serif;opacity:.55;pointer-events:none}[data-full][hidden]{display:none}
+</style>
 </head><body>
 <main id="stage"><canvas id="cv" aria-label="Moonshadow vs Hell game"></canvas>
 <section class="scr on" id="title"><h1>Moonshadow vs Hell</h1><p id="tagline">Nine chambers up. One moon to reach.</p><div class="sp" style="position:relative;min-height:80px"><a id="maker" href="/#fantasy" aria-label="Made by E.M.A.I. Back to all games"><img src="/brand/emai-logo.jpg" alt="E.M.A.I logo: a pastel robot kitten with one glowing eye" width="320" height="320"></a></div>
 <div class="play"><button class="go" id="bNew">Escape hell</button><button id="bCont" hidden>Continue</button></div>
-<div class="row"><button id="bAltar">Moon altar</button><button id="bHow">Controls</button></div><div class="row"><button data-side></button><button data-full="title">Full screen</button></div></section>
+<div class="row"><button id="bAltar">Moon altar</button><button id="bHow">Controls</button></div><div class="row"><button data-side></button><button data-full="title">Full screen</button></div><span id="rev">rev 6</span></section>
 <section class="scr dim" id="altar"><h2>Moon altar</h2><p id="purse"></p><div id="swords" style="display:grid;gap:10px"></div><div id="ups" style="display:grid;gap:10px"></div><button class="go" data-back>Done</button></section>
 <section class="scr dim" id="how"><div class="mid"><h2>Controls</h2><dl>
 <dt>Drag stick</dt><dd>Move. Pull further to run.</dd>
@@ -719,6 +727,8 @@ function frame(t){const raw=(t-lt)/1000,dt=clamp(raw,.001,1/18);lt=t;const live=
 const fsOn=()=>document.fullscreenElement||document.webkitFullscreenElement,fsReq=document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen,fsCan=!!fsReq&&(document.fullscreenEnabled||document.webkitFullscreenEnabled);
 const fsT=()=>{$('bFull').hidden=!fsCan;$('bFull').textContent=fsOn()?'Leave full screen':'Go full screen';$('fullS').textContent=fsCan?'Hides the bars around the game.':'This browser won\'t let the game go full screen. The Home Screen icon below is the next best thing.'};
 document.querySelectorAll('[data-full]').forEach(b=>b.onclick=()=>{back=b.dataset.full;fsT();show('full')});
+/* already opened from its Home Screen icon: it is full screen, so the buttons go */
+if(navigator.standalone===true||(!fsOn()&&matchMedia('(display-mode: standalone)').matches))document.querySelectorAll('[data-full]').forEach(b=>b.hidden=true);
 $('bFull').onclick=async()=>{try{if(fsOn())await(document.exitFullscreen||document.webkitExitFullscreen).call(document);else await fsReq.call(document.documentElement)}catch(e){$('fullS').textContent='Full screen was blocked here. Try the game link in your browser instead.'}};
 for(const n of['fullscreenchange','webkitfullscreenchange'])document.addEventListener(n,()=>{fsT();resize()});
 $('bCopy').onclick=async()=>{let ok=true;try{await navigator.clipboard.writeText($('linkT').textContent)}catch(e){ok=false;const g=getSelection();g.selectAllChildren($('linkT'))}$('bCopy').textContent=ok?'Copied':'Press and hold the link';setTimeout(()=>$('bCopy').textContent='Copy game link',2200)};

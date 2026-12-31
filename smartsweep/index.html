@@ -25,6 +25,10 @@ h1,h2,h3,.big{font-family:"Lilita One",Rubik,sans-serif;font-weight:400;line-hei
 </style>
 <style>/* maker logo: back to this game's tab on the landing page */a#maker{position:absolute;top:calc(12px + env(safe-area-inset-top,0px));right:calc(12px + env(safe-area-inset-right,0px));z-index:1;line-height:0;border-radius:14px;pointer-events:auto;touch-action:manipulation}a#maker img{display:block;width:84px;height:84px;max-width:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.55))}a#maker:focus-visible{outline:3px solid #fff;outline-offset:2px}</style>
 <style>#stage:has(#title[hidden]) a#maker{display:none}</style>
+<style>/* full screen button, Home Screen steps and rev tag */
+:root{--fs-bg:#fff6e0;--fs-ink:#1f2a44;--fs-dim:#5c6784;--fs-btn:#d9402f;--fs-btn-ink:#fff;--fs-soft:#eadfc0;--fs-line:#1f2a4433;--fs-font:Rubik;--fs-head:"Lilita One"}
+.alt[data-fs][hidden]{display:none}#title .two:has(>[data-fs]:not([hidden])){grid-template-columns:1fr 1fr 1fr}#title .two>.alt{padding-inline:4px;line-height:1.1}#title #rev{position:absolute;right:14px;bottom:3px;margin:0;font:500 10px/1 system-ui,sans-serif;opacity:.6}
+</style>
 </head>
 <body>
 <style>
@@ -97,7 +101,7 @@ label{display:block;font-size:14px;font-weight:700;margin:8px 0 10px}input{displ
     <div id="chw" hidden><h3><span>Today's chores</span><span id="cp"></span></h3><ul class="chores" id="chl"></ul></div>
     <button class="go" id="play" disabled>Loading the neighborhood</button>
     <button class="alt" id="cont" hidden></button>
-    <div class="two"><button class="tile" id="toDaily"><b>Daily sweep</b><span id="dt"></span></button><button class="tile g" id="toGarage"><b>Garage</b><span id="gt"></span></button></div><div class="two"><button class="alt" id="toGuide" style="margin:0">Field guide</button><button class="alt" id="toSet" style="margin:0">Settings</button></div>
+    <div class="two"><button class="tile" id="toDaily"><b>Daily sweep</b><span id="dt"></span></button><button class="tile g" id="toGarage"><b>Garage</b><span id="gt"></span></button></div><div class="two"><button class="alt" id="toGuide" style="margin:0">Field guide</button><button class="alt" id="toSet" style="margin:0">Settings</button><button class="alt" data-fs hidden style="margin:0">Full screen</button></div><p id="rev">rev 5</p>
   </section>
   <section class="sheet" id="daily" hidden><h2>Daily sweep</h2><div class="mods" id="dm"></div><div class="week" id="dw"></div><h3 class="sub" id="lbh" hidden>Today's best</h3><ol class="lb" id="lb"></ol><label id="nml" hidden>Name on the board<input id="nm" maxlength="18" autocomplete="off" placeholder="Anonymous homeowner"></label><button class="go" id="dgo">Start today's sweep</button><button class="alt" data-home>Back</button></section>
   <section class="sheet" id="garage" hidden><h2 style="display:flex;justify-content:space-between"><span>Garage</span><span id="gp"></span></h2><h3 class="sub" style="margin-top:0">Weapons</h3><div class="cards" id="gw"></div><h3 class="sub">Permanent upgrades</h3><div class="cards" id="gu"></div><button class="alt" data-home>Back</button></section>
@@ -110,6 +114,6 @@ label{display:block;font-size:14px;font-weight:700;margin:8px 0 10px}input{displ
 </main>
 <script src="three.min.js"></script>
 <script src="data.js"></script><script src="save.js"></script><script src="sound.js"></script><script src="sim.js"></script><script src="models.js"></script><script src="view.js"></script><script src="ui.js"></script>
-<script src="/brand/fullscreen.js"></script>
+<script src="/brand/fullscreen.js" data-title="Enable widescreen mode"></script>
 </body>
 </html>

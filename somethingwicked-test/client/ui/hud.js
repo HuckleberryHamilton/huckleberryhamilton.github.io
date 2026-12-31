@@ -1,30 +1,30 @@
 // @ts-check
 // Heads-up display: heir card, zone banner, ability arc, minimap, world
 // labels, damage numbers, kill feed and toasts.
-import { pic, setPic } from './pics.js?v=612109df11';
-import { ZONES, RULINGS, VALLEY, FACTION_INFO } from '../../shared/constants.js?v=612109df11';
-import { ABILITY_BY_KEY } from '../../shared/data/progression.js?v=612109df11';
-import { MONSTERS } from '../../shared/data/monsters.js?v=612109df11';
-import { RESOURCES, ITEMS, gearStats } from '../../shared/data/items.js?v=612109df11';
-import { PERKS } from '../../shared/data/progression.js?v=612109df11';
-import { relZone, zoneAt } from '../../shared/zones.js?v=612109df11';
-import { F } from '../../shared/protocol.js?v=612109df11';
-import { edges, edgesWide, hinterlandAt, outlinePoly, passAt, beckAt, onBeckBridge, PASSES, SNOWLINE } from '../../shared/shape.js?v=612109df11';
-import { roadX } from '../../shared/world.js?v=612109df11';
-import { LAIR_KINDS } from '../../shared/data/lairs.js?v=612109df11';
-import { dyeOf } from '../../shared/data/looks.js?v=612109df11';
-import { scaleOf } from '../../shared/data/monsters.js?v=612109df11';
-import { bodyOf, standY } from '../render/bodies.js?v=612109df11';
-import { AFFINITIES } from '../../shared/data/progression.js?v=612109df11';
-import { regionAt, REGION_BY_ID } from '../../shared/regions.js?v=612109df11';
-import { climbTips } from '../../shared/sim/standings.js?v=612109df11';
-import { Vessel } from './vessel.js?v=612109df11';
-import { ChannelClock } from './channel.js?v=612109df11';
-import { targetSpot } from './hang.js?v=612109df11';
-import { store } from '../store.js?v=612109df11';
-import { portraitSVG } from './portrait.js?v=612109df11';
-import { caveAction, surfaceX } from './lamp.js?v=612109df11';
-import { OMENS } from '../../shared/sim/omens.js?v=612109df11';
+import { pic, setPic } from './pics.js?v=14beb9e432';
+import { ZONES, RULINGS, VALLEY, FACTION_INFO } from '../../shared/constants.js?v=14beb9e432';
+import { ABILITY_BY_KEY } from '../../shared/data/progression.js?v=14beb9e432';
+import { MONSTERS } from '../../shared/data/monsters.js?v=14beb9e432';
+import { RESOURCES, ITEMS, gearStats } from '../../shared/data/items.js?v=14beb9e432';
+import { PERKS } from '../../shared/data/progression.js?v=14beb9e432';
+import { relZone, zoneAt } from '../../shared/zones.js?v=14beb9e432';
+import { F } from '../../shared/protocol.js?v=14beb9e432';
+import { edges, edgesWide, hinterlandAt, outlinePoly, passAt, beckAt, onBeckBridge, PASSES, SNOWLINE } from '../../shared/shape.js?v=14beb9e432';
+import { roadX } from '../../shared/world.js?v=14beb9e432';
+import { LAIR_KINDS } from '../../shared/data/lairs.js?v=14beb9e432';
+import { dyeOf } from '../../shared/data/looks.js?v=14beb9e432';
+import { scaleOf } from '../../shared/data/monsters.js?v=14beb9e432';
+import { bodyOf, standY } from '../render/bodies.js?v=14beb9e432';
+import { AFFINITIES } from '../../shared/data/progression.js?v=14beb9e432';
+import { regionAt, REGION_BY_ID } from '../../shared/regions.js?v=14beb9e432';
+import { climbTips } from '../../shared/sim/standings.js?v=14beb9e432';
+import { Vessel } from './vessel.js?v=14beb9e432';
+import { ChannelClock } from './channel.js?v=14beb9e432';
+import { targetSpot } from './hang.js?v=14beb9e432';
+import { store } from '../store.js?v=14beb9e432';
+import { portraitSVG } from './portrait.js?v=14beb9e432';
+import { caveAction, surfaceX } from './lamp.js?v=14beb9e432';
+import { OMENS } from '../../shared/sim/omens.js?v=14beb9e432';
 const icon = (n) => `<svg><use href="#i-${n}"/></svg>`;
 
 /** Band colors for maps: witch haven → hunter haven. */

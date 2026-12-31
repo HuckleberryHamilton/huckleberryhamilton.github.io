@@ -3,7 +3,7 @@
 // (shared/data/looks.js) so it matches the heir walking about in the world.
 // Plain markup, so the HUD card, the founding screen and the quick panel can
 // all show it with no images to fetch.
-import { lookOf, DYES, HAT_LOOK } from '../../shared/data/looks.js?v=612109df11';
+import { lookOf, DYES, HAT_LOOK } from '../../shared/data/looks.js?v=14beb9e432';
 
 let uid = 0;
 

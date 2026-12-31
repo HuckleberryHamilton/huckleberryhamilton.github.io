@@ -3,7 +3,7 @@
 // mouth in the valley, and below: the way out under a mouth, lighting a
 // brazier or an old miner's lamp, reading the Names Wall, searching a lost
 // pack. The lamp button (shown only below) lights and puts out the lantern.
-import { inCaveSpace, caveOf, dressOf } from '../../shared/caves.js?v=612109df11';
+import { inCaveSpace, caveOf, dressOf } from '../../shared/caves.js?v=14beb9e432';
 
 const ENTER_R = 6, LEAVE_R = 4, FIRE_R = 3, READ_R = 4;
 

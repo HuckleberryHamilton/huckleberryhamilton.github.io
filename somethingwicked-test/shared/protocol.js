@@ -4,23 +4,23 @@
 // transport hands that straight to the client; the shard sends only what
 // changed, packed (shared/wire.js), and the client puts the whole together.
 // Sign-in, commands and their replies are JSON text.
-import { INTEREST_RADIUS, SIGHT_RANGE, GRUDGE_NEAR } from './constants.js?v=612109df11';
-import { xpToNext, DODGE, apCost, AFFINITY_LVL } from './data/progression.js?v=612109df11';
-import { loadoutOf, spareAbilities, facing } from './sim/combat.js?v=612109df11';
-import { heirName } from './sim/lineage.js?v=612109df11';
-import { nearby as lairsNear, lairAt } from './sim/lairs.js?v=612109df11';
-import { list as delveList, mine as delveMine, delveAt } from './sim/delves.js?v=612109df11';
-import { standingFor } from './sim/standings.js?v=612109df11';
-import { dailyLine, dailyView, ribbonsOf } from './sim/daily.js?v=612109df11';
-import { risenList } from './sim/revenants.js?v=612109df11';
-import { wellView } from './sim/well.js?v=612109df11';
-import { calendarWire } from './sim/calendar.js?v=612109df11';
-import { dyeOf } from './data/looks.js?v=612109df11';
-import { seasonLeft } from './sim/objectives.js?v=612109df11';
-import { rallyView } from './sim/raids.js?v=612109df11';
-import { furyView } from './sim/fury.js?v=612109df11';
-import { view as areaView } from './sim/specials.js?v=612109df11';
-import { artsView } from './sim/arts.js?v=612109df11';
+import { INTEREST_RADIUS, SIGHT_RANGE, GRUDGE_NEAR } from './constants.js?v=14beb9e432';
+import { xpToNext, DODGE, apCost, AFFINITY_LVL } from './data/progression.js?v=14beb9e432';
+import { loadoutOf, spareAbilities, facing } from './sim/combat.js?v=14beb9e432';
+import { heirName } from './sim/lineage.js?v=14beb9e432';
+import { nearby as lairsNear, lairAt } from './sim/lairs.js?v=14beb9e432';
+import { list as delveList, mine as delveMine, delveAt } from './sim/delves.js?v=14beb9e432';
+import { standingFor } from './sim/standings.js?v=14beb9e432';
+import { dailyLine, dailyView, ribbonsOf } from './sim/daily.js?v=14beb9e432';
+import { risenList } from './sim/revenants.js?v=14beb9e432';
+import { wellView } from './sim/well.js?v=14beb9e432';
+import { calendarWire } from './sim/calendar.js?v=14beb9e432';
+import { dyeOf } from './data/looks.js?v=14beb9e432';
+import { seasonLeft } from './sim/objectives.js?v=14beb9e432';
+import { rallyView } from './sim/raids.js?v=14beb9e432';
+import { furyView } from './sim/fury.js?v=14beb9e432';
+import { view as areaView } from './sim/specials.js?v=14beb9e432';
+import { artsView } from './sim/arts.js?v=14beb9e432';
 
 /** Bumped when the wire shapes change: 2 = the pill valley, lairs, errands, waystones; 3 = ability loadouts; 4 = the big valley, delves, AP, affinities, chat; 5 = hunter callings, player names; 6 = the quick button and auto-gather; 7 = passwords and device keys; 8 = the long road abilities and relic pages; 9 = rev9; 10 = rev10's passes and caves (me.fi, me.lg, me.ch, me.gu, me.cv, me.dk, F.LIT); 11 = snapshots, homes, long answers and the stick are packed bytes (wire.js); 12 = rev18's abilities and calling specials (new ability keys, zones and creatures, me.ir, me.qk, me.lc, me.bk, me.se, me.st, F.ASLEEP). */
 export const PROTOCOL = 12;
@@ -87,7 +87,7 @@ export function newSession() {
 
 /**
  * Build one snapshot for a player.
- * @param {import('./sim/sim.js?v=612109df11').Sim} sim
+ * @param {import('./sim/sim.js?v=14beb9e432').Sim} sim
  */
 export function buildSnapshot(sim, p, session, events) {
   session.snapN++;

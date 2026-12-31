@@ -53,6 +53,11 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
 </style>
 <style>/* maker logo: back to this game's tab on the landing page */a#maker{position:absolute;right:14px;top:14px;z-index:2;line-height:0;border-radius:14px;pointer-events:auto;touch-action:manipulation}a#maker img{display:block;width:84px;height:84px;max-width:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.55))}a#maker:focus-visible{outline:3px solid #fff;outline-offset:2px}</style>
 <style>a#maker[hidden]{display:none}</style>
+<style>/* full screen button, Home Screen steps and rev tag */
+:root{--fs-bg:#fff2cf;--fs-ink:#3a1a12;--fs-dim:#7a5542;--fs-btn:#a7d129;--fs-btn-ink:#26330a;--fs-soft:#efd9a4;--fs-line:#3a1a12;--fs-font:Nunito;--fs-head:"Lilita One"}
+#rev{margin:7px 0 -7px;font:700 11px/1 system-ui,sans-serif;opacity:.55}
+@media(max-height:480px){#say{display:flex;flex-wrap:wrap;column-gap:10px;justify-content:center}#say>p,#say>ul,#say>#rev{flex:1 1 100%}#say>#go{flex:1 1 200px;width:auto}#say>#more button{margin:0;min-height:56px;padding:0 18px}}
+</style>
 </head>
 <body>
 <div id="app">
@@ -68,7 +73,7 @@ canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;displa
     <div id="card"><h1 id="ttl">Do not pet the camel</h1>
       <div id="say"><p id="msg">You are Humphrey. You have been petted 41,000 times. No more.</p>
         <ul id="tips"></ul>
-        <button id="go">Start spitting</button><div id="more" hidden><button data-fs hidden>Full screen</button></div></div></div>
+        <button id="go">Start spitting</button><div id="more"><button data-fs hidden>Full screen</button></div><div id="rev">rev 3</div></div></div>
     <a id="maker" href="/#tactics" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a>
   </div>
   <div id="pad">
@@ -258,7 +263,7 @@ function lose(n){pat=Math.max(0,pat-n);if(pat<=0&&mode==='play')over()}
 
 /* ---------- screens ---------- */
 let act=null;
-function card(t,m,tips,b,fn){$('ttl').textContent=t;$('msg').textContent=m;$('tips').replaceChildren(...tips.map(s=>{const l=document.createElement('li');l.textContent=s;return l}));$('go').textContent=b;act=fn;$('card').hidden=false;$('more').hidden=mode!=='pause';held=firing=drinking=false;$('drink').classList.remove('on');paint()}
+function card(t,m,tips,b,fn){$('ttl').textContent=t;$('msg').textContent=m;$('tips').replaceChildren(...tips.map(s=>{const l=document.createElement('li');l.textContent=s;return l}));$('go').textContent=b;act=fn;$('card').hidden=false;$('more').hidden=$('rev').hidden=mode!=='pause'&&mode!=='title';held=firing=drinking=false;$('drink').classList.remove('on');paint()}
 function intro(i){$('maker').hidden=true;setWave(i);mode='card';const w=WAVES[i],fresh=loop===0;card(w.n,w.m,w.t,w.b,()=>{mode='play';if(fresh&&(i===1||i===2))pickGun(i)})}
 function over(){mode='over';saveBest();tone(300,70,.8,.15,'sawtooth');card('Camel rides',`You ran out of patience, so now you give rides. ${score} points, best ${best}.`,[],'Try this wave again',()=>{score=Math.floor(score/2);pat=100;spit=100;combo=0;intro(wave)})}
 function win(){mode='win';saveBest();card('Peace and quiet','The zoo is closed. You did this. '+score+' points, best '+best+'.',['Next season they come faster, and there are more of them.'],'Open for next season',()=>{loop++;pat=100;spit=100;intro(0)})}
@@ -398,6 +403,6 @@ function start(d){if(d&&Number.isInteger(d.wave)&&WAVES[d.wave]&&d.on){loop=d.lo
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({on:mode!=='title',wave,loop,score}));
 if(hot?.ready)hot.ready(start);else start(hot?.data);
 </script>
-<script src="/brand/fullscreen.js"></script>
+<script src="/brand/fullscreen.js" data-title="Personal space for Humphrey"></script>
 </body>
 </html>
