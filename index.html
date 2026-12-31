@@ -147,6 +147,8 @@
   /* Links out: itch.io, Patreon, YouTube. Filled from OUT in the script below; hidden while OUT is switched off. */
   .out { margin: 0 0 14px; font: 600 .78rem/1.4 system-ui, sans-serif; text-align: center; color: #8a8098; }
   .out[hidden] { display: none; }
+  .wrong { margin: 0 auto 14px; max-width: 62em; text-align: center; font-size: .76rem; line-height: 1.45; color: #8f8576; }
+  .wrong b { color: #f3d99b; font-weight: 600; }
   .out a { color: #d8cfe0; text-decoration: none; border: 1px solid #4a3e58; border-radius: 999px; padding: 6px 12px; margin: 0 3px; display: inline-block; }
   .out a:hover { border-color: #f3d99b; color: #fff; }
   .out a:focus-visible, .shelf a:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
@@ -179,6 +181,7 @@
   @media (max-width: 640px) {
     h1 { font-size: 1.45rem; }
     p.sub { font-size: .8rem; margin-bottom: 10px; }
+    .wrong { font-size: .7rem; line-height: 1.4; margin-bottom: 10px; }
     .tabs { gap: 5px; margin-bottom: 10px; }
     .tabs button { padding: 7px 10px; font-size: .74rem; }
     .grid { gap: 8px; grid-template-columns: repeat(auto-fit, calc((100% - 16px) / 3)); }
@@ -202,6 +205,7 @@
 <h1 id="top">HuckleberryHam</h1>
 <p class="sub">small games, made by HAM (Human-Augment-Meshworks)</p>
 <p class="out" id="out" hidden></p>
+<p class="wrong">Looking to spend $60 on a game, then $30 for the rest of it because DLC got slapped on the end, another $10 a month for the subscription, and $20 more so you can say you have the season pass? <b>You&rsquo;re in the wrong place.</b> Ours are free. The camel spits on everyone equally.</p>
 
 <nav class="tabs" role="tablist" aria-label="Game types">
   <button role="tab" class="space"    id="tab-space"    aria-controls="space"    aria-selected="true">Space</button>
