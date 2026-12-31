@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>The Last Tower Lite</title>
+<meta name="description" content="Hold the wall, keep the fire, squash the gorbs. A free tower defence brawl for one to four players, right in your browser. Pick a calling and a people, and stand through twelve watches of ladders, trolls, rams and one very large giant. Made by HAM.">
+<meta name="theme-color" content="#1b1512">
+<link rel="icon" href="/favicon.ico" sizes="16x16 32x32 48x48">
+<link rel="icon" type="image/svg+xml" href="/brand/ham-icon.svg">
+<link rel="apple-touch-icon" href="/brand/apple-touch-icon.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Last Tower Lite">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta property="og:title" content="The Last Tower Lite"><meta property="og:description" content="Hold the wall, keep the fire, squash the gorbs. One to four players, free in your browser."><meta property="og:image" content="https://huckleberryhamilton.github.io/thumbs/last-tower-lite.jpg">
+<link rel="preload" href="fonts/cinzel.woff2" as="font" type="font/woff2" crossorigin><link rel="stylesheet" href="style.css">
+</head><body class="title">
+<canvas id="view" tabindex="0" aria-label="The battlefield"></canvas>
+<div id="veil"></div>
+<div id="tags" aria-hidden="true"></div>
+<div id="hud" hidden>
+  <div id="tl"><canvas id="mini" width="180" height="180" aria-label="Map of the wall"></canvas>
+    <div id="info"><h2 id="where"></h2><p id="when"></p>
+      <div class="meter" id="fire"><svg viewBox="0 0 24 24"><use href="#i-fire"/></svg><i><u></u></i></div>
+      <p id="iron"><svg viewBox="0 0 24 24"><use href="#i-iron"/></svg><b>0</b><span>iron</span></p></div></div>
+  <div id="top"><div id="boss" hidden></div><div id="speech" hidden></div><div id="feed" role="status" aria-live="polite"></div></div>
+  <div id="tr"><button id="gear" aria-label="Menu"><svg viewBox="0 0 24 24"><use href="#i-gear"/></svg></button><button id="room" hidden></button></div>
+  <div id="combo" aria-hidden="true"><b></b><span></span></div>
+  <div id="bl"><div id="mates"></div><div id="me"><p><b id="heir"></b><span id="lvl"></span></p><i class="hp"><u></u><em></em></i><i class="xp"><u></u></i></div></div>
+  <div id="pads"><button id="bSpec" class="pad" aria-label="Big move"><svg viewBox="0 0 24 24"><use/></svg><kbd>Q</kbd></button><button id="bDash" class="pad" aria-label="Dash"><svg viewBox="0 0 24 24"><use href="#i-boot"/></svg><kbd>Shift</kbd></button><button id="bBig" class="pad"><svg viewBox="0 0 24 24"><use/></svg><span></span><kbd>Space</kbd></button></div>
+  <button id="horn" hidden><svg viewBox="0 0 24 24"><use href="#i-horn"/></svg><span></span></button>
+  <div id="tip" hidden></div>
+</div>
+<div id="stick" hidden><div id="knob"></div></div>
+<div id="cards" hidden></div>
+<div id="asks"></div>
+<main id="screen"><div id="load"><h1>The Last Tower <em>Lite</em></h1><p>Lighting the signal fire…</p></div></main>
+<div id="toast" role="alert" hidden></div>
+<svg id="defs" width="0" height="0" aria-hidden="true"></svg>
+<script src="three.min.js"></script>
+<script type="module" src="js/main.js"></script>
+<noscript>This game needs JavaScript.</noscript>
+<script src="/brand/fullscreen.js" data-live data-title="A wider wall to stand on"></script>
+</body></html>
