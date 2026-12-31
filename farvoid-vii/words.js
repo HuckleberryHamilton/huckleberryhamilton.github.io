@@ -279,6 +279,8 @@ again:[
  {id:'all',n:"Everybody Off",t:"Last Call: every last one of them came home.",k:'everyone'},
  {id:'seam',n:"One More, Then We Go",t:"Cold Harbor: dug the seam dry. Nobody said when.",k:'seam'},
  {id:'weepers',n:"Losers Weepers",t:"Finders Keepers: emptied the hoard, and no bell ever rang.",k:'weepers'},
+ {id:'battery',n:"Batteries Not Included",t:"Two Cores: signal sent, and every last core walked home in the dark.",k:'cores'},
+ {id:'heart',n:"Change of Heart",t:"The Hive: killed it, and left before it finished dying.",k:'hive'},
  {id:'bad',n:"Bad Idea, Well Done",t:"Flew a danger 3 trip and walked off the shuttle.",k:'danger'}],
 
 /* ---------- not shown until earned. h = the hint in the list ---------- */
