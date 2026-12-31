@@ -16,7 +16,7 @@ html,body{height:100%;margin:0;overflow:hidden;overscroll-behavior:none;backgrou
 body{color:var(--moon);font:500 17px/1.4 "Alegreya Sans",system-ui,sans-serif;display:grid;place-items:center;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;background:radial-gradient(circle at 50% 20%,#5a1024,#14040b 75%)}
 #stage{position:relative;width:100%;height:100%;overflow:hidden;touch-action:none;background:#14040b}
 canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
-.scr{position:absolute;inset:0;display:none;flex-direction:column;gap:12px;padding:20px 20px 24px;touch-action:pan-y;overflow-y:auto}
+.scr{position:absolute;inset:0;display:none;flex-direction:column;gap:12px;padding:20px 20px 24px;touch-action:pan-x pan-y;overflow-y:auto}
 .scr.on{display:flex}
 .dim{background:#1c0610e6}
 h1,h2{font-family:"Grenze Gotisch",Georgia,serif;font-weight:700;margin:0;line-height:.9;text-wrap:balance}
@@ -58,7 +58,7 @@ dl{display:grid;grid-template-columns:auto 1fr;gap:8px 16px;margin:0}dt{font-wei
 <main id="stage"><canvas id="cv" aria-label="Moonshadow vs Hell game"></canvas>
 <section class="scr on" id="title"><h1>Moonshadow vs Hell</h1><p id="tagline">Nine chambers up. One moon to reach.</p><div class="sp" style="position:relative;min-height:80px"><a id="maker" href="/#fantasy" aria-label="Made by E.M.A.I. Back to all games"><img src="/brand/emai-logo.jpg" alt="E.M.A.I logo: a pastel robot kitten with one glowing eye" width="320" height="320"></a></div>
 <div class="play"><button class="go" id="bNew">Escape hell</button><button id="bCont" hidden>Continue</button></div>
-<div class="row"><button id="bAltar">Moon altar</button><button id="bHow">Controls</button></div><div class="row"><button data-side></button><button data-full="title">Full screen</button></div><span id="rev">rev 7</span></section>
+<div class="row"><button id="bAltar">Moon altar</button><button id="bHow">Controls</button></div><div class="row"><button data-side></button><button data-full="title">Full screen</button></div><span id="rev">rev 8</span></section>
 <section class="scr dim" id="altar"><h2>Moon altar</h2><p id="purse"></p><div id="swords" style="display:grid;gap:10px"></div><div id="ups" style="display:grid;gap:10px"></div><button class="go" data-back>Done</button></section>
 <section class="scr dim" id="how"><div class="mid"><h2>Controls</h2><dl>
 <dt>Drag stick</dt><dd>Move. Pull further to run.</dd>
@@ -284,7 +284,7 @@ function heroUp(dt){const p=P;for(const k of['ultT','slideCd','cT','inv','hurt',
  const was=p.on,vy=p.vy,ph=p.h;move(p,dt);p.wallS=p.wall||(!p.on&&L.s.find(q=>q.t==='s'&&ov({...p,w:p.w+5,x:p.x},q))?p.wallS:0);
  if(p.on&&!was){p.land=.12;if(vy>250){puff(p.x,p.y,5,{c:L.pal.edge,v:70});smoke(p.x,p.y,5,0,60)}if(p.plunge){p.plunge=0;hurtShake(7);snd.boom();fx.push({k:'ring',x:p.x,y:p.y,r:70,t:0,du:.3,flat:1});for(const e of foes)if(Math.abs(e.x-p.x)<72&&Math.abs(e.y-p.y)<50)hurt(e,20*dmgMul(),sgn(e.x-p.x)*200,-230,'sword')}}
  if(!p.on&&!p.plunge&&vy>60)for(const e of foes){const top=e.y-e.h;if(e.hp>0&&!e.ghost&&Math.abs(e.x-p.x)<e.w/2+12&&p.y>=top-6&&p.y-vy*dt<=top+12){stomp(e);break}}
- if(p.plunge)for(const e of foes)if(!p.rh.has(e)&&Math.abs(e.x-p.x)<e.w/2+16&&p.y>e.y-e.h-14&&p.y<e.y){p.rh.add(e);if(e.boss){if(e.gd>T){shove(e);break}e.gd=T+GUARD;p.vx=offDir(e)*230}hurt(e,18*dmgMul(),0,100,'sword');stunFoe(e);p.vy=-420;p.plunge=0;p.air=0;p.inv=Math.max(p.inv,.25)}
+ if(p.plunge)for(const e of foes)if(!e.ghost&&!p.rh.has(e)&&Math.abs(e.x-p.x)<e.w/2+16&&p.y>e.y-e.h-14&&p.y<e.y){p.rh.add(e);if(e.boss){if(e.gd>T){shove(e);break}e.gd=T+GUARD;p.vx=offDir(e)*230}hurt(e,18*dmgMul(),0,100,'sword');stunFoe(e);p.vy=-420;p.plunge=0;p.air=0;p.inv=Math.max(p.inv,.25)}
  if(p.slide>0&&B('slide')){const d=24*B('slide');for(const e of foes)if(!p.rh.has(e)&&Math.abs(e.x-p.x)<e.w/2+14&&Math.abs(e.y-p.y)<e.h){p.rh.add(e);hurt(e,d*dmgMul(),p.face*120,p.slide>0?-240:0,'sword')}}
  // attack
  const auto=S.auto&&near(SW[S.cur].r+14,p.x,p.y-22);if((I.atk||p.ab>0||auto)&&!p.atk&&p.hurt<=0&&!p.plunge&&!p.wl){p.ab=0;swing()}
@@ -648,7 +648,7 @@ function hud(dt){const k=P.hp/P.mhp;hpS=Math.max(k,lerp(hpS,k,3*dt));
  circ(VW-30,34,18,'#1c0610cc');c.fillStyle='#eaf0ff';c.fillRect(VW-36,27,4,14);c.fillRect(VW-28,27,4,14);
  const e=L.boss;if(e){const w=Math.min(VW-60,430),bx=(VW-w)/2;txt(EN[e.k].n,VW/2,86,FG(21),'#eaf0ff','center');poly('#1c0610dd',bx-4,99,bx+w+4,99,bx+w-2,109,bx+2,109);const v=w*e.hp/e.max;poly(L.pal.edge,bx,101,bx+v,101,bx+v-1,107,bx+3,107)}
  if(L.kind==='climb'&&!P.dead){const H=-L.gate.y,x=VW-14,y0=90,h=VH*.32;c.fillStyle='#1c0610aa';c.fillRect(x-2,y0,4,h);const py=y0+h*(1-clamp(-P.y/H,0,1)),ly=y0+h*(1-clamp(-L.lava/H,0,1));c.fillStyle=L.pal.lava[1];c.fillRect(x-2,ly,4,y0+h-ly);if(L.shr){const sy=y0+h*(1+L.shr.y/H),k=L.shr.lit===2?'#6f6a8c':'#a9c1ff';poly(k,x-6,sy,x,sy-4,x+6,sy,x,sy+4)}circ(x,py,5,'#eaf0ff')}
- if(banner){const t=banner.t,a=clamp(Math.min(t*3,(2.4-t)*2),0,1);c.globalAlpha=a;txt(banner.a,VW/2,VH*.24,FG(38),'#eaf0ff','center');if(banner.b)txt(banner.b,VW/2,VH*.24+32,FT(17),'#f7d3da','center');c.globalAlpha=1}
+ if(banner){const t=banner.t,a=clamp(Math.min(t*3,(2.4-t)*2),0,1);const by=VH*(land&&L.boss?.35:.24);c.globalAlpha=a;txt(banner.a,VW/2,by,FG(38),'#eaf0ff','center');if(banner.b)txt(banner.b,VW/2,by+32,FT(17),'#f7d3da','center');c.globalAlpha=1}
  const hn=L.hints.filter(q=>P.x>q[0]-40&&P.x<q[0]+300&&P.y>-260).pop();if(hn&&!banner)txt(hn[2],VW/2,VH*.27,FT(18,800),'#fff','center');
  // controls
  if(!land){const g=c.createLinearGradient(0,VH-230,0,VH);g.addColorStop(0,L.pal.rock+'00');g.addColorStop(.45,L.pal.rock+'99');g.addColorStop(1,L.pal.rock+'e0');c.fillStyle=g;c.fillRect(0,VH-230,VW,230)}
@@ -692,11 +692,11 @@ function titleScene(dt){bake(0);L=L||{pal:ACTS[0]};const cx=T*14;drawBG(cx,-VH*G
 /* ---------- screens ---------- */
 const show=id=>document.querySelectorAll('.scr').forEach(e=>e.classList.toggle('on',e.id===id));let back='title';
 function title(){mode='title';show('title');$('tagline').textContent=S.wins?`You have reached the moon ${S.wins} time${S.wins>1?'s':''}.`:S.best?`Deepest escape: chamber ${S.best} of 9.`:'Nine chambers up. One moon to reach.';$('bCont').hidden=!S.run;if(S.run)$('bCont').textContent=`Continue from chamber ${S.run.ch+1}`;$('bNew').textContent=S.run?'Start a new escape':'Escape hell'}
-function start(r){audio();const h=100+12*(S.up.vit||0);run=r?JSON.parse(JSON.stringify(r)):{ch:0,hp:h,mhp:h,mp:100+12*(S.up.well||0),rage:0,boons:{},spells:['bolt'],cur:0,kills:0,sh:0,re:S.up.fate||0,time:0};timers=[];for(const o of[HC,SL,O2])o.width=o.height=8;stop=slow=flash=0;stick=null;I.x=I.y=0;I.atk=false;for(const k in held)delete held[k];newLevel(run.ch);S.run=JSON.parse(JSON.stringify(run));save();mode='play';show('')}
-function clear(){snd.gate();run.hp=P.hp;run.mp=P.mp;run.rage=P.rage;run.ch++;run.seed=run.cp=0;S.best=Math.max(S.best,run.ch);if(run.ch>=9){over(true);return}mode='boon';flash=0;offer();save()}
+function start(r){audio();const h=100+12*(S.up.vit||0);run=r?JSON.parse(JSON.stringify(r)):{ch:0,hp:h,mhp:h,mp:100+12*(S.up.well||0),rage:0,boons:{},spells:['bolt'],cur:0,kills:0,sh:0,re:S.up.fate||0,time:0};timers=[];for(const o of[HC,SL,O2])o.width=o.height=8;stop=slow=flash=0;stick=null;I.x=I.y=0;I.atk=false;for(const k in held)delete held[k];newLevel(run.ch);if(run.pick){mode='boon';offer();return}S.run=JSON.parse(JSON.stringify(run));save();mode='play';show('')}
+function clear(){snd.gate();run.hp=P.hp;run.mp=P.mp;run.rage=P.rage;run.ch++;run.seed=run.cp=0;S.best=Math.max(S.best,run.ch);if(run.ch>=9){over(true);return}mode='boon';flash=0;run.pick=1;S.run=JSON.parse(JSON.stringify(run));offer();save()}
 function offer(){const all=Object.keys(BO).filter(k=>B(k)<(BO[k].max||3)&&!(BO[k].sp&&run.spells.includes(k))&&!(k==='dawn'&&run.dawn));all.sort(()=>R()-.5);let p=all.slice(0,3);if(run.spells.length<2&&!p.some(k=>BO[k].sp)){const s=all.find(k=>BO[k].sp);if(s)p[0]=s}
  $('boonS').textContent=`Choose one boon before chamber ${run.ch+1}.`;$('boons').innerHTML=p.map(k=>`<button class="card" data-b="${k}">${sigil(BO[k].p)}<b>${BO[k].n}${B(k)?`<i>Level ${B(k)+1}</i>`:''}</b><span>${BO[k].d} <span style="color:#a9c1ff">${PAT[BO[k].p]}</span></span></button>`).join('');$('bRe').hidden=!run.re;$('bRe').textContent=`Reroll (${run.re} left)`;show('boon')}
-$('boons').onclick=e=>{const b=e.target.closest('[data-b]');if(!b||mode!=='boon')return;const k=b.dataset.b;run.boons[k]=B(k)+1;if(BO[k].sp){run.spells.push(k);run.cur=run.spells.length-1}if(k==='vow'){run.mhp+=30;run.hp+=30}run.hp=Math.min(run.mhp,run.hp+run.mhp*.12);snd.boon();start(run)};
+$('boons').onclick=e=>{const b=e.target.closest('[data-b]');if(!b||mode!=='boon')return;const k=b.dataset.b;run.pick=0;run.boons[k]=B(k)+1;if(BO[k].sp){run.spells.push(k);run.cur=run.spells.length-1}if(k==='vow'){run.mhp+=30;run.hp+=30}run.hp=Math.min(run.mhp,run.hp+run.mhp*.12);snd.boon();start(run)};
 $('bRe').onclick=()=>{if(run.re>0){run.re--;offer()}};
 function over(win){mode='end';S.run=null;if(win){S.wins++;S.sh+=60}save();$('endT').textContent=win?'Moonlight at last':'Hell keeps you, for now';$('endS').textContent=win?'Azhrakar falls, the rift opens, and Moonshadow steps out under a clean night sky. 60 extra shards are yours.':'Your shards stay with you. Spend them at the moon altar and climb again.';const m=run.time/60|0;$('endStats').innerHTML=[['Chambers cleared',`${run.ch} of 9`],['Foes slain',run.kills],['Shards gathered',Math.round(run.sh)],['Time',`${m}:${String(run.time%60|0).padStart(2,'0')}`]].map(a=>`<div class="stat"><span>${a[0]}</span><b>${a[1]}</b></div>`).join('');show('end');if(win)snd.boon()}
 function pause(){mode='pause';const l=Object.keys(run.boons);$('held').innerHTML=l.length?l.map(k=>`<div class="stat"><span>${BO[k].n}</span><b>${B(k)>1?'Level '+B(k):''}</b></div>`).join(''):'<p>No boons yet. Clear a chamber to earn one.</p>';$('bMute').textContent=S.mute?'Sound: off':'Sound: on';show('pause')}
