@@ -58,7 +58,7 @@ export class Sim {
     if (c.do === 'pick') { const k = h.offer && h.offer[c.i | 0]; if (!k) return false; h.boons[k] = (h.boons[k] || 0) + 1; h.pend--; h.offer = null; if (k === 'hide') h.hp = Math.min(this.stat(h).hp, h.hp + 60); this.ev('boon', r2(h.x), r2(h.z), h.slot); this.offer(h); return true; }
     if (c.do === 'horn') { if (S.phase === 'muster' && S.t < this.muster() - 3) { S.t = this.muster() - 3; this.say(h.name + ' sounded the horn'); this.ev('horn'); return true; } return false; }
     if (c.do === 'heir') { const cls = Object.hasOwn(HEROES, c.cls) ? c.cls : h.cls, w = Object.hasOwn(BLOODS, c.wed) ? c.wed : 'same'; if (!h.un && (HEROES[cls].lock || BLOODS[w]?.lock) || S.phase === 'lost') return false;
-      if (h.down > 0) { h.next = { cls, blood: wed(h.blood, w) }; if (S.heroes.length < 2) h.down = Math.min(h.down, .35); return true; }
+      if (h.down > 0) { h.next = { cls, blood: wed(h.blood, w) }; h.down = Math.min(h.down, .35); return true; }
       if (S.phase !== 'muster') return false; h.next = { cls, blood: wed(h.blood, w) }; this.succeed(h); this.ev('heir', h.slot); this.say(h.heir + ' takes up the watch', 1); return true; }
     if (h.down > 0 || S.phase === 'lost') return false;
     if (c.do === 'dash') { if (h.dash > 0) return false; let x = +c.x || 0, z = +c.z || 0, l = hyp(x, z); if (l < .01) { x = Math.sin(h.face); z = Math.cos(h.face); l = 1; } h.dash = this.stat(h).dashCd; h.dashT = DASH.time; h.dvx = x / l * DASH.v; h.dvz = z / l * DASH.v; h.hit = []; h.inv = Math.max(h.inv, DASH.time + .08); h.face = Math.atan2(x, z); this.ev('dash', r2(h.x), r2(h.z), h.slot); return true; }
