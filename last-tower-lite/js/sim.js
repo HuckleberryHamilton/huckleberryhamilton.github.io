@@ -171,7 +171,7 @@ export class Sim {
   cart() {
     const S = this.S, c = S.caps[0], s = R() < .5 ? 1 : -1, a = pick([0, 0, Math.PI / 2, -Math.PI / 2]), P = rnd(25, 29), rot = (x, z) => [x * Math.cos(a) - z * Math.sin(a), x * Math.sin(a) + z * Math.cos(a)], [x, z] = rot(-s * 54, -P), [gx, gz] = rot(s * 56, -P);
     const w = this.spawnFoe('wagon', x, z, { cap: c, gx, gz }); for (let i = 0; i < 6 + Math.min(6, S.watch); i++) this.spawnFoe(i % 4 === 3 ? 'shield' : i % 7 === 5 ? 'brute' : 'grunt', x + rnd(-4, 4), z + rnd(-4, 4), { gd: w.id, gx: rnd(-4.5, 4.5), gz: rnd(-4.5, 4.5) });
-    this.say('A prison cart! They have ' + CAPTIVES[c].a + ' in there. Break it open', 1); this.ev('cart', r2(x), r2(z));
+    w.way = a ? a > 0 ? 'east' : 'west' : 'north'; this.say('Prison cart, ' + w.way + ' of the wall! Break it open to free ' + CAPTIVES[c].a, 1); this.ev('cart', r2(x), r2(z));
   }
   freed(f, h) {
     const S = this.S, c = f.cap, C = CAPTIVES[c]; if (!C) return; S.caps = S.caps.filter(q => q !== c); S.allies = S.allies.filter(q => q.k !== c); const a = { id: S.uid++, k: c, x: f.x, z: f.z, yaw: f.yaw, t: C.t, cd: .8, sp: 4, atk: 0, going: 0 }; S.allies.push(a); if (c === 'shaman') for (const q of S.heroes) q.un = 1;
@@ -335,7 +335,7 @@ export class Sim {
     if (f.ice > 0) { f.ice -= dt; f.vx = f.vz = 0; if (!D.boss) return; } if (f.stun > 0) { f.stun -= dt; f.vx = f.vz = 0; return; }
     if (f.k === 'golkar') return this.golkar(f, dt); if (f.k === 'echlin') return this.echlin(f, dt);
     if (f.st === 'flee') { const l = hyp(f.x, f.z) || 1; this.toward(f, f.x / l * 80, f.z / l * 80, dt, 1.4); if (octD(f.x, f.z) < MAP.apo && f.wall >= 0) { const p = at(f.wall, MAP.apo + 2, lat(f.wall, f.x, f.z)); f.x = p[0]; f.z = p[1]; } if (l > 64) { f.dead = 1; f.hp = 0; } return; }
-    if (f.k === 'wagon') { if (this.toward(f, f.gx, f.gz, dt) < 1.5) { f.dead = 1; f.hp = 0; this.say('The cart got away. They will bring it past again'); } return; }
+    if (f.k === 'wagon') { if (f.way && hyp(f.x - f.gx, f.z - f.gz) < 62) { this.say('The prison cart is passing the ' + f.way + ' gate. Go and get it!', 1); f.way = ''; } if (this.toward(f, f.gx, f.gz, dt) < 1.5) { f.dead = 1; f.hp = 0; this.say('The cart got away. They will bring it past again'); } return; }
     if (f.gd) { const w = S.foes.find(g => g.id === f.gd && g.hp > 0); if (w && f.hp >= f.max && !this.prey(f, 6)) { this.toward(f, w.x + f.gx, w.z + f.gz, dt, .8); return; } f.gd = 0; }
     if (f.st === 'climb') { f.t += dt / (f.k === 'climber' ? 1.5 : 1.15); const u = Math.min(1, f.t), d = MAP.apo + 1.3 - 2.7 * clamp((u - .45) / .4, 0, 1), [x, z] = at(f.e, d, f.et); f.x = x; f.z = z; f.y = u < .5 ? u * 5.8 : u < .8 ? 2.9 : 2.9 * (1 - (u - .8) / .2); f.yaw = Math.atan2(-SEG[f.e].nx, -SEG[f.e].nz); if (u >= 1) { f.y = 0; f.st = 'in'; f.t = 0; } return; }
     f.cd -= dt; f.thk -= dt; const d = octD(f.x, f.z), out = d > MAP.apo;
