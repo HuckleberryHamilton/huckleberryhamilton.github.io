@@ -57,27 +57,25 @@ const flat=(c,o=.9)=>new T.MeshBasicMaterial({color:c,transparent:true,opacity:o
 
 /* ---------- laying out a ship: sleepers, crates and cores, then proof that a patient player can reach everything ---------- */
 function plan(K,t){
-  const r=t.rng,want=lvl(N.sleepers,t)+Math.round((t.foes-1)*5),many=t.crates;
-  const roll=()=>{const naps=[],left={};for(const k in NAPS)left[k]=shuffle(NAPS[k],r);
-    for(let i=0;naps.length<want&&i<ORDER.length;i++){const k=ORDER[i];if(!left[k].length)continue;const[role,x,z]=left[k].pop();const X=x+(r()-.5)*.9;naps.push({role,room:k,x:X,z:z+(r()-.5)*(k==='Spine'?.2:.9),ear:t.data.side*(X+7.3)>0?N.warm.ear:1})}
-    const crates=[],free={};for(const k in SPOTS)free[k]=shuffle(SPOTS[k],r);const n=Math.round(N.open.length*many);
-    for(let i=0;i<n;i++){let k=ROOMS[i%ROOMS.length];if(!free[k].length)k=Object.keys(free).find(q=>free[q].length);if(!k)break;const[x,z]=free[k].pop(),[kind,v]=N.open[i%N.open.length];crates.push({kind,n:v,x,z,room:k})}
-    const cores=shuffle(CORES,r).slice(0,t.twist==='coldstart'?2:1).map(q=>({x:q[1],z:q[2]}));
-    return{naps,crates,cores}};
-  let best=null;for(let i=0;i<30;i++){const L=roll(),bad=unreached(K,t,L);if(!bad.length){best=L;break}if(!best||bad.length<best.bad.length)best=Object.assign(L,{bad})}
-  // still something out of reach: take away whichever sleeper guards it too well
-  while(best.bad?.length&&best.naps.length){const q=best.bad[0];best.naps.sort((a,b)=>hyp(b.x-q.x,b.z-q.z)-hyp(a.x-q.x,a.z-q.z)).pop();best.bad=unreached(K,t,best)}
-  const A=shuffle(LOCKED.A,r),B=shuffle(LOCKED.Bridge,r),k=Math.round(N.shut.length*many)-N.shut.length;best.shut=[...N.shut.map((q,i)=>[...q,...A[i]]),...N.bridge.map((q,i)=>[...q,...B[i]])];if(k>0){best.shut.push(['salvage',12,...A[3]]);if(k>1)best.shut.push(['power',12,...B[1]])}
-  return best}
-// everything worth walking to that cannot be reached at a creep without once stepping inside a sleeper's ring
-const SAFE=.35,STEP=.5,GX=134,GZ=62,X0=-33.5,Z0=-13.5;
-function floorOf(K,t){return t.data.floor||=(()=>{const f=new Uint8Array(GX*GZ);for(let j=0;j<GZ;j++)for(let i=0;i<GX;i++)f[j*GX+i]=K.open(...t.at(X0+(i+.5)*STEP,Z0+(j+.5)*STEP))?1:0;return f})()}
-function quiet(K,t,L){const f=floorOf(K,t).slice();for(const a of L.naps){const R=N.hear.creep*(a.ear||1)+SAFE,[ax,az]=t.at(a.x,a.z);
-    for(let j=Math.max(0,(a.z-R-Z0)/STEP|0);j<=Math.min(GZ-1,(a.z+R-Z0)/STEP|0);j++)for(let i=Math.max(0,(a.x-R-X0)/STEP|0);i<=Math.min(GX-1,(a.x+R-X0)/STEP|0);i++){const x=X0+(i+.5)*STEP,z=Z0+(j+.5)*STEP;if(f[j*GX+i]&&hyp(x-a.x,z-a.z)<R&&K.sight(...t.at(x,z),ax,az))f[j*GX+i]=0}}
-  const s=((12-Z0)/STEP|0)*GX+((0-X0)/STEP|0),seen=new Uint8Array(GX*GZ),todo=[s];if(!f[s])return seen;seen[s]=1;
-  while(todo.length){const c=todo.pop();for(const q of[c-1,c+1,c-GX,c+GX])if(f[q]&&!seen[q]){seen[q]=1;todo.push(q)}}return seen}
-function unreached(K,t,L){const S=quiet(K,t,L),near=(x,z,R)=>{for(let j=Math.max(0,(z-R-Z0)/STEP|0);j<=Math.min(GZ-1,(z+R-Z0)/STEP|0);j++)for(let i=Math.max(0,(x-R-X0)/STEP|0);i<=Math.min(GX-1,(x+R-X0)/STEP|0);i++)if(S[j*GX+i]&&hyp(X0+(i+.5)*STEP-x,Z0+(j+.5)*STEP-z)<R)return true;return false};
-  return[...L.crates,...L.cores].filter(q=>!near(q.x,q.z,.95)).concat(near(...REACTOR,3.4)?[]:[{x:REACTOR[0],z:REACTOR[1]}])}
+  const r=t.rng,want=lvl(N.sleepers,t)+Math.round((t.foes-1)*5),crates=[],naps=[],free={},left={};
+  for(const k in SPOTS)free[k]=shuffle(SPOTS[k],r);for(const k in NAPS)left[k]=shuffle(NAPS[k],r);
+  for(let i=0,n=Math.round(N.open.length*t.crates);i<n;i++){let k=ROOMS[i%ROOMS.length];if(!free[k].length)k=Object.keys(free).find(q=>free[q].length);if(!k)break;const[x,z]=free[k].pop(),[kind,v]=N.open[i%N.open.length];crates.push({kind,n:v,x,z})}
+  const cores=shuffle(CORES,r).slice(0,t.twist==='coldstart'?2:1).map(q=>({x:q[1],z:q[2]}));
+  // sleepers lie down one at a time, and one that would shut the last quiet way to something is sent elsewhere
+  let floor=floorOf(K,t);const goals=[...crates.map(q=>[q.x,q.z,.95]),...cores.map(q=>[q.x,q.z,.95]),[...REACTOR,3.4]];
+  for(let i=0;naps.length<want&&i<ORDER.length*3;i++){const k=ORDER[i%ORDER.length];if(!left[k].length)continue;const[role,x,z]=left[k].pop();
+    let X=x+(r()-.5)*.9,Z=z+(r()-.5)*(k==='Spine'?.2:.9);if(!K.open(...t.at(X,Z))){const q=K.near(...t.at(X,Z),2);if(!q)continue;[X,Z]=t.loc(...q)}
+    const a={role,room:k,x:X,z:Z,ear:t.data.side*(X+7.3)>0?N.warm.ear:1},f=hush(K,t,floor,a);if(quietWay(f,goals)){floor=f;naps.push(a)}}
+  const A=shuffle(LOCKED.A,r),B=shuffle(LOCKED.Bridge,r),shut=[...N.shut.map((q,i)=>[...q,...A[i]]),...N.bridge.map((q,i)=>[...q,...B[i]])];if(t.crates>1.2)shut.push(['salvage',12,...A[3]]);if(t.crates>1.7)shut.push(['power',12,...B[1]]);
+  return{naps,crates,cores,shut}}
+const SAFE=.35,STEP=.5,GX=134,GZ=62,X0=-33.5,Z0=-13.5,cx=i=>X0+(i+.5)*STEP,cz=j=>Z0+(j+.5)*STEP;
+const around=(x,z,R,f)=>{for(let j=Math.max(0,(z-R-Z0)/STEP|0);j<=Math.min(GZ-1,(z+R-Z0)/STEP|0);j++)for(let i=Math.max(0,(x-R-X0)/STEP|0);i<=Math.min(GX-1,(x+R-X0)/STEP|0);i++)if(hyp(cx(i)-x,cz(j)-z)<R&&f(j*GX+i,cx(i),cz(j)))return true;return false};
+// the floor as half-metre squares, and the same floor without the squares where even a creep would stir this sleeper
+function floorOf(K,t){const f=new Uint8Array(GX*GZ);for(let j=0;j<GZ;j++)for(let i=0;i<GX;i++)f[j*GX+i]=K.open(...t.at(cx(i),cz(j)))?1:0;return f}
+function hush(K,t,floor,a){const f=floor.slice(),A=t.at(a.x,a.z);around(a.x,a.z,N.hear.creep*a.ear+SAFE,(c,x,z)=>{if(f[c]&&K.sight(...t.at(x,z),...A))f[c]=0});return f}
+// can somebody patient walk from the shuttle to within reach of every goal?
+function quietWay(f,goals){const s=((12-Z0)/STEP|0)*GX+((0-X0)/STEP|0),seen=new Uint8Array(GX*GZ),todo=[s];if(!f[s])return false;seen[s]=1;
+  while(todo.length){const c=todo.pop();for(const q of[c-1,c+1,c-GX,c+GX])if(f[q]&&!seen[q]){seen[q]=1;todo.push(q)}}return goals.every(([x,z,R])=>around(x,z,R,c=>seen[c]))}
 
 /* ---------- noise and sleep ---------- */
 // how far this player is heard right now, from how fast they really move. A friend's walking arrives in small jumps, so it is smoothed longer
@@ -170,7 +168,7 @@ function tips(K,t,p){const m=t.data,[x,z]=local(t,p.x,p.z),core=m.sp.some(b=>b.k
   t.say('Everything in here is asleep. Your ring shows how far they hear you')},
 
  step(K,t,dt){const m=t.data,since=t.clock-m.at;m.crew=crew(K,t);
-  for(const p of m.crew){heard(K,t,p,dt);const d=p.dashT>0;if(d&&!p.dwD&&dark(t))bang(K,t,p.x,p.z,N.hear.dash,true);p.dwD=d;tips(K,t,p)}
+  for(const p of m.crew){heard(K,t,p,dt);const d=p.dashT>0;if(d&&!p.dwD&&dark(t)&&!inShuttle(t,p))bang(K,t,p.x,p.z,N.hear.dash,true);p.dwD=d;tips(K,t,p)}
   if(t.twist&&t.clock>5&&once(m,'twist'))t.say(this.twists[t.twist].line);
   // a spare core carried into the shuttle is sold. The find is handled in loaded()
   for(const b of[...m.sp])if(b.kind==='core'&&b.by&&m.crew.includes(b.by)&&inShuttle(t,b.by)){K.take(b);m.sp.splice(m.sp.indexOf(b),1);t.pay(N.spareCore);t.say('Spare core stowed: '+N.spareCore+' salvage')}
