@@ -3410,8 +3410,8 @@ let cat=null;AW.homePresent=dt=>{const t=AW.trip;AW.countQ=Q.k==='count'?{text:Q
   if(t&&window.SHUTTLE?.fill)once('fill',t.S.n+JSON.stringify(t.hold),()=>{try{window.SHUTTLE.fill(t.hold)}catch(e){}});else if(!t&&places.ship)once('fill','',()=>window.SHUTTLE.fill?.(0));
   if(!D.deck&&!net.guest&&stock.salvage>=DK.price[0]&&clock>40&&!AW.on)hintOnce('hatch','You can afford to open the hatch in the hub floor. Something is under it');
   fundFrame();const on=AW.has('cat')&&!pageOf(me.x);if(on||cat)prowlCat(dt,on);ringGun(dt)};
-// the spare turret from Cold Harbor, by the inner wall of the ring, across from the Cargo bay, which most raids pass. The host shoots with it, everyone sees it turn
-const HG={at:[Math.cos(3.63)*21.75,Math.sin(3.63)*21.75],range:11,wait:1.05,dmg:1,speed:22,col:'#9fd0ff',len:.55,out:Math.atan2(Math.cos(3.63),Math.sin(3.63))};let gunM=null,hgT=0,hgL=0,hgFoe=null,hgOn=false;
+// the spare turret from Cold Harbor, in the ring beside the Cargo bay door, which most raids pass. The host shoots with it, everyone sees it turn
+const HG={at:[Math.cos(3.473)*25.25,Math.sin(3.473)*25.25],range:11,wait:.8,dmg:2,speed:22,col:'#9fd0ff',len:.55,out:Math.atan2(-Math.cos(3.473),-Math.sin(3.473))};let gunM=null,hgT=0,hgL=0,hgFoe=null,hgOn=false;
 const hgSee=()=>{let f=null,d=HG.range;for(const a of hostiles(0)){if(!people.includes(a))continue;const l=hyp(a.x-HG.at[0],a.z-HG.at[1]);if(l<d&&clearShot(...HG.at,a.x,a.z)){d=l;f=a}}return f};
 AW.gun=dt=>{if(!AW.has('turret')||AW.on)return;hgT-=dt;if((hgL-=dt)<=0){hgL=.2;hgFoe=hgSee()}if(hgFoe&&hgT<=0&&people.includes(hgFoe)&&!hgFoe.dead){hgT=HG.wait;fire({x:HG.at[0],z:HG.at[1],role:'turret'},hgFoe,HG)}};
 function ringGun(dt){const on=AW.has('turret');if(on!==hgOn){hgOn=on;const inside=(x,z)=>hyp(x-HG.at[0],z-HG.at[1])<.7;grid.blockIf(inside,on?1:-1);if(on)for(const a of people)if(!a.hidden&&!a.gang&&!a.seated&&inside(a.x,a.z)){const c=grid.nearest(a.x,a.z,4);if(c>=0)[a.x,a.z]=grid.pos(c)}
