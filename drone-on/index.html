@@ -287,7 +287,7 @@ table{width:100%;border-collapse:collapse;font-size:16px}td{padding:6px 4px;bord
   <h2>Who are you stuck with?</h2><p class="note" style="margin-bottom:16px">You can leave all of this alone and just go.</p>
   <div class="cols">
     <div class="card"><h3>The hero</h3>
-      <label class="f">Personality<select id="fPersona"></select><span class="note" id="pNote" style="display:block"></span></label>
+      <div style="display:flex;gap:14px;align-items:flex-start"><div class="portrait" id="sPort"></div><label class="f" style="flex:1;min-width:0">Personality<select id="fPersona"></select><span class="note" id="pNote" style="display:block"></span></label></div>
       <label class="f">Callsign<input id="fCall" value="Anvil" maxlength="12"></label>
       <label class="f">Full name<input id="fName" value="Marek Vos" maxlength="24"></label>
       <div class="note">Suit</div><div class="sw" id="swSuit"></div>
@@ -361,15 +361,16 @@ table{width:100%;border-collapse:collapse;font-size:16px}td{padding:6px 4px;bord
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="models.js?r=2"></script>
+<script>if(!window.THREE||!window.DRONE_MODELS)document.body.innerHTML='<div style="padding:15vh 24px;max-width:34em;margin:auto;font:18px/1.5 system-ui,sans-serif"><h2>The drone didn\'t load</h2><p>Part of the game never arrived. That is usually the connection.</p><button class="go" onclick="location.reload()">Try again</button></div>'</script>
 <script>
 {
 /* =========================================================
-   DRONE ON - vertical slice. Sections:
+   DRONE ON. Sections:
    1 utils · 2 DATA (personas, items, lines, missions) · 3 dialogue
    4 three.js world · 5 campaign state · 6 mission runtime
-   7 drone · 8 hero · 9 enemies/props/fx · 10 commands · 11 signal
-   12 HUD · 13 debrief/workshop/end · 14 audio · 15 input/loop
-   STUBS are marked "STUB:" for things too big for this pass.
+   6a sculpted figures (shapes in models.js) · 7 drone · 8 hero
+   9 enemies/props/fx · 10 commands · 11 signal · 12 HUD
+   13 debrief/workshop/end · 13b billing and posters · 14 audio · 15 input/loop
    ========================================================= */
 const $=s=>document.querySelector(s);
 const rand=(a,b)=>a+Math.random()*(b-a), clamp=(v,a,b)=>Math.max(a,Math.min(b,v)), pick=a=>a[Math.floor(Math.random()*a.length)];
@@ -1279,9 +1280,10 @@ const qe=(x,y,z,o='YXZ')=>new THREE.Quaternion().setFromEuler(new THREE.Euler(x,
 /* a frame from two directions, so a bent limb keeps its elbow plate on the elbow */
 const _kfx=new V3(),_kfy=new V3(),_kfz=new V3(),_kfm=new THREE.Matrix4();
 function frameQ(dir,nrm){_kfy.copy(dir).normalize();_kfx.copy(nrm).addScaledVector(_kfy,-nrm.dot(_kfy)).normalize();_kfz.crossVectors(_kfx,_kfy);return new THREE.Quaternion().setFromRotationMatrix(_kfm.makeBasis(_kfx,_kfy,_kfz))}
-const figCache={};
+const figCache={},heroKeys=[];
 function makeWalker(names,dyes,key){
   const D=figData(names[0]),geo=figCache[key]||(figCache[key]=figGeo(names,dyes,true));geo.userData.keep=1;
+  if(key.startsWith('hero')){const i=heroKeys.indexOf(key);if(i>=0)heroKeys.splice(i,1);heroKeys.push(key);if(heroKeys.length>4){const o=heroKeys.shift();figCache[o].dispose();delete figCache[o]}} // trying on suits doesn't pile up
   const J=D.bones.map(b=>new V3(b[0],b[1],b[2])),bones=D.bones.map((b,i)=>{const o=new THREE.Bone(),p=b[3];o.position.copy(J[i]);if(p>=0)o.position.sub(J[p]);return o});
   D.bones.forEach((b,i)=>{if(b[3]>=0)bones[b[3]].add(bones[i])});
   const mesh=new THREE.SkinnedMesh(geo,figMat(true));mesh.add(bones[0]);mesh.updateMatrixWorld(true);mesh.bind(new THREE.Skeleton(bones));mesh.frustumCulled=false;
@@ -1501,7 +1503,7 @@ function rebuildLook(){if(!D.mesh)return;const att=D.mesh.userData.att;for(const
   for(const r of D.mesh.userData.rotors)r.userData.disc.material.color.setHex(has('rotors')?0xff8a1f:0xcfd6da)}
 
 /* ---------------- 7. drone ---------------- */
-const K={};let mouseDX=0,firing=false,FTap=false;const camPos=new V3();
+const K={};let mouseDX=0,firing=false;const camPos=new V3();
 const T={fx:0,fz:0,yaw:0,iface:false,ifaceT:0,ifaceNeed:3};
 /* snap turn: a quick sideways flick (on the view or the stick area) turns 90° toward the flick (touch). Slow drags still turn normally. In ANALYZE slow-mo the turn plays at half speed. */
 const FLICK={ms:230,minPx:64,frac:.11,ratio:2.2,cd:.3};
@@ -1874,7 +1876,7 @@ function updateDrone(dt){
   D.vel.addScaledVector(acc,dt);D.vel.multiplyScalar(Math.exp(-(f||s||u?1.8:4.2)*dt));
   D.pos.addScaledVector(D.vel,dt);D.pos.y=clamp(D.pos.y,.8,32);D.pos.x=clamp(D.pos.x,-60,60);D.pos.z=clamp(D.pos.z,-38,38);
   if(D.pos.y<=.8&&D.vel.y<0)D.vel.y=0;
-  const top=collide(D.pos,D.vel);if(top&&(f||s)&&D.pos.y<top+.6&&!K.KeyC)D.climb=.12; // fly into a wall and you go up it
+  const top=collide(D.pos,D.vel);if(top&&(f||s)&&D.pos.y<top+.6&&!K.KeyC){const v=ub?null:wayIn();if(v){D.climb=0;D.vel.y+=(clamp((v[1]-D.pos.y)*4,-5,5)-D.vel.y)*(1-Math.exp(-10*dt))}else D.climb=.12} // fly into a wall and you go up it
   M.moved+=D.vel.length()*dt;
   const fv=D.vel.dot(fw),sv=D.vel.dot(rt);
   m.position.copy(D.pos);m.position.y+=Math.sin(M.t*3.1)*.05;const fl=floorAt(D.pos.x,D.pos.z,D.pos.y);dBlob.position.set(D.pos.x,fl+.09,D.pos.z);const hh=clamp((D.pos.y-fl)/14,0,1);dBlob.scale.setScalar(.95+hh*.8);dBlob.material.opacity=.55*(1-hh*.75);dBlob.visible=true;m.rotation.set(clamp(-fv*.035,-.45,.45),D.yaw,clamp(-sv*.035,-.45,.45));
@@ -2071,7 +2073,9 @@ function issue(def,blocking){
 const wanted=p=>p.kind!=='chip'||M.cmds.some(c=>c.status==='active'&&(c.type==='retrieve'||c.type==='roof')&&(!p.zone||p.zone===c.zone));
 const inBox=(b,p)=>p.x>b[0]&&p.x<b[1]&&p.z>b[2]&&p.z<b[3]&&p.y>b[4]&&p.y<b[5];
 /* a target behind walls points at its way in first */
-function via(t){for(const k in ZONES){const z=ZONES[k];if(z.box&&inBox(z.box,t)&&!inBox(z.box,D.pos)){const d=M.props[k==='server'?'doorS':''];if(d&&d.alive)return t;const v=new V3(...z.via);return dist3(v,D.pos)<2.6||k==='hangar'&&dist2(v,D.pos)<2.4||k==='server'&&dist2(v,D.pos)<4&&D.pos.y<4.3?t:v}}return t}
+function via(t){for(const k in ZONES){const z=ZONES[k];if(z.box&&inBox(z.box,t)&&!inBox(z.box,D.pos)){const d=M.props[k==='server'?'doorS':''];if(d&&d.alive)return t;const v=new V3(...z.via);return dist3(v,D.pos)<2.6&&(k==='hangar'||Math.abs(v.y-D.pos.y)<.75)||k==='hangar'&&dist2(v,D.pos)<2.4||k==='server'&&dist2(v,D.pos)<4&&D.pos.y<4.3?t:v}}return t}
+/* a way in right in front of you: pushing on the wall beside it slides you to it, not over the roof */
+function wayIn(){for(const k in ZONES){const z=ZONES[k];if(!z.via||k==='hangar'||k==='server'&&M.props.doorS&&M.props.doorS.alive)continue;const v=z.via;if(Math.hypot(v[0]-D.pos.x,v[2]-D.pos.z)<3.4&&Math.abs(v[1]-D.pos.y)<3.2)return v}return null}
 function target(c){const t=rawTarget(c);return t&&via(t)}
 function rawTarget(c){
   const t=c.type,z=c.zone&&ZONES[c.zone];
@@ -2225,7 +2229,8 @@ function updateDoors(dt){for(const k in M.props){const p=M.props[k];if(p.opening
 
 /* ---------------- 11. signal & distance pressure ---------------- */
 function updateSignal(dt){
-  const g=M.sig,L=M.leash;g.d=dist3(D.pos,H.pos.clone().setY(1.4));
+  const g=M.sig,L=M.leash;if(M.endT>0&&M.endArgs[0]){g.stat=0;g.jam=g.lost=false;return} // the closing shot stays clean
+  g.d=dist3(D.pos,H.pos.clone().setY(1.4));
   const range=g.d>L.sensor*.85?smooth(L.sensor*.85,L.sensor*1.4,g.d)*(M.t<9?.4:1):0;
   g.lost=g.d>L.sensor*1.4&&!M.serious&&M.t>9;
   g.jam=!M.serious&&!H.down&&D.down<=0&&g.d<L.personal;
@@ -2260,7 +2265,7 @@ function snap(w,h,fov,from,at,put){const sc=new THREE.Scene(),c=new THREE.Perspe
   const rt=new THREE.WebGLRenderTarget(w,h),px=new Uint8Array(w*h*4),oc=new THREE.Color(),oa=R.getClearAlpha();R.getClearColor(oc);rt.texture.encoding=THREE.sRGBEncoding;R.setScissorTest(false);R.setRenderTarget(rt);R.setClearColor(0,0);R.clear();R.render(sc,c);R.readRenderTargetPixels(rt,0,0,w,h,px);R.setRenderTarget(null);R.setClearColor(oc,oa);rt.dispose();
   const f=document.createElement('canvas');f.width=w;f.height=h;const fx=f.getContext('2d'),im=fx.createImageData(w,h);for(let y=0;y<h;y++)im.data.set(px.subarray((h-1-y)*w*4,(h-y)*w*4),y*w*4);fx.putImageData(im,0,0);return f}
 /* a face for the report. mood: his head tilt says how it went */
-function portrait(el,nod=0){const who=S.hero,f=snap(192,192,20,[.42,1.92,-2.0],[0,1.86,0],sc=>{const a=buildHero(who.suit,who.visor,who.persona,who.callsign),W=a.userData.W;W.p.nod=nod;W.p.look=-.12;for(let i=0;i<20;i++)poseWalker(W,.02);sc.add(a)});
+function portrait(el,nod=0,who=S.hero){const f=snap(192,192,20,[.42,1.92,-2.0],[0,1.86,0],sc=>{const a=buildHero(who.suit,who.visor,who.persona,who.callsign),W=a.userData.W;W.p.nod=nod;W.p.look=-.12;for(let i=0;i<20;i++)poseWalker(W,.02);sc.add(a)});
   const c=document.createElement('canvas');c.width=c.height=192;const x=c.getContext('2d'),g=x.createLinearGradient(0,0,0,192);g.addColorStop(0,'#5a6a70');g.addColorStop(1,'#c9834a');x.fillStyle=g;x.fillRect(0,0,192,192);x.drawImage(f,0,0);el.style.backgroundImage=`url(${c.toDataURL('image/jpeg',.9)})`}
 /* deal: what the poster admits. undefined: he works alone. 'keep': he had it redone */
 function makePoster(deal){
@@ -2272,7 +2277,7 @@ function makePoster(deal){
     x.drawImage(f,0,0);
     // somebody asked who the drone was. He dealt with it.
     if(!both){x.strokeStyle='#15181b';x.lineWidth=5;x.lineJoin='round';x.lineCap='round';x.beginPath();for(let i=0;i<=26;i++){const u=i/26,X=w*(.70+.28*u),Y=h*(.27+.10*Math.sin(u*3))+(i%2?34:-34)*(1-.3*u);i?x.lineTo(X,Y):x.moveTo(X,Y)}x.stroke()}
-    x.fillStyle='#15181b';x.fillRect(0,h-104,w,104);x.fillStyle='#f3e7c8';x.textAlign='center';x.textBaseline='alphabetic';const top=both?name+' + '+dn.toUpperCase():name;fit(x,top,w-30,70,'700 $px "Chakra Petch",sans-serif');x.fillText(top,w/2,h-(both?50:44));x.fillStyle='#ff9a3a';x.font='700 25px "Chakra Petch",sans-serif';x.fillText(both?'HE MOSTLY WORKS ALONE':'HE WORKS ALONE',w/2,h-14);
+    x.fillStyle='#15181b';x.fillRect(0,h-104,w,104);x.fillStyle='#f3e7c8';x.textAlign='center';x.textBaseline='alphabetic';const top=both?name+' + '+dn.toUpperCase():name;fit(x,top,w-30,70,'700 $px "Chakra Petch",sans-serif');x.fillText(top,w/2,h-(both?50:44));x.fillStyle='#ff9a3a';fit(x,both?'HE MOSTLY WORKS ALONE':'HE WORKS ALONE',w-34,25,'700 $px "Chakra Petch",sans-serif');x.fillText(both?'HE MOSTLY WORKS ALONE':'HE WORKS ALONE',w/2,h-14);
     x.strokeStyle='#15181b';x.lineWidth=9;x.strokeRect(4,4,w-8,h-8);x.globalCompositeOperation='multiply';for(let i=0;i<90;i++){x.fillStyle=`rgba(120,95,60,${Math.random()*.16})`;x.fillRect(Math.random()*w,Math.random()*h,Math.random()*46,Math.random()*3)}x.fillStyle='rgba(90,70,40,.16)';x.fillRect(0,h*.5,w,2);x.fillRect(w*.5,0,2,h)});
   if(posterTex)posterTex.dispose();posterTex=t;
   if(!posterMesh){const P=[],N=[],U=[];for(const[px_,pz,f_,s=1.85]of POSTERS){const y=f_===0&&pz<-30||f_===2||Math.abs(px_)>60?1.42:2.45,hw=s*.5,hh=s*.7,q=Math.sin(px_*7+pz)*.05,co=Math.cos(q),si=Math.sin(q),ry=[0,Math.PI/2,Math.PI][f_]??-Math.PI/2,cy=Math.cos(ry),sy=Math.sin(ry);
@@ -2778,7 +2783,7 @@ function openSetup(){
   stageMenu();$('#setup').scrollTop=0;showScreen('setup')}
 const PERSONA_NOTE={sarcastic_vet:'Tired. Fond of you. Will deny it.',stoic:'Uses about nine words a day. Means all of them.',chipper:'Thinks you are his best friend. He may be right.',rookie:'First week. Reads the handbook out loud.',pyro:'Likes fire. Judges everything by how it burns.'};
 function paintPersona(){$('#pNote').textContent=PERSONA_NOTE[$('#fPersona').value]}
-$('#fPersona').onchange=paintPersona;
+$('#fPersona').onchange=()=>{paintPersona();stageMenu()};
 $('#bNew').onclick=()=>{aud.init();openSetup()};$('#bBack').onclick=openTitle;
 $('#bStart').onclick=()=>{aud.init();const v=id=>$(id).value.trim();newCampaign({name:v('#fName')||'Marek Vos',callsign:v('#fCall')||'Anvil',persona:$('#fPersona').value,suit:SEL.suit,visor:SEL.visor,drone:v('#fDrone')||'Unit 7',dcol:SEL.dcol});showBrief()};
 $('#bCont').onclick=()=>{aud.init();S=load();if(!S)return;const p=phaseOf(S);if(p==='end')showEnd();else if(p==='shop')showShop();else showBrief()};
@@ -2789,7 +2794,7 @@ let stage=null;
 function stageMenu(){if(stage)scene.remove(stage.g);const g=new THREE.Group(),w=S?S.hero:{suit:SEL.suit,visor:SEL.visor,persona:$('#fPersona').value,callsign:$('#fCall').value.trim()||'Anvil'},h=buildHero(w.suit,w.visor,w.persona,w.callsign),d=buildDroneBase(S?S.drone.color:SEL.dcol,S?S.drone.name:$('#fDrone').value.trim());h.position.set(-41,0,5);h.rotation.y=2.75;g.add(h,d);scene.add(g);
   // you: carrying his things, holding his light
   const bag=new THREE.Group();box(.46,.34,.40,0x7a6244,0,-.62,0,bag,{ch:.03});for(const s of[-1,1])box(.05,.36,.42,0x3a3d40,s*.14,-.62,0,bag);fuse(bag);for(const s of[1,-1]){const q=new THREE.Mesh(new THREE.PlaneGeometry(.40,.16),new THREE.MeshPhongMaterial({map:stencil('HIS STUFF',160,64,(x,W,H_,t)=>{x.fillStyle='#d9ccaa';x.fillRect(0,0,W,H_);x.fillStyle='#22262b';fit(x,t,W-12,36,'700 $px "Chakra Petch",sans-serif');x.textAlign='center';x.textBaseline='middle';x.fillText(t,W/2,H_/2+2)})}));q.position.set(0,-.6,s*.222);if(s<0)q.rotation.y=Math.PI;bag.add(q)}d.add(bag);
-  const cone=new THREE.Mesh(new THREE.ConeGeometry(.95,1,26,1,true).translate(0,-.5,0).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:lin(0xffe2ac),transparent:true,opacity:.085,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));g.add(cone);if(MODE!=='end')makePoster(S&&S.phase==='end'&&S.rel.trust>=55?'keep':undefined);
+  const cone=new THREE.Mesh(new THREE.ConeGeometry(.95,1,26,1,true).translate(0,-.5,0).rotateX(-Math.PI/2),new THREE.MeshBasicMaterial({color:lin(0xffe2ac),transparent:true,opacity:.085,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending}));if(!S&&MODE==='setup')portrait($('#sPort'),0,w);g.add(cone);if(MODE!=='end'&&MODE!=='setup')makePoster(S&&S.phase==='end'&&S.rel.trust>=55?'keep':undefined);
   if(S)for(const c of S.drone.core)if(d.userData.att[c.id])d.userData.att[c.id].visible=true;
   if(H.mesh){scene.remove(H.mesh);H.mesh=null}if(D.mesh){scene.remove(D.mesh);D.mesh=null}dBlob.visible=false;if(MG){scene.remove(MG);MG=null}stage={g,h,d,cone,t:stage?stage.t:0,n:0,next:.05}}
 function stageFrame(dt){
