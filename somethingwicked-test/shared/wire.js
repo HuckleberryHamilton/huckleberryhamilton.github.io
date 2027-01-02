@@ -7,9 +7,9 @@
 // The socket is ordered and loses nothing, so "what this client has" is simply
 // what was last sent. A snapshot the shard decides not to send (a slow line)
 // is never encoded, and the next one carries its changes too.
-import { Writer, Reader, present } from './pack.js?v=c6b95e4ca0';
-import { DT } from './constants.js?v=c6b95e4ca0';
-import { S } from './protocol.js?v=c6b95e4ca0';
+import { Writer, Reader, present } from './pack.js?v=94b68f8588';
+import { DT } from './constants.js?v=94b68f8588';
+import { S } from './protocol.js?v=94b68f8588';
 
 /** First byte of a packed message, server to client. */
 export const W = { SNAP: 1, TOWN: 2, MSG: 3, FORGET: 4 };

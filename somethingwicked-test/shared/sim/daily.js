@@ -15,13 +15,13 @@
 // `dailyday:<day>`), so prizes can be paid out for past days if they come
 // later. Each House also keeps a tally of its ribbons: firsts, seconds and
 // thirds, shown as a chip wherever heirs see each other. Bots win no ribbons.
-import { RNG } from '../rng.js?v=c6b95e4ca0';
-import { MONSTERS } from '../data/monsters.js?v=c6b95e4ca0';
-import { RESOURCES } from '../data/items.js?v=c6b95e4ca0';
-import { DELVE_KINDS } from '../delves.js?v=c6b95e4ca0';
-import { inCaveSpace } from '../caves.js?v=c6b95e4ca0';
-import { dayOf, msToRefill } from './well.js?v=c6b95e4ca0';
-import { omenKey } from './omens.js?v=c6b95e4ca0';
+import { RNG } from '../rng.js?v=94b68f8588';
+import { MONSTERS } from '../data/monsters.js?v=94b68f8588';
+import { RESOURCES } from '../data/items.js?v=94b68f8588';
+import { DELVE_KINDS } from '../delves.js?v=94b68f8588';
+import { inCaveSpace } from '../caves.js?v=94b68f8588';
+import { dayOf, msToRefill } from './well.js?v=94b68f8588';
+import { omenKey } from './omens.js?v=94b68f8588';
 
 /** How many heirs a board keeps; the lowest drop off past this. */
 export const DAILY_KEEP = 300;

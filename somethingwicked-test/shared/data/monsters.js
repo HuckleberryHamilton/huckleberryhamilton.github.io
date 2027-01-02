@@ -1,8 +1,8 @@
 // @ts-check
 // The valley's PvE. Stats are at level 1 and scale with level.
 // family groups kills on the ledger: gorb, beast, undead, boss.
-import { MONSTERS_PASS } from './monsters_pass.js?v=c6b95e4ca0';
-import { MONSTERS_CAVES } from './monsters_caves.js?v=c6b95e4ca0';
+import { MONSTERS_PASS } from './monsters_pass.js?v=94b68f8588';
+import { MONSTERS_CAVES } from './monsters_caves.js?v=94b68f8588';
 
 export const MONSTERS = {
   gorblet: { name: 'Gorblet', family: 'gorb', hp: 34, dmg: 5, speed: 3.1, range: 1.3, atk: 1.3, xp: 1, r: 0.45, aggro: 6, drops: { gel: [0, 1] }, gold: [1, 3] },

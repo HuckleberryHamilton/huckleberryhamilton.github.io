@@ -1,18 +1,18 @@
 // @ts-check
 // Procedural low-poly models. Everything is built from code at load time, so
 // the whole art set costs a few kilobytes instead of megabytes of assets.
-import { Geo, hex, shade, mix, STRIDE } from './geo.js?v=c6b95e4ca0';
-import { VALLEY } from '../../shared/constants.js?v=c6b95e4ca0';
-import { roadX, WATER_Y, DECK_Y } from '../../shared/world.js?v=c6b95e4ca0';
-import { edges, edgesWide, outside, hinterlandAt, HINTERLANDS, wardX, PASSES } from '../../shared/shape.js?v=c6b95e4ca0';
-import { fbm, hash2, vnoise } from '../../shared/rng.js?v=c6b95e4ca0';
-import { BIOMES, regionPair, RIVERS, riverZ } from '../../shared/regions.js?v=c6b95e4ca0';
-import { sceneryScale, sceneryTint, propWidth, CUTAWAY, CUT_FLAG, VARIETY_DEFAULT } from './scenery.js?v=c6b95e4ca0';
-import { LOOK_COUNT } from '../../shared/data/looks.js?v=c6b95e4ca0';
-import { passMonster, passProp, passNode } from './models_pass.js?v=c6b95e4ca0';
-import { finerMonster, FINER as FINER1 } from './creatures.js?v=c6b95e4ca0';
-import { finerMonster2, FINER2 } from './creatures2.js?v=c6b95e4ca0';
-import { artMonster, artProp } from './models_arts.js?v=c6b95e4ca0';
+import { Geo, hex, shade, mix, STRIDE } from './geo.js?v=94b68f8588';
+import { VALLEY } from '../../shared/constants.js?v=94b68f8588';
+import { roadX, WATER_Y, DECK_Y } from '../../shared/world.js?v=94b68f8588';
+import { edges, edgesWide, outside, hinterlandAt, HINTERLANDS, wardX, PASSES } from '../../shared/shape.js?v=94b68f8588';
+import { fbm, hash2, vnoise } from '../../shared/rng.js?v=94b68f8588';
+import { BIOMES, regionPair, RIVERS, riverZ } from '../../shared/regions.js?v=94b68f8588';
+import { sceneryScale, sceneryTint, propWidth, CUTAWAY, CUT_FLAG, VARIETY_DEFAULT } from './scenery.js?v=94b68f8588';
+import { LOOK_COUNT } from '../../shared/data/looks.js?v=94b68f8588';
+import { passMonster, passProp, passNode } from './models_pass.js?v=94b68f8588';
+import { finerMonster, FINER as FINER1 } from './creatures.js?v=94b68f8588';
+import { finerMonster2, FINER2 } from './creatures2.js?v=94b68f8588';
+import { artMonster, artProp } from './models_arts.js?v=94b68f8588';
 
 /** How many looks each faction has: the scene builds a body for each. */
 export const LOOKS_PER_FACTION = LOOK_COUNT;
@@ -39,7 +39,7 @@ export const C = {
 // The heirs live in heroes.js (rev18): body, arms, legs, cape and weapon.
 /** Monsters drawn with bodies (creatures.js, rev18; creatures2.js, rev27): they get the finer smoothing. */
 export const FINER = new Set([...FINER1, ...FINER2]);
-export { witchGarb, hunterGarb, head, hat, limb, cape, weapon, likeness, shadowBody, WEAPON_MESH } from './heroes.js?v=c6b95e4ca0';
+export { witchGarb, hunterGarb, head, hat, limb, cape, weapon, likeness, shadowBody, WEAPON_MESH } from './heroes.js?v=94b68f8588';
 
 // ── monsters ─────────────────────────────────────────────────────────
 function eyes(g, y, z, r, spread, col = C.eye) {
@@ -668,7 +668,7 @@ export function drawnGroundAt(world, x, z) {
  * each corner follows the terrain triangles under it (drawnGroundAt) plus lift,
  * so on a slope it doesn't cut into the hill and flicker. Leaves g's transform
  * at identity.
- * @param {import('./geo.js?v=c6b95e4ca0').Geo} g @param {any} world
+ * @param {import('./geo.js?v=94b68f8588').Geo} g @param {any} world
  * @param {number} cx @param {number} cz @param {number} r0 @param {number} r1 @param {number} n
  * @param {number[]} col @param {number} [lift]
  */
@@ -887,9 +887,43 @@ function bridge(g, br) {
 }
 
 /** A lair: a ring of dark ground and stones around an altar, dressed by kind. */
+const TAU = Math.PI * 2;
+const EARTH = hex('#766550'), EARTH_DARK = hex('#54483a');
+/**
+ * rev27 (Ham, Jan 2: "Trodden earth and stones sounds great"): a lair's edge
+ * is a path worn round it, lying on the ground as it rises and falls, of
+ * uneven width, with stones along it. It stops at the water's edge, so it no
+ * longer floats over a river.
+ */
+function lairEdge(g, L, H) {
+  g.at();
+  const n = Math.max(24, Math.round((TAU * L.r) / 0.9));
+  const dry = (x, z) => H(x, z) > WATER_Y + 0.15;
+  const pt = (a, r) => { const x = L.x + Math.cos(a) * r, z = L.z + Math.sin(a) * r; return [x, H(x, z) + 0.045, z]; };
+  const wob = (a, k) => vnoise(Math.cos(a) * 3 + L.id * 7.1 + k, Math.sin(a) * 3 + k, 11);
+  const col = (a, edge) => shade(mix(EARTH, EARTH_DARK, wob(a, 5) * 0.8), edge ? 1.06 : 0.92 + 0.12 * hash2(a * 17, L.id, 3));
+  for (let i = 0; i < n; i++) {
+    const a0 = (i / n) * TAU, a1 = ((i + 1) / n) * TAU;
+    const p0 = pt(a0, L.r - 0.5 - 0.35 * wob(a0, 1)), p1 = pt(a1, L.r - 0.5 - 0.35 * wob(a1, 1));
+    const q0 = pt(a0, L.r + 0.15 + 0.3 * wob(a0, 2)), q1 = pt(a1, L.r + 0.15 + 0.3 * wob(a1, 2));
+    if (![p0, p1, q0, q1].every((p) => dry(p[0], p[2]))) continue;
+    const cp0 = col(a0, true), cp1 = col(a1, true), cq0 = col(a0, false), cq1 = col(a1, false);
+    g.triW(p0, q0, q1, cp0, cq0, cq1); g.triW(p0, q1, p1, cp0, cq1, cp1);
+  }
+  // stones along the path, half sunk, a few kicked to the side
+  const m = Math.round((TAU * L.r) / 1.7);
+  for (let i = 0; i < m; i++) {
+    const a = (i / m) * TAU + hash2(i, L.id, 7) * 0.2, r = L.r - 0.2 + (hash2(i, L.id, 8) - 0.5) * 0.9;
+    const x = L.x + Math.cos(a) * r, z = L.z + Math.sin(a) * r;
+    if (!dry(x, z) || hash2(i, L.id, 9) < 0.25) continue;
+    const s = 0.12 + hash2(i, L.id, 10) * 0.18;
+    g.ball(x, H(x, z) - s * 0.2, z, s, shade(hash2(i, L.id, 11) < 0.5 ? C.rock : C.stone, 0.9 + hash2(i, L.id, 12) * 0.2), { detail: 0, jitter: 0.35, sy: 0.6 });
+  }
+}
+
 function lair(g, L, H) {
   const y = H(L.x, L.z);
-  g.at(L.x, y + 0.03, L.z).ring(L.r - 0.6, L.r + 0.2, 28, shade(C.gorbDark, 0.45));
+  lairEdge(g, L, H);
   g.at(L.x, y, L.z);
   g.cyl(0, 0, 0, 1.1, 1.3, 0.55, 6, C.rock2);
   g.box(0, 0.7, 0, 0.9, 0.3, 0.6, C.stone);

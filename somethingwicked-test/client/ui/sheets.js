@@ -1,28 +1,28 @@
 // @ts-check
 // Bottom tabs open half-height sheets with sub-tabs, so the world stays
 // visible behind them and every control stays in thumb reach.
-import { pic } from './pics.js?v=c6b95e4ca0';
-import { ITEMS, QUALITY, RESOURCES, RECIPES, recipeAllowed, DECOR, HOME_TIERS, decorLinks, TIER_CAP, gearStats, worksAt, GEAR_BUFFER, salvageValue, warmthBonus, itemName } from '../../shared/data/items.js?v=c6b95e4ca0';
-import { LAIR_KINDS } from '../../shared/data/lairs.js?v=c6b95e4ca0';
-import { MONSTERS } from '../../shared/data/monsters.js?v=c6b95e4ca0';
-import { shareCard } from './card.js?v=c6b95e4ca0';
-import { BOONS, PERKS, ABILITIES, AFFINITIES, ABILITY_BY_KEY, apCost, affinityKeys, RELICS, knows, ROLE_WORD } from '../../shared/data/progression.js?v=c6b95e4ca0';
-import { BAG_SLOTS, VALLEY } from '../../shared/constants.js?v=c6b95e4ca0';
-import { regionAt } from '../../shared/regions.js?v=c6b95e4ca0';
-import { surfaceX } from './lamp.js?v=c6b95e4ca0';
-import { FACTION_INFO, ZONES, enemyOf } from '../../shared/constants.js?v=c6b95e4ca0';
-import { epitaph, monsterKills } from '../../shared/sim/lineage.js?v=c6b95e4ca0';
-import { houseFootprint } from '../../shared/sim/economy.js?v=c6b95e4ca0';
-import { BUCKETS } from '../../shared/sim/well.js?v=c6b95e4ca0';
-import { GIVEN, HOUSES } from '../../shared/data/names.js?v=c6b95e4ca0';
-import { LOOKS, DYES, dyeOf } from '../../shared/data/looks.js?v=c6b95e4ca0';
-import { portraitSVG } from './portrait.js?v=c6b95e4ca0';
-import { heirCard, slotCard, ribbonChip, ribbonWords } from './roster.js?v=c6b95e4ca0';
-import { cleanPlayer, PLAYER_MAX, SLOTS, slotName, PASS_MIN, PASS_MAX } from '../../shared/player.js?v=c6b95e4ca0';
-import { LocalTransport } from '../net/local.js?v=c6b95e4ca0';
-import { esc, fmtTime, fmtLong, gearScore, DECOR_ICON, DAILY_ICON, ordinal, mapScale, MAP_ZOOM } from './hud.js?v=c6b95e4ca0';
-import { sfx } from '../audio.js?v=c6b95e4ca0';
-import { TAP_WALK_CHOICES } from '../tapwalk.js?v=c6b95e4ca0';
+import { pic } from './pics.js?v=94b68f8588';
+import { ITEMS, QUALITY, RESOURCES, RECIPES, recipeAllowed, DECOR, HOME_TIERS, decorLinks, TIER_CAP, gearStats, worksAt, GEAR_BUFFER, salvageValue, warmthBonus, itemName } from '../../shared/data/items.js?v=94b68f8588';
+import { LAIR_KINDS } from '../../shared/data/lairs.js?v=94b68f8588';
+import { MONSTERS } from '../../shared/data/monsters.js?v=94b68f8588';
+import { shareCard } from './card.js?v=94b68f8588';
+import { BOONS, PERKS, ABILITIES, AFFINITIES, ABILITY_BY_KEY, apCost, affinityKeys, RELICS, knows, ROLE_WORD } from '../../shared/data/progression.js?v=94b68f8588';
+import { BAG_SLOTS, VALLEY } from '../../shared/constants.js?v=94b68f8588';
+import { regionAt } from '../../shared/regions.js?v=94b68f8588';
+import { surfaceX } from './lamp.js?v=94b68f8588';
+import { FACTION_INFO, ZONES, enemyOf } from '../../shared/constants.js?v=94b68f8588';
+import { epitaph, monsterKills } from '../../shared/sim/lineage.js?v=94b68f8588';
+import { houseFootprint } from '../../shared/sim/economy.js?v=94b68f8588';
+import { BUCKETS } from '../../shared/sim/well.js?v=94b68f8588';
+import { GIVEN, HOUSES } from '../../shared/data/names.js?v=94b68f8588';
+import { LOOKS, DYES, dyeOf } from '../../shared/data/looks.js?v=94b68f8588';
+import { portraitSVG } from './portrait.js?v=94b68f8588';
+import { heirCard, slotCard, ribbonChip, ribbonWords } from './roster.js?v=94b68f8588';
+import { cleanPlayer, PLAYER_MAX, SLOTS, slotName, PASS_MIN, PASS_MAX } from '../../shared/player.js?v=94b68f8588';
+import { LocalTransport } from '../net/local.js?v=94b68f8588';
+import { esc, fmtTime, fmtLong, gearScore, DECOR_ICON, DAILY_ICON, ordinal, mapScale, MAP_ZOOM } from './hud.js?v=94b68f8588';
+import { sfx } from '../audio.js?v=94b68f8588';
+import { TAP_WALK_CHOICES } from '../tapwalk.js?v=94b68f8588';
 
 const $ = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
 const icon = (name) => `<svg><use href="#i-${name}"/></svg>`;

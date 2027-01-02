@@ -7,9 +7,9 @@
 // old saves nothing. A line with an `id` floats over that creature; a line
 // with `who` comes from someone at the hearth; a line with neither is the
 // valley itself talking.
-import { BARKS, BARK_CHANCE, KEEPER_LINES, DELVE_LINES, KNOCKS, ELDERS, HOME_LINES, HEIR_LINES, fill } from '../data/lines.js?v=c6b95e4ca0';
-import { MONSTERS } from '../data/monsters.js?v=c6b95e4ca0';
-import { ZONES } from '../constants.js?v=c6b95e4ca0';
+import { BARKS, BARK_CHANCE, KEEPER_LINES, DELVE_LINES, KNOCKS, ELDERS, HOME_LINES, HEIR_LINES, fill } from '../data/lines.js?v=94b68f8588';
+import { MONSTERS } from '../data/monsters.js?v=94b68f8588';
+import { ZONES } from '../constants.js?v=94b68f8588';
 
 /** A player hears a mutter at most this often (seconds), so a pack is not a choir. */
 const BARK_GAP = 7;

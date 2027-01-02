@@ -3,7 +3,7 @@
 // to 120 times a second on some phones; the valley ticks 20 times. So a turn
 // waits for the next tick's worth of time, setting off or letting go goes at
 // once, and a stick held still is repeated once a second.
-import { TICK_HZ } from '../shared/constants.js?v=c6b95e4ca0';
+import { TICK_HZ } from '../shared/constants.js?v=94b68f8588';
 
 const GAP = 1000 / TICK_HZ;
 const REPEAT = 1000;
