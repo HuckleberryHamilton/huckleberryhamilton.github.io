@@ -1,16 +1,16 @@
 // @ts-check
 // Stats, targeting, autobattle, damage, abilities, projectiles and traps.
-import { DT, SIGHT_RANGE } from '../constants.js?v=14beb9e432';
-import { gearStats, ITEMS } from '../data/items.js?v=14beb9e432';
-import { ABILITY_BY_KEY, AFFINITIES, DODGE, baseStats, MOVE_SPEED, MELEE_RANGE, RANGED_RANGE, effectiveLoadout, cleanLoadout, abilityPool, apCost, AP_MAX, knows, xpToNext } from '../data/progression.js?v=14beb9e432';
-import { MONSTERS } from '../data/monsters.js?v=14beb9e432';
-import { isWarded } from '../zones.js?v=14beb9e432';
-import { own } from './guard.js?v=14beb9e432';
-import { harvest } from './economy.js?v=14beb9e432';
-import * as fury from './fury.js?v=14beb9e432';
-import * as specials from './specials.js?v=14beb9e432';
-import * as arts from './arts.js?v=14beb9e432';
-import { omenIs, OMEN_K } from './omens.js?v=14beb9e432';
+import { DT, SIGHT_RANGE } from '../constants.js?v=9e0dd0c361';
+import { gearStats, ITEMS } from '../data/items.js?v=9e0dd0c361';
+import { ABILITY_BY_KEY, AFFINITIES, DODGE, BLINK_DUR, baseStats, MOVE_SPEED, MELEE_RANGE, RANGED_RANGE, effectiveLoadout, cleanLoadout, abilityPool, apCost, AP_MAX, knows, xpToNext } from '../data/progression.js?v=9e0dd0c361';
+import { MONSTERS } from '../data/monsters.js?v=9e0dd0c361';
+import { isWarded } from '../zones.js?v=9e0dd0c361';
+import { own } from './guard.js?v=9e0dd0c361';
+import { harvest, autoLoot } from './economy.js?v=9e0dd0c361';
+import * as fury from './fury.js?v=9e0dd0c361';
+import * as specials from './specials.js?v=9e0dd0c361';
+import * as arts from './arts.js?v=9e0dd0c361';
+import { omenIs, OMEN_K } from './omens.js?v=9e0dd0c361';
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
@@ -244,7 +244,8 @@ export function autobattle(sim, p) {
     p.target = tgt ? tgt.id : null;
   }
   p.approach = null;
-  if (!tgt) return;
+  // nothing to fight: autobattle walks over to pick up your own kill loot
+  if (!tgt) { if (auto && !p.bot) autoLoot(sim, p); return; }
   const reach = p.range + (tgt.r || 0.5);
   const d = dist(p, tgt);
   const thumbRecent = sim.time - p.manualT < 0.35;
@@ -689,22 +690,14 @@ export function cast(sim, p, idx, spare) {
     }
     case 'blink': {
       if (p.rootT > 0) { sim.toast(p, 'You are rooted', 'warn'); return; }
-      let dx = p.input.mx, dz = p.input.mz;
-      let m = Math.hypot(dx, dz);
-      const tgt = p.target != null ? sim.getEnt(p.target) : null;
-      if (ab.back) {
-        // away from the fight, unless the thumb says otherwise
-        if (m < 0.15) { if (tgt) { dx = p.x - tgt.x; dz = p.z - tgt.z; } else { dx = -Math.sin(p.rot); dz = -Math.cos(p.rot); } }
-      } else if (m < 0.15) { dx = Math.sin(p.rot); dz = Math.cos(p.rot); }
-      m = Math.hypot(dx, dz) || 1;
+      const [dx, dz] = blinkDir(ab, p.input.mx, p.input.mz, p.rot, p, p.target != null ? sim.getEnt(p.target) : null);
       if (ab.root) {
         for (const e of foesIn(sim, p, p.x, p.z, ab.r)) if (e.t !== 'b') e.rootT = Math.max(e.rootT || 0, ab.root);
       }
       sim.emit({ e: 'fx', k: 'blink', id: p.id, x: p.x, z: p.z, r: ab.root ? ab.r : 0, col: ab.back ? 'smoke' : 'crow' });
-      const dur = 0.16;
-      p.dashVx = (dx / m) * (ab.dist / dur);
-      p.dashVz = (dz / m) * (ab.dist / dur);
-      p.dashT = dur;
+      p.dashVx = dx * (ab.dist / BLINK_DUR);
+      p.dashVz = dz * (ab.dist / BLINK_DUR);
+      p.dashT = BLINK_DUR;
       p.iframes = Math.max(p.iframes, ab.iframes);
       p.recallT = 0; p.travelTo = null;
       p.moveTo = null;
@@ -1168,6 +1161,18 @@ export function dodgeDir(mx, mz, rot, self, foe = null) {
     m = Math.hypot(dx, dz) || 1;
   }
   return [dx / m, dz / m];
+}
+
+/**
+ * Which way Crow Step or Smoke Step goes: the thumb's way; with no thumb,
+ * ahead, or for one that leaps `back`, away from the foe (else straight
+ * back). Shared with the client, as dodgeDir is.
+ * @param {{back?:boolean}} ab @param {number} mx @param {number} mz @param {number} rot
+ * @param {{x:number,z:number}} self @param {{x:number,z:number}|null} [foe]
+ * @returns {[number, number]}
+ */
+export function blinkDir(ab, mx, mz, rot, self, foe = null) {
+  return dodgeDir(mx, mz, ab.back ? rot + Math.PI : rot, self, ab.back ? foe : null);
 }
 
 /** @param {any} sim @param {any} p @param {number[]|null} [dir] world direction (a flick); else the stick's */

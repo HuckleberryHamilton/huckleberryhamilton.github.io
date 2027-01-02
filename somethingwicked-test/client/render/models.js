@@ -1,17 +1,17 @@
 // @ts-check
 // Procedural low-poly models. Everything is built from code at load time, so
 // the whole art set costs a few kilobytes instead of megabytes of assets.
-import { Geo, hex, shade, mix, STRIDE } from './geo.js?v=14beb9e432';
-import { VALLEY } from '../../shared/constants.js?v=14beb9e432';
-import { roadX, WATER_Y, DECK_Y } from '../../shared/world.js?v=14beb9e432';
-import { edges, edgesWide, outside, hinterlandAt, HINTERLANDS, wardX, PASSES } from '../../shared/shape.js?v=14beb9e432';
-import { fbm, hash2, vnoise } from '../../shared/rng.js?v=14beb9e432';
-import { BIOMES, regionPair, RIVERS, riverZ } from '../../shared/regions.js?v=14beb9e432';
-import { sceneryScale, sceneryTint, propWidth, CUTAWAY, CUT_FLAG, VARIETY_DEFAULT } from './scenery.js?v=14beb9e432';
-import { LOOK_COUNT } from '../../shared/data/looks.js?v=14beb9e432';
-import { passMonster, passProp, passNode } from './models_pass.js?v=14beb9e432';
-import { finerMonster, FINER } from './creatures.js?v=14beb9e432';
-import { artMonster, artProp } from './models_arts.js?v=14beb9e432';
+import { Geo, hex, shade, mix, STRIDE } from './geo.js?v=9e0dd0c361';
+import { VALLEY } from '../../shared/constants.js?v=9e0dd0c361';
+import { roadX, WATER_Y, DECK_Y } from '../../shared/world.js?v=9e0dd0c361';
+import { edges, edgesWide, outside, hinterlandAt, HINTERLANDS, wardX, PASSES } from '../../shared/shape.js?v=9e0dd0c361';
+import { fbm, hash2, vnoise } from '../../shared/rng.js?v=9e0dd0c361';
+import { BIOMES, regionPair, RIVERS, riverZ } from '../../shared/regions.js?v=9e0dd0c361';
+import { sceneryScale, sceneryTint, propWidth, CUTAWAY, CUT_FLAG, VARIETY_DEFAULT } from './scenery.js?v=9e0dd0c361';
+import { LOOK_COUNT } from '../../shared/data/looks.js?v=9e0dd0c361';
+import { passMonster, passProp, passNode } from './models_pass.js?v=9e0dd0c361';
+import { finerMonster, FINER } from './creatures.js?v=9e0dd0c361';
+import { artMonster, artProp } from './models_arts.js?v=9e0dd0c361';
 
 /** How many looks each faction has: the scene builds a body for each. */
 export const LOOKS_PER_FACTION = LOOK_COUNT;
@@ -37,7 +37,7 @@ export const C = {
 // ── characters ───────────────────────────────────────────────────────
 // The heirs live in heroes.js (rev18): body, arms, legs, cape and weapon.
 export { FINER };
-export { witchGarb, hunterGarb, head, hat, limb, cape, weapon, likeness, shadowBody, WEAPON_MESH } from './heroes.js?v=14beb9e432';
+export { witchGarb, hunterGarb, head, hat, limb, cape, weapon, likeness, shadowBody, WEAPON_MESH } from './heroes.js?v=9e0dd0c361';
 
 // ── monsters ─────────────────────────────────────────────────────────
 function eyes(g, y, z, r, spread, col = C.eye) {
@@ -608,8 +608,8 @@ export function prefab(k, zi, variant) {
   return pf;
 }
 
-/** Terrain beyond this far outside the outline is never drawn (it is hidden by the walls). */
-export const WALL_DEPTH = 15;
+/** Terrain is drawn this far outside the outline: the mountainsides lean back, so they show until the fog takes them. */
+export const WALL_DEPTH = 62;
 
 const jit = (px, pz) => [px + (hash2(px, pz, 3) - 0.5) * 0.5, pz + (hash2(pz, px, 4) - 0.5) * 0.5];
 
@@ -653,7 +653,7 @@ export function drawnGroundAt(world, x, z) {
  * each corner follows the terrain triangles under it (drawnGroundAt) plus lift,
  * so on a slope it doesn't cut into the hill and flicker. Leaves g's transform
  * at identity.
- * @param {import('./geo.js?v=14beb9e432').Geo} g @param {any} world
+ * @param {import('./geo.js?v=9e0dd0c361').Geo} g @param {any} world
  * @param {number} cx @param {number} cz @param {number} r0 @param {number} r1 @param {number} n
  * @param {number[]} col @param {number} [lift]
  */
@@ -806,7 +806,8 @@ export function chunkVisible(x0, z0, x1, z1) {
   }
   // the passes climb out past the walls
   for (const P of PASSES) {
-    if (x1 < P.box.x0 || x0 > P.box.x1 || z1 < P.box.z0 || z0 > P.box.z1) continue;
+    const W = WALL_DEPTH;
+    if (x1 < P.box.x0 - W || x0 > P.box.x1 + W || z1 < P.box.z0 - W || z0 > P.box.z1 + W) continue;
     for (let z = z0; z <= z1; z += 6) for (let x = x0; x <= x1; x += 6) if (outside(x, z) < WALL_DEPTH) return true;
   }
   return false;
@@ -1058,6 +1059,9 @@ export function simple(kind) {
       g.box(0, 0.25, 0, 0.8, 0.5, 0.55, C.wood);
       g.box(0, 0.52, 0, 0.84, 0.08, 0.6, C.gold);
       g.ball(0.45, 0.15, 0.3, 0.2, C.leather, { detail: 0 });
+      break;
+    case 'boulder': // rev23: a stone on its way down
+      g.ball(0, 0, 0, 1, C.rock, { detail: 0, jitter: 0.28, sy: 0.8 });
       break;
     case 'flame':
       g.cyl(0, 0, 0, 0.5, 0, 1.2, 6, C.fire);

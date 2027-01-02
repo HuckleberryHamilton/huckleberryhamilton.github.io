@@ -1,28 +1,28 @@
 // @ts-check
 // World view: builds static chunks lazily, interpolates replicated entities,
 // runs cosmetic effects, owns the camera and answers screen-space picking.
-import { Renderer, CUT_LIFT } from './gl.js?v=14beb9e432';
-import { mat4, perspective, lookAt, mul, invert, trs, attach, transform4, ortho } from './mat.js?v=14beb9e432';
-import { Geo, hex, mix } from './geo.js?v=14beb9e432';
-import * as M from './models.js?v=14beb9e432';
-import { zoneAt } from '../../shared/zones.js?v=14beb9e432';
-import { modelOf, scaleOf } from '../../shared/data/monsters.js?v=14beb9e432';
-import { townOf, cachedHeight, roadX } from '../../shared/world.js?v=14beb9e432';
-import { regionPair, BIOMES } from '../../shared/regions.js?v=14beb9e432';
-import { DELVE_KINDS, DELVE_KIND_LIST, genLayout, reveal, DTILE } from '../../shared/delves.js?v=14beb9e432';
-import { caveView, drawCave, drawMouths, caveLights } from './caves.js?v=14beb9e432';
-import { artFx, artGround, artGroundGlow, drawArtFx, artSigns, ART_ZONES } from './arts.js?v=14beb9e432';
-import { inCaveSpace } from '../../shared/caves.js?v=14beb9e432';
-import { F } from '../../shared/protocol.js?v=14beb9e432';
-import { easeAngle, TURN_RATE } from './turn.js?v=14beb9e432';
-import { decorLinks, ITEMS } from '../../shared/data/items.js?v=14beb9e432';
-import { DYES, FACTION_DYE, HAT_LOOK, BOOT_LOOK, glintColour } from '../../shared/data/looks.js?v=14beb9e432';
+import { Renderer, CUT_LIFT } from './gl.js?v=9e0dd0c361';
+import { mat4, perspective, lookAt, mul, invert, trs, attach, transform4, ortho } from './mat.js?v=9e0dd0c361';
+import { Geo, hex, mix } from './geo.js?v=9e0dd0c361';
+import * as M from './models.js?v=9e0dd0c361';
+import { zoneAt } from '../../shared/zones.js?v=9e0dd0c361';
+import { modelOf, scaleOf } from '../../shared/data/monsters.js?v=9e0dd0c361';
+import { townOf, cachedHeight, roadX } from '../../shared/world.js?v=9e0dd0c361';
+import { regionPair, BIOMES } from '../../shared/regions.js?v=9e0dd0c361';
+import { DELVE_KINDS, DELVE_KIND_LIST, genLayout, reveal, DTILE } from '../../shared/delves.js?v=9e0dd0c361';
+import { caveView, drawCave, drawMouths, caveLights } from './caves.js?v=9e0dd0c361';
+import { artFx, crowStep, artGround, artGroundGlow, drawArtFx, artSigns, ART_ZONES } from './arts.js?v=9e0dd0c361';
+import { inCaveSpace } from '../../shared/caves.js?v=9e0dd0c361';
+import { F } from '../../shared/protocol.js?v=9e0dd0c361';
+import { easeAngle, TURN_RATE } from './turn.js?v=9e0dd0c361';
+import { decorLinks, ITEMS } from '../../shared/data/items.js?v=9e0dd0c361';
+import { DYES, FACTION_DYE, HAT_LOOK, BOOT_LOOK, glintColour } from '../../shared/data/looks.js?v=9e0dd0c361';
 
 /** A trinket's flicker: once every `every` seconds, glints `gap` seconds apart. */
 const GLINT = { every: 10, gap: 0.38 };
-import { intake, walk, presence } from './views.js?v=14beb9e432';
-import { bodyOf, cullRadius, standY, monsterMeshes } from './bodies.js?v=14beb9e432';
-import { sphereNearSight, scenerySizes, VARIETY_DEFAULT, VARIETY_MAX } from './scenery.js?v=14beb9e432';
+import { intake, walk, presence } from './views.js?v=9e0dd0c361';
+import { bodyOf, cullRadius, standY, monsterMeshes } from './bodies.js?v=9e0dd0c361';
+import { sphereNearSight, scenerySizes, VARIETY_DEFAULT, VARIETY_MAX } from './scenery.js?v=9e0dd0c361';
 
 const CHUNK = 24;
 const ENV = [
@@ -60,7 +60,7 @@ const SUN = (() => { const v = [-0.45, 0.82, 0.35]; const l = Math.hypot(...v); 
 const FAC_COL = { witch: hex('#a77dff'), hunter: hex('#ff9a4a'), none: hex('#d8d8e0') };
 const PROJ_COL = { doom: hex('#ff6a2a'), hex: hex('#c08cff'), bolt: hex('#e8edf2'), silver: hex('#dfe9ff'), spit: hex('#9cd35a'), drain: hex('#8ff4ff'), bastion: hex('#ffd27a'), leech: hex('#7dffb0'), stake: hex('#fff4d0'), barb: hex('#ff5a66') };
 /** Gatherable nodes glint in their resource's colour so they read apart from scenery. */
-export const NODE_GLINT = { timber: [1, 0.78, 0.42], stone: [0.82, 0.9, 1], herb: [0.55, 1, 0.5], ore: [1, 0.58, 0.32], moonshard: [0.62, 0.86, 1], glowcap: [0.6, 1, 0.85], jet: [0.7, 0.6, 0.9] };
+export const NODE_GLINT = { timber: [1, 0.78, 0.42], stone: [0.82, 0.9, 1], herb: [0.55, 1, 0.5], ore: [1, 0.58, 0.32], moonshard: [0.62, 0.86, 1], glowcap: [0.6, 1, 0.85], jet: [0.7, 0.6, 0.9], frostwort: [0.5, 0.82, 1], skyiron: [0.55, 0.68, 1] };
 /** Ambient motes by band: pollen at home, embers in the contested middle. */
 const MOTE = [[1, 0.95, 0.7], [0.9, 1, 0.7], [1, 0.55, 0.3], [0.9, 1, 0.7], [1, 0.95, 0.7]];
 
@@ -143,7 +143,7 @@ export class Scene {
     // rock blockers are props too; their footprint is their collision radius
     // (b.r) and their own size (b.s) only makes them taller: drawing them at
     // b.r * b.s left rocks up to a quarter wider than where they block
-    const blk = (world.blockers || []).map((b) => ({ k: b.k, x: b.x, z: b.z, s: b.r, hs: b.s, r: b.rot, m: 1 }));
+    const blk = (world.blockers || []).filter((b) => !b.drawn).map((b) => ({ k: b.k, x: b.x, z: b.z, s: b.r, hs: b.s, r: b.rot, m: 1 }));
     /** every prop as drawn, with m: its size multiplier (see setVariety). g and hid are the world's giants (solid on the server): drop them and the giants draw at sapling size over their invisible trunks */
     this.allProps = [...world.props.map((p) => ({ k: p.k, x: p.x, z: p.z, s: p.s, r: p.r, g: p.g, hid: p.hid, m: 1 })), ...blk];
     for (const p of this.allProps) {
@@ -226,8 +226,9 @@ export class Scene {
     // every mesh the monster table names, so a new monster can't go undrawn
     for (const k of monsterMeshes()) if (!m[k]) m[k] = M.FINER.has(k) ? this.fine(M.monster(k)) : up(M.monster(k));
     for (const k of DELVE_KIND_LIST) m['dm_' + k] = R.mesh(M.delveMouth(k).data());
-    for (const k of ['timber', 'stone', 'herb', 'ore', 'moonshard', 'glowcap', 'jet']) m['n_' + k] = up(M.node(k));
-    for (const k of ['shadow', 'ring', 'disc', 'orb', 'bolt', 'shrineCrystal', 'trap', 'cache', 'flame', 'keg', 'banner', 'brand', 'clock', 'hand', 'maw']) m[k] = up(M.simple(k));
+    // every kind of node the world holds (the pass's frostwort and sky-iron were missed until rev23, and a missing mesh stopped the frame)
+    for (const k of new Set(this.world.nodes.map((n) => n.k))) m['n_' + k] = up(M.node(k));
+    for (const k of ['shadow', 'ring', 'disc', 'orb', 'bolt', 'shrineCrystal', 'trap', 'cache', 'flame', 'keg', 'banner', 'brand', 'clock', 'hand', 'maw', 'boulder']) m[k] = up(M.simple(k));
     // a melee blow's slash: a thin arc in the side's colour, brightest where the blade ends
     for (const f of /** @type {const} */ (['witch', 'hunter'])) m['arc_' + f] = R.mesh(slashArc(mix(FAC_COL[f], [1, 1, 1], 0.35)).data());
   }
@@ -376,6 +377,7 @@ export class Scene {
     // rev10: how far you see below by your light, and the fires near you
     this.caveDk = snap.me.dk || 0;
     this.fiNear = snap.me.fi || [];
+    this.beaconLit = snap.me.bcl > 0;
     this.simTime = snap.time;
     this.objState = snap.obj;
     if (snap.obj) this.raid = snap.obj.se.raid;
@@ -420,7 +422,7 @@ export class Scene {
         if (v) v.swingT = performance.now();
         break;
       case 'tele':
-        this.fx.push({ k: 'tele', x: ev.x, z: ev.z, r: ev.r, t0: this.time, life: ev.t });
+        this.fx.push({ k: ev.rock ? 'rocks' : 'tele', x: ev.x, z: ev.z, r: ev.r, t0: this.time, life: ev.t });
         break;
       case 'fx':
         this.fxEvent(ev, y, v);
@@ -440,7 +442,16 @@ export class Scene {
       case 'cairn': this.burst(ev.x, y + 1, ev.z, 30, [0.9, 0.9, 0.85], 3, 1.2, 0.6, -3, true); this.fx.push({ k: 'pillar', x: ev.x, z: ev.z, r: 0.8, t0: T, life: 1.4, col: hex('#f2efe6') }); break;
       case 'hexfire': this.fx.push({ k: 'ring', x: ev.x, z: ev.z, r: ev.r, t0: T, life: 0.5, col: hex('#b27bff') }); this.burst(ev.x, y + 0.5, ev.z, 30, [0.7, 0.4, 1], 8, 0.7, ev.r); break;
       case 'bramble': this.fx.push({ k: 'ring', x: ev.x, z: ev.z, r: ev.r, t0: T, life: 0.6, col: hex('#5fbf5a') }); this.burst(ev.x, y + 0.3, ev.z, 26, [0.4, 0.85, 0.35], 6, 0.6, ev.r); break;
-      case 'slam': this.fx.push({ k: 'ring', x: ev.x, z: ev.z, r: ev.r, t0: T, life: 0.45, col: hex('#ff5a3c') }); this.burst(ev.x, y + 0.3, ev.z, 30, [1, 0.55, 0.3], 7, 0.6, ev.r); this.shake = 0.35; break;
+      case 'slam':
+        if (ev.rock) {
+          // stone, not a spell: grey dust, chips, and the stones lie where they landed a while
+          this.burst(ev.x, y + 0.3, ev.z, 34, [0.62, 0.58, 0.52], 6, 1.1, ev.r, 1);
+          this.burst(ev.x, y + 0.3, ev.z, 14, [0.4, 0.37, 0.34], 8, 0.6, ev.r * 0.7, 6);
+          this.fx.push({ k: 'rubble', x: ev.x, z: ev.z, r: ev.r, t0: T, life: 5 });
+          this.shake = 0.35;
+          break;
+        }
+        this.fx.push({ k: 'ring', x: ev.x, z: ev.z, r: ev.r, t0: T, life: 0.45, col: hex('#ff5a3c') }); this.burst(ev.x, y + 0.3, ev.z, 30, [1, 0.55, 0.3], 7, 0.6, ev.r); this.shake = 0.35; break;
       case 'shield': this.fx.push({ k: 'bubble', id: ev.id, t0: T, life: 6, col: hex('#7fe8ff') }); break;
       case 'tonic': this.burst(ev.x, y + 1, ev.z, 16, [0.5, 1, 0.55], 4, 1.0, 0.6, -2); break;
       case 'levelup':
@@ -463,7 +474,7 @@ export class Scene {
       case 'loot': this.burst(ev.x, y + 0.5, ev.z, 20, [1, 0.85, 0.3], 5, 0.8, 0.4, -3); this.burst(ev.x, y + 0.6, ev.z, 8, [1, 0.95, 0.6], 3, 0.9, 0.4, -2, true); break;
       case 'gathered': { const c = NODE_GLINT[ev.r] || [1, 1, 1]; this.burst(ev.x, y + 0.5, ev.z, 14, c, 3.5, 0.9, 0.5, -3, true); this.fx.push({ k: 'ring', x: ev.x, z: ev.z, r: 1.6, t0: T, life: 0.5, col: c }); break; }
       case 'craft': this.burst(ev.x, y + 1.2, ev.z, 30, [1, 0.85, 0.45], 4, 1.1, 0.6, -3, true); this.fx.push({ k: 'ring', x: ev.x, z: ev.z, r: 2.2, t0: T, life: 0.8, col: hex('#ffd36a') }); break;
-      case 'blink': this.burst(ev.x, y + 0.8, ev.z, 22, ev.col === 'smoke' ? [0.75, 0.72, 0.7] : [0.55, 0.35, 0.9], 3, 0.7, 0.5, -1); if (ev.r) this.fx.push({ k: 'ring', x: ev.x, z: ev.z, r: ev.r, t0: T, life: 0.5, col: hex('#c8c0b4') }); break;
+      case 'blink': if (ev.col === 'crow') crowStep(this, ev); this.burst(ev.x, y + 0.8, ev.z, 22, ev.col === 'smoke' ? [0.75, 0.72, 0.7] : [0.55, 0.35, 0.9], 3, 0.7, 0.5, -1); if (ev.r) this.fx.push({ k: 'ring', x: ev.x, z: ev.z, r: ev.r, t0: T, life: 0.5, col: hex('#c8c0b4') }); break;
       case 'mark': {
         const c = ev.col === 'curse' ? [0.6, 0.3, 1] : ev.col === 'brand' ? [1, 0.82, 0.3] : [1, 0.3, 0.2];
         this.fx.push({ k: 'ring', x: ev.x, z: ev.z, r: ev.r, t0: T, life: 0.6, col: ev.col === 'curse' ? hex('#9a5cff') : ev.col === 'brand' ? hex('#ffd36a') : hex('#ff4d3c') });
@@ -942,6 +953,13 @@ export class Scene {
     for (const f of ['witch', 'hunter']) { const t = this.world.towns[f]; add(t.hearth.x, t.hearth.z, 1.2, 10 + 8 * night, FIRE, (0.35 + 1.1 * night) * flick); }
     for (const d of this.delves) add(d.x, d.z, 1.4, 7, d.kind === 'glade' ? [0.5, 1, 0.75] : [0.75, 0.6, 1], 0.2 + 0.7 * night);
     for (const c of this.world.camps) add(c.x, c.z, 1.1, 9 + 7 * night, FIRE, (0.3 + 1.0 * night) * flick);
+    // rev23: fires burning on the passes, the beacon, and a bothy's open door
+    for (const [, x, z, left] of this.fiNear || []) if (left !== 0 && !inCaveSpace(x)) add(x, z, 1.5, 9 + 5 * night, FIRE, (0.75 + 0.7 * night) * flick);
+    for (const id in this.world.passKit) {
+      const K = this.world.passKit[id];
+      if (this.beaconLit && K.faction === this.faction) add(K.places.beacon.x, K.places.beacon.z, 3.5, 18, FIRE, 1.2 * flick);
+      for (const h of K.bothies) add(h.x, h.z, 1.6, 7, FIRE, (0.3 + 0.6 * night) * flick);
+    }
     const self = this.selfId != null ? this.views.get(this.selfId) : null;
     if (self) add(self.x, self.z, 2.2, 11, [1, 0.82, 0.55], 0.85 * night);
     for (const st of this.objState?.lr || []) {
@@ -1051,6 +1069,7 @@ export class Scene {
       R.draw(this.meshes.flame, m, null, 1, 0.3);
       if (Math.random() < 0.3) this.burst(fx, H(fx, fz) + 1, fz, 1, [1, 0.6, 0.2], 1, 1.2, 0.4, -1.5);
     }
+    this.drawFires(m);
     // waystone caps: lit when your House knows them
     for (const w of this.world.ways) {
       if (w.hearth || !this.near(w.x, w.z, 60)) continue;
@@ -1065,6 +1084,49 @@ export class Scene {
       if (!L || !st[1]) continue;
       trs(m, L.x, H(L.x, L.z) + 1.6 + Math.sin(T * 3) * 0.15, L.z, T * 2, 0.5);
       R.draw(this.meshes.shrineCrystal, m, [1, 0.25, 0.2, 0.7], 1, 0.3);
+    }
+  }
+
+  /**
+   * rev23: the passes' fire stops, beacons and bothies. Lit: coals, a flame that
+   * sinks as it burns down, sparks, and the ring its warmth reaches. Out: cold
+   * charcoal and a thread of grey smoke.
+   */
+  drawFires(m) {
+    const R = this.r, H = this.world.heightAt, T = this.time;
+    for (const [id, x, z, left] of this.fiNear || []) {
+      if (inCaveSpace(x) || !this.near(x, z, 60)) continue;
+      const y = H(x, z);
+      if (left === 0) {
+        if (Math.random() < 0.04) this.particles.push({ x, y: y + 1.1, z, vx: 0.1, vy: 0.5, vz: 0.05, life: 2.4, t: 2.4, col: [0.5, 0.5, 0.54], size: 0.3, g: 0, a: 0.35, star: false });
+        continue;
+      }
+      // the last half minute it sinks: time to feed it
+      const k = left < 0 || left > 30 ? 1 : 0.45 + 0.55 * (left / 30);
+      trs(m, x, y + 1.0, z, 0, 0.42);
+      R.draw(this.meshes.orb, m, [1, 0.42, 0.12, 1], 0.85, 0);
+      trs(m, x, y + 1.0, z, T * 2, 0.75 * k, (0.95 + Math.sin(T * 11 + id) * 0.12) * k, 0.75 * k);
+      R.draw(this.meshes.flame, m, null, 1, 0.25);
+      this.glints.push(x, y + 1.5, z, 1, 0.62, 0.25, 0.3 * k, (2.6 + 0.25 * Math.sin(T * 9 + id)) * k);
+      if (Math.random() < 0.35 * k) this.burst(x, y + 1.7, z, 1, [1, 0.62, 0.25], 1, 1.2, 0.3, -1.5);
+    }
+    const kits = this.world.passKit;
+    for (const id in kits) {
+      const K = kits[id];
+      // your own beacon, while it burns
+      const b = K.places.beacon;
+      if (b && K.faction === this.faction && this.beaconLit && this.near(b.x, b.z, 70)) {
+        const y = H(b.x, b.z);
+        trs(m, b.x, y + 1.6, b.z, T * 1.7, 2, 2.3 + Math.sin(T * 9) * 0.25, 2);
+        R.draw(this.meshes.flame, m, null, 1, 0.25);
+        this.glints.push(b.x, y + 3.4, b.z, 1, 0.6, 0.25, 0.35, 5);
+        if (Math.random() < 0.7) this.burst(b.x, y + 3.6, b.z, 1, [1, 0.6, 0.2], 1.6, 1.8, 0.6, -2);
+      }
+      // smoke from each bothy's chimney: somebody keeps a fire in
+      for (const h of K.bothies) {
+        if (!this.near(h.x, h.z, 45) || Math.random() > 0.16) continue;
+        this.particles.push({ x: h.x, y: H(h.x, h.z) + 3.6, z: h.z, vx: 0.25, vy: 0.9, vz: 0.1, life: 3, t: 3, col: [0.72, 0.72, 0.76], size: 0.55, g: 0, a: 0.4, star: false });
+      }
     }
   }
 
@@ -1170,10 +1232,15 @@ export class Scene {
         if (!shadowPass && elite && Math.random() < 0.15) this.burst(v.x, y + 1.6 * scaleOf(v.extra), v.z, 1, [1, 0.6, 0.2], 1, 1, 1, -1);
         if (!shadowPass && boss && Math.random() < 0.2) this.burst(v.x, y + 4, v.z, 1, [0.5, 0.9, 0.3], 1, 1.4, 2.5, -1);
       } else if (v.kind === 'c') {
-        trs(m, v.x, y + Math.sin(T * 3) * 0.05, v.z, T * 0.5, 1);
-        R.draw(this.meshes.cache, m);
-        if (!shadowPass && Math.random() < 0.12) this.burst(v.x, y + 0.7, v.z, 1, [1, 0.85, 0.3], 1, 0.9, 0.3, -2, true);
-        if (!shadowPass) this.glints.push(v.x, y + 1.3 + Math.sin(T * 2) * 0.1, v.z, 1, 0.85, 0.35, 0.9, -(0.9 + 0.3 * Math.sin(T * 5)));
+        // v.hp is the pile's kind: 0 a fallen heir's cache, 1 a kill's loot, 2 gear someone dropped;
+        // v.flags is 1 while you may take it (someone else's kill loot sits dull until it is free)
+        const kind = v.hp | 0, mine = v.flags & 1;
+        const sc = kind === 1 ? 0.6 : kind === 2 ? 0.75 : 1;
+        const col = kind === 2 ? [0.7, 0.85, 1] : [1, 0.85, 0.3];
+        trs(m, v.x, y + Math.sin(T * 3 + v.id) * 0.05 * sc, v.z, T * 0.5 + v.id, sc);
+        R.draw(this.meshes.cache, m, mine ? null : [0.2, 0.2, 0.25, 0.45]);
+        if (!shadowPass && mine && Math.random() < 0.12 * sc) this.burst(v.x, y + 0.7 * sc, v.z, 1, col, 1, 0.9, 0.3, -2, true);
+        if (!shadowPass && mine) this.glints.push(v.x, y + 0.6 + 0.7 * sc + Math.sin(T * 2 + v.id) * 0.1, v.z, col[0], col[1], col[2], 0.9 * sc, -(0.9 + 0.3 * Math.sin(T * 5 + v.id)));
       } else if (v.kind === 't') {
         trs(m, v.x, y + 0.03, v.z, 0, 1);
         R.draw(this.meshes.trap, m);
@@ -1268,6 +1335,27 @@ export class Scene {
         const k2 = Math.sin(Math.min(1, a) * Math.PI);
         trs(m, f.x, H(f.x, f.z) + 0.1 + (1 + a * 4) * 0.45, f.z, T * 2, f.r * (1 - a * 0.5), 1 + a * 4, f.r * (1 - a * 0.5));
         R.draw(this.meshes.orb, m, [f.col[0], f.col[1], f.col[2], 1], 0.22 * k2, 0);
+      } else if (f.k === 'rocks' || f.k === 'rubble') {
+        // rev23: falling stone. The ring says where, the stones' own shadow darkens
+        // as they come, grit runs ahead of them, and they lie there a while after
+        const y = H(f.x, f.z), down = f.k === 'rubble';
+        if (!down) {
+          trs(m, f.x, y + 0.12, f.z, 0, f.r);
+          R.draw(this.meshes.disc, m, [0.08, 0.06, 0.06, 1], 0.12 + 0.38 * a, 0);
+          trs(m, f.x, y + 0.15, f.z, 0, f.r);
+          R.draw(this.meshes.ring, m, [1, 0.25, 0.1, 1], 0.65 + 0.3 * Math.sin(T * 18), 0);
+          if (Math.random() < 0.8) { const q = Math.random() * 6.283, d = Math.random() * f.r; this.particles.push({ x: f.x + Math.cos(q) * d, y: y + 5 + Math.random() * 3, z: f.z + Math.sin(q) * d, vx: 0, vy: -3, vz: 0, life: 0.9, t: 0.9, col: [0.66, 0.6, 0.53], size: 0.3, g: 6, star: false }); }
+        }
+        for (let i = 0; i < 7; i++) {
+          const q = i * 2.4 + f.x, d = Math.sqrt(i / 7) * f.r * 0.85, s = 0.38 + ((i * 3) % 4) * 0.13;
+          const px = f.x + Math.cos(q) * d, pz = f.z + Math.sin(q) * d;
+          // each drops in the last part of the warning, one after another
+          const fall = down ? 0 : Math.max(0, 1 - Math.max(0, a - 0.35 - (i % 3) * 0.08) / (0.65 - (i % 3) * 0.08));
+          if (!down && fall >= 1) continue;
+          const sink = down ? Math.max(0, a - 0.75) * 4 * s * 1.6 : 0;
+          trs(m, px, H(px, pz) + s * 0.4 - sink + (1 - (1 - fall) * (1 - fall)) * 15, pz, down ? i : T * 5 + i, s, s, s, down ? 0 : T * 6 + i);
+          R.draw(this.meshes.boulder, m);
+        }
       } else if (f.k === 'tele') {
         trs(m, f.x, H(f.x, f.z) + 0.12, f.z, 0, f.r);
         R.draw(this.meshes.disc, m, [1, 0.15, 0.1, 1], 0.18 + 0.12 * Math.sin(T * 20), 0);

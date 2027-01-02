@@ -2,35 +2,37 @@
 // Client bootstrap and game loop. Picks a transport (shard server if one is
 // reachable, else the in-browser valley), wires input to intent messages,
 // and turns snapshots into pixels.
-import { Scene } from './render/scene.js?v=14beb9e432';
-import { easeAngle, selfFacing, SELF_TURN_RATE } from './render/turn.js?v=14beb9e432';
-import { Hud } from './ui/hud.js?v=14beb9e432';
-import { FuryUI } from './ui/fury.js?v=14beb9e432';
-import { Tutorial } from './ui/tutorial.js?v=14beb9e432';
-import { Sheets } from './ui/sheets.js?v=14beb9e432';
-import { Chat } from './ui/chat.js?v=14beb9e432';
-import { FrameMeter } from './ui/meter.js?v=14beb9e432';
-import { Input } from './input.js?v=14beb9e432';
-import { Steer } from './steer.js?v=14beb9e432';
-import { Radial } from './ui/radial.js?v=14beb9e432';
-import { LocalTransport } from './net/local.js?v=14beb9e432';
-import { SocketTransport } from './net/socket.js?v=14beb9e432';
-import { watchForUpdate, reloadForUpdate } from './net/update.js?v=14beb9e432';
-import { landing } from './net/landing.js?v=14beb9e432';
-import { cleanPlayer, slotName, SLOTS } from '../shared/player.js?v=14beb9e432';
-import { buildWorld } from '../shared/world.js?v=14beb9e432';
-import { ZONES, RULINGS, FACTION_INFO } from '../shared/constants.js?v=14beb9e432';
-import { QUALITY, ITEMS, RESOURCES, DECOR, itemName, gearStats } from '../shared/data/items.js?v=14beb9e432';
-import { ABILITIES, ABILITY_BY_KEY, AFFINITIES, RELICS } from '../shared/data/progression.js?v=14beb9e432';
-import { gearScore, esc, DECOR_ICON } from './ui/hud.js?v=14beb9e432';
-import { deathRuling } from '../shared/zones.js?v=14beb9e432';
-import { store, loadSettings } from './store.js?v=14beb9e432';
-import { sfx, unlockAudio, setSound, setMusic, ambience } from './audio.js?v=14beb9e432';
-import { hinterlandAt } from '../shared/shape.js?v=14beb9e432';
-import { flickAction, flickChoices, DASH, OFF } from './flick.js?v=14beb9e432';
-import { DashPredict } from './dashpred.js?v=14beb9e432';
-import { dodgeDir } from '../shared/sim/combat.js?v=14beb9e432';
-import { F } from '../shared/protocol.js?v=14beb9e432';
+import { Scene } from './render/scene.js?v=9e0dd0c361';
+import { easeAngle, selfFacing, SELF_TURN_RATE } from './render/turn.js?v=9e0dd0c361';
+import { Hud } from './ui/hud.js?v=9e0dd0c361';
+import { FuryUI } from './ui/fury.js?v=9e0dd0c361';
+import { Tutorial } from './ui/tutorial.js?v=9e0dd0c361';
+import { Sheets } from './ui/sheets.js?v=9e0dd0c361';
+import { Chat } from './ui/chat.js?v=9e0dd0c361';
+import { FrameMeter } from './ui/meter.js?v=9e0dd0c361';
+import { Input } from './input.js?v=9e0dd0c361';
+import { Steer } from './steer.js?v=9e0dd0c361';
+import { Radial } from './ui/radial.js?v=9e0dd0c361';
+import { LocalTransport } from './net/local.js?v=9e0dd0c361';
+import { SocketTransport } from './net/socket.js?v=9e0dd0c361';
+import { watchForUpdate, reloadForUpdate } from './net/update.js?v=9e0dd0c361';
+import { landing } from './net/landing.js?v=9e0dd0c361';
+import { cleanPlayer, slotName, SLOTS } from '../shared/player.js?v=9e0dd0c361';
+import { buildWorld } from '../shared/world.js?v=9e0dd0c361';
+import { ZONES, RULINGS, FACTION_INFO } from '../shared/constants.js?v=9e0dd0c361';
+import { QUALITY, ITEMS, RESOURCES, DECOR, itemName, gearStats } from '../shared/data/items.js?v=9e0dd0c361';
+import { ABILITIES, ABILITY_BY_KEY, AFFINITIES, RELICS } from '../shared/data/progression.js?v=9e0dd0c361';
+import { gearScore, esc, DECOR_ICON } from './ui/hud.js?v=9e0dd0c361';
+import { deathRuling } from '../shared/zones.js?v=9e0dd0c361';
+import { store, loadSettings } from './store.js?v=9e0dd0c361';
+import { sfx, unlockAudio, setSound, setMusic, ambience } from './audio.js?v=9e0dd0c361';
+import { hinterlandAt } from '../shared/shape.js?v=9e0dd0c361';
+import { flickAction, flickChoices, DASH, OFF } from './flick.js?v=9e0dd0c361';
+import { press } from './press.js?v=9e0dd0c361';
+import { DashPredict, blinkFlight } from './dashpred.js?v=9e0dd0c361';
+import { dodgeDir, blinkDir } from '../shared/sim/combat.js?v=9e0dd0c361';
+import { F } from '../shared/protocol.js?v=9e0dd0c361';
+import { tapWalks, FightClock } from './tapwalk.js?v=9e0dd0c361';
 
 const $ = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
 
@@ -41,6 +43,8 @@ class App {
   constructor() {
     this.settings = loadSettings();
     this.snap = null;
+    /** the last blow on you or your target, for Tap to walk's Not in fights */
+    this.fight = new FightClock();
     this.inv = null;
     this.scene = null;
     this.hud = null;
@@ -318,6 +322,8 @@ class App {
     if (s.inv) { this.inv = s.inv; this.sheets.refresh(); sc.knownWays = new Set(s.inv.ways || []); }
     sc.applySnapshot(s, this.transport.snapInterval, this.transport.snapAge, /** @type {any} */ (this.transport).snapDue);
     if (this.transport.mode === 'server') this.reconcile(s);
+    // a living foe in your sights counts as a fight (Tap to walk: Not in fights)
+    if (s.me.tgt != null) { const tv = sc.views.get(s.me.tgt); if (tv && !(tv.flags & F.DEAD)) this.fight.mark(performance.now()); }
     for (const ev of s.ev) this.onEvent(ev);
     // level-ups are read off the snapshot, so a jump of several shows once
     if (this.lastLevel != null && s.me.l > this.lastLevel && !s.me.dead) this.onLevel(s.me.l, this.lastLevel);
@@ -361,6 +367,8 @@ class App {
       const [mx, mz] = this.steer.vec;
       const sp = this.inv?.stats.speed ?? 6;
       const holding = this.dashP.active, dashing = this.dashP.running;
+      const at = this.snap?.me;
+      const trailing = this.dashP.trailing(at ? Math.hypot(at.x - vv.x, at.z - vv.z) : 0, dt);
       // the pull toward the server is spread over a few frames, so several
       // snapshots landing at once never tug the heir in one
       const p = 1 - Math.exp(-14 * dt);
@@ -373,8 +381,8 @@ class App {
       if (Math.hypot(mx, mz) > 0.15 && !dashing) {
         this.pred.x += mx * sp * dt; this.pred.z += mz * sp * dt;
         this.lead = { x: this.pred.x - vv.x, z: this.pred.z - vv.z };
-      } else if (holding) {
-        // dashed ahead of the server: stay put until it catches up
+      } else if (holding || trailing) {
+        // dashed ahead of the server: stay put until it, and then the path on screen, catches up
         this.lead = { x: this.pred.x - vv.x, z: this.pred.z - vv.z };
       } else {
         const keep = Math.exp(-8 * dt);
@@ -397,9 +405,19 @@ class App {
     const H = sc.world.heightAt;
     this.fury?.onEvent(ev, this.you, sc);
     switch (ev.e) {
+      case 'tele':
+        // rev23: falling rock says so: a rumble, and a word if it is over you
+        if (ev.rock) {
+          const d = Math.hypot(ev.x - me.x, ev.z - me.z);
+          if (d < 26) sfx('rumble');
+          if (d < ev.r + 0.6) hud.toast('Rocks falling! Step out of the ring', 'warn');
+        }
+        sc.onEvent(ev);
+        break;
       case 'hit': {
         const mine = ev.id === this.you;
         const tgt = ev.id === me.tgt;
+        if (mine || (tgt && me.tgt != null)) this.fight.mark(performance.now());
         if (mine || tgt || Math.hypot(ev.x - me.x, ev.z - me.z) < 14) {
           hud.number(ev.x, H(ev.x, ev.z) + 1.9, ev.z, String(ev.amt), (ev.crit ? 'crit ' : '') + (mine ? 'me' : ''));
           if (mine) sfx('hurt'); else if (tgt) sfx(ev.crit ? 'crit' : 'hit');
@@ -481,6 +499,7 @@ class App {
         // rev10: firedamp going up below
         if (ev.k === 'firedamp' && Math.hypot(ev.x - me.x, ev.z - me.z) < 30) sfx('blast');
         if ((ev.k === 'pack' || ev.k === 'bear') && ev.id === this.you) sfx('summon');
+        if (ev.k === 'slam' && ev.rock && Math.hypot(ev.x - me.x, ev.z - me.z) < 26) sfx('rockfall');
         if (ev.k === 'portal') sfx('portal');
         // rev18: the loud ones are heard by whoever is near
         if (ART_SOUND[ev.k] && Math.hypot(ev.x - me.x, ev.z - me.z) < 22) sfx(ART_SOUND[ev.k]);
@@ -587,13 +606,18 @@ class App {
     }
     if (hit?.type === 'waystone') {
       if (this.snap.me.way === hit.id) this.sheets.map();
-      else { this.hud.toast(`${hit.w.name}: walk up to it to travel`, 'info'); this.send({ t: 'in', to: [hit.w.x, hit.w.z + (this.faction === 'witch' ? 2 : -2)], act: 1 }); }
+      else { this.hud.toast(`${hit.w.name}: walk up to it to travel`, 'info'); if (this.tapWalks()) this.send({ t: 'in', to: [hit.w.x, hit.w.z + (this.faction === 'witch' ? 2 : -2)], act: 1 }); }
       return;
     }
     if (hit?.type === 'lair') {
       const L = hit.L;
       if (this.snap.me.lair === L.id) this.ctxAction();
-      else { this.hud.toast(`${L.name} (level ${L.lvl}): walk in to rouse it`, 'info'); this.send({ t: 'in', to: [L.x, L.z], act: 1 }); }
+      else { this.hud.toast(`${L.name} (level ${L.lvl}): walk in to rouse it`, 'info'); if (this.tapWalks()) this.send({ t: 'in', to: [L.x, L.z], act: 1 }); }
+      return;
+    }
+    if (hit?.type === 'cache') {
+      // a pile of loot: walk over and pick it up (gear someone dropped is only ever taken this way)
+      this.cmd({ c: 'take', id: hit.id });
       return;
     }
     if (hit?.type === 'board') { this.cmd({ c: 'qboard' }); this.sheets.sub.quests = 'board'; this.sheets.open('quests'); return; }
@@ -603,6 +627,8 @@ class App {
       else this.hud.toast(`${b.name}: it guards your frontier`, 'info');
       return;
     }
+    // open ground: walks only if Options › Tap to walk allows it (drag always walks)
+    if (!this.tapWalks()) return;
     const g = this.scene.ground(sx, sy);
     if (g) {
       this.send({ t: 'in', to: [Math.round(g[0] * 10) / 10, Math.round(g[1] * 10) / 10], act: 1 });
@@ -610,9 +636,14 @@ class App {
     }
   }
 
+  /** Options › Tap to walk: whether a tap on the ground (or a waystone or lair) walks you there now. */
+  tapWalks() {
+    return tapWalks(this.settings?.tapWalk, this.fight.fighting(performance.now()));
+  }
+
   onKey(k) {
     unlockAudio();
-    if (k === '1' || k === '2' || k === '3') this.send({ t: 'in', cast: +k - 1, act: 1 });
+    if (k === '1' || k === '2' || k === '3') this.castSlot(+k - 1);
     else if (k === ' ') this.dash();
     else if (k === 'x') this.unleash();
     else if (k === 'f') this.cmd({ c: 'auto', on: !this.snap?.me.auto });
@@ -637,12 +668,14 @@ class App {
 
   wireButtons() {
     const tap = (id, fn) => $(id).addEventListener('click', (e) => { e.stopPropagation(); unlockAudio(); fn(); });
+    // the ones you need on the run also take a second finger while a thumb holds the stick
+    const quick = (id, fn) => press($(id), () => { unlockAudio(); fn(); });
     document.querySelectorAll('.ab[data-ab]').forEach((b) => {
       const slot = +(/** @type {string} */ (/** @type {HTMLElement} */ (b).dataset.ab));
       /** @type {any} */ let hold = 0;
       b.addEventListener('pointerdown', (e) => {
         e.preventDefault(); unlockAudio();
-        this.send({ t: 'in', cast: slot, act: 1 });
+        this.castSlot(slot);
         // hold an ability to swap it for another
         clearTimeout(hold);
         hold = setTimeout(() => { this.sheets.skillSlot = slot; this.sheets.sub.bag = 'skills'; this.sheets.open('bag'); }, 550);
@@ -651,17 +684,18 @@ class App {
       b.addEventListener('contextmenu', (e) => e.preventDefault());
     });
     this.wireQuick($('btn-dodge'));
-    tap('btn-auto', () => { const on = !this.snap?.me.auto; this.cmd({ c: 'auto', on }); this.hud?.toast(on ? 'Auto attack on: you engage monsters in sight and answer attackers' : 'Auto attack off: tap foes to fight', 'info'); });
-    tap('btn-gather', () => { const on = !this.snap?.me.ag; this.cmd({ c: 'autogather', on }); this.hud?.toast(on ? 'Auto gather on: you seek out resources nearby' : 'Auto gather off', 'info'); });
-    tap('btn-draught', () => this.cmd({ c: 'use' }));
-    tap('btn-boon', () => this.sheets.boons(this.snap?.me.bo));
-    tap('btn-aff', () => this.sheets.affinity());
-    tap('btn-ctx', () => this.ctxAction());
+    quick('btn-auto', () => { const on = !this.snap?.me.auto; this.cmd({ c: 'auto', on }); this.hud?.toast(on ? 'Auto attack on: you engage monsters in sight and answer attackers' : 'Auto attack off: tap foes to fight', 'info'); });
+    quick('btn-gather', () => { const on = !this.snap?.me.ag; this.cmd({ c: 'autogather', on }); this.hud?.toast(on ? 'Auto gather on: you seek out resources nearby' : 'Auto gather off', 'info'); });
+    quick('btn-draught', () => this.cmd({ c: 'use' }));
+    quick('btn-boon', () => this.sheets.boons(this.snap?.me.bo));
+    quick('btn-aff', () => this.sheets.affinity());
+    quick('btn-ctx', () => this.ctxAction());
     // rev10: the lantern below
-    tap('btn-lamp', () => this.cmd({ c: 'area', k: 'lamp', on: $('btn-lamp').dataset.on !== '1' }));
+    quick('btn-lamp', () => this.cmd({ c: 'area', k: 'lamp', on: $('btn-lamp').dataset.on !== '1' }));
     tap('btn-menu', () => this.sheets.settings());
     tap('btn-full', () => this.fullscreen());
     tap('minimap', () => this.sheets.map());
+    tap('tracker', () => { sfx('ui'); this.hud?.toggleTracker(); });
     tap('btn-flip', () => this.hud?.flipMap());
     // the two banners unroll on a tap (Enter or Space with a keyboard)
     for (const id of ['evb', 'locb']) {
@@ -728,7 +762,7 @@ class App {
   useQuick(k) {
     if (k === 'dodge') this.dash();
     else if (k === 'home') this.cmd({ c: 'recall' });
-    else this.send({ t: 'in', key: k, act: 1 });
+    else this.castKey(k);
   }
 
   /** The dash and every unslotted ability, with timers and costs. */
@@ -774,7 +808,42 @@ class App {
     const k = flickAction(this.flickBind, me);
     if (k === OFF) return;
     if (k === DASH) this.dash(this.scene.stickToWorld(dir[0], dir[1]));
-    else this.send({ t: 'in', key: k, act: 1 });
+    else this.castKey(k);
+  }
+
+  /** Use the ability in a bar slot. @param {number} slot */
+  castSlot(slot) {
+    const me = this.snap?.me;
+    this.send({ t: 'in', cast: slot, act: 1 });
+    if (me?.ab?.[slot]) this.predictBlink(me.ab[slot], me.cds[slot], me.apc[slot]);
+  }
+
+  /** Use an ability by name, on the bar or not. @param {string} key */
+  castKey(key) {
+    const me = this.snap?.me, slot = me?.ab ? me.ab.indexOf(key) : -1;
+    if (slot >= 0) { this.castSlot(slot); return; }
+    this.send({ t: 'in', key, act: 1 });
+    const sp = me?.sp?.find((x) => x[0] === key);
+    if (sp) this.predictBlink(key, sp[1], sp[3]);
+  }
+
+  /**
+   * Crow Step and Smoke Step carry you further than the dash, so like the dash
+   * they start on your own screen now. Waiting for the server left the heir
+   * standing there after the press (Ham, Jan 1). Only when the server is sure
+   * to allow it: being pulled back eight metres is worse than a short wait.
+   * @param {string} key @param {number} cd @param {number} cost
+   */
+  predictBlink(key, cd, cost) {
+    const ab = ABILITY_BY_KEY[key];
+    if (ab?.kind !== 'blink' || this.transport.mode !== 'server' || !this.pred || this.dashP.active) return;
+    const me = this.snap.me, v = this.scene.views.get(this.you);
+    if (!v || me.dead || cd > 0 || me.ap < cost || me.bg > 0 || me.aim > 0 || me.rec > 0 || (v.flags & (F.ROOTED | F.BROOM))) return;
+    const foe = me.tgt != null ? this.scene.views.get(me.tgt) : null;
+    const [mx, mz] = this.steer.vec;
+    const [dx, dz] = blinkDir(ab, mx, mz, v.trot, this.pred, foe || null);
+    this.pull = { x: 0, z: 0 };
+    this.dashP.start(dx, dz, blinkFlight(ab));
   }
 
   /**

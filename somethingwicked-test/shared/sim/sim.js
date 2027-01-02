@@ -3,39 +3,39 @@
 // the browser (offline / single-player mode). Clients only send intent:
 // movement, taps, ability presses and menu commands. Everything with a
 // consequence is decided here.
-import { DT, TICK_HZ, VALLEY, SIGHT_RANGE, LEVEL_CAP, PARTY_MAX, BAG_SLOTS, SEASON_DEFAULTS, ZONES, FACTION_INFO, enemyOf, INTEREST_RADIUS, WORLD_GEN, GRUDGE_NEAR, CALENDAR } from '../constants.js?v=14beb9e432';
-import { calendarAt, tickCalendar } from './calendar.js?v=14beb9e432';
-import { setRally } from './raids.js?v=14beb9e432';
-import { RNG, token } from '../rng.js?v=14beb9e432';
-import { buildWorld } from '../world.js?v=14beb9e432';
-import { zoneAt, relZone, deathRulingAt, isWarded } from '../zones.js?v=14beb9e432';
-import { edgesWide, outsideWide, passAt, onBeckBridge, HINTERLANDS, wardX } from '../shape.js?v=14beb9e432';
-import { ITEMS, STARTER } from '../data/items.js?v=14beb9e432';
-import { MONSTERS } from '../data/monsters.js?v=14beb9e432';
-import { upgradeHouse, upgradeHeir, sortBoons, placeBelow } from '../save.js?v=14beb9e432';
-import { xpToNext, MOVE_SPEED, cleanLoadout, RELIC_KEYS, AFFINITIES, AFFINITY_LVL, AP_MAX, affinityKeys, affinityFor } from '../data/progression.js?v=14beb9e432';
-import * as talk from './talk.js?v=14beb9e432';
-import * as revenants from './revenants.js?v=14beb9e432';
-import { omenIs, OMEN_K } from './omens.js?v=14beb9e432';
-import { newLedger, heirName, valorFor, epitaph, renownFor, computeHonors, markKill } from './lineage.js?v=14beb9e432';
-import * as combat from './combat.js?v=14beb9e432';
-import * as mon from './monsters.js?v=14beb9e432';
-import * as eco from './economy.js?v=14beb9e432';
-import * as obj from './objectives.js?v=14beb9e432';
-import * as bots from './bots.js?v=14beb9e432';
-import * as lairs from './lairs.js?v=14beb9e432';
-import * as quests from './quests.js?v=14beb9e432';
-import * as delves from './delves.js?v=14beb9e432';
-import * as caves from './caves.js?v=14beb9e432';
-import * as chat from './chat.js?v=14beb9e432';
-import * as well from './well.js?v=14beb9e432';
-import * as daily from './daily.js?v=14beb9e432';
-import * as fury from './fury.js?v=14beb9e432';
-import { own, EQUIP_SLOTS } from './guard.js?v=14beb9e432';
-import { cleanLook, cleanDye } from '../data/looks.js?v=14beb9e432';
-import * as specials from './specials.js?v=14beb9e432';
-import * as fires from './fires.js?v=14beb9e432';
-import { clearArts, tickHeir } from './arts.js?v=14beb9e432';
+import { DT, TICK_HZ, VALLEY, SIGHT_RANGE, LEVEL_CAP, PARTY_MAX, BAG_SLOTS, SEASON_DEFAULTS, ZONES, FACTION_INFO, enemyOf, INTEREST_RADIUS, WORLD_GEN, GRUDGE_NEAR, CALENDAR } from '../constants.js?v=9e0dd0c361';
+import { calendarAt, tickCalendar } from './calendar.js?v=9e0dd0c361';
+import { setRally } from './raids.js?v=9e0dd0c361';
+import { RNG, token } from '../rng.js?v=9e0dd0c361';
+import { buildWorld } from '../world.js?v=9e0dd0c361';
+import { zoneAt, relZone, deathRulingAt, isWarded } from '../zones.js?v=9e0dd0c361';
+import { edgesWide, outsideWide, passAt, onBeckBridge, HINTERLANDS, wardX } from '../shape.js?v=9e0dd0c361';
+import { ITEMS, STARTER } from '../data/items.js?v=9e0dd0c361';
+import { MONSTERS } from '../data/monsters.js?v=9e0dd0c361';
+import { upgradeHouse, upgradeHeir, sortBoons, placeBelow } from '../save.js?v=9e0dd0c361';
+import { xpToNext, MOVE_SPEED, cleanLoadout, RELIC_KEYS, AFFINITIES, AFFINITY_LVL, AP_MAX, affinityKeys, affinityFor } from '../data/progression.js?v=9e0dd0c361';
+import * as talk from './talk.js?v=9e0dd0c361';
+import * as revenants from './revenants.js?v=9e0dd0c361';
+import { omenIs, OMEN_K } from './omens.js?v=9e0dd0c361';
+import { newLedger, heirName, valorFor, epitaph, renownFor, computeHonors, markKill } from './lineage.js?v=9e0dd0c361';
+import * as combat from './combat.js?v=9e0dd0c361';
+import * as mon from './monsters.js?v=9e0dd0c361';
+import * as eco from './economy.js?v=9e0dd0c361';
+import * as obj from './objectives.js?v=9e0dd0c361';
+import * as bots from './bots.js?v=9e0dd0c361';
+import * as lairs from './lairs.js?v=9e0dd0c361';
+import * as quests from './quests.js?v=9e0dd0c361';
+import * as delves from './delves.js?v=9e0dd0c361';
+import * as caves from './caves.js?v=9e0dd0c361';
+import * as chat from './chat.js?v=9e0dd0c361';
+import * as well from './well.js?v=9e0dd0c361';
+import * as daily from './daily.js?v=9e0dd0c361';
+import * as fury from './fury.js?v=9e0dd0c361';
+import { own, EQUIP_SLOTS } from './guard.js?v=9e0dd0c361';
+import { cleanLook, cleanDye } from '../data/looks.js?v=9e0dd0c361';
+import * as specials from './specials.js?v=9e0dd0c361';
+import * as fires from './fires.js?v=9e0dd0c361';
+import { clearArts, tickHeir } from './arts.js?v=9e0dd0c361';
 
 /** Uniform grid for radius queries. Rebuilt every tick (cheap at this scale). */
 class Grid {
@@ -149,6 +149,8 @@ export class Sim {
     /** @type {Set<any>} */ this.projs = new Set();
     /** @type {Set<any>} */ this.traps = new Set();
     /** @type {Set<any>} */ this.caches = new Set();
+    /** Houses to save at once (the server empties it each tick): gear left the House for the ground */
+    /** @type {Set<any>} */ this.saveSoon = new Set();
     this.respawns = [];
     /** rev10: hand-lit fires (fires.js), pending rockfalls (hazards.js), fire-lit hooks */
     /** @type {any[]} */ this.fires = [];
@@ -531,6 +533,8 @@ export class Sim {
       case 'dye': p.dye = cleanDye(cmd.i); p.invDirty = true; res = { ok: true }; break;
       case 'use': res = eco.useDraught(this, p); break;
       case 'salvage': res = eco.salvage(this, p, cmd.u); break;
+      case 'drop': res = eco.dropItem(this, p, cmd.u); break;
+      case 'take': res = eco.takeCmd(this, p, cmd.id); break;
       case 'craft': res = eco.craft(this, p, cmd.id); break;
       case 'upgrade': res = eco.upgradeHome(this, p); break;
       case 'place': res = eco.placeDecor(this, p, cmd.k, cmd.cx | 0, cmd.cz | 0, +cmd.rot || 0); break;
@@ -578,10 +582,10 @@ export class Sim {
   }
 
   /** A line of chat from a player. */
-  chat(p, ch, text) {
+  chat(p, ch, text, hush = false) {
     if (!p) return { ok: false };
     p.lastAct = this.time;
-    return chat.say(this, p, ch, text);
+    return chat.say(this, p, ch, text, hush);
   }
 
   startRecall(p) {
@@ -780,6 +784,7 @@ export class Sim {
     }
 
     eco.tickGather(this, p);
+    eco.tickTake(this, p);
     if (p.recallT > 0) {
       p.recallT -= DT;
       if (p.recallT <= 0) {

@@ -1,20 +1,20 @@
 // @ts-check
 // Monster spawning, AI, the Gorb Mother raid boss, lair elites, and kill
 // rewards. Monsters nobody is near sleep, so a big valley stays cheap.
-import { markKill } from './lineage.js?v=14beb9e432';
-import { DT } from '../constants.js?v=14beb9e432';
-import { MONSTERS, monsterStats, MONSTER_RESPAWN, BOSS_RESPAWN } from '../data/monsters.js?v=14beb9e432';
-import { damage, fire, tickDots, heal, allyHostile, beguile, veiled, slowK, onKill } from './combat.js?v=14beb9e432';
-import * as eco from './economy.js?v=14beb9e432';
-import * as lairs from './lairs.js?v=14beb9e432';
-import * as quests from './quests.js?v=14beb9e432';
-import * as daily from './daily.js?v=14beb9e432';
-import * as delves from './delves.js?v=14beb9e432';
-import * as caves from './caves.js?v=14beb9e432';
-import * as revenants from './revenants.js?v=14beb9e432';
-import * as talk from './talk.js?v=14beb9e432';
-import * as specials from './specials.js?v=14beb9e432';
-import { dazed, petAura } from './arts.js?v=14beb9e432';
+import { markKill } from './lineage.js?v=9e0dd0c361';
+import { DT } from '../constants.js?v=9e0dd0c361';
+import { MONSTERS, monsterStats, MONSTER_RESPAWN, BOSS_RESPAWN } from '../data/monsters.js?v=9e0dd0c361';
+import { damage, fire, tickDots, heal, allyHostile, beguile, veiled, slowK, onKill } from './combat.js?v=9e0dd0c361';
+import * as eco from './economy.js?v=9e0dd0c361';
+import * as lairs from './lairs.js?v=9e0dd0c361';
+import * as quests from './quests.js?v=9e0dd0c361';
+import * as daily from './daily.js?v=9e0dd0c361';
+import * as delves from './delves.js?v=9e0dd0c361';
+import * as caves from './caves.js?v=9e0dd0c361';
+import * as revenants from './revenants.js?v=9e0dd0c361';
+import * as talk from './talk.js?v=9e0dd0c361';
+import * as specials from './specials.js?v=9e0dd0c361';
+import { dazed, petAura } from './arts.js?v=9e0dd0c361';
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
@@ -161,8 +161,9 @@ export function think(sim, m) {
 
   if (m.leash) {
     moveToward(sim, m, m.home.x, m.home.z, d.speed * 1.6);
-    // lair monsters keep their wounds: a lair cannot be reset by walking out of it
-    if (dist(m, m.home) < 1.5) { m.leash = false; if (!m.owners) m.hp = m.maxHp; m.threat = {}; }
+    // they keep their wounds: running home is not a full heal. Wild ones mend
+    // there bit by bit like any idle monster (below); lair monsters do not
+    if (dist(m, m.home) < 1.5) { m.leash = false; m.threat = {}; }
     return;
   }
 

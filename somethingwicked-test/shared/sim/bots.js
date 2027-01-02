@@ -2,22 +2,22 @@
 // Bot Houses keep the valley alive: they level, gather, craft, decorate, party
 // up, hold shrines, raid, die and raise heirs, through the same input and
 // command paths as human players. On a server they backfill empty shards.
-import { loadoutOf, cast, heirKnows } from './combat.js?v=14beb9e432';
-import { unleash, FURY_MAX } from './fury.js?v=14beb9e432';
-import { VALLEY, FACTIONS } from '../constants.js?v=14beb9e432';
-import { depthForLevel, wardAt } from '../zones.js?v=14beb9e432';
-import { randomX, hinterlandOf, wardX, coreHalf, centerX } from '../shape.js?v=14beb9e432';
-import { canRouse } from './lairs.js?v=14beb9e432';
-import { ENTER_R } from './delves.js?v=14beb9e432';
-import { relZone } from '../zones.js?v=14beb9e432';
-import { GIVEN, HOUSES, PERSONAS } from '../data/names.js?v=14beb9e432';
-import { ITEMS, RECIPES, TIER_CAP, DECOR, HOME_TIERS, gearStats, recipeAllowed } from '../data/items.js?v=14beb9e432';
-import { PERKS, AFFINITY_OF, abilityPool } from '../data/progression.js?v=14beb9e432';
-import { EQUIP_SLOTS } from './guard.js?v=14beb9e432';
-import { makeItem, houseFootprint, recomputeComfort, have, bagCap } from './economy.js?v=14beb9e432';
-import { newLedger } from './lineage.js?v=14beb9e432';
-import * as specials from './specials.js?v=14beb9e432';
-import { PLOT_W, PLOT_D } from '../world.js?v=14beb9e432';
+import { loadoutOf, cast, heirKnows } from './combat.js?v=9e0dd0c361';
+import { unleash, FURY_MAX } from './fury.js?v=9e0dd0c361';
+import { VALLEY, FACTIONS } from '../constants.js?v=9e0dd0c361';
+import { depthForLevel, wardAt } from '../zones.js?v=9e0dd0c361';
+import { randomX, hinterlandOf, wardX, coreHalf, centerX } from '../shape.js?v=9e0dd0c361';
+import { canRouse } from './lairs.js?v=9e0dd0c361';
+import { ENTER_R } from './delves.js?v=9e0dd0c361';
+import { relZone } from '../zones.js?v=9e0dd0c361';
+import { GIVEN, HOUSES, PERSONAS } from '../data/names.js?v=9e0dd0c361';
+import { ITEMS, RECIPES, TIER_CAP, DECOR, HOME_TIERS, gearStats, recipeAllowed } from '../data/items.js?v=9e0dd0c361';
+import { PERKS, AFFINITY_OF, abilityPool } from '../data/progression.js?v=9e0dd0c361';
+import { EQUIP_SLOTS } from './guard.js?v=9e0dd0c361';
+import { makeItem, houseFootprint, recomputeComfort, have, bagCap, worthTaking, PILE } from './economy.js?v=9e0dd0c361';
+import { newLedger } from './lineage.js?v=9e0dd0c361';
+import * as specials from './specials.js?v=9e0dd0c361';
+import { PLOT_W, PLOT_D } from '../world.js?v=9e0dd0c361';
 
 /** Ability kinds a bot would only misuse. */
 const FIDDLY = new Set(['blink', 'broom', 'waystep', 'familiar', 'deadeye', 'bloodprice', 'raise', 'veil', 'oath', 'grapple', 'lodestone']);
@@ -175,6 +175,12 @@ export function think(sim, p) {
   const loaded = p.bag.items.length >= bagCap(p) - 2 || Object.values(p.bag.res).reduce((a, b) => a + b, 0) > 70;
   if (loaded && p.rel > 0) B.retreat = true;
   if (B.retreat && (p.rel === 0 || p.atCamp) && hpFrac > 0.95) { B.retreat = false; B.goal = null; }
+
+  // what it killed left loot on the ground: go and pick it up, as a player would
+  if (p.target == null && !B.retreat) {
+    const c = ownLoot(sim, p, B);
+    if (c) { p.moveTo = { x: c.x, z: c.z }; return; }
+  }
 
   // below ground the world is rooms and passages: a brain of its own
   if (p.inst) { delveThink(sim, p, B, hpFrac); return; }
@@ -380,6 +386,22 @@ function delveThink(sim, p, B, hpFrac) {
 }
 
 const MONSTERS_PET = (m) => !!m.ally;
+
+/** The bot's own kill loot close by (never gear someone dropped), giving up on one it cannot reach. */
+function ownLoot(sim, p, B) {
+  let best = null, bd = 12;
+  for (const c of sim.caches) {
+    if (c.kind !== PILE.KILL || (c.inst ?? null) !== (p.inst ?? null) || !sim.ents.has(c.id)) continue;
+    if (c.owner !== p.id && !(c.party != null && p.partyId === c.party)) continue;
+    if (B.lootSkip === c.id || !worthTaking(p, c)) continue;
+    const d = dist(p, c);
+    if (d < bd) { bd = d; best = c; }
+  }
+  if (!best) return null;
+  if (!B.loot || B.loot.id !== best.id) B.loot = { id: best.id, at: sim.time };
+  else if (sim.time - B.loot.at > 8) { B.lootSkip = best.id; B.loot = null; return null; }
+  return best;
+}
 
 /** True when the lair cannot be roused by this bot for reasons other than distance. */
 function canRouseBlocked(sim, p, L) {

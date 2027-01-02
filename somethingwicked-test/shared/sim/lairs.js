@@ -2,12 +2,12 @@
 // Lairs: solo / party micro-raids. Rouse a lair at its altar and it is yours:
 // two waves, then its keeper, against the clock. Its monsters only fight the
 // House(s) that roused it, so nobody can steal the run. Clear it for a chest.
-import { LAIR_KINDS, LAIR_TIME, LAIR_HOUSE_CD, LAIR_REST } from '../data/lairs.js?v=14beb9e432';
-import { MONSTERS } from '../data/monsters.js?v=14beb9e432';
-import { xpToNext } from '../data/progression.js?v=14beb9e432';
-import * as eco from './economy.js?v=14beb9e432';
-import * as quests from './quests.js?v=14beb9e432';
-import * as daily from './daily.js?v=14beb9e432';
+import { LAIR_KINDS, LAIR_TIME, LAIR_HOUSE_CD, LAIR_REST } from '../data/lairs.js?v=9e0dd0c361';
+import { MONSTERS } from '../data/monsters.js?v=9e0dd0c361';
+import { xpToNext } from '../data/progression.js?v=9e0dd0c361';
+import * as eco from './economy.js?v=9e0dd0c361';
+import * as quests from './quests.js?v=9e0dd0c361';
+import * as daily from './daily.js?v=9e0dd0c361';
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 

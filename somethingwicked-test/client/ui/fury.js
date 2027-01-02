@@ -5,9 +5,10 @@
 // full (tap it, or press X, to unleash), says when it wakes and when it is
 // first full, and lights the world: a burst where it is unleashed, and
 // sparks off every heir whose fury burns, so the other side sees it coming.
-import { sfx } from '../audio.js?v=14beb9e432';
-import { store } from '../store.js?v=14beb9e432';
-import { F } from '../../shared/protocol.js?v=14beb9e432';
+import { press } from '../press.js?v=9e0dd0c361';
+import { sfx } from '../audio.js?v=9e0dd0c361';
+import { store } from '../store.js?v=9e0dd0c361';
+import { F } from '../../shared/protocol.js?v=9e0dd0c361';
 
 const LOOK = {
   witch: { name: 'Wrath', icon: 'ws-wrath', spark: [1, 0.42, 0.2], spark2: [0.75, 0.25, 1] },
@@ -32,7 +33,7 @@ body.lefty #controls .fury-seal:active { transform: scale(-.92, .92); }
 
 export class FuryUI {
   /**
-   * @param {import('./vessel.js?v=14beb9e432').Vessel} vessel whose ribbon carries the fury face
+   * @param {import('./vessel.js?v=9e0dd0c361').Vessel} vessel whose ribbon carries the fury face
    * @param {{ unleash: () => void, toast: (msg: string, kind?: string, icon?: string) => void }} o
    */
   constructor(vessel, o) {
@@ -46,7 +47,7 @@ export class FuryUI {
     const b = document.createElement('button');
     b.id = 'btn-fury'; b.className = 'fury-seal witch'; b.hidden = true;
     b.innerHTML = '<svg><use href="#i-ws-wrath"/></svg><b>Wrath</b>';
-    b.addEventListener('click', (e) => { e.stopPropagation(); this.o.unleash(); });
+    press(b, () => this.o.unleash());
     document.getElementById('controls')?.appendChild(b);
     this.btn = b;
     this.faction = 'witch';

@@ -2,12 +2,12 @@
 // Offline / single-device transport: runs the authoritative Sim in the page,
 // with bot Houses filling the valley. Speaks the same protocol as the
 // WebSocket transport, so the client cannot tell the difference.
-import { Sim } from '../../shared/sim/sim.js?v=14beb9e432';
-import { DT, TICK_HZ } from '../../shared/constants.js?v=14beb9e432';
-import { buildSnapshot, newSession, townData, answerQuery, slotSummary, S } from '../../shared/protocol.js?v=14beb9e432';
-import { store } from '../store.js?v=14beb9e432';
-import { playerKey } from '../../shared/player.js?v=14beb9e432';
-import { dailyState, restoreDaily } from '../../shared/sim/daily.js?v=14beb9e432';
+import { Sim } from '../../shared/sim/sim.js?v=9e0dd0c361';
+import { DT, TICK_HZ } from '../../shared/constants.js?v=9e0dd0c361';
+import { buildSnapshot, newSession, townData, answerQuery, slotSummary, S } from '../../shared/protocol.js?v=9e0dd0c361';
+import { store } from '../store.js?v=9e0dd0c361';
+import { playerKey } from '../../shared/player.js?v=9e0dd0c361';
+import { dailyState, restoreDaily } from '../../shared/sim/daily.js?v=9e0dd0c361';
 
 /** Before player names there was one save per device, under this key. */
 const OLD_KEY = 'local.v1';
@@ -154,6 +154,8 @@ export class LocalTransport {
     }
     const now = performance.now();
     if (now > this.townAt) { this.townAt = now + 4000; this.cb(townData(sim)); }
+    // gear dropped on the ground: save now, so a reload cannot bring it back
+    if (sim.saveSoon.size) { sim.saveSoon.clear(); this.saveAt = 0; }
     if (now > this.saveAt) { this.saveAt = now + 10000; this.save(); }
   }
 

@@ -7,18 +7,18 @@
 // Snapshot fields in `me`: ch (chill 0..100), gu (gust telegraphs near you:
 // [x, z, dx, dz, r, seconds]), bc (enemy heirs your beacon shows: [x, z]) and
 // bcl (seconds it has left), pa (the pass action you can take here: [label, k, id]).
-import { DT } from '../constants.js?v=14beb9e432';
-import { passAt, beckAt, onBeckBridge, PASSES } from '../shape.js?v=14beb9e432';
-import { KEEPERS } from '../passworld.js?v=14beb9e432';
-import { relZone } from '../zones.js?v=14beb9e432';
-import { MONSTERS } from '../data/monsters.js?v=14beb9e432';
-import { PASS_TEXT } from '../data/lines_pass.js?v=14beb9e432';
-import { xpToNext } from '../data/progression.js?v=14beb9e432';
-import { damage } from './combat.js?v=14beb9e432';
-import * as fires from './fires.js?v=14beb9e432';
-import * as hazards from './hazards.js?v=14beb9e432';
-import * as eco from './economy.js?v=14beb9e432';
-import * as quests from './quests.js?v=14beb9e432';
+import { DT } from '../constants.js?v=9e0dd0c361';
+import { passAt, beckAt, onBeckBridge, PASSES } from '../shape.js?v=9e0dd0c361';
+import { KEEPERS } from '../passworld.js?v=9e0dd0c361';
+import { relZone } from '../zones.js?v=9e0dd0c361';
+import { MONSTERS } from '../data/monsters.js?v=9e0dd0c361';
+import { PASS_TEXT } from '../data/lines_pass.js?v=9e0dd0c361';
+import { xpToNext } from '../data/progression.js?v=9e0dd0c361';
+import { damage } from './combat.js?v=9e0dd0c361';
+import * as fires from './fires.js?v=9e0dd0c361';
+import * as hazards from './hazards.js?v=9e0dd0c361';
+import * as eco from './economy.js?v=9e0dd0c361';
+import * as quests from './quests.js?v=9e0dd0c361';
 
 /** Chill gained per second by stretch (the meter runs 0..1). */
 export const CHILL_RATE = { foot: 0, scree: 0.004, snow: 0.01, crown: 0.018, lookout: 0.014 };
@@ -27,6 +27,8 @@ export const CHILLED = 0.4, NUMB = 0.7, FROSTBITTEN = 1;
 /** Chill lost per second off the pass (a lit fire takes off its own `warm` per 100 s). */
 export const OFF_THAW = 0.03;
 export const BEACON_CHANNEL = 5, BEACON_TIME = 300, BEACON_CD = 600, BEACON_CD_RAID = 300;
+/** How near a bothy you are out of the weather, and what it does: chill off per second, share of health back per second once the fight is over. */
+export const BOTHY_R = 5.5, BOTHY_THAW = 0.06, BOTHY_HEAL = 0.015;
 const SEARCH_R = 3, AREA_R = 3.5;
 const NEST = 9;
 
@@ -150,6 +152,12 @@ export function tick(sim) {
     });
     K.lanes.forEach((L, i) => {
       const key = P.id + i;
+      // the first time you come near one, a word about it
+      for (const p of here) {
+        if (Math.hypot(p.x - L.x, p.z - L.z) > 15 || p.rockTold) continue;
+        p.rockTold = true;
+        sim.toast(p, 'Loose rock hangs over the trail here. When a red ring shows, step out of it', 'warn');
+      }
       if (!here.some((p) => Math.hypot(p.x - L.x, p.z - L.z) < 24)) return;
       if (!(S.laneAt[key] > 0)) { S.laneAt[key] = t + sim.rng.range(3, 7); return; }
       if (t < S.laneAt[key]) return;
@@ -168,7 +176,7 @@ export function tick(sim) {
         if (G.lee.some(([x, z]) => Math.hypot(p.x - x, p.z - z) < 2.5)) continue;
         shove(sim, p, G.dx * 3.5, G.dz * 3.5);
         p.chill = Math.min(1, (p.chill || 0) + 0.1);
-        sim.toast(p, 'The wind knocks you back down the trail', 'warn');
+        sim.toast(p, 'The wind knocks you back down the trail. Stand behind a big flat stone to hold on', 'warn');
       }
       return false;
     });
@@ -198,10 +206,16 @@ export function tickPlayer(sim, p) {
   init(sim);
   let c = p.chill || 0;
   const at = where(p);
+  const hut = at ? kitOf(sim, at.pass.id)?.bothies.find((b) => Math.hypot(b.x - p.x, b.z - p.z) < BOTHY_R) : null;
+  if (hut) {
+    c -= BOTHY_THAW * DT;
+    if (!p.dead && p.hp < p.maxHp && sim.time - p.inCombat > 4) p.hp = Math.min(p.maxHp, p.hp + p.maxHp * BOTHY_HEAL * DT);
+    if (p.hutAt !== hut) { p.hutAt = hut; sim.toast(p, 'The bothy: out of the wind. You warm up and mend while you stay', 'good'); }
+  } else if (p.hutAt && !kitOf(sim, at?.pass.id)?.bothies.some((b) => Math.hypot(b.x - p.x, b.z - p.z) < BOTHY_R + 4)) p.hutAt = null;
   const warm = fires.near(sim, p.x, p.z, fires.FIRE_WARM_R);
   if (warm.length) c -= (Math.max(...warm.map((f) => f.warm)) / 100) * DT;
   else if (!at) c -= OFF_THAW * DT;
-  else {
+  else if (!hut) {
     // fury keeps the cold out while it burns
     if (!(p.furyUntil > sim.time)) {
       let rate = CHILL_RATE[stretchOf(at)] * weather(sim);

@@ -7,8 +7,8 @@
 // anchor, measured through a gentle warp so borders wander instead of
 // running in straight Voronoi lines. Hinterland lobes are always their own
 // region, whatever the anchors say.
-import { VALLEY, WITCH, HUNTER } from './constants.js?v=14beb9e432';
-import { centerX, coreHalf, LOBES, hinterlandAt, edges, outsideCore, passAt, flankOf, FLANKS, PASSES, SNOWLINE } from './shape.js?v=14beb9e432';
+import { VALLEY, WITCH, HUNTER } from './constants.js?v=9e0dd0c361';
+import { centerX, coreHalf, LOBES, hinterlandAt, edges, outsideCore, passAt, flankOf, FLANKS, PASSES, SNOWLINE } from './shape.js?v=9e0dd0c361';
 
 /**
  * Biomes set the ground palette, the props, the shape of the land and the
@@ -90,8 +90,8 @@ export const REGION_BY_ID = Object.fromEntries([...REGIONS, ...Object.values(HIN
 function outerPair(x, z, core) {
   const oc = outsideCore(x, z);
   if (oc <= 0) return null;
-  const P = passAt(x, z);
-  if (P && P.d < 30) {
+  const P = passAt(x, z, 80);
+  if (P && P.d < Math.max(30, oc)) {
     const lo = PASS_REGIONS[P.pass.id], hi = PASS_REGIONS[P.pass.id + '_snow'];
     const k = Math.max(0, Math.min(1, (P.climb - (SNOWLINE - 0.07)) / 0.14));
     return k < 0.5 ? { a: lo, b: hi, t: k } : { a: hi, b: lo, t: 1 - k };

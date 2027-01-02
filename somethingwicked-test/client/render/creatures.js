@@ -3,8 +3,8 @@
 // stacked boxes: the gorbs, the wolves and the black dog, the hedge boar, the
 // bear, the skeleton, the ghoul and the barrow wight. The rest are still in
 // models.js. Sizes match the table in bodies.js.
-import { hex, shade, mix, STRIDE } from './geo.js?v=14beb9e432';
-import { loft, face, tip, light, off } from './heroes.js?v=14beb9e432';
+import { hex, shade, mix, STRIDE } from './geo.js?v=9e0dd0c361';
+import { loft, face, tip, light, off } from './heroes.js?v=9e0dd0c361';
 
 const TAU = Math.PI * 2;
 const C = {

@@ -1,12 +1,13 @@
 // @ts-check
-// Chat: Say (those near you, either side), Kin (your whole faction) and
-// Party. Text is cleaned, word-filtered and rate-limited here, in the sim, so
+// Chat: Say (those near you, either side), Kin (your whole faction), Party
+// and Valley (everyone, Witch or Hunter; bots never use it, so an answer there
+// is a real player). Text is cleaned, word-filtered and rate-limited here, in the sim, so
 // the server and the offline valley behave the same. Bot Houses chatter in
 // character.
-import { INTEREST_RADIUS } from '../constants.js?v=14beb9e432';
-import { maskBadWords } from './chatfilter.js?v=14beb9e432';
+import { INTEREST_RADIUS } from '../constants.js?v=9e0dd0c361';
+import { maskBadWords } from './chatfilter.js?v=9e0dd0c361';
 
-export const CHANNELS = ['say', 'kin', 'party'];
+export const CHANNELS = ['say', 'kin', 'party', 'valley'];
 const MAX_LEN = 140;
 /** a small token bucket per heir: 4 lines at once, one more every 2.5 s */
 const BURST = 4, REFILL = 2.5;
@@ -26,8 +27,8 @@ export function cleanText(s) {
     .slice(0, MAX_LEN);
 }
 
-/** Say something. Returns a reply for the sender. */
-export function say(sim, p, ch, text) {
+/** Say something. Returns a reply for the sender. `hush`: only the speaker hears it (a shadow mute, server/strikes.js). */
+export function say(sim, p, ch, text, hush = false) {
   if (!CHANNELS.includes(ch)) return { ok: false, msg: 'No such channel' };
   // listed words are masked before the line reaches anyone (see chatfilter.js)
   const msg = maskBadWords(cleanText(text));
@@ -40,8 +41,10 @@ export function say(sim, p, ch, text) {
   if (msg === b.last && t - b.lastAt < 10) return { ok: false, msg: 'You just said that' };
   b.tokens -= 1; b.last = msg; b.lastAt = t;
   const ev = { e: 'chat', ch, from: p.name, fid: p.id, fac: p.faction, house: p.house.name, msg };
-  if (ch === 'say') sim.emit({ ...ev, x: p.x, z: p.z, r: INTEREST_RADIUS });
+  if (hush && (ch !== 'party' || sim.partyMembers(p).length > 1)) sim.emit({ ...ev, to: p.id });
+  else if (ch === 'say') sim.emit({ ...ev, x: p.x, z: p.z, r: INTEREST_RADIUS });
   else if (ch === 'kin') sim.emit({ ...ev, all: true, only: p.faction });
+  else if (ch === 'valley') sim.emit({ ...ev, all: true });
   else {
     const party = sim.partyMembers(p);
     if (party.length < 2) return { ok: false, msg: 'You are not in a party' };
