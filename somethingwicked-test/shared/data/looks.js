@@ -3,7 +3,7 @@
 // chosen when the House is founded. The robe or coat stays the faction's own;
 // the look sets skin, hair, beard and the colour of the hat band, so the 3D
 // heir and the portrait on the HUD card always match.
-import { HAT_LOOK_PASS, BOOT_LOOK_PASS } from './items_pass.js?v=4126013c00';
+import { HAT_LOOK_PASS, BOOT_LOOK_PASS } from './items_pass.js?v=6c0a9ada3f';
 
 /**
  * @typedef {{ name: string, sex: 'f'|'m', skin: string, hair: string, style: 'long'|'curls'|'short'|'braid'|'bun', beard: ''|'goatee'|'full'|'moustache', band: string }} Look

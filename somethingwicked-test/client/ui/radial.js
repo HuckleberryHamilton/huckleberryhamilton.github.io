@@ -1,7 +1,7 @@
 // @ts-check
 // The quick button's radial: a fan of choices above it. Slide onto one and let
 // go, or let go first and tap one. Tapping anywhere else puts it away.
-import { pic } from './pics.js?v=4126013c00';
+import { pic } from './pics.js?v=6c0a9ada3f';
 
 /** @typedef {{ key:string, name:string, icon:string, cd?:number, ap?:number, poor?:boolean, on?:boolean, own?:string }} Choice */
 

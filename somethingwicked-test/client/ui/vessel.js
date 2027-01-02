@@ -25,8 +25,8 @@
 // Drawn with 2D canvas. The ribbon always sways, so it draws every frame: it
 // used to draw only while the brew moved, which froze the cloth between
 // bubbles and then jumped it ahead to catch up.
-import { sfx } from '../audio.js?v=4126013c00';
-import { drawFrost } from './frost.js?v=4126013c00';
+import { sfx } from '../audio.js?v=6c0a9ada3f';
+import { drawFrost } from './frost.js?v=6c0a9ada3f';
 
 /** @typedef {{ liquid: string, deep: string, glow: string, ghost: string, shield?: string }} Palette */
 

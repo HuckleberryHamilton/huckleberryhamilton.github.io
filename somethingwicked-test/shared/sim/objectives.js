@@ -1,12 +1,12 @@
 // @ts-check
 // Shrines (contested control points), Bastions (each side's ward/watchfire),
 // Raid Night events and the Season clock.
-import { DT, TICK_HZ, FACTION_INFO, enemyOf } from '../constants.js?v=4126013c00';
-import { fire, recalc } from './combat.js?v=4126013c00';
-import { epitaph, computeHonors, heirName } from './lineage.js?v=4126013c00';
-import { seasonLine } from './calendar.js?v=4126013c00';
-import { syncRaid, raidBegins, raidEnds } from './raids.js?v=4126013c00';
-import { board } from './standings.js?v=4126013c00';
+import { DT, TICK_HZ, FACTION_INFO, enemyOf } from '../constants.js?v=6c0a9ada3f';
+import { fire, recalc } from './combat.js?v=6c0a9ada3f';
+import { epitaph, computeHonors, heirName } from './lineage.js?v=6c0a9ada3f';
+import { seasonLine } from './calendar.js?v=6c0a9ada3f';
+import { syncRaid, raidBegins, raidEnds } from './raids.js?v=6c0a9ada3f';
+import { board } from './standings.js?v=6c0a9ada3f';
 
 const SEASON_NAMES = ['The Thinning Veil', 'Ash and Silver', 'The Long Moon', 'Gorbfall', 'The Hollow Harvest', 'Wardbreak'];
 

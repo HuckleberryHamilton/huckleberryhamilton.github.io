@@ -7,18 +7,18 @@
 // Snapshot fields in `me`: ch (chill 0..100), gu (gust telegraphs near you:
 // [x, z, dx, dz, r, seconds]), bc (enemy heirs your beacon shows: [x, z]) and
 // bcl (seconds it has left), pa (the pass action you can take here: [label, k, id]).
-import { DT } from '../constants.js?v=4126013c00';
-import { passAt, beckAt, onBeckBridge, PASSES } from '../shape.js?v=4126013c00';
-import { KEEPERS } from '../passworld.js?v=4126013c00';
-import { relZone } from '../zones.js?v=4126013c00';
-import { MONSTERS } from '../data/monsters.js?v=4126013c00';
-import { PASS_TEXT } from '../data/lines_pass.js?v=4126013c00';
-import { xpToNext } from '../data/progression.js?v=4126013c00';
-import { damage } from './combat.js?v=4126013c00';
-import * as fires from './fires.js?v=4126013c00';
-import * as hazards from './hazards.js?v=4126013c00';
-import * as eco from './economy.js?v=4126013c00';
-import * as quests from './quests.js?v=4126013c00';
+import { DT } from '../constants.js?v=6c0a9ada3f';
+import { passAt, beckAt, onBeckBridge, PASSES } from '../shape.js?v=6c0a9ada3f';
+import { KEEPERS } from '../passworld.js?v=6c0a9ada3f';
+import { relZone } from '../zones.js?v=6c0a9ada3f';
+import { MONSTERS } from '../data/monsters.js?v=6c0a9ada3f';
+import { PASS_TEXT } from '../data/lines_pass.js?v=6c0a9ada3f';
+import { xpToNext } from '../data/progression.js?v=6c0a9ada3f';
+import { damage } from './combat.js?v=6c0a9ada3f';
+import * as fires from './fires.js?v=6c0a9ada3f';
+import * as hazards from './hazards.js?v=6c0a9ada3f';
+import * as eco from './economy.js?v=6c0a9ada3f';
+import * as quests from './quests.js?v=6c0a9ada3f';
 
 /** Chill gained per second by stretch (the meter runs 0..1). */
 export const CHILL_RATE = { foot: 0, scree: 0.004, snow: 0.01, crown: 0.018, lookout: 0.014 };

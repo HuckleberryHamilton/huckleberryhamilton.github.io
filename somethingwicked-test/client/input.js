@@ -3,7 +3,7 @@
 // world, taps that move, target, gather or open a context menu, and a quick
 // flick that dashes (or does whatever the flick is set to).
 // Keyboard and mouse work too for desktop testing.
-import { flickOf } from './flick.js?v=4126013c00';
+import { flickOf } from './flick.js?v=6c0a9ada3f';
 
 const TAP_MS = 260;
 const DEAD = 12;

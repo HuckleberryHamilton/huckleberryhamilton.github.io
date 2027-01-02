@@ -7,10 +7,10 @@
 // that draw them all. Its own random stream (seed ^ 0x9a55), and everything
 // goes after the old valley's lists (world.*Core counts mark where they end),
 // so nothing in the valley moves.
-import { RNG } from './rng.js?v=4126013c00';
-import { PASSES, passAt } from './shape.js?v=4126013c00';
-import { levelAtXZ } from './zones.js?v=4126013c00';
-import { coreOf } from './scenery.js?v=4126013c00';
+import { RNG } from './rng.js?v=6c0a9ada3f';
+import { PASSES, passAt } from './shape.js?v=6c0a9ada3f';
+import { levelAtXZ } from './zones.js?v=6c0a9ada3f';
+import { coreOf } from './scenery.js?v=6c0a9ada3f';
 
 /** Who sits on each pass's Tor, and its seat's name. */
 export const KEEPERS = { crown_w: { type: 'cailleach', seat: "Gammer's Seat" }, crown_h: { type: 'grey_man', seat: "Gaffer's Pike" } };
