@@ -13,10 +13,10 @@
 // House it came from, a line further off) and sees the risen on the map until
 // they are put down. The House the revenant came from earns the most for
 // laying its own to rest; Gravesday doubles the time and the renown.
-import { DT } from '../constants.js?v=05f92b926f';
-import { regionAt } from '../regions.js?v=05f92b926f';
-import { inCaveSpace } from '../caves.js?v=05f92b926f';
-import { omenIs, OMEN_K } from './omens.js?v=05f92b926f';
+import { DT } from '../constants.js?v=c6b95e4ca0';
+import { regionAt } from '../regions.js?v=c6b95e4ca0';
+import { inCaveSpace } from '../caves.js?v=c6b95e4ca0';
+import { omenIs, OMEN_K } from './omens.js?v=c6b95e4ca0';
 
 /** How long a revenant walks before it sinks back into the earth (seconds). */
 export const REVENANT_LIFE = 10 * 60;

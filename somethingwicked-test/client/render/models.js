@@ -1,17 +1,18 @@
 // @ts-check
 // Procedural low-poly models. Everything is built from code at load time, so
 // the whole art set costs a few kilobytes instead of megabytes of assets.
-import { Geo, hex, shade, mix, STRIDE } from './geo.js?v=05f92b926f';
-import { VALLEY } from '../../shared/constants.js?v=05f92b926f';
-import { roadX, WATER_Y, DECK_Y } from '../../shared/world.js?v=05f92b926f';
-import { edges, edgesWide, outside, hinterlandAt, HINTERLANDS, wardX, PASSES } from '../../shared/shape.js?v=05f92b926f';
-import { fbm, hash2, vnoise } from '../../shared/rng.js?v=05f92b926f';
-import { BIOMES, regionPair, RIVERS, riverZ } from '../../shared/regions.js?v=05f92b926f';
-import { sceneryScale, sceneryTint, propWidth, CUTAWAY, CUT_FLAG, VARIETY_DEFAULT } from './scenery.js?v=05f92b926f';
-import { LOOK_COUNT } from '../../shared/data/looks.js?v=05f92b926f';
-import { passMonster, passProp, passNode } from './models_pass.js?v=05f92b926f';
-import { finerMonster, FINER } from './creatures.js?v=05f92b926f';
-import { artMonster, artProp } from './models_arts.js?v=05f92b926f';
+import { Geo, hex, shade, mix, STRIDE } from './geo.js?v=c6b95e4ca0';
+import { VALLEY } from '../../shared/constants.js?v=c6b95e4ca0';
+import { roadX, WATER_Y, DECK_Y } from '../../shared/world.js?v=c6b95e4ca0';
+import { edges, edgesWide, outside, hinterlandAt, HINTERLANDS, wardX, PASSES } from '../../shared/shape.js?v=c6b95e4ca0';
+import { fbm, hash2, vnoise } from '../../shared/rng.js?v=c6b95e4ca0';
+import { BIOMES, regionPair, RIVERS, riverZ } from '../../shared/regions.js?v=c6b95e4ca0';
+import { sceneryScale, sceneryTint, propWidth, CUTAWAY, CUT_FLAG, VARIETY_DEFAULT } from './scenery.js?v=c6b95e4ca0';
+import { LOOK_COUNT } from '../../shared/data/looks.js?v=c6b95e4ca0';
+import { passMonster, passProp, passNode } from './models_pass.js?v=c6b95e4ca0';
+import { finerMonster, FINER as FINER1 } from './creatures.js?v=c6b95e4ca0';
+import { finerMonster2, FINER2 } from './creatures2.js?v=c6b95e4ca0';
+import { artMonster, artProp } from './models_arts.js?v=c6b95e4ca0';
 
 /** How many looks each faction has: the scene builds a body for each. */
 export const LOOKS_PER_FACTION = LOOK_COUNT;
@@ -36,8 +37,9 @@ export const C = {
 
 // ── characters ───────────────────────────────────────────────────────
 // The heirs live in heroes.js (rev18): body, arms, legs, cape and weapon.
-export { FINER };
-export { witchGarb, hunterGarb, head, hat, limb, cape, weapon, likeness, shadowBody, WEAPON_MESH } from './heroes.js?v=05f92b926f';
+/** Monsters drawn with bodies (creatures.js, rev18; creatures2.js, rev27): they get the finer smoothing. */
+export const FINER = new Set([...FINER1, ...FINER2]);
+export { witchGarb, hunterGarb, head, hat, limb, cape, weapon, likeness, shadowBody, WEAPON_MESH } from './heroes.js?v=c6b95e4ca0';
 
 // ── monsters ─────────────────────────────────────────────────────────
 function eyes(g, y, z, r, spread, col = C.eye) {
@@ -51,6 +53,7 @@ export function monster(type) {
   const g = new Geo();
   g.seed = type.length * 7 + 3;
   if (finerMonster(g, type)) return g; // rev18: the ones met most (creatures.js)
+  if (finerMonster2(g, type)) return g; // rev27: the rest of the valley's creatures (creatures2.js)
   switch (type) {
     case 'thornling':
       // a walking briar: knotted trunk, thorn crown, two glowing knots for eyes
@@ -665,7 +668,7 @@ export function drawnGroundAt(world, x, z) {
  * each corner follows the terrain triangles under it (drawnGroundAt) plus lift,
  * so on a slope it doesn't cut into the hill and flicker. Leaves g's transform
  * at identity.
- * @param {import('./geo.js?v=05f92b926f').Geo} g @param {any} world
+ * @param {import('./geo.js?v=c6b95e4ca0').Geo} g @param {any} world
  * @param {number} cx @param {number} cz @param {number} r0 @param {number} r1 @param {number} n
  * @param {number[]} col @param {number} [lift]
  */

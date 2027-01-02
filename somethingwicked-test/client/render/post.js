@@ -459,7 +459,8 @@ export class Post {
       gl.uniform2f(A.u.uProj, 1 / cam.tanX, 1 / cam.tanY);
       gl.uniform2f(A.u.uSize, T.aw, T.ah);
       gl.uniform2f(A.u.uFull, W, H);
-      gl.uniform1f(A.u.uR, 1.8);
+      // small, so the shade hugs where things meet instead of hazing round every body (Ham, Jan 2)
+      gl.uniform1f(A.u.uR, 1.0);
       gl.uniform2f(A.u.uFade, cam.far * 0.2, cam.far * 0.3);
       gl.drawArrays(gl.TRIANGLES, 0, 3);
       stats.drawCalls++;

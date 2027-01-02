@@ -7,7 +7,7 @@
 //
 // The layout is a pure function of (seed, kind), so the server and every
 // client build the same rooms and walls from a few numbers on the wire.
-import { RNG } from './rng.js?v=05f92b926f';
+import { RNG } from './rng.js?v=c6b95e4ca0';
 
 /** Tiles across a layout, and metres per tile. */
 export const DTILES = 44;

@@ -8,8 +8,8 @@
 // An heir is drawn as a body (garb, head and hat in one mesh), two arms, two
 // legs, a cape that swings, and a weapon. heirMesh builds each combination the
 // first time somebody wears it.
-import { Geo, hex, shade, mix, STRIDE } from './geo.js?v=05f92b926f';
-import { lookOf, DYES, FACTION_DYE, HAT_LOOK, BOOT_LOOK } from '../../shared/data/looks.js?v=05f92b926f';
+import { Geo, hex, shade, mix, STRIDE } from './geo.js?v=c6b95e4ca0';
+import { lookOf, DYES, FACTION_DYE, HAT_LOOK, BOOT_LOOK } from '../../shared/data/looks.js?v=c6b95e4ca0';
 
 const TAU = Math.PI * 2;
 const P = {

@@ -1,29 +1,29 @@
 // @ts-check
 // World view: builds static chunks lazily, interpolates replicated entities,
 // runs cosmetic effects, owns the camera and answers screen-space picking.
-import { Renderer, CUT_LIFT, defaultGrade } from './gl.js?v=05f92b926f';
-import { mat4, perspective, lookAt, mul, invert, trs, attach, transform4, ortho } from './mat.js?v=05f92b926f';
-import { Geo, hex, mix } from './geo.js?v=05f92b926f';
-import * as M from './models.js?v=05f92b926f';
-import { zoneAt } from '../../shared/zones.js?v=05f92b926f';
-import { modelOf, scaleOf } from '../../shared/data/monsters.js?v=05f92b926f';
-import { townOf, cachedHeight, roadX } from '../../shared/world.js?v=05f92b926f';
-import { regionPair, BIOMES } from '../../shared/regions.js?v=05f92b926f';
-import { DELVE_KINDS, DELVE_KIND_LIST, genLayout, reveal, DTILE } from '../../shared/delves.js?v=05f92b926f';
-import { caveView, drawCave, drawMouths, caveLights } from './caves.js?v=05f92b926f';
-import { buildGrass } from './grass.js?v=05f92b926f';
-import { artFx, flightEdge, drawFlight, artGround, artGroundGlow, drawArtFx, artSigns, ART_ZONES } from './arts.js?v=05f92b926f';
-import { inCaveSpace } from '../../shared/caves.js?v=05f92b926f';
-import { F } from '../../shared/protocol.js?v=05f92b926f';
-import { easeAngle, TURN_RATE } from './turn.js?v=05f92b926f';
-import { decorLinks, ITEMS } from '../../shared/data/items.js?v=05f92b926f';
-import { DYES, FACTION_DYE, HAT_LOOK, BOOT_LOOK, glintColour } from '../../shared/data/looks.js?v=05f92b926f';
+import { Renderer, CUT_LIFT, defaultGrade } from './gl.js?v=c6b95e4ca0';
+import { mat4, perspective, lookAt, mul, invert, trs, attach, transform4, ortho } from './mat.js?v=c6b95e4ca0';
+import { Geo, hex, mix } from './geo.js?v=c6b95e4ca0';
+import * as M from './models.js?v=c6b95e4ca0';
+import { zoneAt } from '../../shared/zones.js?v=c6b95e4ca0';
+import { modelOf, scaleOf } from '../../shared/data/monsters.js?v=c6b95e4ca0';
+import { townOf, cachedHeight, roadX } from '../../shared/world.js?v=c6b95e4ca0';
+import { regionPair, BIOMES } from '../../shared/regions.js?v=c6b95e4ca0';
+import { DELVE_KINDS, DELVE_KIND_LIST, genLayout, reveal, DTILE } from '../../shared/delves.js?v=c6b95e4ca0';
+import { caveView, drawCave, drawMouths, caveLights } from './caves.js?v=c6b95e4ca0';
+import { buildGrass } from './grass.js?v=c6b95e4ca0';
+import { artFx, flightEdge, drawFlight, artGround, artGroundGlow, drawArtFx, artSigns, ART_ZONES } from './arts.js?v=c6b95e4ca0';
+import { inCaveSpace } from '../../shared/caves.js?v=c6b95e4ca0';
+import { F } from '../../shared/protocol.js?v=c6b95e4ca0';
+import { easeAngle, TURN_RATE } from './turn.js?v=c6b95e4ca0';
+import { decorLinks, ITEMS } from '../../shared/data/items.js?v=c6b95e4ca0';
+import { DYES, FACTION_DYE, HAT_LOOK, BOOT_LOOK, glintColour } from '../../shared/data/looks.js?v=c6b95e4ca0';
 
 /** A trinket's flicker: once every `every` seconds, glints `gap` seconds apart. */
 const GLINT = { every: 10, gap: 0.38 };
-import { intake, walk, presence } from './views.js?v=05f92b926f';
-import { bodyOf, cullRadius, standY, monsterMeshes } from './bodies.js?v=05f92b926f';
-import { sphereNearSight, scenerySizes, VARIETY_DEFAULT, VARIETY_MAX } from './scenery.js?v=05f92b926f';
+import { intake, walk, presence } from './views.js?v=c6b95e4ca0';
+import { bodyOf, cullRadius, standY, monsterMeshes } from './bodies.js?v=c6b95e4ca0';
+import { sphereNearSight, scenerySizes, VARIETY_DEFAULT, VARIETY_MAX } from './scenery.js?v=c6b95e4ca0';
 
 const CHUNK = 24;
 const ENV = [

@@ -3,11 +3,11 @@
 // stacked boxes: the gorbs, the wolves and the black dog, the hedge boar, the
 // bear, the skeleton, the ghoul and the barrow wight. The rest are still in
 // models.js. Sizes match the table in bodies.js.
-import { hex, shade, mix, STRIDE } from './geo.js?v=05f92b926f';
-import { loft, face, tip, light, off } from './heroes.js?v=05f92b926f';
+import { hex, shade, mix, STRIDE } from './geo.js?v=c6b95e4ca0';
+import { loft, face, tip, light, off } from './heroes.js?v=c6b95e4ca0';
 
 const TAU = Math.PI * 2;
-const C = {
+export const C = {
   gorb: hex('#76a53a'), gorbDark: hex('#476a25'), belly: hex('#c3da80'), bone: hex('#eadfc4'), white: hex('#fff6d8'), pupil: hex('#1a1410'), mouth: hex('#4a1a1c'), gum: hex('#a8484a'),
   wart: hex('#94bd4e'), wood: hex('#7a5638'), rag: hex('#7d2b29'), leather: hex('#5a3d28'), ember: hex('#ff8a3c'), iron: hex('#5d6472'), rust: hex('#b0683a'), black: hex('#141017'), glow: hex('#9ff6ff'),
 };
@@ -20,7 +20,7 @@ export const FINER = new Set(['gorblet', 'gorb', 'gorb_shaman', 'gorb_brute', 'a
  * @param {any} g @param {{z:number, y:number, rx:number, ry?:number, c:number[]}[]} rings
  * @param {{ n?:number, paint?:(a:number, j:number, c:number[])=>number[], bump?:(a:number, j:number)=>number }} [o]
  */
-function hull(g, rings, o = {}) {
+export function hull(g, rings, o = {}) {
   const { n = 10, paint, bump } = o;
   const rows = rings.map((r, j) => Array.from({ length: n + 1 }, (_, i) => {
     const a = (i / n) * TAU, k = bump ? bump(a, j) : 1;
@@ -37,10 +37,10 @@ function hull(g, rings, o = {}) {
   }
 }
 /** belly lighter, spine darker */
-const pelt = (belly) => (a, _j, c) => { const k = 0.5 - 0.5 * Math.cos(a); return mix(shade(c, 0.9 + 0.1 * k), belly, Math.max(0, k - 0.6) * 1.8); };
+export const pelt = (belly) => (a, _j, c) => { const k = 0.5 - 0.5 * Math.cos(a); return mix(shade(c, 0.9 + 0.1 * k), belly, Math.max(0, k - 0.6) * 1.8); };
 
 /** A round eye with a slit or a dot in it, looking along +z. */
-function eye(g, x, y, z, r, white, slit = false) {
+export function eye(g, x, y, z, r, white, slit = false) {
   g.ball(x, y, z, r, white, { sz: 0.7, vary: 0 });
   g.ball(x * 0.96, y - r * 0.06, z + r * 0.48, r * 0.5, C.pupil, { detail: 0, sx: slit ? 0.55 : 1, sy: 1.15, sz: 0.55, vary: 0 });
   g.glow(1).ball(x * 0.96 + r * 0.16, y + r * 0.2, z + r * 0.72, r * 0.14, [1, 1, 1], { detail: 0, vary: 0 }).glow(0);
@@ -51,7 +51,7 @@ function eye(g, x, y, z, r, white, slit = false) {
  * @param {any} g @param {number} s its size @param {number[]} skin
  * @param {{ arms?:boolean, warts?:number, ears?:number, tusks?:boolean, eyes?:boolean, horns?:number }} o
  */
-function gorb(g, s, skin, { arms = true, warts = 6, ears = 1, tusks = false, eyes = true, horns = 0 }) {
+export function gorb(g, s, skin, { arms = true, warts = 6, ears = 1, tusks = false, eyes = true, horns = 0 }) {
   const dark = mix(skin, C.gorbDark, 0.55);
   const S = (v) => v * s;
   loft(g, [
