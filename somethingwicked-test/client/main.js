@@ -2,37 +2,37 @@
 // Client bootstrap and game loop. Picks a transport (shard server if one is
 // reachable, else the in-browser valley), wires input to intent messages,
 // and turns snapshots into pixels.
-import { Scene } from './render/scene.js?v=2d9e2e5a2b';
-import { easeAngle, selfFacing, SELF_TURN_RATE } from './render/turn.js?v=2d9e2e5a2b';
-import { Hud } from './ui/hud.js?v=2d9e2e5a2b';
-import { FuryUI } from './ui/fury.js?v=2d9e2e5a2b';
-import { Tutorial } from './ui/tutorial.js?v=2d9e2e5a2b';
-import { Sheets } from './ui/sheets.js?v=2d9e2e5a2b';
-import { Chat } from './ui/chat.js?v=2d9e2e5a2b';
-import { FrameMeter } from './ui/meter.js?v=2d9e2e5a2b';
-import { Input } from './input.js?v=2d9e2e5a2b';
-import { Steer } from './steer.js?v=2d9e2e5a2b';
-import { Radial } from './ui/radial.js?v=2d9e2e5a2b';
-import { LocalTransport } from './net/local.js?v=2d9e2e5a2b';
-import { SocketTransport } from './net/socket.js?v=2d9e2e5a2b';
-import { watchForUpdate, reloadForUpdate } from './net/update.js?v=2d9e2e5a2b';
-import { landing } from './net/landing.js?v=2d9e2e5a2b';
-import { cleanPlayer, slotName, SLOTS } from '../shared/player.js?v=2d9e2e5a2b';
-import { buildWorld } from '../shared/world.js?v=2d9e2e5a2b';
-import { ZONES, RULINGS, FACTION_INFO } from '../shared/constants.js?v=2d9e2e5a2b';
-import { QUALITY, ITEMS, RESOURCES, DECOR, itemName, gearStats } from '../shared/data/items.js?v=2d9e2e5a2b';
-import { ABILITIES, ABILITY_BY_KEY, AFFINITIES, RELICS } from '../shared/data/progression.js?v=2d9e2e5a2b';
-import { gearScore, esc, DECOR_ICON } from './ui/hud.js?v=2d9e2e5a2b';
-import { deathRuling } from '../shared/zones.js?v=2d9e2e5a2b';
-import { store, loadSettings } from './store.js?v=2d9e2e5a2b';
-import { sfx, unlockAudio, setSound, setMusic, ambience } from './audio.js?v=2d9e2e5a2b';
-import { hinterlandAt } from '../shared/shape.js?v=2d9e2e5a2b';
-import { flickAction, flickChoices, DASH, OFF } from './flick.js?v=2d9e2e5a2b';
-import { press } from './press.js?v=2d9e2e5a2b';
-import { DashPredict, blinkFlight } from './dashpred.js?v=2d9e2e5a2b';
-import { dodgeDir, blinkDir } from '../shared/sim/combat.js?v=2d9e2e5a2b';
-import { F } from '../shared/protocol.js?v=2d9e2e5a2b';
-import { tapWalks, FightClock } from './tapwalk.js?v=2d9e2e5a2b';
+import { Scene } from './render/scene.js?v=7ae9962592';
+import { easeAngle, selfFacing, SELF_TURN_RATE } from './render/turn.js?v=7ae9962592';
+import { Hud } from './ui/hud.js?v=7ae9962592';
+import { FuryUI } from './ui/fury.js?v=7ae9962592';
+import { Tutorial } from './ui/tutorial.js?v=7ae9962592';
+import { Sheets } from './ui/sheets.js?v=7ae9962592';
+import { Chat } from './ui/chat.js?v=7ae9962592';
+import { FrameMeter } from './ui/meter.js?v=7ae9962592';
+import { Input } from './input.js?v=7ae9962592';
+import { Steer } from './steer.js?v=7ae9962592';
+import { Radial } from './ui/radial.js?v=7ae9962592';
+import { LocalTransport } from './net/local.js?v=7ae9962592';
+import { SocketTransport } from './net/socket.js?v=7ae9962592';
+import { watchForUpdate, reloadForUpdate } from './net/update.js?v=7ae9962592';
+import { landing } from './net/landing.js?v=7ae9962592';
+import { cleanPlayer, slotName, SLOTS } from '../shared/player.js?v=7ae9962592';
+import { buildWorld } from '../shared/world.js?v=7ae9962592';
+import { ZONES, RULINGS, FACTION_INFO } from '../shared/constants.js?v=7ae9962592';
+import { QUALITY, ITEMS, RESOURCES, DECOR, itemName, gearStats } from '../shared/data/items.js?v=7ae9962592';
+import { ABILITIES, ABILITY_BY_KEY, AFFINITIES, RELICS } from '../shared/data/progression.js?v=7ae9962592';
+import { gearScore, esc, DECOR_ICON } from './ui/hud.js?v=7ae9962592';
+import { deathRuling } from '../shared/zones.js?v=7ae9962592';
+import { store, loadSettings } from './store.js?v=7ae9962592';
+import { sfx, unlockAudio, setSound, setMusic, ambience } from './audio.js?v=7ae9962592';
+import { hinterlandAt } from '../shared/shape.js?v=7ae9962592';
+import { flickAction, flickChoices, DASH, OFF } from './flick.js?v=7ae9962592';
+import { press } from './press.js?v=7ae9962592';
+import { DashPredict, blinkFlight } from './dashpred.js?v=7ae9962592';
+import { dodgeDir, blinkDir } from '../shared/sim/combat.js?v=7ae9962592';
+import { F } from '../shared/protocol.js?v=7ae9962592';
+import { tapWalks, FightClock } from './tapwalk.js?v=7ae9962592';
 
 const $ = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
 
@@ -178,7 +178,7 @@ class App {
     document.body.classList.toggle('lefty', s.hand === 'left');
     setSound(s.sound);
     setMusic(s.music !== false);
-    if (this.scene) { this.scene.zoom = s.zoom; this.scene.shadows = !!s.shadows; this.scene.lite = s.fx === 'lite'; this.scene.shadowEvery = s.fps >= 60 ? 2 : 1; this.scene.r.wind = s.wind === false ? 0 : 1; this.scene.cutaway = s.seeThru !== false; this.scene.setVariety(s.scenery ?? 1); }
+    if (this.scene) { this.scene.zoom = s.zoom; this.scene.shadows = !!s.shadows; this.scene.lite = s.fx === 'lite'; this.scene.rich = s.fx === 'rich'; this.scene.shadowEvery = s.fps >= 60 ? 2 : 1; this.scene.r.wind = s.wind === false ? 0 : 1; this.scene.cutaway = s.seeThru !== false; this.scene.setVariety(s.scenery ?? 1); }
     if (s.res !== 'auto') this.dynRes = 1;
     this.meter.show(this.meterFlag || !!s.meter);
     if (this.hud) this.hud.settings = s;
@@ -283,6 +283,7 @@ class App {
       this.scene.zoom = this.settings.zoom;
       this.scene.shadows = !!this.settings.shadows;
       this.scene.lite = this.settings.fx === 'lite';
+      this.scene.rich = this.settings.fx === 'rich';
       this.scene.shadowEvery = this.settings.fps >= 60 ? 2 : 1;
       this.scene.r.wind = this.settings.wind === false ? 0 : 1;
       this.scene.cutaway = this.settings.seeThru !== false;
@@ -515,7 +516,8 @@ class App {
     if (!d || !this.inv || (d.fac && d.fac !== this.faction)) return '';
     const cur = this.inv.equip[d.slot];
     if (!cur) return `fills your empty ${d.slot} slot`;
-    const a = gearScore(it), b = gearScore(cur);
+    const lv = this.snap?.me.l ?? null;
+    const a = gearScore(it, lv), b = gearScore(cur, lv);
     return a > b * 1.02 ? `▲ better than your ${itemName(cur)}` : '';
   }
 
@@ -685,7 +687,7 @@ class App {
     });
     this.wireQuick($('btn-dodge'));
     quick('btn-auto', () => { const on = !this.snap?.me.auto; this.cmd({ c: 'auto', on }); this.hud?.toast(on ? 'Auto attack on: you engage monsters in sight and answer attackers' : 'Auto attack off: tap foes to fight', 'info'); });
-    quick('btn-gather', () => { const on = !this.snap?.me.ag; this.cmd({ c: 'autogather', on }); this.hud?.toast(on ? 'Auto gather on: you seek out resources nearby' : 'Auto gather off', 'info'); });
+    quick('btn-gather', () => { const on = !this.snap?.me.ag; this.cmd({ c: 'autogather', on }); this.hud?.toast(on ? 'Auto gather on: you gather resources and pick up loot nearby' : 'Auto gather off', 'info'); });
     quick('btn-draught', () => this.cmd({ c: 'use' }));
     quick('btn-boon', () => this.sheets.boons(this.snap?.me.bo));
     quick('btn-aff', () => this.sheets.affinity());
@@ -994,6 +996,10 @@ class App {
     else if (P.ema < target * 1.08) { P.fastFor += dt; P.slowFor = 0; }
     else { P.slowFor = 0; P.fastFor = 0; }
     let next = this.dynRes;
+    // rev27, Rich: the contact shade is the first thing let go, and the last taken back
+    const sc = this.scene;
+    if (sc?.rich && P.slowFor > 2 && !sc.aoOff) { sc.aoOff = true; P.slowFor = 0; return; }
+    if (sc?.rich && sc.aoOff && next >= 1 && P.fastFor > 20) { sc.aoOff = false; P.fastFor = 0; return; }
     if (P.slowFor > 2 && next > 0.55) next = Math.max(0.55, next - 0.1);
     else if (P.fastFor > 8 && next < 1) next = Math.min(1, next + 0.1);
     if (next !== this.dynRes) { this.dynRes = Math.round(next * 100) / 100; P.slowFor = 0; P.fastFor = 0; this.resize(); }

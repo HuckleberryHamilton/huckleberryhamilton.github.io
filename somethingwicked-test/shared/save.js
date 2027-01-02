@@ -16,12 +16,12 @@
 // without a RENAMED line, so a content change cannot quietly drop gear.
 // SAVE_FORMAT (shared/constants.js) is for changes these rules cannot cover;
 // bump it only together with a migration in server/store.js.
-import { ITEMS, DECOR, RESOURCES } from './data/items.js?v=2d9e2e5a2b';
-import { MONSTERS } from './data/monsters.js?v=2d9e2e5a2b';
-import { DELVE_KINDS } from './delves.js?v=2d9e2e5a2b';
-import { BOONS } from './data/progression.js?v=2d9e2e5a2b';
-import { EQUIP_SLOTS } from './sim/guard.js?v=2d9e2e5a2b';
-import { inCaveSpace, caveOf, caveWalkable } from './caves.js?v=2d9e2e5a2b';
+import { ITEMS, DECOR, RESOURCES } from './data/items.js?v=7ae9962592';
+import { MONSTERS } from './data/monsters.js?v=7ae9962592';
+import { DELVE_KINDS } from './delves.js?v=7ae9962592';
+import { BOONS } from './data/progression.js?v=7ae9962592';
+import { EQUIP_SLOTS } from './sim/guard.js?v=7ae9962592';
+import { inCaveSpace, caveOf, caveWalkable } from './caves.js?v=7ae9962592';
 
 /** Keys that were renamed, old -> new, per kind of content. */
 export const RENAMED = {

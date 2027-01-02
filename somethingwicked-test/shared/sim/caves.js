@@ -9,17 +9,17 @@
 // This file: going in and out by the mouths, keeping heirs and monsters on
 // the cave floor and the enemy on their side of the seal, and finding a way
 // through the tunnels.
-import { CTILE, inCaveSpace, caveOf, caveFloor, caveWarded, dressOf, caveWet, FLOODED } from '../caves.js?v=2d9e2e5a2b';
-import { levelAt, levelAtXZ, deathRulingAt } from '../zones.js?v=2d9e2e5a2b';
-import { RNG } from '../rng.js?v=2d9e2e5a2b';
-import { DT } from '../constants.js?v=2d9e2e5a2b';
-import { MONSTERS } from '../data/monsters.js?v=2d9e2e5a2b';
-import { spawnOne } from './monsters.js?v=2d9e2e5a2b';
-import { damage, beguile } from './combat.js?v=2d9e2e5a2b';
-import { furious } from './fury.js?v=2d9e2e5a2b';
-import { keeperTrophy } from './economy.js?v=2d9e2e5a2b';
-import * as fires from './fires.js?v=2d9e2e5a2b';
-import * as hazards from './hazards.js?v=2d9e2e5a2b';
+import { CTILE, inCaveSpace, caveOf, caveFloor, caveWarded, dressOf, caveWet, FLOODED } from '../caves.js?v=7ae9962592';
+import { levelAt, levelAtXZ, deathRulingAt } from '../zones.js?v=7ae9962592';
+import { RNG } from '../rng.js?v=7ae9962592';
+import { DT } from '../constants.js?v=7ae9962592';
+import { MONSTERS } from '../data/monsters.js?v=7ae9962592';
+import { spawnOne } from './monsters.js?v=7ae9962592';
+import { damage, beguile } from './combat.js?v=7ae9962592';
+import { furious } from './fury.js?v=7ae9962592';
+import { keeperTrophy } from './economy.js?v=7ae9962592';
+import * as fires from './fires.js?v=7ae9962592';
+import * as hazards from './hazards.js?v=7ae9962592';
 
 export { FLOODED };
 
@@ -30,7 +30,7 @@ export const LEAVE_R = 4;
 /** Is this entity below ground in the Deeps? */
 export const below = (e) => inCaveSpace(e.x);
 
-/** The network a sim position is in. @returns {import('../caves.js?v=2d9e2e5a2b').CaveNet|null} */
+/** The network a sim position is in. @returns {import('../caves.js?v=7ae9962592').CaveNet|null} */
 export function netAt(sim, x) {
   return inCaveSpace(x) ? caveOf(sim.world.caves || [], x) : null;
 }

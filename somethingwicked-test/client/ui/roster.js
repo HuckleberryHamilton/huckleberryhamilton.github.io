@@ -3,9 +3,9 @@
 // (your party, kin nearby, the memorial, your House's lineage). One glance
 // should give the face, the name, the level and the calling; the rest is
 // smaller and further down.
-import { portraitSVG } from './portrait.js?v=2d9e2e5a2b';
-import { AFFINITIES } from '../../shared/data/progression.js?v=2d9e2e5a2b';
-import { FACTION_INFO } from '../../shared/constants.js?v=2d9e2e5a2b';
+import { portraitSVG } from './portrait.js?v=7ae9962592';
+import { AFFINITIES } from '../../shared/data/progression.js?v=7ae9962592';
+import { FACTION_INFO } from '../../shared/constants.js?v=7ae9962592';
 
 const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c] || c);
 const icon = (name) => `<svg aria-hidden="true"><use href="#i-${name}"/></svg>`;

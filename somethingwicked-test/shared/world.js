@@ -3,16 +3,16 @@
 // the same props, resource nodes, monster spawns, towns, landmarks, lairs,
 // camps, waystones, rivers, bridges, rock blockers, delve sites and
 // objectives, so only dynamic state goes over the wire.
-import { RNG, fbm, vnoise, hash2 } from './rng.js?v=2d9e2e5a2b';
-import { VALLEY, TOWN_Z, WITCH, HUNTER } from './constants.js?v=2d9e2e5a2b';
-import { zoneAt, levelAt } from './zones.js?v=2d9e2e5a2b';
-import { centerX, coreHalf, edges, outsideCore, outsideWide, passAt, smooth, LOBES, HINTERLANDS, hinterlandAt, lobeAt } from './shape.js?v=2d9e2e5a2b';
-import { LAIR_KINDS } from './data/lairs.js?v=2d9e2e5a2b';
-import { BIOMES, REGIONS, HINTER_REGIONS, regionPair, regionPairCore, RIVERS, riverZ, bridgeOf } from './regions.js?v=2d9e2e5a2b';
-import { giantSizes, coreOf, widthOf, SOLID_GAP, SOLID_CORE, GIANT_MIN, GIANTS } from './scenery.js?v=2d9e2e5a2b';
-import { FLANKS, PASSES, flankAt, flankOf, edgesWide, outsideWide as outsideWideG, wallSideX, beckAt } from './shape.js?v=2d9e2e5a2b';
-import { buildCaves, dressOf } from './caves.js?v=2d9e2e5a2b';
-import { dressPasses } from './passworld.js?v=2d9e2e5a2b';
+import { RNG, fbm, vnoise, hash2 } from './rng.js?v=7ae9962592';
+import { VALLEY, TOWN_Z, WITCH, HUNTER } from './constants.js?v=7ae9962592';
+import { zoneAt, levelAt } from './zones.js?v=7ae9962592';
+import { centerX, coreHalf, edges, outsideCore, outsideWide, passAt, smooth, LOBES, HINTERLANDS, hinterlandAt, lobeAt } from './shape.js?v=7ae9962592';
+import { LAIR_KINDS } from './data/lairs.js?v=7ae9962592';
+import { BIOMES, REGIONS, HINTER_REGIONS, regionPair, regionPairCore, RIVERS, riverZ, bridgeOf } from './regions.js?v=7ae9962592';
+import { giantSizes, coreOf, widthOf, SOLID_GAP, SOLID_CORE, GIANT_MIN, GIANTS } from './scenery.js?v=7ae9962592';
+import { FLANKS, PASSES, flankAt, flankOf, edgesWide, outsideWide as outsideWideG, wallSideX, beckAt } from './shape.js?v=7ae9962592';
+import { buildCaves, dressOf } from './caves.js?v=7ae9962592';
+import { dressPasses } from './passworld.js?v=7ae9962592';
 
 /** Winding road from haven to haven, following the valley's spine. */
 export const roadX = (z) => {

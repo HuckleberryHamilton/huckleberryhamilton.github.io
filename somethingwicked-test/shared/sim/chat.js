@@ -4,8 +4,8 @@
 // is a real player). Text is cleaned, word-filtered and rate-limited here, in the sim, so
 // the server and the offline valley behave the same. Bot Houses chatter in
 // character.
-import { INTEREST_RADIUS } from '../constants.js?v=2d9e2e5a2b';
-import { maskBadWords } from './chatfilter.js?v=2d9e2e5a2b';
+import { INTEREST_RADIUS } from '../constants.js?v=7ae9962592';
+import { maskBadWords } from './chatfilter.js?v=7ae9962592';
 
 export const CHANNELS = ['say', 'kin', 'party', 'valley'];
 const MAX_LEN = 140;

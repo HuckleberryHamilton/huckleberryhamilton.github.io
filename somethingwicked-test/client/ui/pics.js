@@ -2,7 +2,7 @@
 // The painted pictures of abilities, gear and goods (web/art/, made by
 // tools/art/cut.py). Every one also has a drawn icon in the page's sprite: that
 // is what shows until its picture has arrived, and in places too small for paint.
-import { PIC_TABLE } from './pic-table.js?v=2d9e2e5a2b';
+import { PIC_TABLE } from './pic-table.js?v=7ae9962592';
 
 const COLS = 8;
 /** @type {Map<string, {g: string, at: string}>} */

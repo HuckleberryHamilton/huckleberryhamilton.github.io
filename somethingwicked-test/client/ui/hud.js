@@ -1,32 +1,32 @@
 // @ts-check
 // Heads-up display: heir card, zone banner, ability arc, minimap, world
 // labels, damage numbers, kill feed and toasts.
-import { pic, setPic } from './pics.js?v=2d9e2e5a2b';
-import { ZONES, RULINGS, VALLEY, FACTION_INFO } from '../../shared/constants.js?v=2d9e2e5a2b';
-import { ABILITY_BY_KEY } from '../../shared/data/progression.js?v=2d9e2e5a2b';
-import { MONSTERS } from '../../shared/data/monsters.js?v=2d9e2e5a2b';
-import { RESOURCES, ITEMS, gearStats } from '../../shared/data/items.js?v=2d9e2e5a2b';
-import { PERKS } from '../../shared/data/progression.js?v=2d9e2e5a2b';
-import { relZone, zoneAt } from '../../shared/zones.js?v=2d9e2e5a2b';
-import { F } from '../../shared/protocol.js?v=2d9e2e5a2b';
-import { edges, edgesWide, hinterlandAt, outlinePoly, passAt, beckAt, onBeckBridge, PASSES, SNOWLINE } from '../../shared/shape.js?v=2d9e2e5a2b';
-import { roadX } from '../../shared/world.js?v=2d9e2e5a2b';
-import { LAIR_KINDS } from '../../shared/data/lairs.js?v=2d9e2e5a2b';
-import { dyeOf } from '../../shared/data/looks.js?v=2d9e2e5a2b';
-import { scaleOf } from '../../shared/data/monsters.js?v=2d9e2e5a2b';
-import { bodyOf, standY } from '../render/bodies.js?v=2d9e2e5a2b';
-import { AFFINITIES } from '../../shared/data/progression.js?v=2d9e2e5a2b';
-import { regionAt, REGION_BY_ID } from '../../shared/regions.js?v=2d9e2e5a2b';
-import { climbTips } from '../../shared/sim/standings.js?v=2d9e2e5a2b';
-import { Vessel } from './vessel.js?v=2d9e2e5a2b';
-import { ChannelClock } from './channel.js?v=2d9e2e5a2b';
-import { targetSpot } from './hang.js?v=2d9e2e5a2b';
-import { store } from '../store.js?v=2d9e2e5a2b';
-import { portraitSVG } from './portrait.js?v=2d9e2e5a2b';
-import { caveAction, surfaceX } from './lamp.js?v=2d9e2e5a2b';
-import { seenOf } from '../render/caves.js?v=2d9e2e5a2b';
-import { CTILE } from '../../shared/caves.js?v=2d9e2e5a2b';
-import { OMENS } from '../../shared/sim/omens.js?v=2d9e2e5a2b';
+import { pic, setPic } from './pics.js?v=7ae9962592';
+import { ZONES, RULINGS, VALLEY, FACTION_INFO } from '../../shared/constants.js?v=7ae9962592';
+import { ABILITY_BY_KEY } from '../../shared/data/progression.js?v=7ae9962592';
+import { MONSTERS } from '../../shared/data/monsters.js?v=7ae9962592';
+import { RESOURCES, ITEMS, gearStats } from '../../shared/data/items.js?v=7ae9962592';
+import { PERKS } from '../../shared/data/progression.js?v=7ae9962592';
+import { relZone, zoneAt } from '../../shared/zones.js?v=7ae9962592';
+import { F } from '../../shared/protocol.js?v=7ae9962592';
+import { edges, edgesWide, hinterlandAt, outlinePoly, passAt, beckAt, onBeckBridge, PASSES, SNOWLINE } from '../../shared/shape.js?v=7ae9962592';
+import { roadX } from '../../shared/world.js?v=7ae9962592';
+import { LAIR_KINDS } from '../../shared/data/lairs.js?v=7ae9962592';
+import { dyeOf } from '../../shared/data/looks.js?v=7ae9962592';
+import { scaleOf } from '../../shared/data/monsters.js?v=7ae9962592';
+import { bodyOf, standY } from '../render/bodies.js?v=7ae9962592';
+import { AFFINITIES } from '../../shared/data/progression.js?v=7ae9962592';
+import { regionAt, REGION_BY_ID } from '../../shared/regions.js?v=7ae9962592';
+import { climbTips } from '../../shared/sim/standings.js?v=7ae9962592';
+import { Vessel } from './vessel.js?v=7ae9962592';
+import { ChannelClock } from './channel.js?v=7ae9962592';
+import { targetSpot } from './hang.js?v=7ae9962592';
+import { store } from '../store.js?v=7ae9962592';
+import { portraitSVG } from './portrait.js?v=7ae9962592';
+import { caveAction, surfaceX } from './lamp.js?v=7ae9962592';
+import { seenOf } from '../render/caves.js?v=7ae9962592';
+import { CTILE } from '../../shared/caves.js?v=7ae9962592';
+import { OMENS } from '../../shared/sim/omens.js?v=7ae9962592';
 const icon = (n) => `<svg><use href="#i-${n}"/></svg>`;
 
 /** Band colors for maps: witch haven → hunter haven. */
@@ -112,9 +112,9 @@ export const DECOR_ICON = { bench: 'bench', lantern: 'lantern', flowerbed: 'flow
 /** Default toast icons by kind. */
 const TOAST_ICON = { good: 'star', warn: 'skull', info: '' };
 
-/** Rough worth of a piece of gear, for "is this better?" hints. */
-export function gearScore(it) {
-  const s = gearStats(it);
+/** Rough worth of a piece of gear, for "is this better?" hints: as it works for an heir of lvl, if given. */
+export function gearScore(it, lvl = null) {
+  const s = gearStats(it, lvl);
   return s.pow * 3 + s.arm * 2.2 + s.hp * 0.25 + s.crit * 160 + s.leech * 260 + s.thorns * 70 + s.swift * 120 + s.wit * 70 + s.nimble * 70;
 }
 
@@ -165,6 +165,9 @@ export class Hud {
     this.speech = new Map();
     /** @type {HTMLCanvasElement|null} the whole valley, painted once */
     this.valley = null;
+    /** rev26: each cave network's pictures for the valley map, by network id */
+    /** @type {Map<string, {all:HTMLCanvasElement, seen:HTMLCanvasElement|null, n:number}>} */
+    this.deepImg = new Map();
     /** @type {any[]} active errands, for map markers */
     this.quests = [];
     this.trackerHtml = '';
@@ -620,7 +623,7 @@ export class Hud {
       const d = ITEMS[it.k];
       if (!d || (d.fac && d.fac !== this.faction)) return false;
       const cur = inv.equip[d.slot];
-      return !cur || gearScore(it) > gearScore(cur) * 1.02;
+      return !cur || gearScore(it, me.l) > gearScore(cur, me.l) * 1.02;
     };
     const home = me.rel === 0 || me.camp;
     dot('bag', inv.bag.items.some(better) || (home && inv.stash.items.some(better)) || !!me.bo);
@@ -1316,7 +1319,6 @@ export class Hud {
   drawDeeps(g, cx, cy, k, flip) {
     const out = [];
     const D = this.scene.delve;
-    this.deepImg ||= new Map();
     for (const net of this.scene.world.caves || []) {
       let img = this.deepImg.get(net.id);
       if (!img) {
