@@ -77,7 +77,7 @@ button[hidden],[hidden]{display:none!important}
 </style></head><body>
 <canvas id="g"></canvas>
 <a id="maker" href="/#odd" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a>
-<div id="rev">rev 5</div>
+<div id="rev">rev 6</div>
 
 <div id="title" class="scr">
  <span class="tw" aria-label="Finding, crossed out, Saving"><s>Finding</s><b>Saving</b></span>
@@ -618,10 +618,10 @@ function drawPillar(c,p,t){
  if(p.moss>.35){c.fillStyle='rgba(60,140,70,.6)';c.beginPath();c.ellipse(x-r*.3,y-14-p.moss*20,4,6,0,0,TAU);c.ellipse(x+r*.4,top+H*.6,3,5,0,0,TAU);c.fill()}
  c.fillStyle='rgba(235,225,215,.7)';for(let i=0;i<3;i++){c.beginPath();c.arc(x+(i-1)*r*.5,y-10-i*7,1.3,0,TAU);c.fill()}
  if(p.wrapAng>.05){ // hose coiled round the column like a screw thread
-  const turns=p.wrapAng/TAU,full=Math.floor(turns),rem=turns-full,n=Math.min(full,Math.floor((H-16)/5)),sl=.22*(p.wrapS||1);
+  const turns=p.wrapAng/TAU,full=Math.floor(turns),rem=turns-full,n=Math.min(full,Math.floor((H-16)/5)),side=p.wrapSide||1,sl=-.22*(p.wrapS||1);
   const ring=(yy,a0,a1)=>{for(const[w,col]of[[5,'#1a1208'],[3,'#5a442a'],[1,'rgba(255,220,170,.4)']]){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.ellipse(x,yy,r*.92,r*.42,sl,a0,a1);c.stroke()}};
   for(let k=0;k<n;k++)ring(y-10-k*5,0,Math.PI);
-  if(rem>.02||n===0)ring(y-10-n*5,0,Math.PI*Math.max(.15,rem));
+  {const f=Math.PI*Math.max(.15,n?rem:Math.max(rem,.15));if(rem>.02||n===0){if(side>0)ring(y-10-n*5,0,f);else ring(y-10-n*5,Math.PI-f,Math.PI)}}
   if(turns>=1.5){const ty=y-14-Math.min(n,8)*5-10;c.fillStyle='rgba(20,12,4,.8)';c.beginPath();c.roundRect(x+r+2,ty-8,26,16,6);c.fill();c.fillStyle='#ffe0a0';c.font='800 11px Nunito,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('x'+Math.floor(turns+.05),x+r+15,ty+.5)}}
  if(p.statue){ // King Thalassor, looking smug in bronze
   c.fillStyle='#b8b2a0';c.fillRect(x-r-2,top-4,2*r+4,8);
@@ -832,6 +832,9 @@ function stepRope(dt){
   for(let i=1;i<=n;i++){const p=R[i],vx=(p.x-p.px)*.9,vy=(p.y-p.py)*.9;p.px=p.x;p.py=p.y;p.x+=vx+Math.sin(G.t+i)*.3;p.y+=vy}
   const seg=30/n;R[0].x=0;R[0].y=0;for(let it=0;it<6;it++)for(let i=0;i<n;i++){const a=R[i],b=R[i+1],dx=b.x-a.x,dy=b.y-a.y,l=Math.hypot(dx,dy)||1;if(l>seg){const f=(l-seg)/l;if(i>0){a.x+=dx*f*.5;a.y+=dy*f*.5;b.x-=dx*f*.5;b.y-=dy*f*.5}else{b.x-=dx*f;b.y-=dy*f}}}
   return}
+ if(G.tug){ // reeling in: the hose runs from the bell back along the route to the diver, shorter every frame
+  const T=G.tug,u=1-Math.pow(1-Math.min(1,T.t),2),done=u*T.len,lenB=T.len-44,left=Math.max(0,lenB-done);
+  for(let i=0;i<=n;i++){const q=pathAt(T.path,Math.min(lenB,done)+(1-i/n)*left);R[i].x=R[i].px=q.x;R[i].y=R[i].py=q.y}R[0].x=R[0].px=0;R[0].y=R[0].py=0;R[n].x=R[n].px=d.x;R[n].y=R[n].py=d.y-2;return}
  for(let i=1;i<n;i++){const p=R[i],vx=(p.x-p.px)*.86,vy=(p.y-p.py)*.86;p.px=p.x;p.py=p.y;p.x+=vx;p.y+=vy}
  R[0].x=0;R[0].y=0;R[n].x=d.x;R[n].y=d.y-2;
  const seg=G.L/n;
@@ -877,7 +880,7 @@ function hoseWrap(dt){
   if(best){W.push({p:best,s:sg,ang:.001});tone(300,.08,'triangle',.05,220)}}
  G.dPrev={x:d.x,y:d.y};
  // what the columns show: turns of hose, and which way
- for(const p of G.pillars){p.wrapAng=0;p.wrapS=0}for(const w of W){w.p.wrapAng+=w.ang;w.p.wrapS=w.s}
+ for(const p of G.pillars){p.wrapAng=0;p.wrapS=0}const poly=hosePoly();W.forEach((w,i)=>{w.p.wrapAng+=w.ang;w.p.wrapS=w.s;const q=poly[i+1];w.p.wrapSide=q.x>=w.p.x?1:-1})
  const tot=W.length?used(d):Math.hypot(d.x,d.y);G.hoseLenNow=tot;
  const caught=W.length>0&&tot>G.L*.97;for(const w of W)if(caught)w.p.touch=.4;
  if(caught&&!G.caught){G.caughtT=(G.caughtT||0)+dt;if(G.caughtT>.3){G.caught=true;toast('Hose caught on a column! Walk back round it, or TUG to reel it in.');tone(160,.25,'sawtooth',.06,120)}}else if(!caught){G.caught=false;G.caughtT=0}
@@ -886,7 +889,7 @@ function hoseWrap(dt){
 function pathAt(P,s){for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],l=Math.hypot(b.x-a.x,b.y-a.y);if(s<=l)return{x:lerp(a.x,b.x,s/l),y:lerp(a.y,b.y,s/l)};s-=l}return P[P.length-1]}
 function doTug(){const g=G;if(!g||mode!=='play'||g.tug||g.tugCd>0||g.hose.cut)return;if(Math.hypot(g.diver.x,g.diver.y)<70)return;
  const P=hosePoly().reverse().map(p=>({x:p.x,y:p.y}));P.push({x:0,y:44});let len=0;for(let i=0;i<P.length-1;i++)len+=Math.hypot(P[i+1].x-P[i].x,P[i+1].y-P[i].y);
- g.tug={path:P,len,t:0,dur:clamp(len/520,.35,.9),hit:new Set()};g.diver.bubble=0;g.tugCd=tugCd(S.up.crew);SFX.tug();shake(3);say({x:0,y:0,bell:1},pick(LINES.bevTug),1.8)}
+ g.tug={path:P,len,t:0,dur:clamp(len/520,.35,.9),hit:new Set()};g.diver.bubble=0;g.wraps=[];g.offSide=null;for(const p of g.pillars)p.wrapAng=0;g.tugCd=tugCd(S.up.crew);SFX.tug();shake(3);say({x:0,y:0,bell:1},pick(LINES.bevTug),1.8)}
 function updBoss(dt){if(G.boss.kind==='gorbo')updGorbo(dt);else updSquelch(dt)}
 function updGorbo(dt){const b=G.boss,d=G.diver;b.t+=dt;b.hitT-=dt;b.st-=dt;
  if(b.state==='walk'){const an=Math.atan2(d.y-b.y,d.x-b.x);b.x+=Math.cos(an)*34*dt;b.y+=Math.sin(an)*34*dt;b.face=Math.cos(an)>0?1:-1;if(b.st<=0){b.state='wind';b.st=.95;b.da=an;if(Math.random()<.6)say(b,pick(LINES.gorbo),1.6);tone(120,.9,'sawtooth',.08,300)}}
