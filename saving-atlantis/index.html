@@ -77,7 +77,7 @@ button[hidden],[hidden]{display:none!important}
 </style></head><body>
 <canvas id="g"></canvas>
 <a id="maker" href="/#odd" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a>
-<div id="rev">rev 3</div>
+<div id="rev">rev 4</div>
 
 <div id="title" class="scr">
  <span class="tw" aria-label="Finding, crossed out, Saving"><s>Finding</s><b>Saving</b></span>
@@ -617,6 +617,12 @@ function drawPillar(c,p,t){
  c.strokeStyle='rgba(60,55,40,.35)';c.lineWidth=1;for(const f of[-.5,-.15,.2,.55]){c.beginPath();c.moveTo(x+r*f,y-9);c.lineTo(x+r*f,top+(p.broken?12:2));c.stroke()}
  if(p.moss>.35){c.fillStyle='rgba(60,140,70,.6)';c.beginPath();c.ellipse(x-r*.3,y-14-p.moss*20,4,6,0,0,TAU);c.ellipse(x+r*.4,top+H*.6,3,5,0,0,TAU);c.fill()}
  c.fillStyle='rgba(235,225,215,.7)';for(let i=0;i<3;i++){c.beginPath();c.arc(x+(i-1)*r*.5,y-10-i*7,1.3,0,TAU);c.fill()}
+ if(p.wrapAng>.05){ // hose coiled round the column like a screw thread
+  const turns=p.wrapAng/TAU,full=Math.floor(turns),rem=turns-full,n=Math.min(full,Math.floor((H-16)/5)),sl=.22*(p.wrapS||1);
+  const ring=(yy,a0,a1)=>{for(const[w,col]of[[5,'#1a1208'],[3,'#5a442a'],[1,'rgba(255,220,170,.4)']]){c.strokeStyle=col;c.lineWidth=w;c.beginPath();c.ellipse(x,yy,r*.92,r*.42,sl,a0,a1);c.stroke()}};
+  for(let k=0;k<n;k++)ring(y-10-k*5,0,Math.PI);
+  if(rem>.02||n===0)ring(y-10-n*5,0,Math.PI*Math.max(.15,rem));
+  if(turns>=1.5){const ty=y-14-Math.min(n,8)*5-10;c.fillStyle='rgba(20,12,4,.8)';c.beginPath();c.roundRect(x+r+2,ty-8,26,16,6);c.fill();c.fillStyle='#ffe0a0';c.font='800 11px Nunito,sans-serif';c.textAlign='center';c.textBaseline='middle';c.fillText('x'+Math.floor(turns+.05),x+r+15,ty+.5)}}
  if(p.statue){ // King Thalassor, looking smug in bronze
   c.fillStyle='#b8b2a0';c.fillRect(x-r-2,top-4,2*r+4,8);
   c.fillStyle='#6fa89a';c.beginPath();c.moveTo(x-6,top-4);c.quadraticCurveTo(x-10,top-14,x-2,top-20);c.lineTo(x+4,top-20);c.quadraticCurveTo(x+10,top-14,x+6,top-4);c.fill();
@@ -651,7 +657,7 @@ function newStage(idx){
   hose:{hp:10,max:10,cut:false},air:15,tugCd:0,tug:null,enemies:[],pods:[],shots:[],orbs:[],fx:[],pearls:[],bubbles:[],talk:[],allies:[],cage:null,boss:null,
   morts:[],inks:[],items:[],cits:[],creep:[],splats:[],citsFreed:0,
   kevin:null,kevinT:rnd(22,38),podsTotal:0,clearT:-1,wave:0,deco:decor(st),rope:[],heal:0,quipT:6,hurtT:0,freed:0,snipWarn:0};
- G=g;g.pillars=g.deco.pillars;for(const p of g.pillars)p.touch=0;g.wraps=[];FISH=Array.from({length:5},()=>school(false));
+ G=g;g.pillars=g.deco.pillars;for(const p of g.pillars){p.touch=0;p.wrapAng=0}g.wraps=[];FISH=Array.from({length:5},()=>school(false));
  for(let i=0;i<=RN;i++)g.rope.push({x:0,y:46*i/RN,px:0,py:46*i/RN});
  const r=srand(st.seed*7+1);
  const place=(minD,maxD,avoid,gap=140)=>{for(let k=0;k<120;k++){const a=r()*TAU,d=minD+r()*(maxD-minD),p={x:Math.cos(a)*d,y:Math.sin(a)*d};if(avoid.every(q=>dist(p,q)>gap)&&g.pillars.every(q=>dist(p,q)>60))return p}return{x:minD,y:0}};
@@ -713,7 +719,7 @@ function update(dt){
   const T=g.tug;T.t+=dt/T.dur;const u=1-Math.pow(1-Math.min(1,T.t),2);const p=pathAt(T.path,u*T.len);d.x=p.x;d.y=p.y;d.walk+=dt*3;
   if(Math.random()<.5)g.bubbles.push({x:d.x+rnd(-8,8),y:d.y-20,vy:-rnd(30,60),t:rnd(.6,1.2),r:rnd(1.5,3.5)});
   for(const e of[...g.enemies])if(!T.hit.has(e)&&dist(e,d)<e.r+22){T.hit.add(e);damage(e,4+S.up.crew);const a=Math.atan2(e.y-d.y,e.x-d.x);e.vx+=Math.cos(a)*240;e.vy+=Math.sin(a)*240;e.stun=.6}
-  if(T.t>=1){g.tug=null;d.inv=.6;d.x=0;d.y=44;resetRope();g.caught=false;g.wraps=[];g.dPrev=null}
+  if(T.t>=1){g.tug=null;d.inv=.6;d.x=0;d.y=44;resetRope();g.caught=false;g.wraps=[];g.dPrev=null;for(const p of g.pillars)p.wrapAng=0}
  } else {
   if(d.bubble>0){d.bubble-=dt;mx=my=0;d.y-=16*dt;if(d.bubble<=0){boom(d.x,d.y-14,'#dff',10,70);SFX.bub()}}
   const sp=78;const ax=mx*sp,ay=my*sp;d.vx=lerp(d.vx,ax,Math.min(1,dt*6));d.vy=lerp(d.vy,ay,Math.min(1,dt*6));
@@ -843,23 +849,36 @@ function stepRope(dt){
 // The hose's real route: bell, then each column it is wrapped round, then the diver.
 function hosePoly(){const W=G.wraps,pts=[{x:0,y:0}];for(let i=0;i<W.length;i++){const p=W[i].p,a=i?W[i-1].p:{x:0,y:0},b=i<W.length-1?W[i+1].p:G.diver;let ux=(a.x-p.x),uy=(a.y-p.y),ul=Math.hypot(ux,uy)||1,vx=(b.x-p.x),vy=(b.y-p.y),vl=Math.hypot(vx,vy)||1;let ox=-(ux/ul+vx/vl),oy=-(uy/ul+vy/vl),ol=Math.hypot(ox,oy);if(ol<.05){ox=-uy/ul*W[i].s;oy=ux/ul*W[i].s;ol=1}pts.push({x:p.x+ox/ol*(p.r+3),y:p.y+oy/ol*(p.r+3)})}pts.push({x:G.diver.x,y:G.diver.y-2});return pts}
 function hoseWrap(dt){
- const d=G.diver,W=G.wraps,d0=G.dPrev||{x:d.x,y:d.y};G.dPrev={x:d.x,y:d.y};
- if(G.hose.cut||G.tug){return}
- // swing round the newest wrap; unwind it when the diver comes back past it
- for(let guard=0;guard<4&&W.length;guard++){const w=W[W.length-1],p=w.p;let da=Math.atan2(d.y-p.y,d.x-p.x)-Math.atan2(d0.y-p.y,d0.x-p.x);while(da>Math.PI)da-=TAU;while(da<-Math.PI)da+=TAU;if(guard===0)w.ang+=da*w.s;if(w.ang<0){W.pop();continue}break}
+ const d=G.diver,W=G.wraps;let d0=G.dPrev||{x:d.x,y:d.y};
+ if(G.hose.cut||G.tug){G.dPrev={x:d.x,y:d.y};if(G.hose.cut)for(const p of G.pillars)p.wrapAng=0;return}
+ const ZERO={x:0,y:0},cr=(ax,ay,bx,by)=>ax*by-ay*bx;
+ const dAng=(p,a,b)=>{let x=Math.atan2(b.y-p.y,b.x-p.x)-Math.atan2(a.y-p.y,a.x-p.x);while(x>Math.PI)x-=TAU;while(x<-Math.PI)x+=TAU;return x};
+ // hose used if the diver stood at pos (top wrap swings with the diver; a wrap that unwinds costs nothing)
+ const base=()=>{let l=0,a=ZERO;for(let i=0;i<W.length;i++){const p=W[i].p;l+=Math.hypot(p.x-a.x,p.y-a.y);if(i<W.length-1)l+=p.r*W[i].ang;a=p}return l};
+ const used=pos=>{if(!W.length)return Math.hypot(pos.x,pos.y);const w=W[W.length-1],p=w.p,ang=w.ang+dAng(p,d0,pos)*w.s;if(ang<0)return 0;return base()+p.r*ang+Math.hypot(pos.x-p.x,pos.y-p.y)};
+ // out of hose: only moves that don't use more are allowed; try sliding straight along the hose, else stand still
+ if(W.length){const u1=used(d),u0=used(d0);
+  if(u1>G.L&&u1>u0+.01){const w=W[W.length-1],p=w.p,lim=Math.max(G.L,u0)+.01,r0=Math.hypot(d0.x-p.x,d0.y-p.y)||1,r1=Math.hypot(d.x-p.x,d.y-p.y)||1;
+   // 1) keep the new bearing round the column (so unwinding works) and shorten the reach to fit the hose left
+   const ang1=w.ang+dAng(p,d0,d)*w.s,n1=Math.min(r1,Math.max(p.r+11,G.L-base()-p.r*Math.max(0,ang1)));const c1={x:p.x+(d.x-p.x)/r1*n1,y:p.y+(d.y-p.y)/r1*n1};
+   // 2) or slide straight along the hose; 3) or stay put
+   const n2=Math.min(r1,Math.max(p.r+11,r0-(u0-G.L))),c2={x:p.x+(d0.x-p.x)/r0*n2,y:p.y+(d0.y-p.y)/r0*n2};
+   const q=used(c1)<=lim?c1:used(c2)<=lim?c2:d0;d.x=q.x;d.y=q.y;d.vx*=.3;d.vy*=.3;d.taut=true}}
+ // swing round the newest wrap; unwind when the diver comes back past it
+ if(W.length){const w=W[W.length-1];w.ang+=dAng(w.p,d0,d)*w.s;if(w.ang<0){W.pop();tone(420,.08,'triangle',.05,600)}}
  // the line from the last anchor to the diver sweeps over a column: it wraps
- const A=W.length?W[W.length-1].p:{x:0,y:0};const cr=(ax,ay,bx,by)=>ax*by-ay*bx;
- const s0=cr(d0.x-A.x,d0.y-A.y,d.x-A.x,d.y-A.y);
- if(Math.abs(s0)>.01){let best=null,ba=1e9;for(const p of G.pillars){if(W.length&&p===A)continue;const ap=Math.hypot(p.x-A.x,p.y-A.y);if(ap<24)continue;
+ const A=W.length?W[W.length-1].p:ZERO,s0=cr(d0.x-A.x,d0.y-A.y,d.x-A.x,d.y-A.y);
+ if(Math.abs(s0)>.01){let best=null,ba=1e9;const sg=Math.sign(s0),dl=Math.hypot(d.x-A.x,d.y-A.y);for(const p of G.pillars){if(W.length&&p===A)continue;const ap=Math.hypot(p.x-A.x,p.y-A.y);if(ap<24||ap>dl)continue;
    const c1=cr(d0.x-A.x,d0.y-A.y,p.x-A.x,p.y-A.y),c2=cr(p.x-A.x,p.y-A.y,d.x-A.x,d.y-A.y),c3=cr(d.x-d0.x,d.y-d0.y,p.x-d0.x,p.y-d0.y);
-   const sg=Math.sign(s0);if(Math.sign(c1)===sg&&Math.sign(c2)===sg&&Math.sign(c3)===sg&&ap<Math.hypot(d.x-A.x,d.y-A.y)){const an=Math.abs(Math.atan2(c1,(d0.x-A.x)*(p.x-A.x)+(d0.y-A.y)*(p.y-A.y)));if(an<ba){ba=an;best=p}}}
-  if(best){W.push({p:best,s:Math.sign(s0),ang:.001});SFX.bub();tone(300,.08,'triangle',.05,220)}}
- // route length, and the leash it makes
- const pts=[{x:0,y:0},...W.map(w=>w.p)];let len=0;for(let i=1;i<pts.length;i++)len+=Math.hypot(pts[i].x-pts[i-1].x,pts[i].y-pts[i-1].y);for(const w of W)len+=w.p.r*Math.min(w.ang,TAU*3);
- const last=pts[pts.length-1],tail=Math.hypot(d.x-last.x,d.y-last.y);G.hoseLenNow=len+tail;
- if(W.length&&len+tail>G.L){const keep=Math.max(last.r?last.r+12:0,G.L-len),ux=(d.x-last.x)/(tail||1),uy=(d.y-last.y)/(tail||1);d.x=last.x+ux*keep;d.y=last.y+uy*keep;const vd=d.vx*ux+d.vy*uy;if(vd>0){d.vx-=ux*vd;d.vy-=uy*vd}d.taut=true;G.dPrev={x:d.x,y:d.y}}
- const caught=W.length>0&&G.hoseLenNow>G.L*.97;for(const w of W)if(caught)w.p.touch=.4;
+   if(Math.sign(c1)===sg&&Math.sign(c2)===sg&&Math.sign(c3)===sg){const an=Math.abs(Math.atan2(c1,(d0.x-A.x)*(p.x-A.x)+(d0.y-A.y)*(p.y-A.y)));if(an<ba){ba=an;best=p}}}
+  if(best){W.push({p:best,s:sg,ang:.001});tone(300,.08,'triangle',.05,220)}}
+ G.dPrev={x:d.x,y:d.y};
+ // what the columns show: turns of hose, and which way
+ for(const p of G.pillars){p.wrapAng=0;p.wrapS=0}for(const w of W){w.p.wrapAng+=w.ang;w.p.wrapS=w.s}
+ const tot=W.length?used(d):Math.hypot(d.x,d.y);G.hoseLenNow=tot;
+ const caught=W.length>0&&tot>G.L*.97;for(const w of W)if(caught)w.p.touch=.4;
  if(caught&&!G.caught){G.caughtT=(G.caughtT||0)+dt;if(G.caughtT>.3){G.caught=true;toast('Hose caught on a column! Walk back round it, or TUG to reel it in.');tone(160,.25,'sawtooth',.06,120)}}else if(!caught){G.caught=false;G.caughtT=0}
+ const turns=W.reduce((m,w)=>Math.max(m,w.ang/TAU),0);if(turns>=1.95&&!G.toldTurns){G.toldTurns=1;toast('Two full turns round a column. Bev: "Are you knitting down there?"')}
 }
 function pathAt(P,s){for(let i=0;i<P.length-1;i++){const a=P[i],b=P[i+1],l=Math.hypot(b.x-a.x,b.y-a.y);if(s<=l)return{x:lerp(a.x,b.x,s/l),y:lerp(a.y,b.y,s/l)};s-=l}return P[P.length-1]}
 function doTug(){const g=G;if(!g||mode!=='play'||g.tug||g.tugCd>0||g.hose.cut)return;if(Math.hypot(g.diver.x,g.diver.y)<70)return;
