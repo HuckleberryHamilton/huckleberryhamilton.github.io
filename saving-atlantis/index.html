@@ -77,7 +77,7 @@ button[hidden],[hidden]{display:none!important}
 </style></head><body>
 <canvas id="g"></canvas>
 <a id="maker" href="/#odd" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a>
-<div id="rev">rev 6</div>
+<div id="rev">rev 7</div>
 
 <div id="title" class="scr">
  <span class="tw" aria-label="Finding, crossed out, Saving"><s>Finding</s><b>Saving</b></span>
@@ -272,7 +272,8 @@ const WARES=[
  {k:'octavia',n:'Extra ink',d:()=>'Bigger ink clouds, more often. Longer fines.',max:3,base:24,ally:'octavia'},
 ];
 const cost=w=>Math.round(w.base*Math.pow(1.65,S.up[w.k]));
-const hoseLen=lv=>300+55*lv, harpDmg=lv=>2+lv, suitMax=lv=>6+2*lv, tugCd=lv=>6.5-lv, harpCd=lv=>.55-.06*lv, magnet=lv=>115+30*lv;
+const WS=1.3; // world scale: rev 7 made the city and the hose 30% bigger
+const hoseLen=lv=>390+72*lv, harpDmg=lv=>2+lv, suitMax=lv=>6+2*lv, tugCd=lv=>6.5-lv, harpCd=lv=>.55-.06*lv, magnet=lv=>115+30*lv;
 
 // ---------- audio ----------
 let AC=null,master=null,musicT=0;
@@ -515,7 +516,7 @@ const SANDT=(()=>{const n=160,cc=document.createElement('canvas');cc.width=cc.he
 let CPAT=null,SPAT=null;
 const SNOW=Array.from({length:70},()=>({x:Math.random(),y:Math.random(),z:rnd(.3,1),s:rnd(.6,1.8)}));
 let FISH=[];
-function school(far){const a=rnd(TAU),r=far?820:rnd(0,600),h=a+Math.PI+rnd(-.6,.6),sp=rnd(18,34);const n=5+(Math.random()*7|0);return{x:Math.cos(a)*r,y:Math.sin(a)*r,vx:Math.cos(h)*sp,vy:Math.sin(h)*sp,o:Array.from({length:n},()=>({x:rnd(-30,30),y:rnd(-20,20),p:rnd(TAU)})),col:pick(['#0d2a36','#123a3e','#1b2e44','#2a3c3a']),s:rnd(.7,1.2)}}
+function school(far){const a=rnd(TAU),r=far?820*WS:rnd(0,600*WS),h=a+Math.PI+rnd(-.6,.6),sp=rnd(18,34);const n=5+(Math.random()*7|0);return{x:Math.cos(a)*r,y:Math.sin(a)*r,vx:Math.cos(h)*sp,vy:Math.sin(h)*sp,o:Array.from({length:n},()=>({x:rnd(-30,30),y:rnd(-20,20),p:rnd(TAU)})),col:pick(['#0d2a36','#123a3e','#1b2e44','#2a3c3a']),s:rnd(.7,1.2)}}
 function fishStep(dt){if(!FISH.length)FISH=Array.from({length:5},()=>school(false));for(let i=0;i<FISH.length;i++){const f=FISH[i];f.x+=f.vx*dt;f.y+=f.vy*dt;if(Math.hypot(f.x,f.y)>900)FISH[i]=school(true)}}
 // portraits
 function portrait(who){
@@ -579,16 +580,16 @@ function mkCity(st,r){
  if(colo)for(let i=0;i<7;i++){const a=r()*TAU,rr=200+r()*240;addP(Math.cos(a)*rr,Math.sin(a)*rr)}
  if(st.palace){for(let i=0;i<12;i++){const a=i/12*TAU;addP(Math.cos(a)*430,Math.sin(a)*430,{s:1.35,r:16,H:110,broken:i%4===3})}}
  for(let k=0;k<30&&!pillars.some(p=>p.statue);k++){const a=r()*TAU;if(avs.some(v=>angGap(a,v)<.35))continue;addP(Math.cos(a)*250,Math.sin(a)*250,{statue:true,s:1.2,r:15,H:64,broken:false})}
- while(pillars.length<8){const a=r()*TAU,rr=220+r()*380;const n0=pillars.length;addP(Math.cos(a)*rr,Math.sin(a)*rr);if(pillars.length===n0&&r()<.02)break}
+ while(pillars.length<11){const a=r()*TAU,rr=220+r()*380;const n0=pillars.length;addP(Math.cos(a)*rr,Math.sin(a)*rr);if(pillars.length===n0&&r()<.02)break}
  return{houses,pillars,streets,patches};
 }
 function drawStreets(c,cy,t){
  c.lineCap='butt';
  for(const s of cy.streets){
-  const path=()=>{c.beginPath();if(s.k==='av'){c.moveTo(Math.cos(s.a)*165,Math.sin(s.a)*165);c.lineTo(Math.cos(s.a)*760,Math.sin(s.a)*760)}else c.arc(0,0,s.r,0,TAU)};
+  const path=()=>{c.beginPath();if(s.k==='av'){c.moveTo(Math.cos(s.a)*165,Math.sin(s.a)*165);c.lineTo(Math.cos(s.a)*760*WS,Math.sin(s.a)*760*WS)}else c.arc(0,0,s.r,0,TAU)};
   path();c.strokeStyle='rgba(205,195,165,.2)';c.lineWidth=s.k==='av'?44:34;c.stroke();
   path();c.strokeStyle='rgba(20,30,30,.22)';c.lineWidth=2;c.setLineDash([22,5]);c.lineDashOffset=0;c.stroke();
-  c.save();if(s.k==='av'){const px=-Math.sin(s.a),py=Math.cos(s.a);for(const sd of[-11,11]){c.beginPath();c.moveTo(Math.cos(s.a)*165+px*sd,Math.sin(s.a)*165+py*sd);c.lineTo(Math.cos(s.a)*760+px*sd,Math.sin(s.a)*760+py*sd);c.strokeStyle='rgba(20,30,30,.16)';c.lineWidth=1.5;c.setLineDash([14,6]);c.stroke()}}else{for(const rr of[s.r-9,s.r+9]){c.beginPath();c.arc(0,0,rr,0,TAU);c.strokeStyle='rgba(20,30,30,.16)';c.lineWidth=1.5;c.setLineDash([14,6]);c.stroke()}}c.restore();c.setLineDash([]);
+  c.save();if(s.k==='av'){const px=-Math.sin(s.a),py=Math.cos(s.a);for(const sd of[-11,11]){c.beginPath();c.moveTo(Math.cos(s.a)*165+px*sd,Math.sin(s.a)*165+py*sd);c.lineTo(Math.cos(s.a)*760*WS+px*sd,Math.sin(s.a)*760*WS+py*sd);c.strokeStyle='rgba(20,30,30,.16)';c.lineWidth=1.5;c.setLineDash([14,6]);c.stroke()}}else{for(const rr of[s.r-9,s.r+9]){c.beginPath();c.arc(0,0,rr,0,TAU);c.strokeStyle='rgba(20,30,30,.16)';c.lineWidth=1.5;c.setLineDash([14,6]);c.stroke()}}c.restore();c.setLineDash([]);
   path();c.strokeStyle='rgba(0,0,0,.14)';c.lineWidth=1;c.save();c.lineWidth=s.k==='av'?46:36;c.globalCompositeOperation='destination-over';c.restore();
  }
  c.fillStyle='rgba(30,60,60,.35)';for(const p of cy.patches){c.beginPath();c.ellipse(p[0],p[1],p[2],p[2]*.7,p[0],0,TAU);c.fill()}
@@ -606,6 +607,17 @@ function drawHouseWalls(c,h,t){
  for(const rb of h.rub){c.fillStyle=rb[3]>.5?'#9a9480':'#6f6a58';c.beginPath();c.ellipse(rb[0],rb[1],rb[2],rb[2]*.7,rb[3]*3,0,TAU);c.fill();c.fillStyle='rgba(255,250,225,.2)';c.beginPath();c.ellipse(rb[0]-1,rb[1]-1.5,rb[2]*.5,rb[2]*.3,0,0,TAU);c.fill()}
  if(h.roof){c.fillStyle='#a8543a';for(let i=0;i<7;i++){const a=i*1.3+h.tone*9,d=i*2.2;c.save();c.translate(h.roof[0]+Math.cos(a)*d,h.roof[1]+Math.sin(a)*d);c.rotate(a);c.fillRect(-5,-3,10,6);c.fillStyle='#8a3e28';c.fillRect(-5,1,10,2);c.fillStyle='#a8543a';c.restore()}}
 }
+function drawFall(c,f,t){const u=Math.min(1,f.t/.55),e=u*u,co=Math.cos(f.ang),si=Math.sin(f.ang),r=f.r;
+ if(!f.hit){c.fillStyle=`rgba(0,0,0,${.15+.25*u})`;c.save();c.translate(f.x,f.y);c.rotate(f.ang);c.fillRect(0,-r,f.len,2*r);c.restore()} // where it will land
+ c.fillStyle='#8e8872';c.beginPath();c.ellipse(f.x,f.y,r+5,(r+5)*.5,0,0,TAU);c.fill();c.fillStyle='#a7a18a';c.beginPath();c.ellipse(f.x,f.y-4,r+3,(r+3)*.5,0,0,TAU);c.fill(); // the stump
+ const L=f.len*e,lift=(1-e)*f.len*.9; // tipping over: shaft grows along the ground while its top comes down
+ c.save();c.translate(f.x,f.y-6);c.rotate(f.ang);
+ c.fillStyle='rgba(0,10,15,.3)';c.fillRect(4,-r+5,L,2*r);
+ const gr=c.createLinearGradient(0,-r,0,r);gr.addColorStop(0,'#f2ecd6');gr.addColorStop(.5,'#d6cfb4');gr.addColorStop(1,'#9d9680');c.fillStyle=gr;
+ c.translate(0,-lift*.35);c.fillRect(0,-r,L,2*r);c.strokeStyle='rgba(80,70,50,.35)';c.lineWidth=1;for(let k=-r+5;k<r;k+=5){c.beginPath();c.moveTo(0,k);c.lineTo(L,k);c.stroke()}
+ for(let k=28;k<L-6;k+=30){c.fillStyle='rgba(60,50,35,.35)';c.fillRect(k,-r,2,2*r)}
+ if(f.moss>.35){c.fillStyle='rgba(60,140,70,.55)';c.beginPath();c.ellipse(L*.45,-r*.3,6,4,0,0,TAU);c.fill()}
+ c.fillStyle='#e8e2c8';c.beginPath();c.ellipse(L,0,5,r,0,0,TAU);c.fill();c.restore()}
 function drawPillar(c,p,t){
  const x=p.x,y=p.y,r=p.r,H=p.H;
  c.fillStyle='rgba(0,10,15,.32)';c.beginPath();c.moveTo(x-r,y);c.lineTo(x+r,y);c.lineTo(x+r+H*.55,y+H*.22);c.lineTo(x-r+H*.55,y+H*.22);c.fill();
@@ -646,6 +658,12 @@ function decor(st){
  const cy=mkCity(st,r);
  // keep loose clutter off the columns
  const up=d.filter(o=>!FL.includes(o.k)&&!cy.pillars.some(p=>Math.hypot(p.x-o.x,p.y-o.y)<30)).sort((a,b)=>a.y-b.y);
+ // spread everything out by WS; buildings keep their size
+ for(const o of d){o.x*=WS;o.y*=WS}
+ for(const q of cy.pillars){q.x*=WS;q.y*=WS}
+ for(const q of cy.patches){q[0]*=WS;q[1]*=WS}
+ for(const q of cy.streets)if(q.k==='ring')q.r*=WS;
+ for(const h of cy.houses){const dx=h.x*(WS-1),dy=h.y*(WS-1);h.x+=dx;h.y+=dy;for(const g of h.segs){g[0]+=dx;g[1]+=dy;g[2]+=dx;g[3]+=dy}for(const g of h.rub){g[0]+=dx;g[1]+=dy}if(h.roof){h.roof[0]+=dx;h.roof[1]+=dy}for(const g of h.corners){g[0]+=dx;g[1]+=dy}}
  return{flat:d.filter(o=>FL.includes(o.k)),up,city:cy,pillars:cy.pillars};
 }
 const TITLE_DECO=decor(STAGES[0]);
@@ -655,7 +673,7 @@ function newStage(idx){
  const L=hoseLen(S.up.hose);
  const g={idx,st,t:0,L,diver:{x:0,y:46,vx:0,vy:0,dir:1,walk:0,hp:suitMax(S.up.suit),max:suitMax(S.up.suit),inv:0,cd:0,flash:0,bubble:0,gold:0},
   hose:{hp:10,max:10,cut:false},air:15,tugCd:0,tug:null,enemies:[],pods:[],shots:[],orbs:[],fx:[],pearls:[],bubbles:[],talk:[],allies:[],cage:null,boss:null,
-  morts:[],inks:[],items:[],cits:[],creep:[],splats:[],citsFreed:0,
+  morts:[],inks:[],items:[],falls:[],cits:[],creep:[],splats:[],citsFreed:0,
   kevin:null,kevinT:rnd(22,38),podsTotal:0,clearT:-1,wave:0,deco:decor(st),rope:[],heal:0,quipT:6,hurtT:0,freed:0,snipWarn:0};
  G=g;g.pillars=g.deco.pillars;for(const p of g.pillars){p.touch=0;p.wrapAng=0}g.wraps=[];FISH=Array.from({length:5},()=>school(false));
  for(let i=0;i<=RN;i++)g.rope.push({x:0,y:46*i/RN,px:0,py:46*i/RN});
@@ -675,7 +693,7 @@ function newStage(idx){
 function addPod(x,y,hp){G.pods.push({x,y,hp,max:hp,hitT:0,ph:rnd(TAU),sp:rnd(1,G.st.rate),r:26});
  const v=[];for(let i=0;i<8;i++){let a=i/8*TAU+rnd(-.3,.3),px=0,py=0;const pts=[[0,0]];const n=4+(Math.random()*3|0);for(let j=0;j<n;j++){a+=rnd(-.5,.5);const l=rnd(10,18);px+=Math.cos(a)*l;py+=Math.sin(a)*l*.8;pts.push([px,py])}v.push(pts)}
  G.creep.push({x,y,v,a:0,pod:G.pods[G.pods.length-1]})}
-function nextWave(){G.wave++;const n=Math.min(2+Math.floor(G.wave/2),6);const hp=40+G.wave*8;for(let i=0;i<n;i++){const a=rnd(TAU),d=rnd(170,Math.min(G.L+110,520));addPod(Math.cos(a)*d,Math.sin(a)*d,hp)}G.podsTotal=G.pods.length;banner('Wave '+G.wave,'Pods incoming');if(G.wave%3===0)G.enemies.push(mkEnemy('brute',rnd(-300,300),-420));if(G.wave%5===0)G.enemies.push(mkEnemy('brute',rnd(-300,300),420))}
+function nextWave(){G.wave++;const n=Math.min(2+Math.floor(G.wave/2),6);const hp=40+G.wave*8;for(let i=0;i<n;i++){const a=rnd(TAU),d=rnd(170,Math.min(G.L+110,520*WS));addPod(Math.cos(a)*d,Math.sin(a)*d,hp)}G.podsTotal=G.pods.length;banner('Wave '+G.wave,'Pods incoming');if(G.wave%3===0)G.enemies.push(mkEnemy('brute',rnd(-300,300),-420));if(G.wave%5===0)G.enemies.push(mkEnemy('brute',rnd(-300,300),420))}
 function addAlly(k){
  const d=G.diver;
  if(k==='gloria')G.allies.push({k,x:d.x,y:d.y-30,t:0});
@@ -689,6 +707,17 @@ function mkEnemy(type,x,y){const b=ETYPE[type],sc=G.idx==='E'?1+G.wave*.06:1+(+G
 
 const lit=(x,y)=>{if(!G)return true;const d=G.diver,gl=G.allies.some(a=>a.k==='gloria');const rr=gl?150+35*S.up.gloria:80;if(Math.hypot(x-d.x,y-d.y)<rr)return true;if(Math.hypot(x,y)<80)return true;return false};
 function say(ent,text,dur=2.4){G.talk=G.talk.filter(q=>q.e!==ent);G.talk.push({e:ent,text,t:dur});if(G.talk.length>3)G.talk.shift()}
+function chip(x,y,col='#d8d2b8'){boom(x,y,col,5,45);if(Math.random()<.3)tone(rnd(700,1000),.04,'square',.03)}
+// a charge into a column knocks it over; the fall hurts whoever it lands on
+function knockDown(p,ang){const g=G,i=g.pillars.indexOf(p);if(i<0)return;g.pillars.splice(i,1);
+ if(g.wraps.some(w=>w.p===p)){g.wraps=g.wraps.filter(w=>w.p!==p);g.offSide=null}p.wrapAng=0;
+ g.falls.push({x:p.x,y:p.y,r:p.r,len:p.H*1.15+20,ang,t:0,hit:false,moss:p.moss});shake(4);noise(.5,.25,300);boom(p.x,p.y-p.H*.5,'#d8d2b8',18,90)}
+function fallsStep(dt){const g=G,d=g.diver;for(const f of g.falls){if(f.t<.55)f.t+=dt;if(!f.hit&&f.t>=.55){f.hit=true;shake(7);noise(.4,.3,220);tone(70,.4,'sine',.12,40);
+  const ex=f.x+Math.cos(f.ang)*f.len,ey=f.y+Math.sin(f.ang)*f.len;for(let k=0;k<=6;k++)boom(lerp(f.x,ex,k/6),lerp(f.y,ey,k/6),'#c8c2a8',4,60);
+  const onLine=(q,rr)=>{const vx=ex-f.x,vy=ey-f.y,t=clamp(((q.x-f.x)*vx+(q.y-f.y)*vy)/(vx*vx+vy*vy),0,1);return Math.hypot(f.x+vx*t-q.x,f.y+vy*t-q.y)<rr};
+  for(const e of[...g.enemies])if(onLine(e,e.r+f.r))damage(e,8);
+  if(g.boss&&!g.boss.dead&&g.boss.kind==='gorbo'&&onLine(g.boss,g.boss.r+f.r)&&g.boss.state!=='dizzy')damage(g.boss,20);
+  if(!g.tug&&d.inv<=0&&onLine({x:d.x,y:d.y},f.r+10)){hurt(2,f);toast('Timber! Mind the falling columns.')}}}}
 function boom(x,y,col,n=10,sp=80){for(let i=0;i<n;i++){const a=rnd(TAU),v=rnd(sp*.3,sp);G.fx.push({k:'p',x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,t:rnd(.3,.7),col,r:rnd(1.5,4)})}}
 function dropPearls(x,y,n){for(let i=0;i<n;i++){const a=rnd(TAU);G.pearls.push({x:x+Math.cos(a)*rnd(4,16),y:y+Math.sin(a)*rnd(4,16),t:0})}}
 function damage(e,dmg,src){
@@ -725,7 +754,7 @@ function update(dt){
   const sp=78;const ax=mx*sp,ay=my*sp;d.vx=lerp(d.vx,ax,Math.min(1,dt*6));d.vy=lerp(d.vy,ay,Math.min(1,dt*6));
   d.x+=d.vx*dt;d.y+=d.vy*dt;if(Math.abs(d.vx)>4)d.dir=d.vx>0?1:-1;d.walk+=Math.hypot(d.vx,d.vy)*dt/60;
   const L=g.hose.cut?99999:g.L;const dd=Math.hypot(d.x,d.y);if(dd>L){d.x*=L/dd;d.y*=L/dd;d.taut=true}else d.taut=dd>L*.93;
-  const lim=700,da=Math.hypot(d.x,d.y);if(da>lim){d.x*=lim/da;d.y*=lim/da}
+  const lim=700*WS,da=Math.hypot(d.x,d.y);if(da>lim){d.x*=lim/da;d.y*=lim/da}
   if(Math.hypot(d.x,d.y-10)<34){const a=Math.atan2(d.y-10,d.x);d.x=Math.cos(a)*34;d.y=10+Math.sin(a)*34}
   for(const p of g.pillars){const dx=d.x-p.x,dy=d.y-p.y,dd=Math.hypot(dx,dy),rr=p.r+10;if(dd<rr&&dd>.01){d.x=p.x+dx/dd*rr;d.y=p.y+dy/dd*rr}}
  }
@@ -738,7 +767,7 @@ function update(dt){
  hoseWrap(dt);stepRope(dt);
  // harpoon
  d.gold=Math.max(0,d.gold-dt);d.cd-=dt;if(d.cd<=0&&!g.tug){const tg=nearestTarget(d,200);if(tg){d.cd=harpCd(S.up.reload);const a0=Math.atan2(tg.y-d.y,tg.x-(d.x+6*d.dir));for(const da of d.gold>0?[-.2,0,.2]:[0]){const a=a0+da;g.shots.push({x:d.x+6*d.dir,y:d.y-14,vx:Math.cos(a)*430,vy:Math.sin(a)*430,t:.6,dmg:harpDmg(S.up.harp),a,gold:d.gold>0})}SFX.harp();if(Math.abs(tg.x-d.x)>4)d.dir=tg.x>d.x?1:-1}}
- for(const s of g.shots){s.x+=s.vx*dt;s.y+=s.vy*dt;s.t-=dt;for(const e of allTargets())if(e.hp>0&&Math.hypot(e.x-s.x,e.y-s.y)<(e.r||20)+3&&(e.cloak===undefined||e.cloak>.3)){damage(e,s.dmg);boom(s.x,s.y,'#ffe9a0',4,50);s.t=0;break}}
+ for(const s of g.shots){const ox=s.x,oy=s.y;s.x+=s.vx*dt;s.y+=s.vy*dt;s.t-=dt;{const b=blockedBy(ox,oy+14,s.x,s.y+14);if(b){s.t=0;chip(b.x,b.y-14);continue}}for(const e of allTargets())if(e.hp>0&&Math.hypot(e.x-s.x,e.y-s.y)<(e.r||20)+3&&(e.cloak===undefined||e.cloak>.3)){damage(e,s.dmg);boom(s.x,s.y,'#ffe9a0',4,50);s.t=0;break}}
  g.shots=g.shots.filter(s=>s.t>0);
  // pods spawn
  const alive=g.enemies.length,cap=9+(g.idx==='E'?Math.min(12,g.wave):+g.idx*2.2);
@@ -775,13 +804,14 @@ function update(dt){
  if(g.hose.hp<=0&&!g.hose.cut){g.hose.cut=true;g.wraps=[];g.hose.hp=0;g.air=15;SFX.cut();toast(pick(LINES.cut));shake(5)}
  // orbs
  const shel=g.allies.find(a=>a.k==='shelby');
- for(const o of g.orbs){o.x+=o.vx*dt;o.y+=o.vy*dt;o.t-=dt;if(shel&&Math.hypot(o.x-shel.x,o.y-shel.y)<20+6*S.up.shelby){o.t=0;boom(o.x,o.y,'#ff9fd4',6,50);tone(900,.06,'square',.04);continue}if(!g.tug&&d.inv<=0&&Math.hypot(o.x-d.x,o.y-(d.y-10))<o.r+12){o.t=0;hurt(1,o)}}
+ for(const o of g.orbs){const ox=o.x,oy=o.y;o.x+=o.vx*dt;o.y+=o.vy*dt;o.t-=dt;{const b=blockedBy(ox,oy+12,o.x,o.y+12);if(b){o.t=0;chip(b.x,b.y-12,'#ff9fd4');continue}}if(shel&&Math.hypot(o.x-shel.x,o.y-shel.y)<20+6*S.up.shelby){o.t=0;boom(o.x,o.y,'#ff9fd4',6,50);tone(900,.06,'square',.04);continue}if(!g.tug&&d.inv<=0&&Math.hypot(o.x-d.x,o.y-(d.y-10))<o.r+12){o.t=0;hurt(1,o)}}
  g.orbs=g.orbs.filter(o=>o.t>0);
  for(const m of g.morts){m.t-=dt;if(m.t<=0){m.done=1;boom(m.x,m.y,'#9cff7a',16,120);noise(.25,.22,700);shake(2);splat(m.x,m.y,22,'rgba(110,230,80,');if(shel&&Math.hypot(m.x-shel.x,m.y-shel.y)<30+6*S.up.shelby){say(shel,'Took that one on the shell.',1.6);continue}if(!g.tug&&d.inv<=0&&Math.hypot(m.x-d.x,m.y-d.y)<34)hurt(1,m)}}
  g.morts=g.morts.filter(m=>!m.done);
  for(const k of g.inks)k.t-=dt;g.inks=g.inks.filter(k=>k.t>0);
  for(const p of g.splats)p.a-=dt/9;g.splats=g.splats.filter(p=>p.a>0);
  for(const c of g.creep){c.a=clamp(c.a+(c.pod.hp>0?dt:-dt*.4),0,1)}g.creep=g.creep.filter(c=>c.pod.hp>0||c.a>0);
+ fallsStep(dt);
  // allies
  updAllies(dt);
  // kevin
@@ -820,10 +850,15 @@ function hurt(n,src){const g=G,d=g.diver;d.hp-=n;d.inv=1;d.flash=.2;SFX.hurt();s
  const gl=g.allies.find(a=>a.k==='gloria');if(gl&&Math.random()<.4)say(gl,pick(LINES.gloria));else if(Math.random()<.3)say(d,pick(LINES.hurt));
  if(d.hp<=0)die('suit')}
 function allTargets(){const a=[...G.enemies,...G.pods];if(G.cage)a.push(G.cage);if(G.boss&&!G.boss.dead)a.push(G.boss);return a}
+function blockedBy(ax,ay,bx,by){ // first standing column on the line a->b (ground level), or null
+ let best=null,bt=1;const vx=bx-ax,vy=by-ay,vv=vx*vx+vy*vy||1;
+ for(const p of G.pillars){let t=((p.x-ax)*vx+(p.y-ay)*vy)/vv;if(t<=0||t>=bt)continue;const cx=ax+vx*t-p.x,cy=ay+vy*t-p.y;if(cx*cx+cy*cy<(p.r+3)*(p.r+3)){bt=t;best=p}}
+ return best?{p:best,x:ax+vx*bt,y:ay+vy*bt}:null}
+function clearLine(a,e){return !blockedBy(a.x,a.y,e.x,e.y)}
 function nearestTarget(p,range){let best=null,bd=range;
- for(const e of G.enemies){if(e.cloak<.3)continue;const dd=dist(e,p);if(dd<bd){bd=dd;best=e}}
+ for(const e of G.enemies){if(e.cloak<.3)continue;const dd=dist(e,p)*(clearLine(p,e)?1:3);if(dd<bd){bd=dd;best=e}}
  if(best)return best;bd=range;
- for(const e of[...G.pods,G.cage,G.boss&&!G.boss.dead?G.boss:null]){if(!e)continue;const dd=dist(e,p)-(e.r||20);if(dd<bd){bd=dd;best=e}}
+ for(const e of[...G.pods,G.cage,G.boss&&!G.boss.dead?G.boss:null]){if(!e)continue;const dd=(dist(e,p)-(e.r||20))*(clearLine(p,e)?1:3);if(dd<bd){bd=dd;best=e}}
  return best}
 function resetRope(){const d=G.diver;G.rope.forEach((p,i)=>{const u=i/(G.rope.length-1);p.x=p.px=d.x*u;p.y=p.py=d.y*u})}
 function stepRope(dt){
@@ -894,13 +929,17 @@ function updBoss(dt){if(G.boss.kind==='gorbo')updGorbo(dt);else updSquelch(dt)}
 function updGorbo(dt){const b=G.boss,d=G.diver;b.t+=dt;b.hitT-=dt;b.st-=dt;
  if(b.state==='walk'){const an=Math.atan2(d.y-b.y,d.x-b.x);b.x+=Math.cos(an)*34*dt;b.y+=Math.sin(an)*34*dt;b.face=Math.cos(an)>0?1:-1;if(b.st<=0){b.state='wind';b.st=.95;b.da=an;if(Math.random()<.6)say(b,pick(LINES.gorbo),1.6);tone(120,.9,'sawtooth',.08,300)}}
  else if(b.state==='wind'){if(b.st<=0){b.state='dash';b.st=.8;SFX.tug();shake(3)}}
- else if(b.state==='dash'){b.x+=Math.cos(b.da)*330*dt;b.y+=Math.sin(b.da)*330*dt;for(const e of[...G.enemies])if(dist(e,b)<e.r+b.r)damage(e,4);if(Math.hypot(b.x,b.y)>640||b.st<=0){b.state='dizzy';b.st=1.9;shake(6);boom(b.x,b.y+20,'#c8c2a8',14,80)}}
+ else if(b.state==='dash'){b.x+=Math.cos(b.da)*330*dt;b.y+=Math.sin(b.da)*330*dt;for(const e of[...G.enemies])if(dist(e,b)<e.r+b.r)damage(e,4);
+  const pc=G.pillars.find(p=>Math.hypot(p.x-b.x,p.y-b.y)<p.r+b.r*.8);
+  if(pc){damage(b,60);if(b.dead||b.hp<=0)return;b.state='dizzy';b.st=3.4;shake(9);boom(b.x,b.y-20,'#fff3a0',16,90);tone(90,.5,'square',.1,50);say(b,pick(['GORBO MEANT TO DO THAT.','OW. GORBO HURT. GORBO FINE.','WHO PUT THAT THERE?']),2);b.x-=Math.cos(b.da)*10;b.y-=Math.sin(b.da)*10;
+   if(pc.statue){toast('The king\'s statue does not budge. Gorbo does.')}else{knockDown(pc,b.da);toast('Gorbo flattened a column, and himself!')}}
+  else if(Math.hypot(b.x,b.y)>640*WS||b.st<=0){b.state='dizzy';b.st=1.9;shake(6);boom(b.x,b.y+20,'#c8c2a8',14,80)}}
  else if(b.state==='dizzy'){if(b.st<=0){b.state='walk';b.st=rnd(2.8,4.2)}}
  b.summon-=dt;if(b.summon<=0){b.summon=11;for(let i=0;i<2;i++)G.enemies.push(mkEnemy(pick(['drifter','snipper']),b.x+rnd(-30,30),b.y+rnd(-30,30)))}
  if(b.state!=='dizzy'&&!G.tug&&d.inv<=0&&Math.hypot(b.x-d.x,b.y-d.y+6)<b.r+12)hurt(b.state==='dash'?2:1,b)}
 function updSquelch(dt){
  const b=G.boss,d=G.diver;b.t+=dt;b.hitT-=dt;
- b.move-=dt;if(b.move<=0){b.move=rnd(3,5);const a=rnd(TAU),r=rnd(140,300);b.tx=Math.cos(a)*r;b.ty=Math.sin(a)*r-60}
+ b.move-=dt;if(b.move<=0){b.move=rnd(3,5);const a=rnd(TAU),r=rnd(140,300)*WS;b.tx=Math.cos(a)*r;b.ty=Math.sin(a)*r-60}
  b.x=lerp(b.x,b.tx,dt*.5);b.y=lerp(b.y,b.ty,dt*.5);
  const hf=b.hp/b.max;
  b.ring-=dt;if(b.ring<=0){b.ring=hf<.5?2.8:3.8;const n=hf<.5?14:10,off=rnd(TAU);for(let i=0;i<n;i++){const a=off+i/n*TAU;G.orbs.push({x:b.x,y:b.y+14,vx:Math.cos(a)*95,vy:Math.sin(a)*95,t:5,r:7})}tone(300,.3,'square',.06,600)}
@@ -913,14 +952,14 @@ function updAllies(dt){
  for(const a of g.allies){
   if(a.k==='gloria'){a.t+=dt;const tx=d.x-16*d.dir,ty=d.y-44;a.x=lerp(a.x,tx,Math.min(1,dt*4));a.y=lerp(a.y,ty,Math.min(1,dt*4))}
   else if(a.k==='sharkov'){a.a+=dt*1.6;const tx=d.x+Math.cos(a.a)*56,ty=d.y-10+Math.sin(a.a)*40;const ox=a.x,oy=a.y;a.x=lerp(a.x,tx,Math.min(1,dt*5));a.y=lerp(a.y,ty,Math.min(1,dt*5));a.ang=Math.atan2(a.y-oy,a.x-ox);
-   a.cd-=dt;if(a.cd<=0){const tg=nearestTarget(a,240);if(tg){a.cd=Math.max(.45,1.15-.15*S.up.sharkov);damage(tg,3+S.up.sharkov);g.fx.push({k:'laser',x:a.x,y:a.y,x2:tg.x,y2:tg.y,t:.15});a.ang=Math.atan2(tg.y-a.y,tg.x-a.x);SFX.laser()}else a.cd=.2}}
+   a.cd-=dt;if(a.cd<=0){const tg=nearestTarget(a,240);if(tg){a.cd=Math.max(.45,1.15-.15*S.up.sharkov);const bl=blockedBy(a.x,a.y+10,tg.x,tg.y);if(bl){chip(bl.x,bl.y-10,'#ff6a50');g.fx.push({k:'laser',x:a.x,y:a.y,x2:bl.x,y2:bl.y-10,t:.15})}else{damage(tg,3+S.up.sharkov);g.fx.push({k:'laser',x:a.x,y:a.y,x2:tg.x,y2:tg.y,t:.15})}a.ang=Math.atan2(tg.y-a.y,tg.x-a.x);SFX.laser()}else a.cd=.2}}
   else if(a.k==='brent'){a.cd-=dt;
    // hover between diver and rope middle
    const m=g.rope[g.rope.length*0.6|0];const tx=lerp(d.x,m.x,.4)-40,ty=lerp(d.y,m.y,.4);const ox=a.x,oy=a.y;a.x=lerp(a.x,tx,Math.min(1,dt*2.5));a.y=lerp(a.y,ty+Math.sin(g.t*2)*10,Math.min(1,dt*2.5));if(Math.hypot(a.x-ox,a.y-oy)>.3)a.ang=Math.atan2(a.y-oy,a.x-ox);
    if(!g.hose.cut&&g.hose.hp<g.hose.max)g.hose.hp=Math.min(g.hose.max,g.hose.hp+.45*dt);
    if(a.cd<=0){const R=110+20*S.up.brent;const near=g.enemies.filter(e=>dist(e,a)<R||dist(e,d)<R*.8);if(near.length){a.cd=6.5;g.fx.push({k:'ring',x:a.x,y:a.y,t:.5,R});SFX.sonar();for(const e of near){e.stun=1.4+.4*S.up.brent;e.taunt=2;e.latch=false;const an=Math.atan2(e.y-a.y,e.x-a.x);e.vx+=Math.cos(an)*120;e.vy+=Math.sin(an)*120;damage(e,1)}if(Math.random()<.5)say(a,pick(LINES.brent))}else a.cd=.5}}
   else if(a.k==='shelby'){a.cd-=dt;
-   if(a.spin>0){a.spin-=dt;a.x+=a.vx*dt;a.y+=a.vy*dt;a.rot+=dt*22;for(const e of[...g.enemies])if(!a.hit.has(e)&&dist(e,a)<e.r+18){a.hit.add(e);damage(e,3+2*S.up.shelby);const an=Math.atan2(e.y-a.y,e.x-a.x);e.vx+=Math.cos(an)*220;e.vy+=Math.sin(an)*220;e.stun=.8;e.latch=false}if(a.spin<=0)a.rot=0}
+   if(a.spin>0){a.spin-=dt;a.x+=a.vx*dt;a.y+=a.vy*dt;for(const p of g.pillars){const dx=a.x-p.x,dy=a.y-p.y,dd=Math.hypot(dx,dy);if(dd<p.r+14&&dd>.01){const nx=dx/dd,ny=dy/dd,vn=a.vx*nx+a.vy*ny;if(vn<0){a.vx-=2*vn*nx;a.vy-=2*vn*ny;chip(p.x+nx*p.r,p.y+ny*p.r-6)}a.x=p.x+nx*(p.r+14);a.y=p.y+ny*(p.r+14)}}a.rot+=dt*22;for(const e of[...g.enemies])if(!a.hit.has(e)&&dist(e,a)<e.r+18){a.hit.add(e);damage(e,3+2*S.up.shelby);const an=Math.atan2(e.y-a.y,e.x-a.x);e.vx+=Math.cos(an)*220;e.vy+=Math.sin(an)*220;e.stun=.8;e.latch=false}if(a.spin<=0)a.rot=0}
    else{let th=null,bd=320;for(const e of g.enemies){if((e.type==='zapper'||e.type==='lobber')&&e.cloak>.3){const q=dist(e,d);if(q<bd){bd=q;th=e}}}for(const o of g.orbs){const q=dist(o,d);if(q<bd){bd=q;th=o}}for(const m of g.morts){const q=dist(m,d);if(q<60&&q<bd){bd=q;th=m}}
     let tx,ty;if(th){const an=Math.atan2(th.y-d.y,th.x-d.x);tx=d.x+Math.cos(an)*32;ty=d.y-8+Math.sin(an)*32}else{tx=d.x-28*d.dir;ty=d.y+20}
     const ox=a.x,oy=a.y;a.x=lerp(a.x,tx,Math.min(1,dt*3.2));a.y=lerp(a.y,ty,Math.min(1,dt*3.2));if(Math.hypot(a.x-ox,a.y-oy)>.25)a.ang=Math.atan2(a.y-oy,a.x-ox);
@@ -960,7 +999,7 @@ function render(){
  c.strokeStyle='rgba(255,255,255,.035)';c.lineWidth=3;
  for(let yy=Math.floor(y0/40)*40;yy<y1;yy+=40){c.beginPath();for(let xx=x0;xx<x1;xx+=20)c.lineTo(xx,yy+Math.sin(xx*.03+yy)*5);c.stroke()}
  // arena edge: dark rock wall
- const eg=c.createRadialGradient(0,0,640,0,0,820);eg.addColorStop(0,'rgba(0,0,0,0)');eg.addColorStop(1,'rgba(0,4,8,.75)');c.fillStyle=eg;c.fillRect(x0,y0,x1-x0,y1-y0);
+ const eg=c.createRadialGradient(0,0,640*WS,0,0,820*WS);eg.addColorStop(0,'rgba(0,0,0,0)');eg.addColorStop(1,'rgba(0,4,8,.75)');c.fillStyle=eg;c.fillRect(x0,y0,x1-x0,y1-y0);
  if(g){const d=g.diver,dd=Math.hypot(d.x,d.y);if(!g.hose.cut&&dd>g.L*.75){c.setLineDash([10,12]);c.strokeStyle=`rgba(255,215,140,${clamp((dd/g.L-.75)*3,0,.6)})`;c.lineWidth=2;c.beginPath();c.arc(0,0,g.L,0,TAU);c.stroke();c.setLineDash([])}}
  const deco=g?g.deco:TITLE_DECO;
  const vis=o=>!(o.x<x0-90||o.x>x1+90||o.y<y0-90||o.y>y1+90);
@@ -979,6 +1018,7 @@ function render(){
  for(const e of g.enemies)list.push([e.y,()=>drawAlien(c,e,t)]);
  const d=g.diver;list.push([d.y,()=>{if(!(d.inv>0&&(t*20|0)%2&&!g.tug))drawDiver(c,d.x,d.y,1,t,d.dir,d.walk,d.flash>0);if(d.bubble>0){const w=Math.sin(t*6)*1.5;c.fillStyle='rgba(150,230,255,.25)';c.beginPath();c.ellipse(d.x,d.y-10,22+w,26-w,0,0,TAU);c.fill();c.strokeStyle='rgba(230,255,255,.8)';c.lineWidth=1.5;c.stroke();c.fillStyle='rgba(255,255,255,.6)';c.beginPath();c.ellipse(d.x-9,d.y-24,4,2.5,-.6,0,TAU);c.fill()}}]);
  for(const a of g.allies){if(a.k==='gloria')list.push([a.y+60,()=>drawGloria(c,a.x,a.y,.9,a.t,g.hurtT>0)]);else if(a.k==='sharkov')list.push([a.y,()=>drawShark(c,a.x,a.y,.8,t,a.ang)]);else if(a.k==='brent')list.push([a.y,()=>drawDolphin(c,a.x,a.y,.8,t,a.ang)]);else if(a.k==='kale')list.push([a.y,()=>drawPiranha(c,a.x,a.y,1,t+a.off,a.ang)]);else if(a.k==='shelby')list.push([a.y,()=>drawTurtle(c,a.x,a.y,.85,t,a.ang,a.rot)]);else if(a.k==='octavia')list.push([a.y+60,()=>drawOctopus(c,a.x,a.y,.85,t)])}
+ for(const f of g.falls)drawFall(c,f,t);
  for(const p of g.pillars)if(vis(p))list.push([p.y,()=>drawPillar(c,p,t)]);
  if(g.kevin)list.push([g.kevin.y,()=>drawKevin(c,g.kevin.x,g.kevin.y,1,t,g.kevin.st!=='pinch')]);
  if(g.boss)list.push([g.boss.y,()=>g.boss.kind==='gorbo'?drawGorbo(c,g.boss,t):drawBoss(c,g.boss,t)]);
