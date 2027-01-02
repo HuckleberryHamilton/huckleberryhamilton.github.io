@@ -1,7 +1,7 @@
 // @ts-check
-import { VALLEY, ZONES, WITCH } from './constants.js?v=6c0a9ada3f';
-import { hinterlandAt, passAt, SNOWLINE } from './shape.js?v=6c0a9ada3f';
-import { inCaveSpace } from './caves.js?v=6c0a9ada3f';
+import { VALLEY, ZONES, WITCH } from './constants.js?v=2d9e2e5a2b';
+import { hinterlandAt, passAt, SNOWLINE } from './shape.js?v=2d9e2e5a2b';
+import { inCaveSpace } from './caves.js?v=2d9e2e5a2b';
 
 /** Zone index 0..4 from the Witch haven to the Hunter haven. */
 export function zoneAt(z) {

@@ -2,7 +2,7 @@
 // rev10: meshes for the mountain passes (the PASS half): its creatures, its
 // nodes and the props shared/passworld.js puts on the trail. models.js hands
 // anything it doesn't know to these, so this half never edits its switches.
-import { hex, shade, mix } from './geo.js?v=6c0a9ada3f';
+import { hex, shade, mix } from './geo.js?v=2d9e2e5a2b';
 
 const P = {
   goat: hex('#d8d0c0'), goatDark: hex('#8a7e6e'), horn: hex('#5a4a3a'),

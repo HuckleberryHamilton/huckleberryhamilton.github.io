@@ -14,8 +14,8 @@
 // years running, so with a 1 in 4 roll about one week in five is a long freeze.
 // Every server and every phone works out the same calendar from the date alone,
 // so nothing about it needs saving.
-import { CALENDAR } from '../constants.js?v=6c0a9ada3f';
-import { dayOf } from './well.js?v=6c0a9ada3f';
+import { CALENDAR } from '../constants.js?v=2d9e2e5a2b';
+import { dayOf } from './well.js?v=2d9e2e5a2b';
 
 const DAY_MS = 86400000;
 

@@ -7,8 +7,8 @@
 // anchor, measured through a gentle warp so borders wander instead of
 // running in straight Voronoi lines. Hinterland lobes are always their own
 // region, whatever the anchors say.
-import { VALLEY, WITCH, HUNTER } from './constants.js?v=6c0a9ada3f';
-import { centerX, coreHalf, LOBES, hinterlandAt, edges, outsideCore, passAt, flankOf, FLANKS, PASSES, SNOWLINE } from './shape.js?v=6c0a9ada3f';
+import { VALLEY, WITCH, HUNTER } from './constants.js?v=2d9e2e5a2b';
+import { centerX, coreHalf, LOBES, hinterlandAt, edges, outsideCore, passAt, flankOf, FLANKS, PASSES, SNOWLINE } from './shape.js?v=2d9e2e5a2b';
 
 /**
  * Biomes set the ground palette, the props, the shape of the land and the

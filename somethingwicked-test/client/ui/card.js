@@ -2,8 +2,8 @@
 // Epitaph cards: a heir's life drawn as a portrait image that can be shared
 // (Web Share with files on phones) or saved. Everything is drawn on a canvas,
 // so there is nothing to upload and nothing to fetch.
-import { FACTION_INFO, ZONES } from '../../shared/constants.js?v=6c0a9ada3f';
-import { monsterKills } from '../../shared/sim/lineage.js?v=6c0a9ada3f';
+import { FACTION_INFO, ZONES } from '../../shared/constants.js?v=2d9e2e5a2b';
+import { monsterKills } from '../../shared/sim/lineage.js?v=2d9e2e5a2b';
 
 const W = 1080, H = 1350;
 const PAL = {

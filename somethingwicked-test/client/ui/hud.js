@@ -1,32 +1,32 @@
 // @ts-check
 // Heads-up display: heir card, zone banner, ability arc, minimap, world
 // labels, damage numbers, kill feed and toasts.
-import { pic, setPic } from './pics.js?v=6c0a9ada3f';
-import { ZONES, RULINGS, VALLEY, FACTION_INFO } from '../../shared/constants.js?v=6c0a9ada3f';
-import { ABILITY_BY_KEY } from '../../shared/data/progression.js?v=6c0a9ada3f';
-import { MONSTERS } from '../../shared/data/monsters.js?v=6c0a9ada3f';
-import { RESOURCES, ITEMS, gearStats } from '../../shared/data/items.js?v=6c0a9ada3f';
-import { PERKS } from '../../shared/data/progression.js?v=6c0a9ada3f';
-import { relZone, zoneAt } from '../../shared/zones.js?v=6c0a9ada3f';
-import { F } from '../../shared/protocol.js?v=6c0a9ada3f';
-import { edges, edgesWide, hinterlandAt, outlinePoly, passAt, beckAt, onBeckBridge, PASSES, SNOWLINE } from '../../shared/shape.js?v=6c0a9ada3f';
-import { roadX } from '../../shared/world.js?v=6c0a9ada3f';
-import { LAIR_KINDS } from '../../shared/data/lairs.js?v=6c0a9ada3f';
-import { dyeOf } from '../../shared/data/looks.js?v=6c0a9ada3f';
-import { scaleOf } from '../../shared/data/monsters.js?v=6c0a9ada3f';
-import { bodyOf, standY } from '../render/bodies.js?v=6c0a9ada3f';
-import { AFFINITIES } from '../../shared/data/progression.js?v=6c0a9ada3f';
-import { regionAt, REGION_BY_ID } from '../../shared/regions.js?v=6c0a9ada3f';
-import { climbTips } from '../../shared/sim/standings.js?v=6c0a9ada3f';
-import { Vessel } from './vessel.js?v=6c0a9ada3f';
-import { ChannelClock } from './channel.js?v=6c0a9ada3f';
-import { targetSpot } from './hang.js?v=6c0a9ada3f';
-import { store } from '../store.js?v=6c0a9ada3f';
-import { portraitSVG } from './portrait.js?v=6c0a9ada3f';
-import { caveAction, surfaceX } from './lamp.js?v=6c0a9ada3f';
-import { seenOf } from '../render/caves.js?v=6c0a9ada3f';
-import { CTILE } from '../../shared/caves.js?v=6c0a9ada3f';
-import { OMENS } from '../../shared/sim/omens.js?v=6c0a9ada3f';
+import { pic, setPic } from './pics.js?v=2d9e2e5a2b';
+import { ZONES, RULINGS, VALLEY, FACTION_INFO } from '../../shared/constants.js?v=2d9e2e5a2b';
+import { ABILITY_BY_KEY } from '../../shared/data/progression.js?v=2d9e2e5a2b';
+import { MONSTERS } from '../../shared/data/monsters.js?v=2d9e2e5a2b';
+import { RESOURCES, ITEMS, gearStats } from '../../shared/data/items.js?v=2d9e2e5a2b';
+import { PERKS } from '../../shared/data/progression.js?v=2d9e2e5a2b';
+import { relZone, zoneAt } from '../../shared/zones.js?v=2d9e2e5a2b';
+import { F } from '../../shared/protocol.js?v=2d9e2e5a2b';
+import { edges, edgesWide, hinterlandAt, outlinePoly, passAt, beckAt, onBeckBridge, PASSES, SNOWLINE } from '../../shared/shape.js?v=2d9e2e5a2b';
+import { roadX } from '../../shared/world.js?v=2d9e2e5a2b';
+import { LAIR_KINDS } from '../../shared/data/lairs.js?v=2d9e2e5a2b';
+import { dyeOf } from '../../shared/data/looks.js?v=2d9e2e5a2b';
+import { scaleOf } from '../../shared/data/monsters.js?v=2d9e2e5a2b';
+import { bodyOf, standY } from '../render/bodies.js?v=2d9e2e5a2b';
+import { AFFINITIES } from '../../shared/data/progression.js?v=2d9e2e5a2b';
+import { regionAt, REGION_BY_ID } from '../../shared/regions.js?v=2d9e2e5a2b';
+import { climbTips } from '../../shared/sim/standings.js?v=2d9e2e5a2b';
+import { Vessel } from './vessel.js?v=2d9e2e5a2b';
+import { ChannelClock } from './channel.js?v=2d9e2e5a2b';
+import { targetSpot } from './hang.js?v=2d9e2e5a2b';
+import { store } from '../store.js?v=2d9e2e5a2b';
+import { portraitSVG } from './portrait.js?v=2d9e2e5a2b';
+import { caveAction, surfaceX } from './lamp.js?v=2d9e2e5a2b';
+import { seenOf } from '../render/caves.js?v=2d9e2e5a2b';
+import { CTILE } from '../../shared/caves.js?v=2d9e2e5a2b';
+import { OMENS } from '../../shared/sim/omens.js?v=2d9e2e5a2b';
 const icon = (n) => `<svg><use href="#i-${n}"/></svg>`;
 
 /** Band colors for maps: witch haven → hunter haven. */
@@ -107,7 +107,7 @@ function tileCanvas(net, seen, rgba) {
   return c;
 }
 
-export const DECOR_ICON = { bench: 'bench', lantern: 'lantern', flowerbed: 'flower', fence: 'fence', well: 'well', cauldron: 'cauldron', herb_rack: 'herb', crystal_ball: 'orb', candles: 'candle', trophy_rack: 'fang', weapon_stand: 'sword', map_table: 'table', banner: 'banner', mother_eye: 'eye' };
+export const DECOR_ICON = { bench: 'bench', lantern: 'lantern', flowerbed: 'flower', fence: 'fence', well: 'well', cauldron: 'cauldron', herb_rack: 'herb', crystal_ball: 'orb', candles: 'candle', trophy_rack: 'fang', weapon_stand: 'sword', map_table: 'table', banner: 'banner', mother_eye: 'eye', jet_candlestand: 'candle', pit_lamp: 'lantern', glowcap_jar: 'mat-glowcap', fell_cairn: 'stone', rams_skull: 'skull', frost_wreath: 'mat-frostwort' };
 
 /** Default toast icons by kind. */
 const TOAST_ICON = { good: 'star', warn: 'skull', info: '' };

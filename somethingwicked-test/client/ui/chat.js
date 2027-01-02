@@ -4,10 +4,10 @@
 // Party, Valley: everyone on both sides), and a log of the last hundred lines while it is open. Tapping a
 // name in the open log offers to mute that House; muted Houses' lines never
 // show (Menu > Options lists them, to unmute).
-import { esc } from './hud.js?v=6c0a9ada3f';
-import { sfx } from '../audio.js?v=6c0a9ada3f';
-import { Keyboard } from './keyboard.js?v=6c0a9ada3f';
-import { Mutes } from '../mute.js?v=6c0a9ada3f';
+import { esc } from './hud.js?v=2d9e2e5a2b';
+import { sfx } from '../audio.js?v=2d9e2e5a2b';
+import { Keyboard } from './keyboard.js?v=2d9e2e5a2b';
+import { Mutes } from '../mute.js?v=2d9e2e5a2b';
 
 const $ = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
 const CH_LABEL = { say: 'say', kin: 'kin', party: 'party', valley: 'valley' };

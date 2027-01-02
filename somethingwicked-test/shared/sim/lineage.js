@@ -1,8 +1,8 @@
 // @ts-check
 // Lineage and the Ledger: heir naming, valor, epitaphs and honors.
 // Pure functions so they are trivially testable and reusable server-side.
-import { FACTION_INFO, enemyOf, ZONES } from '../constants.js?v=6c0a9ada3f';
-import { MONSTERS, FAMILY_NAMES } from '../data/monsters.js?v=6c0a9ada3f';
+import { FACTION_INFO, enemyOf, ZONES } from '../constants.js?v=2d9e2e5a2b';
+import { MONSTERS, FAMILY_NAMES } from '../data/monsters.js?v=2d9e2e5a2b';
 
 /** @type {[number, string][]} */
 const ROMAN = [

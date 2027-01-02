@@ -7,7 +7,7 @@
 //               wider frontiers and havens, rounded caps at both ends)
 //   LOBES       side bulges; the two big ones are the Hinterlands
 //   edges(z)    [left, right] walkable x-limits at z
-import { VALLEY, WITCH, HUNTER } from './constants.js?v=6c0a9ada3f';
+import { VALLEY, WITCH, HUNTER } from './constants.js?v=2d9e2e5a2b';
 
 const gauss = (z, c, s) => Math.exp(-((z - c) * (z - c)) / (2 * s * s));
 export const smooth = (a, b, x) => {

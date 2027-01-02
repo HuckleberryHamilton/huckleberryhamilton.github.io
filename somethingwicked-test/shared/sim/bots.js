@@ -2,22 +2,22 @@
 // Bot Houses keep the valley alive: they level, gather, craft, decorate, party
 // up, hold shrines, raid, die and raise heirs, through the same input and
 // command paths as human players. On a server they backfill empty shards.
-import { loadoutOf, cast, heirKnows } from './combat.js?v=6c0a9ada3f';
-import { unleash, FURY_MAX } from './fury.js?v=6c0a9ada3f';
-import { VALLEY, FACTIONS } from '../constants.js?v=6c0a9ada3f';
-import { depthForLevel, wardAt } from '../zones.js?v=6c0a9ada3f';
-import { randomX, hinterlandOf, wardX, coreHalf, centerX } from '../shape.js?v=6c0a9ada3f';
-import { canRouse } from './lairs.js?v=6c0a9ada3f';
-import { ENTER_R } from './delves.js?v=6c0a9ada3f';
-import { relZone } from '../zones.js?v=6c0a9ada3f';
-import { GIVEN, HOUSES, PERSONAS } from '../data/names.js?v=6c0a9ada3f';
-import { ITEMS, RECIPES, TIER_CAP, DECOR, HOME_TIERS, gearStats, recipeAllowed } from '../data/items.js?v=6c0a9ada3f';
-import { PERKS, AFFINITY_OF, abilityPool } from '../data/progression.js?v=6c0a9ada3f';
-import { EQUIP_SLOTS } from './guard.js?v=6c0a9ada3f';
-import { makeItem, houseFootprint, recomputeComfort, have, bagCap, worthTaking, PILE } from './economy.js?v=6c0a9ada3f';
-import { newLedger } from './lineage.js?v=6c0a9ada3f';
-import * as specials from './specials.js?v=6c0a9ada3f';
-import { PLOT_W, PLOT_D } from '../world.js?v=6c0a9ada3f';
+import { loadoutOf, cast, heirKnows } from './combat.js?v=2d9e2e5a2b';
+import { unleash, FURY_MAX } from './fury.js?v=2d9e2e5a2b';
+import { VALLEY, FACTIONS } from '../constants.js?v=2d9e2e5a2b';
+import { depthForLevel, wardAt } from '../zones.js?v=2d9e2e5a2b';
+import { randomX, hinterlandOf, wardX, coreHalf, centerX } from '../shape.js?v=2d9e2e5a2b';
+import { canRouse } from './lairs.js?v=2d9e2e5a2b';
+import { ENTER_R } from './delves.js?v=2d9e2e5a2b';
+import { relZone } from '../zones.js?v=2d9e2e5a2b';
+import { GIVEN, HOUSES, PERSONAS } from '../data/names.js?v=2d9e2e5a2b';
+import { ITEMS, RECIPES, TIER_CAP, DECOR, HOME_TIERS, gearStats, recipeAllowed } from '../data/items.js?v=2d9e2e5a2b';
+import { PERKS, AFFINITY_OF, abilityPool } from '../data/progression.js?v=2d9e2e5a2b';
+import { EQUIP_SLOTS } from './guard.js?v=2d9e2e5a2b';
+import { makeItem, houseFootprint, recomputeComfort, have, bagCap, worthTaking, PILE } from './economy.js?v=2d9e2e5a2b';
+import { newLedger } from './lineage.js?v=2d9e2e5a2b';
+import * as specials from './specials.js?v=2d9e2e5a2b';
+import { PLOT_W, PLOT_D } from '../world.js?v=2d9e2e5a2b';
 
 /** Ability kinds a bot would only misuse. */
 const FIDDLY = new Set(['blink', 'broom', 'waystep', 'familiar', 'deadeye', 'bloodprice', 'raise', 'veil', 'oath', 'grapple', 'lodestone']);

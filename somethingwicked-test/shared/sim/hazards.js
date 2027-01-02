@@ -4,7 +4,7 @@
 // Both events carry rock: 1, so the client draws stones falling, not a spell.
 // Built with the shared groundwork; the pass uses it for its gullies, the
 // caves for weak roofs.
-import { damage } from './combat.js?v=6c0a9ada3f';
+import { damage } from './combat.js?v=2d9e2e5a2b';
 
 /**
  * Schedule a rockfall at (x, z), radius r, landing `delay` seconds from now.
