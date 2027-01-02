@@ -16,8 +16,8 @@
 // The ribbon wakes at level 5. It cools off slowly once the fighting stops,
 // and it does not fill while it is being spent. An heir who falls in the
 // blaze of glory with Wrath or Zeal burning is remembered for it.
-import { DT } from '../constants.js?v=7ae9962592';
-import { damage, outgoing, hostile, fire, heal, addDot } from './combat.js?v=7ae9962592';
+import { DT } from '../constants.js?v=05f92b926f';
+import { damage, outgoing, hostile, fire, heal, addDot } from './combat.js?v=05f92b926f';
 
 export const FURY_MAX = 100;
 /** The level the ribbon wakes at. */

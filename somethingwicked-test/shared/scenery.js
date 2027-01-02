@@ -12,7 +12,7 @@
 // camps, bridges, waystones, shrines and lairs, keeps its trunk off nodes,
 // spawn points and landmarks, and leaves a gap a body can walk through
 // between its trunk and any other solid thing.
-import { hash2 } from './rng.js?v=7ae9962592';
+import { hash2 } from './rng.js?v=05f92b926f';
 
 /**
  * Each kind that can grow into a solid giant.

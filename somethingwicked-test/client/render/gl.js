@@ -4,7 +4,7 @@
 // program for particles. No dependencies.
 // rev27: on Rich, the frame goes through post.js before the screen.
 
-import { Post, defaultGrade } from './post.js?v=7ae9962592';
+import { Post, defaultGrade } from './post.js?v=05f92b926f';
 export { defaultGrade };
 
 /**

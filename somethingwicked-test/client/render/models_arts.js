@@ -2,7 +2,7 @@
 // rev18: meshes for the wider library: what an ability sets on the ground (a
 // keg, a banner, a ring of brands, a clock, a mouth) and the three creatures
 // and engines the specials call up.
-import { hex, shade, mix } from './geo.js?v=7ae9962592';
+import { hex, shade, mix } from './geo.js?v=05f92b926f';
 
 const P = {
   wood: hex('#7d5533'), plank: hex('#9a6d42'), dark: hex('#3a2718'), iron: hex('#5f6779'), steel: hex('#cfd6e2'), brass: hex('#c9a463'),

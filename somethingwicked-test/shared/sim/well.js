@@ -6,7 +6,7 @@
 // bucket. Missing a day lets the rope slip back one bucket for each day missed,
 // so a long run is worth keeping but one bad week never wipes it out. The
 // gifts go to the House stash, so they outlive the heir who drew them.
-import { DECOR } from '../data/items.js?v=7ae9962592';
+import { DECOR } from '../data/items.js?v=05f92b926f';
 
 const DAY_MS = 86400000;
 

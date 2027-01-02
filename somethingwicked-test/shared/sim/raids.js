@@ -7,8 +7,8 @@
 // builds: the feed counts it down, heirs answer the rally (and the sheet shows
 // who has), and at dawn the feed says which side took the night and whose
 // heir earned the most. Offline play keeps the old every-few-minutes timer.
-import { FACTION_INFO } from '../constants.js?v=7ae9962592';
-import { dayOf } from './well.js?v=7ae9962592';
+import { FACTION_INFO } from '../constants.js?v=05f92b926f';
+import { dayOf } from './well.js?v=05f92b926f';
 
 const DAY_MS = 86400000;
 /** How long before a Raid Night the feed says so, in minutes. */

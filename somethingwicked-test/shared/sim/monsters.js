@@ -1,20 +1,20 @@
 // @ts-check
 // Monster spawning, AI, the Gorb Mother raid boss, lair elites, and kill
 // rewards. Monsters nobody is near sleep, so a big valley stays cheap.
-import { markKill } from './lineage.js?v=7ae9962592';
-import { DT } from '../constants.js?v=7ae9962592';
-import { MONSTERS, monsterStats, MONSTER_RESPAWN, BOSS_RESPAWN } from '../data/monsters.js?v=7ae9962592';
-import { damage, fire, tickDots, heal, allyHostile, beguile, veiled, slowK, onKill } from './combat.js?v=7ae9962592';
-import * as eco from './economy.js?v=7ae9962592';
-import * as lairs from './lairs.js?v=7ae9962592';
-import * as quests from './quests.js?v=7ae9962592';
-import * as daily from './daily.js?v=7ae9962592';
-import * as delves from './delves.js?v=7ae9962592';
-import * as caves from './caves.js?v=7ae9962592';
-import * as revenants from './revenants.js?v=7ae9962592';
-import * as talk from './talk.js?v=7ae9962592';
-import * as specials from './specials.js?v=7ae9962592';
-import { dazed, petAura } from './arts.js?v=7ae9962592';
+import { markKill } from './lineage.js?v=05f92b926f';
+import { DT } from '../constants.js?v=05f92b926f';
+import { MONSTERS, monsterStats, MONSTER_RESPAWN, BOSS_RESPAWN } from '../data/monsters.js?v=05f92b926f';
+import { damage, fire, tickDots, heal, allyHostile, beguile, veiled, slowK, onKill } from './combat.js?v=05f92b926f';
+import * as eco from './economy.js?v=05f92b926f';
+import * as lairs from './lairs.js?v=05f92b926f';
+import * as quests from './quests.js?v=05f92b926f';
+import * as daily from './daily.js?v=05f92b926f';
+import * as delves from './delves.js?v=05f92b926f';
+import * as caves from './caves.js?v=05f92b926f';
+import * as revenants from './revenants.js?v=05f92b926f';
+import * as talk from './talk.js?v=05f92b926f';
+import * as specials from './specials.js?v=05f92b926f';
+import { dazed, petAura } from './arts.js?v=05f92b926f';
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 

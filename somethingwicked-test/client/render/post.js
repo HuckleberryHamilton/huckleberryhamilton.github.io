@@ -75,8 +75,13 @@ void main(){
 // Ambient occlusion from depth alone (after McGuire's "alchemy" AO): points
 // close by that stand in front of the surface darken it. Half size, eight
 // taps on a turning spiral, softened when it is put on the picture.
+// Depth is read at full precision (highp sampler): a fragment shader's
+// samplers default to low precision, and phones that honour it hand back
+// depth in coarse steps, which drew stripes across the ground (Ham's phone,
+// Jan 2, rev27 test).
 const AO = `#version 300 es
 precision highp float;
+precision highp sampler2D;
 in vec2 vUv;
 uniform sampler2D uDepth;
 uniform vec2 uNF;
@@ -128,7 +133,8 @@ void main(){
 }`;
 
 const COMP = `#version 300 es
-precision mediump float;
+precision highp float;
+precision highp sampler2D;
 in vec2 vUv;
 uniform sampler2D uScene;
 uniform sampler2D uBloom;
@@ -191,8 +197,29 @@ void main(){
   o = vec4(c, 1.0);
 }`;
 
+// The depth probe: a slope of depth written across the picture, then read
+// back two rows apart as the occlusion and ink passes read it. If the two
+// rows come back the same, this device reads depth too coarsely for those
+// passes, and they stay off (no stripes, whatever the driver does).
+const PROBE_WRITE = `#version 300 es
+precision highp float;
+in vec2 vUv;
+out vec4 o;
+void main(){ gl_FragDepth = 0.9965 + vUv.y * 0.003; o = vec4(0.0); }`;
+const PROBE_READ = `#version 300 es
+precision highp float;
+precision highp sampler2D;
+uniform sampler2D uDepth;
+uniform vec2 uAt;
+uniform vec2 uStep;
+out vec4 o;
+void main(){
+  float a = texture(uDepth, uAt).r, b = texture(uDepth, uAt + uStep).r;
+  o = vec4(b > a ? 1.0 : 0.0, 0.0, 0.0, 1.0);
+}`;
+
 /** Post shader sources, for tests. */
-export const POST_SHADERS = { FSQ, BRIGHT, DOWN, UP, AO, COMP };
+export const POST_SHADERS = { FSQ, BRIGHT, DOWN, UP, AO, COMP, PROBE_WRITE, PROBE_READ };
 
 /** What the grade does with a given place and hour (the scene fills it in each frame). */
 export function defaultGrade() {
@@ -223,6 +250,48 @@ export class Post {
     this.broken = false;
     /** ambient occlusion on (depth textures and the AO shader both work) */
     this.aoOn = !!this.aoProg;
+    /** depth is read finely enough for the occlusion and the ink lines (probed once) */
+    this.depthOk = false;
+    this.probed = false;
+    this.program = program;
+  }
+
+  /**
+   * Can this device read the depth picture finely? Writes a gentle slope of
+   * depth and reads two neighbouring rows back. Once, the first time the
+   * pictures are made.
+   */
+  probe() {
+    const gl = this.gl, T = this.t;
+    this.probed = true;
+    try {
+      const W = this.program(FSQ, PROBE_WRITE), Rd = this.program(FSQ, PROBE_READ);
+      gl.bindVertexArray(this.vao);
+      gl.bindFramebuffer(gl.FRAMEBUFFER, T.resolve);
+      gl.viewport(0, 0, this.w, this.h);
+      gl.enable(gl.DEPTH_TEST); gl.depthFunc(gl.ALWAYS); gl.depthMask(true); gl.disable(gl.BLEND);
+      gl.useProgram(W.p);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      gl.depthFunc(gl.LESS);
+      // read it back into the smallest bloom picture, one pixel
+      const L = T.levels[T.levels.length - 1];
+      gl.bindFramebuffer(gl.FRAMEBUFFER, L.f);
+      gl.viewport(0, 0, 1, 1);
+      gl.disable(gl.DEPTH_TEST);
+      gl.useProgram(Rd.p);
+      gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, T.depth); gl.uniform1i(Rd.u.uDepth, 0);
+      gl.uniform2f(Rd.u.uAt, 0.5, (Math.floor(this.h * 0.5) + 0.5) / this.h);
+      gl.uniform2f(Rd.u.uStep, 0, 2 / this.h);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+      const px = new Uint8Array(4);
+      gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.UNSIGNED_BYTE, px);
+      this.depthOk = px[0] > 127;
+      gl.deleteProgram(W.p); gl.deleteProgram(Rd.p);
+    } catch (e) { console.warn('depth probe failed', e); this.depthOk = false; }
+    gl.enable(gl.DEPTH_TEST);
+    gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+    gl.bindVertexArray(null);
+    if (!this.depthOk) console.warn('Rich: this device reads depth coarsely; contact shade and ink lines stay off');
   }
 
   /** A colour texture of this size, linear and clamped. */
@@ -312,6 +381,7 @@ export class Post {
       this.samples = samples;
       this.w = w; this.h = h;
       gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+      if (!this.probed) this.probe();
       return true;
     } catch (e) {
       console.warn('Rich look unavailable on this device, drawing straight to the screen', e);
@@ -353,7 +423,7 @@ export class Post {
     gl.depthMask(false);
     gl.disable(gl.CULL_FACE);
     gl.bindVertexArray(this.vao);
-    const needDepth = (this.aoOn && g.ao > 0) || g.ink > 0;
+    const needDepth = this.depthOk && ((this.aoOn && g.ao > 0) || g.ink > 0);
     // resolve the multisampled picture (colour and depth) into textures
     if (T.draw !== T.resolve) {
       gl.bindFramebuffer(gl.READ_FRAMEBUFFER, T.draw);
@@ -375,7 +445,7 @@ export class Post {
       gl.disable(gl.BLEND);
       stats.drawCalls += 7;
     }
-    const aoK = this.aoOn && g.ao > 0 ? g.ao : 0;
+    const aoK = this.depthOk && this.aoOn && g.ao > 0 ? g.ao : 0;
     if (aoK > 0 && this.aoProg) {
       const A = this.aoProg;
       gl.bindFramebuffer(gl.FRAMEBUFFER, T.aoF);
