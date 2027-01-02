@@ -4,24 +4,24 @@
 // transport hands that straight to the client; the shard sends only what
 // changed, packed (shared/wire.js), and the client puts the whole together.
 // Sign-in, commands and their replies are JSON text.
-import { INTEREST_RADIUS, SIGHT_RANGE, GRUDGE_NEAR } from './constants.js?v=9e0dd0c361';
-import { xpToNext, DODGE, apCost, AFFINITY_LVL } from './data/progression.js?v=9e0dd0c361';
-import { loadoutOf, spareAbilities, facing } from './sim/combat.js?v=9e0dd0c361';
-import { heirName } from './sim/lineage.js?v=9e0dd0c361';
-import { nearby as lairsNear, lairAt } from './sim/lairs.js?v=9e0dd0c361';
-import { list as delveList, mine as delveMine, delveAt } from './sim/delves.js?v=9e0dd0c361';
-import { standingFor } from './sim/standings.js?v=9e0dd0c361';
-import { dailyLine, dailyView, ribbonsOf } from './sim/daily.js?v=9e0dd0c361';
-import { risenList } from './sim/revenants.js?v=9e0dd0c361';
-import { wellView } from './sim/well.js?v=9e0dd0c361';
-import { calendarWire } from './sim/calendar.js?v=9e0dd0c361';
-import { dyeOf } from './data/looks.js?v=9e0dd0c361';
-import { seasonLeft } from './sim/objectives.js?v=9e0dd0c361';
-import { rallyView } from './sim/raids.js?v=9e0dd0c361';
-import { furyView } from './sim/fury.js?v=9e0dd0c361';
-import { view as areaView } from './sim/specials.js?v=9e0dd0c361';
-import { artsView } from './sim/arts.js?v=9e0dd0c361';
-import { mayTake } from './sim/economy.js?v=9e0dd0c361';
+import { INTEREST_RADIUS, SIGHT_RANGE, GRUDGE_NEAR } from './constants.js?v=4126013c00';
+import { xpToNext, DODGE, apCost, AFFINITY_LVL } from './data/progression.js?v=4126013c00';
+import { loadoutOf, spareAbilities, facing } from './sim/combat.js?v=4126013c00';
+import { heirName } from './sim/lineage.js?v=4126013c00';
+import { nearby as lairsNear, lairAt } from './sim/lairs.js?v=4126013c00';
+import { list as delveList, mine as delveMine, delveAt } from './sim/delves.js?v=4126013c00';
+import { standingFor } from './sim/standings.js?v=4126013c00';
+import { dailyLine, dailyView, ribbonsOf } from './sim/daily.js?v=4126013c00';
+import { risenList } from './sim/revenants.js?v=4126013c00';
+import { wellView } from './sim/well.js?v=4126013c00';
+import { calendarWire } from './sim/calendar.js?v=4126013c00';
+import { dyeOf } from './data/looks.js?v=4126013c00';
+import { seasonLeft } from './sim/objectives.js?v=4126013c00';
+import { rallyView } from './sim/raids.js?v=4126013c00';
+import { furyView } from './sim/fury.js?v=4126013c00';
+import { view as areaView } from './sim/specials.js?v=4126013c00';
+import { artsView } from './sim/arts.js?v=4126013c00';
+import { mayTake } from './sim/economy.js?v=4126013c00';
 
 /** Bumped when the wire shapes change: 2 = the pill valley, lairs, errands, waystones; 3 = ability loadouts; 4 = the big valley, delves, AP, affinities, chat; 5 = hunter callings, player names; 6 = the quick button and auto-gather; 7 = passwords and device keys; 8 = the long road abilities and relic pages; 9 = rev9; 10 = rev10's passes and caves (me.fi, me.lg, me.ch, me.gu, me.cv, me.dk, F.LIT); 11 = snapshots, homes, long answers and the stick are packed bytes (wire.js); 12 = rev18's abilities and calling specials (new ability keys, zones and creatures, me.ir, me.qk, me.lc, me.bk, me.se, me.st, F.ASLEEP). */
 export const PROTOCOL = 12;
@@ -40,6 +40,8 @@ export const F = {
   LIT: 33554432,
   // rev18: sung to sleep (Lullaby), and running from the Evil Eye
   ASLEEP: 67108864, AFRAID: 134217728,
+  // rev26: flown off as crows or smoke by a Crow Step or Smoke Step (the body is not there)
+  FORM: 268435456,
 };
 
 const r1 = (v) => Math.round(v * 10) / 10;
@@ -66,6 +68,7 @@ function flagsOf(e, viewer, now) {
   if (e.veilUntil > now) f |= F.VEILED;
   if (e.broomUntil > now) f |= F.BROOM;
   if (e.oathUntil > now) f |= F.OATH;
+  if (e.formUntil > now) f |= F.FORM;
   if (e.aimShot) f |= F.AIMING;
   if (e.ally) { f |= F.ALLY; if (e.ally.ownerId === viewer.id) f |= F.MINE; }
   if (e.lit) f |= F.LIT;
@@ -88,7 +91,7 @@ export function newSession() {
 
 /**
  * Build one snapshot for a player.
- * @param {import('./sim/sim.js?v=9e0dd0c361').Sim} sim
+ * @param {import('./sim/sim.js?v=4126013c00').Sim} sim
  */
 export function buildSnapshot(sim, p, session, events) {
   session.snapN++;

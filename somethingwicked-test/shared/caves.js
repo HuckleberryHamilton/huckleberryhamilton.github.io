@@ -15,9 +15,9 @@
 //
 // The layout is a pure function of the world seed, built on its own random
 // stream, so it never disturbs anything else the seed places.
-import { RNG } from './rng.js?v=9e0dd0c361';
-import { VALLEY, WITCH, HUNTER } from './constants.js?v=9e0dd0c361';
-import { edgesWide, edges, outsideWide } from './shape.js?v=9e0dd0c361';
+import { RNG } from './rng.js?v=4126013c00';
+import { VALLEY, WITCH, HUNTER } from './constants.js?v=4126013c00';
+import { edgesWide, edges, outsideWide } from './shape.js?v=4126013c00';
 
 /** Metres per tile. */
 export const CTILE = 2;

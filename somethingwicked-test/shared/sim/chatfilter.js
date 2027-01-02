@@ -4,7 +4,7 @@
 // The lists live in ../data/badwords.js. A filter like this catches the
 // common tricks (case, accents, repeated letters, 5h1t, f.u.c.k, f u c k) but
 // not every spelling, and not cruelty in clean words: muting is for that.
-import { BLOCKED, ALLOWED } from '../data/badwords.js?v=9e0dd0c361';
+import { BLOCKED, ALLOWED } from '../data/badwords.js?v=4126013c00';
 
 /** Characters people swap in for a letter. */
 const LOOKS = {

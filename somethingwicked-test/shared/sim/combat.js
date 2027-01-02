@@ -1,16 +1,16 @@
 // @ts-check
 // Stats, targeting, autobattle, damage, abilities, projectiles and traps.
-import { DT, SIGHT_RANGE } from '../constants.js?v=9e0dd0c361';
-import { gearStats, ITEMS } from '../data/items.js?v=9e0dd0c361';
-import { ABILITY_BY_KEY, AFFINITIES, DODGE, BLINK_DUR, baseStats, MOVE_SPEED, MELEE_RANGE, RANGED_RANGE, effectiveLoadout, cleanLoadout, abilityPool, apCost, AP_MAX, knows, xpToNext } from '../data/progression.js?v=9e0dd0c361';
-import { MONSTERS } from '../data/monsters.js?v=9e0dd0c361';
-import { isWarded } from '../zones.js?v=9e0dd0c361';
-import { own } from './guard.js?v=9e0dd0c361';
-import { harvest, autoLoot } from './economy.js?v=9e0dd0c361';
-import * as fury from './fury.js?v=9e0dd0c361';
-import * as specials from './specials.js?v=9e0dd0c361';
-import * as arts from './arts.js?v=9e0dd0c361';
-import { omenIs, OMEN_K } from './omens.js?v=9e0dd0c361';
+import { DT, SIGHT_RANGE } from '../constants.js?v=4126013c00';
+import { gearStats, ITEMS } from '../data/items.js?v=4126013c00';
+import { ABILITY_BY_KEY, AFFINITIES, DODGE, blinkDur, baseStats, MOVE_SPEED, MELEE_RANGE, RANGED_RANGE, effectiveLoadout, cleanLoadout, abilityPool, apCost, AP_MAX, knows, xpToNext } from '../data/progression.js?v=4126013c00';
+import { MONSTERS } from '../data/monsters.js?v=4126013c00';
+import { isWarded } from '../zones.js?v=4126013c00';
+import { own } from './guard.js?v=4126013c00';
+import { harvest, autoLoot } from './economy.js?v=4126013c00';
+import * as fury from './fury.js?v=4126013c00';
+import * as specials from './specials.js?v=4126013c00';
+import * as arts from './arts.js?v=4126013c00';
+import { omenIs, OMEN_K } from './omens.js?v=4126013c00';
 
 const dist = (a, b) => Math.hypot(a.x - b.x, a.z - b.z);
 
@@ -695,10 +695,14 @@ export function cast(sim, p, idx, spare) {
         for (const e of foesIn(sim, p, p.x, p.z, ab.r)) if (e.t !== 'b') e.rootT = Math.max(e.rootT || 0, ab.root);
       }
       sim.emit({ e: 'fx', k: 'blink', id: p.id, x: p.x, z: p.z, r: ab.root ? ab.r : 0, col: ab.back ? 'smoke' : 'crow' });
-      p.dashVx = dx * (ab.dist / BLINK_DUR);
-      p.dashVz = dz * (ab.dist / BLINK_DUR);
-      p.dashT = BLINK_DUR;
-      p.iframes = Math.max(p.iframes, ab.iframes);
+      // rev26: the heir is gone for the flight (a flock of crows, a roll of
+      // smoke) and untouchable the whole way, then stands again where it lands
+      const dur = blinkDur(ab);
+      p.dashVx = dx * (ab.dist / dur);
+      p.dashVz = dz * (ab.dist / dur);
+      p.dashT = dur;
+      p.formUntil = sim.time + dur;
+      p.iframes = Math.max(p.iframes, ab.iframes, dur + 0.05);
       p.recallT = 0; p.travelTo = null;
       p.moveTo = null;
       ok = true;

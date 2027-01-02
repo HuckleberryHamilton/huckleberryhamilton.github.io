@@ -2,8 +2,8 @@
 // Things people and monsters say. Pure data, plain and a little wry: a line
 // should make a player smile and wince at once. {name}, {prev}, {how} and
 // {house} are filled in by shared/sim/talk.js.
-import { BARKS_PASS, KEEPER_LINES_PASS } from './lines_pass.js?v=9e0dd0c361';
-import { BARKS_CAVES, KEEPER_LINES_CAVES } from './lines_caves.js?v=9e0dd0c361';
+import { BARKS_PASS, KEEPER_LINES_PASS } from './lines_pass.js?v=4126013c00';
+import { BARKS_CAVES, KEEPER_LINES_CAVES } from './lines_caves.js?v=4126013c00';
 
 /** What a monster mutters when it picks you out. Types not listed keep quiet. */
 export const BARKS = {
