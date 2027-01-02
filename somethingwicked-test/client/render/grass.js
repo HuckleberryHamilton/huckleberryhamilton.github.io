@@ -6,9 +6,9 @@
 // the root and sunlit at the tip, with the tip in the wind. Only green
 // ground grows them (not roads, banks, ash or rock), and never on a plot.
 
-import { groundColor } from './models.js?v=94b68f8588';
-import { WATER_Y } from '../../shared/world.js?v=94b68f8588';
-import { inCaveSpace } from '../../shared/caves.js?v=94b68f8588';
+import { groundColor } from './models.js?v=9e0a92ee70';
+import { WATER_Y } from '../../shared/world.js?v=9e0a92ee70';
+import { inCaveSpace } from '../../shared/caves.js?v=9e0a92ee70';
 
 /** Metres between tufts (jittered). */
 export const GRASS_STEP = 0.95;

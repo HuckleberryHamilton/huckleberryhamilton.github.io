@@ -2,37 +2,37 @@
 // Client bootstrap and game loop. Picks a transport (shard server if one is
 // reachable, else the in-browser valley), wires input to intent messages,
 // and turns snapshots into pixels.
-import { Scene } from './render/scene.js?v=94b68f8588';
-import { easeAngle, selfFacing, SELF_TURN_RATE } from './render/turn.js?v=94b68f8588';
-import { Hud } from './ui/hud.js?v=94b68f8588';
-import { FuryUI } from './ui/fury.js?v=94b68f8588';
-import { Tutorial } from './ui/tutorial.js?v=94b68f8588';
-import { Sheets } from './ui/sheets.js?v=94b68f8588';
-import { Chat } from './ui/chat.js?v=94b68f8588';
-import { FrameMeter } from './ui/meter.js?v=94b68f8588';
-import { Input } from './input.js?v=94b68f8588';
-import { Steer } from './steer.js?v=94b68f8588';
-import { Radial } from './ui/radial.js?v=94b68f8588';
-import { LocalTransport } from './net/local.js?v=94b68f8588';
-import { SocketTransport } from './net/socket.js?v=94b68f8588';
-import { watchForUpdate, reloadForUpdate } from './net/update.js?v=94b68f8588';
-import { landing } from './net/landing.js?v=94b68f8588';
-import { cleanPlayer, slotName, SLOTS } from '../shared/player.js?v=94b68f8588';
-import { buildWorld } from '../shared/world.js?v=94b68f8588';
-import { ZONES, RULINGS, FACTION_INFO } from '../shared/constants.js?v=94b68f8588';
-import { QUALITY, ITEMS, RESOURCES, DECOR, itemName, gearStats } from '../shared/data/items.js?v=94b68f8588';
-import { ABILITIES, ABILITY_BY_KEY, AFFINITIES, RELICS } from '../shared/data/progression.js?v=94b68f8588';
-import { gearScore, esc, DECOR_ICON } from './ui/hud.js?v=94b68f8588';
-import { deathRuling } from '../shared/zones.js?v=94b68f8588';
-import { store, loadSettings } from './store.js?v=94b68f8588';
-import { sfx, unlockAudio, setSound, setMusic, ambience } from './audio.js?v=94b68f8588';
-import { hinterlandAt } from '../shared/shape.js?v=94b68f8588';
-import { flickAction, flickChoices, DASH, OFF } from './flick.js?v=94b68f8588';
-import { press } from './press.js?v=94b68f8588';
-import { DashPredict, blinkFlight } from './dashpred.js?v=94b68f8588';
-import { dodgeDir, blinkDir } from '../shared/sim/combat.js?v=94b68f8588';
-import { F } from '../shared/protocol.js?v=94b68f8588';
-import { tapWalks, FightClock } from './tapwalk.js?v=94b68f8588';
+import { Scene } from './render/scene.js?v=9e0a92ee70';
+import { easeAngle, selfFacing, SELF_TURN_RATE } from './render/turn.js?v=9e0a92ee70';
+import { Hud } from './ui/hud.js?v=9e0a92ee70';
+import { FuryUI } from './ui/fury.js?v=9e0a92ee70';
+import { Tutorial } from './ui/tutorial.js?v=9e0a92ee70';
+import { Sheets } from './ui/sheets.js?v=9e0a92ee70';
+import { Chat } from './ui/chat.js?v=9e0a92ee70';
+import { FrameMeter } from './ui/meter.js?v=9e0a92ee70';
+import { Input } from './input.js?v=9e0a92ee70';
+import { Steer } from './steer.js?v=9e0a92ee70';
+import { Radial } from './ui/radial.js?v=9e0a92ee70';
+import { LocalTransport } from './net/local.js?v=9e0a92ee70';
+import { SocketTransport } from './net/socket.js?v=9e0a92ee70';
+import { watchForUpdate, reloadForUpdate } from './net/update.js?v=9e0a92ee70';
+import { landing } from './net/landing.js?v=9e0a92ee70';
+import { cleanPlayer, slotName, SLOTS } from '../shared/player.js?v=9e0a92ee70';
+import { buildWorld } from '../shared/world.js?v=9e0a92ee70';
+import { ZONES, RULINGS, FACTION_INFO } from '../shared/constants.js?v=9e0a92ee70';
+import { QUALITY, ITEMS, RESOURCES, DECOR, itemName, gearStats } from '../shared/data/items.js?v=9e0a92ee70';
+import { ABILITIES, ABILITY_BY_KEY, AFFINITIES, RELICS } from '../shared/data/progression.js?v=9e0a92ee70';
+import { gearScore, esc, DECOR_ICON } from './ui/hud.js?v=9e0a92ee70';
+import { deathRuling } from '../shared/zones.js?v=9e0a92ee70';
+import { store, loadSettings } from './store.js?v=9e0a92ee70';
+import { sfx, unlockAudio, setSound, setMusic, ambience } from './audio.js?v=9e0a92ee70';
+import { hinterlandAt } from '../shared/shape.js?v=9e0a92ee70';
+import { flickAction, flickChoices, DASH, OFF } from './flick.js?v=9e0a92ee70';
+import { press } from './press.js?v=9e0a92ee70';
+import { DashPredict, blinkFlight } from './dashpred.js?v=9e0a92ee70';
+import { dodgeDir, blinkDir } from '../shared/sim/combat.js?v=9e0a92ee70';
+import { F } from '../shared/protocol.js?v=9e0a92ee70';
+import { tapWalks, FightClock } from './tapwalk.js?v=9e0a92ee70';
 
 const $ = (id) => /** @type {HTMLElement} */ (document.getElementById(id));
 

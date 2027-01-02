@@ -6,9 +6,9 @@
 // knocker, the gloomweaver, the Gorb Mother, and the passes' crag goat,
 // frostling, Cailleach and Grey Man. Same sizes as the table in bodies.js,
 // facing +z, feet on y = 0.
-import { hex, shade, mix, STRIDE } from './geo.js?v=94b68f8588';
-import { loft, face, tip, light, off } from './heroes.js?v=94b68f8588';
-import { C, hull, eye, pelt, gorb } from './creatures.js?v=94b68f8588';
+import { hex, shade, mix, STRIDE } from './geo.js?v=9e0a92ee70';
+import { loft, face, tip, light, off } from './heroes.js?v=9e0a92ee70';
+import { C, hull, eye, pelt, gorb } from './creatures.js?v=9e0a92ee70';
 
 const TAU = Math.PI * 2;
 const K = {

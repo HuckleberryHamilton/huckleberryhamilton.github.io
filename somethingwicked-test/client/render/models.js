@@ -1,18 +1,18 @@
 // @ts-check
 // Procedural low-poly models. Everything is built from code at load time, so
 // the whole art set costs a few kilobytes instead of megabytes of assets.
-import { Geo, hex, shade, mix, STRIDE } from './geo.js?v=94b68f8588';
-import { VALLEY } from '../../shared/constants.js?v=94b68f8588';
-import { roadX, WATER_Y, DECK_Y } from '../../shared/world.js?v=94b68f8588';
-import { edges, edgesWide, outside, hinterlandAt, HINTERLANDS, wardX, PASSES } from '../../shared/shape.js?v=94b68f8588';
-import { fbm, hash2, vnoise } from '../../shared/rng.js?v=94b68f8588';
-import { BIOMES, regionPair, RIVERS, riverZ } from '../../shared/regions.js?v=94b68f8588';
-import { sceneryScale, sceneryTint, propWidth, CUTAWAY, CUT_FLAG, VARIETY_DEFAULT } from './scenery.js?v=94b68f8588';
-import { LOOK_COUNT } from '../../shared/data/looks.js?v=94b68f8588';
-import { passMonster, passProp, passNode } from './models_pass.js?v=94b68f8588';
-import { finerMonster, FINER as FINER1 } from './creatures.js?v=94b68f8588';
-import { finerMonster2, FINER2 } from './creatures2.js?v=94b68f8588';
-import { artMonster, artProp } from './models_arts.js?v=94b68f8588';
+import { Geo, hex, shade, mix, STRIDE } from './geo.js?v=9e0a92ee70';
+import { VALLEY } from '../../shared/constants.js?v=9e0a92ee70';
+import { roadX, WATER_Y, DECK_Y } from '../../shared/world.js?v=9e0a92ee70';
+import { edges, edgesWide, outside, hinterlandAt, HINTERLANDS, wardX, PASSES } from '../../shared/shape.js?v=9e0a92ee70';
+import { fbm, hash2, vnoise } from '../../shared/rng.js?v=9e0a92ee70';
+import { BIOMES, regionPair, RIVERS, riverZ } from '../../shared/regions.js?v=9e0a92ee70';
+import { sceneryScale, sceneryTint, propWidth, CUTAWAY, CUT_FLAG, VARIETY_DEFAULT } from './scenery.js?v=9e0a92ee70';
+import { LOOK_COUNT } from '../../shared/data/looks.js?v=9e0a92ee70';
+import { passMonster, passProp, passNode } from './models_pass.js?v=9e0a92ee70';
+import { finerMonster, FINER as FINER1 } from './creatures.js?v=9e0a92ee70';
+import { finerMonster2, FINER2 } from './creatures2.js?v=9e0a92ee70';
+import { artMonster, artProp } from './models_arts.js?v=9e0a92ee70';
 
 /** How many looks each faction has: the scene builds a body for each. */
 export const LOOKS_PER_FACTION = LOOK_COUNT;
@@ -39,7 +39,7 @@ export const C = {
 // The heirs live in heroes.js (rev18): body, arms, legs, cape and weapon.
 /** Monsters drawn with bodies (creatures.js, rev18; creatures2.js, rev27): they get the finer smoothing. */
 export const FINER = new Set([...FINER1, ...FINER2]);
-export { witchGarb, hunterGarb, head, hat, limb, cape, weapon, likeness, shadowBody, WEAPON_MESH } from './heroes.js?v=94b68f8588';
+export { witchGarb, hunterGarb, head, hat, limb, cape, weapon, likeness, shadowBody, WEAPON_MESH } from './heroes.js?v=9e0a92ee70';
 
 // ── monsters ─────────────────────────────────────────────────────────
 function eyes(g, y, z, r, spread, col = C.eye) {
@@ -668,7 +668,7 @@ export function drawnGroundAt(world, x, z) {
  * each corner follows the terrain triangles under it (drawnGroundAt) plus lift,
  * so on a slope it doesn't cut into the hill and flicker. Leaves g's transform
  * at identity.
- * @param {import('./geo.js?v=94b68f8588').Geo} g @param {any} world
+ * @param {import('./geo.js?v=9e0a92ee70').Geo} g @param {any} world
  * @param {number} cx @param {number} cz @param {number} r0 @param {number} r1 @param {number} n
  * @param {number[]} col @param {number} [lift]
  */
@@ -793,11 +793,19 @@ export function buildChunk(world, x0, z0, x1, z1, props, extras, opts = {}) {
     const ws = 2;
     const depthAt = (x, z) => Math.max(0, Math.min(1, (wy - G(x, z)) / 1.1));
     const riverAt = (x, z) => { for (const R of RIVERS) if (Math.abs(z - riverZ(R, x)) < R.w + 3) return 1; return 0; };
-    for (let z = z0; z < z1; z += ws) {
-      for (let x = x0; x < x1; x += ws) {
+    // rev27 (Ham, Jan 2: banks "square jagged"): the sheet reaches two cells
+    // past the wet ground wherever the ground still dips under the water
+    // line, so the shore is where water meets the sloping bank, not the edge
+    // of a square
+    const nx = Math.round((x1 - x0) / ws), nz = Math.round((z1 - z0) / ws), B = 3, BW = nx + 2 * B + 1;
+    const wet = new Uint8Array(BW * (nz + 2 * B + 1));
+    for (let j = -B; j <= nz + B; j++) for (let i = -B; i <= nx + B; i++) wet[(j + B) * BW + i + B] = world.waterAt(x0 + i * ws, z0 + j * ws) > 0 ? 1 : 0;
+    const nearWet = (i, j) => { for (let dj = -2; dj <= 3; dj++) for (let di = -2; di <= 3; di++) if (wet[(j + dj + B) * BW + i + di + B]) return true; return false; };
+    for (let z = z0, j = 0; z < z1; z += ws, j++) {
+      for (let x = x0, i = 0; x < x1; x += ws, i++) {
         const h0 = G(x, z), h1 = G(x + ws, z), h2 = G(x + ws, z + ws), h3 = G(x, z + ws);
         if (Math.min(h0, h1, h2, h3) > wy + 0.02) continue;
-        if (!(world.waterAt(x, z) > 0 || world.waterAt(x + ws, z + ws) > 0 || world.waterAt(x + ws, z) > 0 || world.waterAt(x, z + ws) > 0)) continue;
+        if (!nearWet(i, j)) continue;
         if (outside(x + 1, z + 1) > 2) continue;
         const flow = riverAt(x + 1, z + 1);
         const murk = flow ? 0 : 1;

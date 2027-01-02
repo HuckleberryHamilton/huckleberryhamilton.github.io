@@ -4,7 +4,7 @@
 // program for particles. No dependencies.
 // rev27: on Rich, the frame goes through post.js before the screen.
 
-import { Post, defaultGrade } from './post.js?v=94b68f8588';
+import { Post, defaultGrade } from './post.js?v=9e0a92ee70';
 export { defaultGrade };
 
 /**
@@ -364,7 +364,63 @@ uniform vec3 uMistCol;
 out vec4 o;
 float wh(vec2 p){ p = fract(p * 0.3183099 + vec2(0.71, 0.113)); p *= 17.0; return fract(p.x * p.y * (p.x + p.y)); }
 float wn(vec2 x){ vec2 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f); return mix(mix(wh(i), wh(i + vec2(1.0, 0.0)), f.x), mix(wh(i + vec2(0.0, 1.0)), wh(i + vec2(1.0, 1.0)), f.x), f.y); }
+// rev27, Rich water: layered ripples that run with the flow, the sky in it
+// at a slant, sparkles where the sun catches the crests, a light web on the
+// shallows, foam along the shore and a soft edge where it meets the bank
+vec3 richWater(out float alpha){
+  float t = uTime;
+  vec2 q = vW.xz;
+  float flow = vC.g;
+  vec2 fq = q + vec2(t * 0.9 * flow, 0.0);
+  float dep = clamp(vC.r, 0.0, 1.0);
+  // ripples: long swells and fine chop, the chop drifting with the current
+  vec2 g1 = vec2(wn(fq * 0.9 + vec2(t * 0.12, 0.0)) - wn(fq * 0.9 + vec2(0.37, t * 0.1)), wn(fq * 0.9 + vec2(1.7, -t * 0.08)) - wn(fq * 0.9 + vec2(t * 0.09, 2.3)));
+  vec2 g2 = vec2(wn(fq * 2.7 + vec2(t * 0.35, 0.0)) - wn(fq * 2.7 + vec2(0.6, t * 0.3)), wn(fq * 2.7 + vec2(3.1, -t * 0.27)) - wn(fq * 2.7 + vec2(t * 0.31, 5.2)));
+  vec3 n = normalize(vec3(g1.x * 0.22 + g2.x * 0.1 + sin(fq.x * 1.7 + t * 1.3) * 0.03, 1.0, g1.y * 0.22 + g2.y * 0.1 + cos(fq.y * 1.5 - t * 1.1) * 0.03));
+  vec3 V = normalize(uCam - vW);
+  float fres = 0.03 + 0.7 * pow(1.0 - max(dot(n, V), 0.0), 4.0);
+  // clear and pale over sand, deep tea-dark in the middle, greener in the fen
+  vec3 shallow = uShallow * vec3(1.05, 1.12, 1.08);
+  vec3 base = mix(shallow, uDeep, smoothstep(0.05, 0.85, dep));
+  base = mix(base, base * vec3(0.78, 0.9, 0.58), vC.b);
+  // light playing on the bed in the shallows (the web of a sunny stream)
+  float web = 1.0 - abs(wn(q * 1.6 + vec2(t * 0.25, -t * 0.18)) - wn(q * 1.6 + vec2(-t * 0.2, t * 0.22) + 4.7)) * 3.0;
+  base += uSunCol * pow(max(web, 0.0), 8.0) * 0.1 * (1.0 - smoothstep(0.03, 0.3, dep)) * (1.0 - vC.b);
+  vec3 H = normalize(uSun + V);
+  float nh = max(dot(n, H), 0.0);
+  float spec = pow(nh, 220.0) * 1.1;
+  // sparkles: a few crests at a time flash white
+  float sp = wn(q * 7.0 + vec2(t * 1.7, t * 1.1));
+  spec += smoothstep(0.975, 0.995, sp) * pow(nh, 60.0) * 0.9;
+  // the sky at a slant, lighter toward the horizon
+  vec3 R = reflect(-V, n);
+  vec3 sky = mix(uFog, uSky * 1.15, smoothstep(0.0, 0.6, R.y));
+  vec3 c = base * (0.62 + 0.38 * max(dot(n, uSun), 0.0)) + sky * fres * 0.55 + uSunCol * spec;
+  for (int i = 0; i < 4; i++) {
+    vec3 L = uPL[i].xyz - vW;
+    float dd = length(L);
+    float a = max(0.0, 1.0 - dd / max(0.01, uPL[i].w));
+    c += uPC[i] * a * a * (0.5 + 0.8 * pow(max(dot(n, normalize(L + V * dd)), 0.0), 40.0));
+  }
+  // foam along the shore and in the riffles, drifting with the current
+  float edge = 1.0 - smoothstep(0.0, 0.16, dep);
+  float fn = wn(fq * 2.2 + vec2(t * 0.6 * flow, t * 0.15));
+  float foam = edge * smoothstep(0.35, 0.75, fn + edge * 0.35) * (1.0 - vC.b * 0.6);
+  foam += flow * smoothstep(0.82, 0.95, wn(fq * 1.1 + vec2(t * 0.5, 0.0))) * 0.25 * smoothstep(0.2, 0.6, dep);
+  c = mix(c, vec3(0.9, 0.94, 0.92) * (0.75 + 0.25 * max(dot(n, uSun), 0.0)), clamp(foam, 0.0, 0.85));
+  float f = clamp((distance(vW, uCam) - uFogR.x) / (uFogR.y - uFogR.x), 0.0, 1.0);
+  c = mix(c, uFog, f * f);
+  if (uMist.y > 0.0) {
+    float dn = wn(vW.xz * 0.055 + vec2(uTime * 0.06, uTime * 0.035)) * 0.65 + wn(vW.xz * 0.16 - vec2(uTime * 0.09, 0.0)) * 0.35;
+    float m = uMist.y * (1.0 - smoothstep(-0.8, 2.4, vW.y - uMist.x)) * (0.45 + 0.55 * dn) * smoothstep(uMist.z, uMist.w, distance(vW, uCam));
+    c = mix(c, uMistCol, clamp(m, 0.0, 0.8));
+  }
+  // a soft edge where it meets the bank, more see-through in the shallows
+  alpha = clamp(0.5 + 0.42 * smoothstep(0.0, 0.7, dep) + fres * 0.25 + foam * 0.3, 0.0, 0.96) * smoothstep(0.0, 0.05, dep);
+  return c;
+}
 void main(){
+  if (uRich > 0.5) { float a; vec3 rc = richWater(a); o = vec4(rc, a); return; }
   // vC.r: depth 0..1, vC.g: flow (rivers run along x), vC.b: marsh murk
   float t = uTime;
   vec2 q = vW.xz;
@@ -763,7 +819,9 @@ export class Renderer {
     gl.uniform3fv(u.uMistCol, env.mistCol || env.fog);
     gl.enable(gl.BLEND);
     gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA);
-    gl.depthMask(false);
+    // Rich: written to depth, so the contact shade and the ink see the water's
+    // surface, not the bed under it (no dark rings round reeds in a river)
+    gl.depthMask(this.rich);
     for (const m of meshes) { gl.bindVertexArray(m.vao); gl.drawArrays(gl.TRIANGLES, 0, m.n); this.drawCalls++; this.verts += m.n; }
     gl.depthMask(true);
     gl.disable(gl.BLEND);

@@ -3,17 +3,17 @@
 // at a time. Hunt a kind of monster, gather a resource, find a named place,
 // clear a lair, or (later on) take enemy heads. They pay XP, gold and now and
 // then gear, and every one goes on the ledger.
-import { MONSTERS } from '../data/monsters.js?v=94b68f8588';
-import { RESOURCES } from '../data/items.js?v=94b68f8588';
-import { LAIR_KINDS } from '../data/lairs.js?v=94b68f8588';
-import { xpToNext } from '../data/progression.js?v=94b68f8588';
-import { levelAtXZ, wardAt, relZone } from '../zones.js?v=94b68f8588';
-import { PASSES } from '../shape.js?v=94b68f8588';
-import { DELVE_KINDS } from '../delves.js?v=94b68f8588';
-import { regionAt, REGION_BY_ID } from '../regions.js?v=94b68f8588';
-import { ITEMS, lootable } from '../data/items.js?v=94b68f8588';
-import * as eco from './economy.js?v=94b68f8588';
-import { omenIs, OMEN_K } from './omens.js?v=94b68f8588';
+import { MONSTERS } from '../data/monsters.js?v=9e0a92ee70';
+import { RESOURCES } from '../data/items.js?v=9e0a92ee70';
+import { LAIR_KINDS } from '../data/lairs.js?v=9e0a92ee70';
+import { xpToNext } from '../data/progression.js?v=9e0a92ee70';
+import { levelAtXZ, wardAt, relZone } from '../zones.js?v=9e0a92ee70';
+import { PASSES } from '../shape.js?v=9e0a92ee70';
+import { DELVE_KINDS } from '../delves.js?v=9e0a92ee70';
+import { regionAt, REGION_BY_ID } from '../regions.js?v=9e0a92ee70';
+import { ITEMS, lootable } from '../data/items.js?v=9e0a92ee70';
+import * as eco from './economy.js?v=9e0a92ee70';
+import { omenIs, OMEN_K } from './omens.js?v=9e0a92ee70';
 
 export const MAX_ACTIVE = 3;
 const OFFERS = 3;

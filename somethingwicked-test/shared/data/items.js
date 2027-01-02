@@ -1,7 +1,7 @@
 // @ts-check
 // Items, resources, recipes, decor and home tiers. Pure data.
-import { RESOURCES_PASS, ITEMS_PASS, DECOR_PASS, RECIPES_PASS } from './items_pass.js?v=94b68f8588';
-import { RESOURCES_CAVES, ITEMS_CAVES, DECOR_CAVES, RECIPES_CAVES } from './items_caves.js?v=94b68f8588';
+import { RESOURCES_PASS, ITEMS_PASS, DECOR_PASS, RECIPES_PASS } from './items_pass.js?v=9e0a92ee70';
+import { RESOURCES_CAVES, ITEMS_CAVES, DECOR_CAVES, RECIPES_CAVES } from './items_caves.js?v=9e0a92ee70';
 
 export const RESOURCES = {
   timber: { name: 'Timber', icon: 'mat-timber' },
