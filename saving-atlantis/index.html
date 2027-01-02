@@ -77,7 +77,7 @@ button[hidden],[hidden]{display:none!important}
 </style></head><body>
 <canvas id="g"></canvas>
 <a id="maker" href="/#odd" aria-label="Made by HAM. Back to all games"><img src="/brand/ham-logo.png" alt="H.A.M. logo: a half-cyborg pig holding a game controller" width="320" height="320"></a>
-<div id="rev">rev 4</div>
+<div id="rev">rev 5</div>
 
 <div id="title" class="scr">
  <span class="tw" aria-label="Finding, crossed out, Saving"><s>Finding</s><b>Saving</b></span>
@@ -719,7 +719,7 @@ function update(dt){
   const T=g.tug;T.t+=dt/T.dur;const u=1-Math.pow(1-Math.min(1,T.t),2);const p=pathAt(T.path,u*T.len);d.x=p.x;d.y=p.y;d.walk+=dt*3;
   if(Math.random()<.5)g.bubbles.push({x:d.x+rnd(-8,8),y:d.y-20,vy:-rnd(30,60),t:rnd(.6,1.2),r:rnd(1.5,3.5)});
   for(const e of[...g.enemies])if(!T.hit.has(e)&&dist(e,d)<e.r+22){T.hit.add(e);damage(e,4+S.up.crew);const a=Math.atan2(e.y-d.y,e.x-d.x);e.vx+=Math.cos(a)*240;e.vy+=Math.sin(a)*240;e.stun=.6}
-  if(T.t>=1){g.tug=null;d.inv=.6;d.x=0;d.y=44;resetRope();g.caught=false;g.wraps=[];g.dPrev=null;for(const p of g.pillars)p.wrapAng=0}
+  if(T.t>=1){g.tug=null;d.inv=.6;d.x=0;d.y=44;resetRope();g.caught=false;g.wraps=[];g.dPrev=null;g.offSide=null;for(const p of g.pillars)p.wrapAng=0}
  } else {
   if(d.bubble>0){d.bubble-=dt;mx=my=0;d.y-=16*dt;if(d.bubble<=0){boom(d.x,d.y-14,'#dff',10,70);SFX.bub()}}
   const sp=78;const ax=mx*sp,ay=my*sp;d.vx=lerp(d.vx,ax,Math.min(1,dt*6));d.vy=lerp(d.vy,ay,Math.min(1,dt*6));
@@ -865,12 +865,15 @@ function hoseWrap(dt){
    const n2=Math.min(r1,Math.max(p.r+11,r0-(u0-G.L))),c2={x:p.x+(d0.x-p.x)/r0*n2,y:p.y+(d0.y-p.y)/r0*n2};
    const q=used(c1)<=lim?c1:used(c2)<=lim?c2:d0;d.x=q.x;d.y=q.y;d.vx*=.3;d.vy*=.3;d.taut=true}}
  // swing round the newest wrap; unwind when the diver comes back past it
- if(W.length){const w=W[W.length-1];w.ang+=dAng(w.p,d0,d)*w.s;if(w.ang<0){W.pop();tone(420,.08,'triangle',.05,600)}}
+ if(W.length){const w=W[W.length-1];w.ang+=dAng(w.p,d0,d)*w.s;if(w.ang<0){W.pop();G.offSide={p:w.p,s:w.s,A:W.length?W[W.length-1].p:null};tone(420,.08,'triangle',.05,600)}}
+ // a hose that just came off a column still lies on that side of it: it can't jump to the other side.
+ // Forget that once the anchor changes or the hose line is well clear of the column.
+ const os=G.offSide;if(os){const A0=W.length?W[W.length-1].p:ZERO,lx=d.x-A0.x,ly=d.y-A0.y,ll=Math.hypot(lx,ly)||1,perp=Math.abs(cr(lx,ly,os.p.x-A0.x,os.p.y-A0.y))/ll;if(os.A!==(W.length?W[W.length-1].p:null)||perp>os.p.r+40)G.offSide=null}
  // the line from the last anchor to the diver sweeps over a column: it wraps
  const A=W.length?W[W.length-1].p:ZERO,s0=cr(d0.x-A.x,d0.y-A.y,d.x-A.x,d.y-A.y);
  if(Math.abs(s0)>.01){let best=null,ba=1e9;const sg=Math.sign(s0),dl=Math.hypot(d.x-A.x,d.y-A.y);for(const p of G.pillars){if(W.length&&p===A)continue;const ap=Math.hypot(p.x-A.x,p.y-A.y);if(ap<24||ap>dl)continue;
    const c1=cr(d0.x-A.x,d0.y-A.y,p.x-A.x,p.y-A.y),c2=cr(p.x-A.x,p.y-A.y,d.x-A.x,d.y-A.y),c3=cr(d.x-d0.x,d.y-d0.y,p.x-d0.x,p.y-d0.y);
-   if(Math.sign(c1)===sg&&Math.sign(c2)===sg&&Math.sign(c3)===sg){const an=Math.abs(Math.atan2(c1,(d0.x-A.x)*(p.x-A.x)+(d0.y-A.y)*(p.y-A.y)));if(an<ba){ba=an;best=p}}}
+   if(Math.sign(c1)===sg&&Math.sign(c2)===sg&&Math.sign(c3)===sg&&!(G.offSide&&G.offSide.p===p&&sg!==G.offSide.s)){const an=Math.abs(Math.atan2(c1,(d0.x-A.x)*(p.x-A.x)+(d0.y-A.y)*(p.y-A.y)));if(an<ba){ba=an;best=p}}}
   if(best){W.push({p:best,s:sg,ang:.001});tone(300,.08,'triangle',.05,220)}}
  G.dPrev={x:d.x,y:d.y};
  // what the columns show: turns of hose, and which way
